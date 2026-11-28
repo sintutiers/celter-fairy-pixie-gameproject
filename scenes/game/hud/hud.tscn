@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://scenes/game/hud/controls_label.tscn" id="5_controls"]
 [ext_resource type="PackedScene" path="res://scenes/game/hud/pickup_toast.tscn" id="6_toast"]
 [ext_resource type="PackedScene" path="res://scenes/game/hud/explain_feed.tscn" id="7_explain"]
+[ext_resource type="PackedScene" path="res://scenes/game/hud/interact_prompt.tscn" id="8_prompt"]
 
 [sub_resource type="Theme" id="Theme_hud"]
 Label/colors/font_color = Color(0.86, 0.85, 0.78, 1)
@@ -62,3 +63,6 @@ size_flags_vertical = 8
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 0
+
+[node name="InteractPrompt" parent="." instance=ExtResource("8_prompt")]
+theme = SubResource("Theme_hud")

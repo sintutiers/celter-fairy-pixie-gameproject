@@ -69,7 +69,7 @@ func _add_interaction_sensor() -> void:
 
 #region Interaction
 func _interact_with_nearest_interactable() -> void:
-	var target: InteractableThing = _find_nearest_interactable()
+	var target: InteractableThing = find_nearest_interactable()
 	if not target:
 		return
 	var locks: bool = target.locks_player
@@ -85,8 +85,12 @@ func _interact_with_nearest_interactable() -> void:
 	_is_busy = false
 
 
-# closest press-to-interact thing whose zone sensor is in
-func _find_nearest_interactable() -> InteractableThing:
+## Closest press-to-interact thing in range = what interact press would run/null.
+## Skips [member InteractableThing.auto] + disabled things.
+func find_nearest_interactable() -> InteractableThing:
+	# sensor is built in deferred _on_setup
+	if not _sensor:
+		return null
 	var closest: InteractableThing = null
 	var closest_distance_squared: float = INF
 	var origin: Vector3 = body.global_position

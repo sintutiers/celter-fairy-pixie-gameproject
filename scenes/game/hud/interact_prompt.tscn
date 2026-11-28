@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/game/hud/interact_prompt.gd" id="1_prompt"]
+
+[node name="InteractPrompt" type="Label"]
+mouse_filter = 2
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+script = ExtResource("1_prompt")
