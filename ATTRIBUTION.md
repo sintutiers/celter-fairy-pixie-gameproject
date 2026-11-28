@@ -17,6 +17,12 @@ Author: Andrea Calabró
 Source: [godotengine.org : press](https://godotengine.org/press/)  
 License: [CC BY 4.0 International](https://github.com/godotengine/godot/blob/master/LOGO_LICENSE.txt)  
 
+### Fonts
+#### IM Fell DW Pica
+Author: Igino Marini  
+Source: [google fonts: IM Fell DW Pica](https://fonts.google.com/specimen/IM+Fell+DW+Pica)  
+License: [SIL OFL 1.1](<The Amazing Art and Sound Folder/IM_Fell_DW_Pica/OFL.txt>)  
+
 ### Addons
 #### Dialogue Manager
 Author: Nathan Hoad and contributors  
