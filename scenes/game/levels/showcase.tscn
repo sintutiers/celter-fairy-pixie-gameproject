@@ -28,6 +28,10 @@
 [ext_resource type="Script" uid="uid://irpmn3d063r2" path="res://scripts/entities/movement_recorder.gd" id="102_recorder"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMaterial_sc"]
+sky_top_color = Color(0.02, 0.05, 0.06, 1)
+sky_horizon_color = Color(0.09, 0.17, 0.16, 1)
+ground_bottom_color = Color(0.01, 0.02, 0.02, 1)
+ground_horizon_color = Color(0.09, 0.17, 0.16, 1)
 
 [sub_resource type="Sky" id="Sky_sc"]
 sky_material = SubResource("SkyMaterial_sc")
@@ -35,6 +39,22 @@ sky_material = SubResource("SkyMaterial_sc")
 [sub_resource type="Environment" id="Environment_sc"]
 background_mode = 2
 sky = SubResource("Sky_sc")
+ambient_light_source = 2
+ambient_light_color = Color(0.16, 0.26, 0.28, 1)
+ambient_light_energy = 0.6
+tonemap_mode = 2
+glow_enabled = true
+glow_intensity = 0.8
+glow_bloom = 0.1
+fog_enabled = true
+fog_light_color = Color(0.12, 0.22, 0.2, 1)
+fog_density = 0.025
+fog_sky_affect = 0.6
+fog_height = 0.5
+fog_height_density = 0.3
+adjustment_enabled = true
+adjustment_contrast = 1.1
+adjustment_saturation = 0.8
 
 [sub_resource type="StandardMaterial3D" id="Mat_floor"]
 albedo_color = Color(0.35, 0.37, 0.42, 1)

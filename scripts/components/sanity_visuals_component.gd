@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Shows sanity loss on screen: greys, darkens + warps view /sanity zone + shakes 3D camera.
+## Shows sanity loss on screen: tints, tilts, splits colors, darkens + warps view /sanity zone
+## + shakes 3D camera + narrows its view. Grain + light vignette stay on at full sanity, see shader.
 ## Listens to [signal SanityComponent.zone_changed] ∴ meter knows ∅ about visuals.
 ## Sound + enemy reactions belong in their own listeners, not here.
 ## @experimental: Placeholder look until art direction is decided.
@@ -18,8 +19,13 @@ const SHADER: Shader = preload("res://scripts/components/sanity_visuals.gdshader
 @export var shake_distance: float = 0.04
 ## Higher = faster sway.
 @export var shake_speed: float = 5.0
+## Camera FOV multiplier at full strength. < 1 = view closes in. 1 = off.
+@export_range(0.5, 1.0, 0.01) var fov_scale: float = 0.9
 
 var sanity_component: SanityComponent
+
+var _camera: Camera3D
+var _base_fov: float
 
 var _material: ShaderMaterial = ShaderMaterial.new()
 var _tween: Tween
@@ -59,14 +65,19 @@ func _process(_delta: float) -> void:
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	if not camera:
 		return
+	# camera addon writes fov only on camera switch ∴ base read once /camera
+	if camera != _camera:
+		_camera = camera
+		_base_fov = camera.fov
 	var strength: float = _material.get_shader_parameter(&"strength")
+	camera.fov = _base_fov * lerpf(1.0, fov_scale, strength)
 	var reach: float = shake_distance * strength
 	var time: float = Time.get_ticks_msec() / 1000.0 * shake_speed
 	# two speeds that never line up ∴ sway doesnt visibly repeat
 	camera.h_offset = sin(time) * reach
 	camera.v_offset = sin(time * 1.3) * reach
-	# sleeps at full sanity once offsets are back at 0, zone change wakes it
-	set_process(reach > 0.0 or (_tween != null and _tween.is_running()))
+	# sleeps at full sanity once offsets + fov are back, zone change wakes it
+	set_process(strength > 0.0 or (_tween != null and _tween.is_running()))
 
 
 func _on_sanity_zone_changed(zone: int) -> void:
