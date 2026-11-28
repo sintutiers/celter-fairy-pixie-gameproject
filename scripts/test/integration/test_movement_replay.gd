@@ -14,6 +14,9 @@ const LEVEL_SCENE: PackedScene = preload("res://scenes/game/levels/showcase.tscn
 const POSITION_TOLERANCE: float = 0.05
 # spawned player drops onto floor + lands in these
 const SETTLE_FRAMES: int = 30
+# long enough to reach run speed (accel 120 > 12.5 in ~7 frames), short enough to stay
+# clear of right wall: spawn at x 0, wall 16.5 away
+const MOVE_FRAMES: int = 40
 
 
 #region Scripted
@@ -38,7 +41,7 @@ func test_standing_jump_peaks_near_jump_height() -> void:
 func test_walk_reaches_move_speed() -> void:
 	var walk: InputFrame = InputFrame.new()
 	walk.move = Vector2.RIGHT
-	var recorder: MovementRecorder = await _play_in_level(_make_frames(SETTLE_FRAMES + 60, walk))
+	var recorder: MovementRecorder = await _play_in_level(_settle_then(walk))
 	assert_almost_eq(_get_last_horizontal_speed(recorder), recorder.player.movement_profile.move_speed, 0.1)
 
 
@@ -46,7 +49,7 @@ func test_run_reaches_run_speed() -> void:
 	var run: InputFrame = InputFrame.new()
 	run.move = Vector2.RIGHT
 	run.run = true
-	var recorder: MovementRecorder = await _play_in_level(_make_frames(SETTLE_FRAMES + 60, run))
+	var recorder: MovementRecorder = await _play_in_level(_settle_then(run))
 	assert_almost_eq(_get_last_horizontal_speed(recorder), recorder.player.movement_profile.run_speed, 0.1)
 
 
@@ -93,6 +96,13 @@ func _make_frames(count: int, frame: InputFrame) -> Array[InputFrame]:
 	var frames: Array[InputFrame] = []
 	frames.resize(count)
 	frames.fill(frame)
+	return frames
+
+
+# idle until landed, then [param frame] for MOVE_FRAMES
+func _settle_then(frame: InputFrame) -> Array[InputFrame]:
+	var frames: Array[InputFrame] = _make_frames(SETTLE_FRAMES, InputFrame.new())
+	frames.append_array(_make_frames(MOVE_FRAMES, frame))
 	return frames
 
 

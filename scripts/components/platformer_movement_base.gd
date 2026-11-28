@@ -328,9 +328,12 @@ func _apply_horizontal_movement(
 	if input_sign != _logged_input_direction:
 		_logged_input_direction = input_sign
 		GameLog.write(&"movement", "input", input_sign)
-	# wall jump lock ignores input, facing included
+	# wall jump lock ignores input, facing included. input away from wall ends it early,
+	# still holding into wall keeps it ∴ slow switch to other wall doesnt pull back to same one
 	if _wall_jump_lock_timer > 0.0:
-		return
+		if _convert_input_direction_to_world(input_direction).dot(_last_wall_jump_normal) <= 0.0:
+			return
+		_wall_jump_lock_timer = 0.0
 	var horizontal_velocity: Vector2 = _get_horizontal_velocity()
 
 	if input_direction.is_zero_approx():
@@ -512,7 +515,7 @@ func _run_air_post_move_check() -> void:
 
 #region Wall slide
 func _on_wall_slide_state_entered() -> void:
-	_jump_buffer_timer = 0.0
+	# buffer kept ∴ jump pressed just before touching wall still wall jumps
 	_was_falling = false
 	GameLog.write(&"movement", "wall slide")
 	wall_slid.emit()

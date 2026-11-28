@@ -56,8 +56,9 @@ extends Resource
 @export var wall_slide_speed: float = 4.0
 ## Horizontal speed away from wall on wall jump.
 @export var wall_jump_push_speed: float = 10.0
-## Horizontal input is ignored for this long after wall jump.
-@export_range(0.0, 1.0, 0.01) var wall_jump_lock_duration: float = 0.1
+## Horizontal input is ignored for this long after wall jump, ends early on input away from wall.
+## Long enough to switch direction ∴ holding into wall doesnt pull back to it.
+@export_range(0.0, 1.0, 0.01) var wall_jump_lock_duration: float = 0.3
 
 @export_group("Dash")
 ## Off = dash only in air.

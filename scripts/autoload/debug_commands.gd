@@ -18,6 +18,8 @@ const STATE_CHART_PANEL_SCENE: PackedScene = preload("res://scenes/game/hud/stat
 ## On = [ExplainFeed] shows what dialogue + pickups did, design notes + why
 ## options are locked. Not saved, off on every start.
 var is_explaining: bool = false
+## On = mouse turns camera all the way around, see [CameraMouseLean]. Not saved, off on every start.
+var is_free_looking: bool = false
 
 # component toggle_sanity_drain paused ∴ same one gets resumed
 var _drain_paused_sanity: SanityComponent
@@ -32,6 +34,7 @@ func _ready() -> void:
 	)
 	LimboConsole.register_command(use_item, "use", "Uses a carried item. Usage: use <item_id>")
 	LimboConsole.register_command(toggle_explain, "explain", "Toggles explaining what dialogue and pickups did.")
+	LimboConsole.register_command(toggle_free_look, "freelook", "Toggles turning the camera around with the mouse.")
 	LimboConsole.register_command(toggle_sanity_drain, "drain", "Toggles sanity drain of the current player.")
 	LimboConsole.register_command(set_fact, "fact", "Sets a fact, lists all without one. Usage: fact <key> <value>")
 	LimboConsole.register_command(load_level, "level", "Loads a level, lists all without one. Usage: level <number>")
@@ -88,6 +91,16 @@ func set_sanity(value: float) -> void:
 func toggle_explain() -> void:
 	is_explaining = not is_explaining
 	LimboConsole.info("explain %s" % ("on" if is_explaining else "off"))
+
+
+## Flips [member is_free_looking]. Captures mouse while on ∴ it turns w/o hitting screen edge.
+func toggle_free_look() -> void:
+	is_free_looking = not is_free_looking
+	# not Input.mouse_mode ∵ only InputComponent touches Input
+	DisplayServer.mouse_set_mode(
+		DisplayServer.MOUSE_MODE_CAPTURED if is_free_looking else DisplayServer.MOUSE_MODE_VISIBLE,
+	)
+	LimboConsole.info("free look %s" % ("on" if is_free_looking else "off"))
 
 
 ## Pauses sanity drain of current player/resumes it when paused by this.
