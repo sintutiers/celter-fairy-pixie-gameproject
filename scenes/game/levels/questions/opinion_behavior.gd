@@ -4,7 +4,8 @@
 ## [method PlayerApi.get_opinion] of [member npc] by what it does, never as number.
 ## >= [member likes_at]: follows player. <= [member dislikes_at]: keeps away + turns its back.
 ## Between: stands + watches. Stays within [member home_radius] of where it started.
-## Opinion read on ready + after each talk ∵ only dialogue changes it + facts have ∅ signal.
+## Opinion reread on [signal PlayerApi.fact_changed]. Parent must be [CharacterBody3D] ∴ walls stop it +
+## gravity holds it on floor ([method CharacterBody3D.move_and_slide]).
 ## @experimental: Prototype for FDD questions, see questions rooms.
 class_name OpinionBehavior
 extends Node
@@ -25,6 +26,7 @@ extends Node
 @export var home_radius: float = 8.0
 
 var _thing: InteractableThing
+var _body: CharacterBody3D
 var _player: Node3D
 var _api: PlayerApi
 var _home: Vector3
@@ -33,37 +35,44 @@ var _opinion: int = 0
 
 func _ready() -> void:
 	_thing = get_parent() as InteractableThing
+	_body = get_parent() as CharacterBody3D
 	_player = get_tree().get_first_node_in_group(PlayerApi.GROUP) as Node3D
 	_api = PlayerApi.find_local_player_api(get_tree())
-	if not _thing or not _player or npc == "":
-		Log.error("%s: needs InteractableThing parent, npc + 3D player in scene" % name)
+	if not _thing or not _body or not _player or npc == "":
+		Log.error("%s: needs InteractableThing on CharacterBody3D parent, npc + 3D player in scene" % name)
 		set_physics_process(false)
 		return
 	_home = _thing.global_position
 	_opinion = _api.get_opinion(npc)
+	_api.fact_changed.connect(_on_fact_changed)
 	# stands still while talking
 	_thing.started.connect(func(_by: PlayerApi) -> void: set_physics_process(false))
-	_thing.finished.connect(_on_talk_finished)
+	_thing.finished.connect(func(_by: PlayerApi) -> void: set_physics_process(true))
 
 
 func _physics_process(delta: float) -> void:
-	var to_player: Vector3 = _player.global_position - _thing.global_position
+	var to_player: Vector3 = _player.global_position - _body.global_position
 	to_player.y = 0.0
+	var direction: Vector3 = Vector3.ZERO
+	if _opinion >= likes_at and to_player.length() > follow_distance:
+		direction = to_player.normalized()
+	elif _opinion <= dislikes_at and to_player.length() < avoid_distance:
+		direction = -to_player.normalized()
+	if (_body.global_position + direction * speed * delta).distance_to(_home) > home_radius:
+		direction = Vector3.ZERO
+	_body.velocity.x = direction.x * speed
+	_body.velocity.z = direction.z * speed
+	if not _body.is_on_floor():
+		_body.velocity += _body.get_gravity() * delta
+	_body.move_and_slide()
+	# look_at errors on own position
 	if to_player.is_zero_approx():
 		return
-	var step: Vector3 = Vector3.ZERO
-	if _opinion >= likes_at and to_player.length() > follow_distance:
-		step = to_player.normalized() * speed * delta
-	elif _opinion <= dislikes_at and to_player.length() < avoid_distance:
-		step = -to_player.normalized() * speed * delta
-	var target: Vector3 = _thing.global_position + step
-	if target.distance_to(_home) <= home_radius:
-		_thing.global_position = target
 	# +z = face: watches player, unless it dislikes them
 	var facing: Vector3 = -to_player if _opinion <= dislikes_at else to_player
-	_thing.look_at(_thing.global_position + facing, Vector3.UP, true)
+	_body.look_at(_body.global_position + facing, Vector3.UP, true)
 
 
-func _on_talk_finished(_by: PlayerApi) -> void:
-	_opinion = _api.get_opinion(npc)
-	set_physics_process(true)
+func _on_fact_changed(key: String, _value: Variant) -> void:
+	if key == PlayerApi.OPINION_FACT_PREFIX + npc:
+		_opinion = _api.get_opinion(npc)
