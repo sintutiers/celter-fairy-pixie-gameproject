@@ -95,14 +95,14 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 48
-theme_override_constants/margin_top = 32
-theme_override_constants/margin_right = 48
-theme_override_constants/margin_bottom = 48
+theme_override_constants/margin_left = 80
+theme_override_constants/margin_top = 53
+theme_override_constants/margin_right = 80
+theme_override_constants/margin_bottom = 80
 
 [node name="Layout" type="VBoxContainer" parent="MenuContainer" unique_id=1624097351]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 13
 alignment = 1
 
 [node name="FlickerTitle" parent="MenuContainer/Layout" unique_id=556427956 instance=ExtResource("10_title")]
@@ -117,16 +117,16 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="ButtonsSpacer" type="Control" parent="MenuContainer/Layout" unique_id=1475820963]
-custom_minimum_size = Vector2(0, 40)
+custom_minimum_size = Vector2(0, 67)
 layout_mode = 2
 mouse_filter = 2
 
 [node name="MenuButtonsBoxContainer" type="BoxContainer" parent="MenuContainer/Layout" unique_id=2017477786]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(260, 0)
+custom_minimum_size = Vector2(433, 0)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_constants/separation = 12
+theme_override_constants/separation = 20
 alignment = 1
 vertical = true
 script = ExtResource("4_l1ebe")
@@ -134,7 +134,7 @@ script = ExtResource("4_l1ebe")
 [node name="NewGameButton" type="Button" parent="MenuContainer/Layout/MenuButtonsBoxContainer" unique_id=2044537792]
 theme_type_variation = &"MainMenuButton"
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 44)
+custom_minimum_size = Vector2(0, 73)
 layout_mode = 2
 text = "new game"
 
@@ -142,7 +142,7 @@ text = "new game"
 theme_type_variation = &"MainMenuButton"
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(0, 44)
+custom_minimum_size = Vector2(0, 73)
 layout_mode = 2
 text = "continue"
 
@@ -150,28 +150,28 @@ text = "continue"
 theme_type_variation = &"MainMenuButton"
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(0, 44)
+custom_minimum_size = Vector2(0, 73)
 layout_mode = 2
 text = "level select"
 
 [node name="OptionsButton" type="Button" parent="MenuContainer/Layout/MenuButtonsBoxContainer" unique_id=1486236076]
 theme_type_variation = &"MainMenuButton"
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 44)
+custom_minimum_size = Vector2(0, 73)
 layout_mode = 2
 text = "options"
 
 [node name="CreditsButton" type="Button" parent="MenuContainer/Layout/MenuButtonsBoxContainer" unique_id=301223169]
 theme_type_variation = &"MainMenuButton"
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 44)
+custom_minimum_size = Vector2(0, 73)
 layout_mode = 2
 text = "credits"
 
 [node name="ExitButton" type="Button" parent="MenuContainer/Layout/MenuButtonsBoxContainer" unique_id=1750454379]
 theme_type_variation = &"MainMenuButton"
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 44)
+custom_minimum_size = Vector2(0, 73)
 layout_mode = 2
 text = "quit"
 
@@ -183,10 +183,10 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = 16
-theme_override_constants/margin_right = 16
-theme_override_constants/margin_bottom = 12
+theme_override_constants/margin_left = 27
+theme_override_constants/margin_top = 27
+theme_override_constants/margin_right = 27
+theme_override_constants/margin_bottom = 20
 
 [node name="Footer" type="HBoxContainer" parent="FooterMargin" unique_id=1603969262]
 modulate = Color(1, 1, 1, 0.45)
@@ -210,12 +210,12 @@ script = ExtResource("6_pdiij")
 [node name="ExitConfirmation" parent="." unique_id=912502155 instance=ExtResource("5_627ab")]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(300, 160)
+custom_minimum_size = Vector2(500, 267)
 layout_mode = 1
-offset_left = -150.0
-offset_top = -80.0
-offset_right = 150.0
-offset_bottom = 80.0
+offset_left = -250.0
+offset_top = -133.0
+offset_right = 250.0
+offset_bottom = 133.0
 parent_scene = SubResource("PackedScene_dc6ug")
 ui_cancel_closes = false
 title = "quit?"
@@ -224,12 +224,12 @@ text = "you sure?"
 [node name="NewGameConfirmation" parent="." unique_id=487332143 instance=ExtResource("5_627ab")]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(420, 200)
+custom_minimum_size = Vector2(700, 333)
 layout_mode = 1
-offset_left = -210.0
-offset_top = -100.0
-offset_right = 210.0
-offset_bottom = 100.0
+offset_left = -350.0
+offset_top = -167.0
+offset_right = 350.0
+offset_bottom = 167.0
 parent_scene = SubResource("PackedScene_dc6ug")
 title = "start over?"
 text = "your current game will be gone.

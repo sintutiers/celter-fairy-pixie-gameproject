@@ -16,16 +16,16 @@ accessibility_name = "Explanation"
 accessibility_description = "Click to read the next page."
 theme_type_variation = &"DialoguePanel"
 unique_name_in_owner = true
-custom_minimum_size = Vector2(760, 0)
+custom_minimum_size = Vector2(1267, 0)
 anchors_preset = 7
 anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -380.0
-offset_top = -96.0
-offset_right = 380.0
-offset_bottom = -96.0
+offset_left = -633.0
+offset_top = -160.0
+offset_right = 633.0
+offset_bottom = -160.0
 grow_horizontal = 2
 grow_vertical = 0
 
@@ -35,7 +35,7 @@ layout_mode = 2
 
 [node name="Lines" type="VBoxContainer" parent="Box/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 17
 
 [node name="Title" type="Label" parent="Box/Margin/Lines"]
 theme_type_variation = &"DialogueTitle"
@@ -50,12 +50,12 @@ layout_mode = 2
 theme_type_variation = &"DialogueBody"
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/line_spacing = 4
+theme_override_constants/line_spacing = 7
 autowrap_mode = 3
 
 [node name="Footer" type="HBoxContainer" parent="Box/Margin/Lines"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 20
 
 [node name="Previous" type="Button" parent="Box/Margin/Lines/Footer"]
 accessibility_name = "Previous page"
@@ -85,7 +85,7 @@ vertical_alignment = 1
 [node name="Next" type="Button" parent="Box/Margin/Lines/Footer"]
 theme_type_variation = &"DialogueButton"
 unique_name_in_owner = true
-custom_minimum_size = Vector2(130, 0)
+custom_minimum_size = Vector2(217, 0)
 layout_mode = 2
 focus_mode = 0
 text = "continue"

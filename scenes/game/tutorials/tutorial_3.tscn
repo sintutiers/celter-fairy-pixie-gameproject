@@ -19,7 +19,7 @@ color = Color(0, 0, 0, 0.7529412)
 
 [node name="PopupWindowPanel" unique_id=1491564368 instance=ExtResource("1_ph7xc")]
 process_mode = 3
-custom_minimum_size = Vector2(420, 200)
+custom_minimum_size = Vector2(700, 333)
 pauses_game = true
 parent_scene = SubResource("PackedScene_ph7xc")
 update_content = true
@@ -31,7 +31,7 @@ Use a mouse or right-joystick to turn."
 text = "3D Tutorial"
 
 [node name="BoxContainer" parent="ContentContainer/BoxContainer/BodyMargin" parent_id_path=PackedInt32Array(590613964) index="0" unique_id=1957884530]
-theme_override_constants/separation = 12
+theme_override_constants/separation = 20
 
 [node name="DescriptionLabel" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer" index="0" unique_id=617407155]
 size_flags_vertical = 1
@@ -39,7 +39,7 @@ text = "Use a keyboard or gamepad to move.
 Use a mouse or right-joystick to turn."
 
 [node name="HBoxContainer" type="HBoxContainer" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer" index="1" unique_id=1397154639]
-custom_minimum_size = Vector2(0, 48)
+custom_minimum_size = Vector2(0, 80)
 layout_mode = 2
 
 [node name="InputHint" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer/HBoxContainer" index="0" unique_id=352483959 node_paths=PackedStringArray("input_icon_mapper") instance=ExtResource("2_l7mn5")]
@@ -49,7 +49,7 @@ action_name = &"ui_up"
 input_icon_mapper = NodePath("../../../../../../InputIconMapper")
 
 [node name="HBoxContainer2" type="HBoxContainer" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer" index="2" unique_id=1400024993]
-custom_minimum_size = Vector2(0, 48)
+custom_minimum_size = Vector2(0, 80)
 layout_mode = 2
 
 [node name="InputHint" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer/HBoxContainer2" index="0" unique_id=1382894625 node_paths=PackedStringArray("input_icon_mapper") instance=ExtResource("2_l7mn5")]

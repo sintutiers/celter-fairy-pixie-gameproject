@@ -41,7 +41,7 @@ color = Color(0, 0, 0, 0.7529412)
 
 [node name="GameWonWindow" unique_id=862385343 instance=ExtResource("1_lpba5")]
 process_mode = 3
-custom_minimum_size = Vector2(432, 240)
+custom_minimum_size = Vector2(720, 400)
 script = ExtResource("2_rvsdo")
 pauses_game = true
 parent_scene = SubResource("PackedScene_lpba5")
@@ -84,7 +84,7 @@ text = "Continue"
 [node name="MainMenuConfirmation" parent="." index="1" unique_id=1489862545 instance=ExtResource("3_ga0ue")]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(220, 0)
+custom_minimum_size = Vector2(367, 0)
 layout_mode = 2
 parent_scene = SubResource("PackedScene_rvsdo")
 title = "Confirm Exit"

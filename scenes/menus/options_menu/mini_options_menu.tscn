@@ -7,20 +7,20 @@
 [ext_resource type="Script" uid="uid://1nf36h0gms3q" path="res://addons/maaacks_game_template/base/nodes/utilities/capture_focus.gd" id="5_csyft"]
 
 [node name="MiniOptionsMenu" type="VBoxContainer" unique_id=2109470311]
-custom_minimum_size = Vector2(400, 260)
+custom_minimum_size = Vector2(667, 433)
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -200.0
-offset_top = -130.0
-offset_right = 200.0
-offset_bottom = 130.0
+offset_left = -333.0
+offset_top = -217.0
+offset_right = 333.0
+offset_bottom = 217.0
 grow_horizontal = 2
 grow_vertical = 2
 size_flags_horizontal = 4
-theme_override_constants/separation = 8
+theme_override_constants/separation = 13
 alignment = 1
 script = ExtResource("1_7t2pa")
 audio_control_scene = ExtResource("2_x0e25")
@@ -48,7 +48,7 @@ property_type = 6
 [node name="AudioControlContainer" type="VBoxContainer" parent="." unique_id=2081802894]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 13
 script = ExtResource("5_csyft")
 search_depth = 2
 

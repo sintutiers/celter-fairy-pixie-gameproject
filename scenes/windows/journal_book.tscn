@@ -3,11 +3,11 @@
 [ext_resource type="Script" path="res://scenes/windows/journal_book.gd" id="1_book"]
 
 [node name="Journal" type="HBoxContainer"]
-theme_override_constants/separation = 24
+theme_override_constants/separation = 40
 script = ExtResource("1_book")
 
 [node name="SidebarScroll" type="ScrollContainer" parent="."]
-custom_minimum_size = Vector2(280, 0)
+custom_minimum_size = Vector2(467, 0)
 layout_mode = 2
 horizontal_scroll_mode = 0
 
@@ -19,7 +19,7 @@ size_flags_horizontal = 3
 [node name="Page" type="VBoxContainer" parent="."]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 10
+theme_override_constants/separation = 17
 
 [node name="Title" type="Label" parent="Page"]
 unique_name_in_owner = true
@@ -40,7 +40,7 @@ accessibility_name = "Journal page"
 
 [node name="Footer" type="HBoxContainer" parent="Page"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 20
 
 [node name="Previous" type="Button" parent="Page/Footer"]
 unique_name_in_owner = true

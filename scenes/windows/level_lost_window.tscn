@@ -41,7 +41,7 @@ color = Color(0, 0, 0, 0.7529412)
 
 [node name="LevelLostWindow" unique_id=493104306 instance=ExtResource("1_jt3uh")]
 process_mode = 3
-custom_minimum_size = Vector2(432, 240)
+custom_minimum_size = Vector2(720, 400)
 script = ExtResource("2_6m2xx")
 ui_cancel_closes = false
 pauses_game = true
@@ -83,7 +83,7 @@ text = "Restart"
 [node name="MainMenuConfirmation" parent="." index="1" unique_id=390342294 instance=ExtResource("3_o54tf")]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(220, 0)
+custom_minimum_size = Vector2(367, 0)
 layout_mode = 2
 parent_scene = SubResource("PackedScene_6m2xx")
 title = "Confirm Exit"

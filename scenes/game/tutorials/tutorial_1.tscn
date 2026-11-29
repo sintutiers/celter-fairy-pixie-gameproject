@@ -17,7 +17,7 @@ color = Color(0, 0, 0, 0.7529412)
 
 [node name="PopupWindowPanel" unique_id=1876550858 instance=ExtResource("1_7qcli")]
 process_mode = 3
-custom_minimum_size = Vector2(420, 200)
+custom_minimum_size = Vector2(700, 333)
 pauses_game = true
 parent_scene = SubResource("PackedScene_7qcli")
 update_content = true

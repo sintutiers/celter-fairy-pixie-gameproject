@@ -41,7 +41,7 @@ color = Color(0, 0, 0, 0.7529412)
 
 [node name="LevelWonWindow" unique_id=568930815 instance=ExtResource("1_218i2")]
 process_mode = 3
-custom_minimum_size = Vector2(432, 240)
+custom_minimum_size = Vector2(720, 400)
 script = ExtResource("2_2bpb8")
 pauses_game = true
 parent_scene = SubResource("PackedScene_218i2")
@@ -89,7 +89,7 @@ text = "Continue"
 [node name="MainMenuConfirmation" parent="." index="1" unique_id=1746461395 instance=ExtResource("3_ss43f")]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(220, 0)
+custom_minimum_size = Vector2(367, 0)
 layout_mode = 2
 parent_scene = SubResource("PackedScene_2bpb8")
 title = "Confirm Exit"

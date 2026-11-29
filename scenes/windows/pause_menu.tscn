@@ -76,11 +76,11 @@ color = Color(0, 0, 0, 0.7529412)
 
 [node name="PauseMenu" unique_id=156357199 instance=ExtResource("1_yn032")]
 process_mode = 3
-custom_minimum_size = Vector2(1080, 600)
-offset_left = -540.0
-offset_top = -300.0
-offset_right = 540.0
-offset_bottom = 300.0
+custom_minimum_size = Vector2(1800, 1000)
+offset_left = -900.0
+offset_top = -500.0
+offset_right = 900.0
+offset_bottom = 500.0
 size_flags_horizontal = 1
 size_flags_vertical = 1
 script = ExtResource("2_00o4m")
@@ -139,7 +139,7 @@ Items, choices and sanity stay as they are."
 [node name="MainMenuConfirmation" parent="." index="2" unique_id=1770307648 instance=ExtResource("4_6lma4")]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(220, 0)
+custom_minimum_size = Vector2(367, 0)
 layout_mode = 2
 parent_scene = SubResource("PackedScene_rj0l4")
 title = "Confirm Exit"

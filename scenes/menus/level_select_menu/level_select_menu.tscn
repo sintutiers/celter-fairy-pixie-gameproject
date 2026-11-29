@@ -24,17 +24,17 @@ script = ExtResource("2_tjb7s")
 
 [node name="LevelButtonsContainer" type="ItemList" parent="Control" unique_id=17921809]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(400, 0)
+custom_minimum_size = Vector2(667, 0)
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -200.0
-offset_top = -17.5
-offset_right = 200.0
-offset_bottom = 17.5
+offset_left = -333.0
+offset_top = -29.0
+offset_right = 333.0
+offset_bottom = 29.0
 grow_horizontal = 2
 grow_vertical = 2
 auto_height = true

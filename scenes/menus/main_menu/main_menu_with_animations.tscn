@@ -389,12 +389,12 @@ modulate = Color(1, 1, 1, 0)
 [node name="NewGameConfirmation" parent="." index="7" unique_id=1747133399 instance=ExtResource("5_6xh1d")]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(420, 200)
+custom_minimum_size = Vector2(700, 333)
 layout_mode = 1
-offset_left = -210.0
-offset_top = -100.0
-offset_right = 210.0
-offset_bottom = 100.0
+offset_left = -350.0
+offset_top = -167.0
+offset_right = 350.0
+offset_bottom = 167.0
 parent_scene = SubResource("PackedScene_8dhfv")
 title = "New Game"
 text = "Are you sure you want to start a new game?

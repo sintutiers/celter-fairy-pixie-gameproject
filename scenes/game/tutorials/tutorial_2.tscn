@@ -19,7 +19,7 @@ color = Color(0, 0, 0, 0.7529412)
 
 [node name="PopupWindowPanel" unique_id=902196267 instance=ExtResource("1_b5leo")]
 process_mode = 3
-custom_minimum_size = Vector2(420, 200)
+custom_minimum_size = Vector2(700, 333)
 pauses_game = true
 parent_scene = SubResource("PackedScene_b5leo")
 update_content = true
@@ -30,13 +30,13 @@ text = "Use a keyboard or gamepad to move left, move right, and jump!"
 text = "2D Tutorial"
 
 [node name="BoxContainer" parent="ContentContainer/BoxContainer/BodyMargin" parent_id_path=PackedInt32Array(590613964) index="0" unique_id=1957884530]
-theme_override_constants/separation = 12
+theme_override_constants/separation = 20
 
 [node name="DescriptionLabel" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer" index="0" unique_id=617407155]
 text = "Use a keyboard or gamepad to move left, move right, and jump!"
 
 [node name="HBoxContainer" type="HBoxContainer" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer" index="1" unique_id=65354983]
-custom_minimum_size = Vector2(0, 48)
+custom_minimum_size = Vector2(0, 80)
 layout_mode = 2
 
 [node name="InputHint" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer/HBoxContainer" index="0" unique_id=352483959 node_paths=PackedStringArray("input_icon_mapper") instance=ExtResource("2_58b8s")]
