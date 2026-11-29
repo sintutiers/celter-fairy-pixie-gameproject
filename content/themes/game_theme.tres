@@ -84,6 +84,41 @@ corner_radius_top_right = 7
 corner_radius_bottom_right = 7
 corner_radius_bottom_left = 7
 
+[sub_resource type="StyleBoxFlat" id="Style_dialogue_button_disabled"]
+content_margin_left = 33.0
+content_margin_top = 17.0
+content_margin_right = 33.0
+content_margin_bottom = 17.0
+bg_color = Color(0.01, 0.05, 0.08, 0.6)
+border_width_left = 5
+border_color = Color(0.12, 0.16, 0.15, 1)
+
+[sub_resource type="StyleBoxFlat" id="Style_dialogue_button_focus"]
+content_margin_left = 33.0
+content_margin_top = 17.0
+content_margin_right = 33.0
+content_margin_bottom = 17.0
+bg_color = Color(0.05, 0.11, 0.15, 0.95)
+border_width_left = 5
+border_color = Color(0.55, 0.85, 0.65, 1)
+
+[sub_resource type="StyleBoxFlat" id="Style_dialogue_button_normal"]
+content_margin_left = 33.0
+content_margin_top = 17.0
+content_margin_right = 33.0
+content_margin_bottom = 17.0
+bg_color = Color(0.01, 0.05, 0.08, 0.85)
+border_width_left = 5
+border_color = Color(0.2, 0.3, 0.28, 1)
+
+[sub_resource type="StyleBoxFlat" id="Style_dialogue_panel"]
+bg_color = Color(0.01, 0.05, 0.08, 0.9)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.55, 0.68, 0.75, 0.5)
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pq3iw"]
 bg_color = Color(0.00392157, 0.0862745, 0.152941, 1)
 
@@ -176,41 +211,6 @@ corner_radius_top_right = 7
 corner_radius_bottom_right = 7
 corner_radius_bottom_left = 7
 
-[sub_resource type="StyleBoxFlat" id="Style_dialogue_button_disabled"]
-content_margin_left = 33.0
-content_margin_top = 17.0
-content_margin_right = 33.0
-content_margin_bottom = 17.0
-bg_color = Color(0.01, 0.05, 0.08, 0.6)
-border_width_left = 5
-border_color = Color(0.12, 0.16, 0.15, 1)
-
-[sub_resource type="StyleBoxFlat" id="Style_dialogue_button_focus"]
-content_margin_left = 33.0
-content_margin_top = 17.0
-content_margin_right = 33.0
-content_margin_bottom = 17.0
-bg_color = Color(0.05, 0.11, 0.15, 0.95)
-border_width_left = 5
-border_color = Color(0.55, 0.85, 0.65, 1)
-
-[sub_resource type="StyleBoxFlat" id="Style_dialogue_button_normal"]
-content_margin_left = 33.0
-content_margin_top = 17.0
-content_margin_right = 33.0
-content_margin_bottom = 17.0
-bg_color = Color(0.01, 0.05, 0.08, 0.85)
-border_width_left = 5
-border_color = Color(0.2, 0.3, 0.28, 1)
-
-[sub_resource type="StyleBoxFlat" id="Style_dialogue_panel"]
-bg_color = Color(0.01, 0.05, 0.08, 0.9)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.55, 0.68, 0.75, 0.5)
-
 [resource]
 default_font = ExtResource("1_font_text")
 default_font_size = 33
@@ -239,6 +239,49 @@ Button/styles/normal = SubResource("StyleBoxFlat_r1yu6")
 Button/styles/pressed = SubResource("StyleBoxFlat_wnp2l")
 DelayProgressBar/base_type = &"ProgressBar"
 DelayProgressBar/styles/fill = SubResource("StyleBoxFlat_2ymfe")
+DialogueBody/base_type = &"Label"
+DialogueBody/colors/font_color = Color(0.85, 0.88, 0.88, 1)
+DialogueBody/constants/outline_size = 0
+DialogueBody/font_sizes/font_size = 37
+DialogueButton/base_type = &"Button"
+DialogueButton/colors/font_color = Color(0.72, 0.75, 0.7, 1)
+DialogueButton/colors/font_disabled_color = Color(0.35, 0.38, 0.36, 1)
+DialogueButton/colors/font_focus_color = Color(0.92, 0.95, 0.85, 1)
+DialogueButton/colors/font_hover_color = Color(0.92, 0.95, 0.85, 1)
+DialogueButton/font_sizes/font_size = 37
+DialogueButton/styles/disabled = SubResource("Style_dialogue_button_disabled")
+DialogueButton/styles/focus = SubResource("Style_dialogue_button_focus")
+DialogueButton/styles/hover = SubResource("Style_dialogue_button_normal")
+DialogueButton/styles/normal = SubResource("Style_dialogue_button_normal")
+DialogueButton/styles/pressed = SubResource("Style_dialogue_button_focus")
+DialogueHint/base_type = &"DialogueBody"
+DialogueHint/font_sizes/font_size = 27
+DialogueMargin/base_type = &"MarginContainer"
+DialogueMargin/constants/margin_bottom = 25
+DialogueMargin/constants/margin_left = 50
+DialogueMargin/constants/margin_right = 50
+DialogueMargin/constants/margin_top = 25
+DialoguePanel/base_type = &"PanelContainer"
+DialoguePanel/styles/panel = SubResource("Style_dialogue_panel")
+DialogueText/base_type = &"RichTextLabel"
+DialogueText/colors/default_color = Color(0.85, 0.88, 0.88, 1)
+DialogueText/constants/outline_size = 0
+DialogueText/font_sizes/bold_font_size = 37
+DialogueText/font_sizes/italics_font_size = 37
+DialogueText/font_sizes/normal_font_size = 37
+DialogueText/fonts/italics_font = ExtResource("2_font_italic")
+DialogueTitle/base_type = &"DialogueBody"
+DialogueTitle/colors/font_color = Color(0.47, 0.72, 0.55, 0.9)
+DialogueTitle/font_sizes/font_size = 40
+HudLabel/base_type = &"Label"
+HudLabel/colors/font_color = Color(0.86, 0.85, 0.78, 1)
+HudLabel/colors/font_outline_color = Color(0.015, 0.03, 0.03, 1)
+HudLabel/constants/outline_size = 10
+HudLabel/font_sizes/font_size = 33
+HudPrompt/base_type = &"HudLabel"
+HudPrompt/font_sizes/font_size = 40
+HudTitle/base_type = &"HudLabel"
+HudTitle/font_sizes/font_size = 47
 Label/colors/font_color = Color(0.839216, 0.933333, 1, 1)
 Label/colors/font_outline_color = Color(0.00392157, 0.0862745, 0.152941, 1)
 Label/constants/outline_size = 13
@@ -248,6 +291,12 @@ LineEdit/colors/font_color = Color(0.929412, 0.921569, 0.627451, 1)
 LineEdit/colors/font_uneditable_color = Color(0.192157, 0.239216, 0.352941, 1)
 LineEdit/styles/normal = SubResource("StyleBoxFlat_pq3iw")
 LineEdit/styles/read_only = SubResource("StyleBoxFlat_pq3iw")
+MainMenuButton/base_type = &"Button"
+MainMenuButton/font_sizes/font_size = 37
+MainMenuFooter/base_type = &"Label"
+MainMenuFooter/font_sizes/font_size = 23
+MainMenuLabel/base_type = &"Label"
+MainMenuLabel/font_sizes/font_size = 33
 Panel/styles/panel = SubResource("StyleBoxFlat_hvab5")
 PanelContainer/styles/panel = SubResource("StyleBoxFlat_hvab5")
 ProgressBar/styles/background = SubResource("StyleBoxFlat_f05by")
@@ -263,52 +312,3 @@ TimerProgressBar/base_type = &"ProgressBar"
 TimerProgressBar/styles/fill = SubResource("StyleBoxFlat_00w47")
 WarningProgressBar/base_type = &"ProgressBar"
 WarningProgressBar/styles/fill = SubResource("StyleBoxFlat_gh53c")
-DialogueButton/base_type = &"Button"
-DialogueButton/colors/font_color = Color(0.72, 0.75, 0.7, 1)
-DialogueButton/colors/font_disabled_color = Color(0.35, 0.38, 0.36, 1)
-DialogueButton/colors/font_focus_color = Color(0.92, 0.95, 0.85, 1)
-DialogueButton/colors/font_hover_color = Color(0.92, 0.95, 0.85, 1)
-DialogueButton/font_sizes/font_size = 37
-DialogueButton/styles/disabled = SubResource("Style_dialogue_button_disabled")
-DialogueButton/styles/focus = SubResource("Style_dialogue_button_focus")
-DialogueButton/styles/hover = SubResource("Style_dialogue_button_normal")
-DialogueButton/styles/normal = SubResource("Style_dialogue_button_normal")
-DialogueButton/styles/pressed = SubResource("Style_dialogue_button_focus")
-DialogueMargin/base_type = &"MarginContainer"
-DialogueMargin/constants/margin_bottom = 25
-DialogueMargin/constants/margin_left = 50
-DialogueMargin/constants/margin_right = 50
-DialogueMargin/constants/margin_top = 25
-DialoguePanel/base_type = &"PanelContainer"
-DialoguePanel/styles/panel = SubResource("Style_dialogue_panel")
-DialogueText/base_type = &"RichTextLabel"
-DialogueText/colors/default_color = Color(0.85, 0.88, 0.88, 1)
-DialogueText/constants/outline_size = 0
-DialogueText/font_sizes/bold_font_size = 37
-DialogueText/font_sizes/italics_font_size = 37
-DialogueText/font_sizes/normal_font_size = 37
-DialogueText/fonts/italics_font = ExtResource("2_font_italic")
-DialogueBody/base_type = &"Label"
-DialogueBody/colors/font_color = Color(0.85, 0.88, 0.88, 1)
-DialogueBody/constants/outline_size = 0
-DialogueBody/font_sizes/font_size = 37
-DialogueTitle/base_type = &"DialogueBody"
-DialogueTitle/colors/font_color = Color(0.47, 0.72, 0.55, 0.9)
-DialogueTitle/font_sizes/font_size = 40
-DialogueHint/base_type = &"DialogueBody"
-DialogueHint/font_sizes/font_size = 27
-HudLabel/base_type = &"Label"
-HudLabel/colors/font_color = Color(0.86, 0.85, 0.78, 1)
-HudLabel/colors/font_outline_color = Color(0.015, 0.03, 0.03, 1)
-HudLabel/constants/outline_size = 10
-HudLabel/font_sizes/font_size = 33
-HudPrompt/base_type = &"HudLabel"
-HudPrompt/font_sizes/font_size = 40
-HudTitle/base_type = &"HudLabel"
-HudTitle/font_sizes/font_size = 47
-MainMenuButton/base_type = &"Button"
-MainMenuButton/font_sizes/font_size = 37
-MainMenuFooter/base_type = &"Label"
-MainMenuFooter/font_sizes/font_size = 23
-MainMenuLabel/base_type = &"Label"
-MainMenuLabel/font_sizes/font_size = 33
