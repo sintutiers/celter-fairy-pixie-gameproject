@@ -30,6 +30,8 @@
 [ext_resource type="PackedScene" path="res://scenes/game/entities/wisp.tscn" id="500_wisp"]
 [ext_resource type="Script" uid="uid://je4baysejwap" path="res://scenes/game/levels/questions/sanity_zone_presence.gd" id="501_presence"]
 [ext_resource type="Resource" path="res://content/items/cracked_mirror.tres" id="502_mirror"]
+[ext_resource type="Script" path="res://scripts/entities/shrinking_sanctuary.gd" id="503_shrinking"]
+[ext_resource type="PackedScene" path="res://scenes/game/entities/safe_point.tscn" id="504_safe"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMaterial_sc"]
 sky_top_color = Color(0.02, 0.05, 0.06, 1)
@@ -210,6 +212,41 @@ script = ExtResource("4_tween")
 [sub_resource type="Resource" id="Resource_5m4lm"]
 script = ExtResource("20_kk0hi")
 metadata/_custom_type_script = "uid://b8hhnqsugykly"
+
+[sub_resource type="StandardMaterial3D" id="Mat_root"]
+albedo_color = Color(0.25, 0.18, 0.1, 1)
+
+[sub_resource type="CylinderMesh" id="Mesh_root"]
+material = SubResource("Mat_root")
+top_radius = 0.08
+bottom_radius = 0.2
+height = 1.6
+radial_segments = 8
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="Mat_bowl"]
+albedo_color = Color(0.2, 0.14, 0.1, 1)
+
+[sub_resource type="CylinderMesh" id="Mesh_bowl"]
+material = SubResource("Mat_bowl")
+top_radius = 0.4
+bottom_radius = 0.25
+height = 0.25
+radial_segments = 10
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="Mat_candle"]
+albedo_color = Color(0.9, 0.85, 0.7, 1)
+emission_enabled = true
+emission = Color(1, 0.6, 0.25, 1)
+
+[sub_resource type="CylinderMesh" id="Mesh_candle"]
+material = SubResource("Mat_candle")
+top_radius = 0.06
+bottom_radius = 0.06
+height = 0.3
+radial_segments = 8
+rings = 1
 
 [node name="Showcase" type="Node3D" unique_id=1731593752]
 script = ExtResource("1_heuvt")
@@ -638,12 +675,14 @@ height = 0.02
 sides = 32
 material = SubResource("Mat_safe")
 
-[node name="Sanctuary" type="Area3D" parent="World/8_Sanctuary" unique_id=1953394749]
+[node name="Sanctuary" type="Area3D" parent="World/8_Sanctuary" unique_id=1953394749 node_paths=PackedStringArray("disc")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -22)
 collision_layer = 0
 collision_mask = 2
-script = ExtResource("15_sanctuary")
+script = ExtResource("503_shrinking")
 persistent_id = "showcase_sanctuary"
+disc = NodePath("../Disc")
+task_quest_id = "feed_tree"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/8_Sanctuary/Sanctuary" unique_id=1104738253]
 shape = SubResource("Shape_sanctuary")
@@ -745,8 +784,8 @@ script = ExtResource("400_explanation")
 persistent_id = "showcase_tree"
 group = "entities"
 text = "NPC, QUEST AND TRADE
-Talk to tree. takes bread and opens gate.
-Or opens it on debt. Pay with bread, or...
+Talk to tree. takes bread, then wants its 3 dry roots watered. last root opens gate.
+Or start it on debt. Pay with bread, or...
 ---
 FAVOR:
 Fairy in hall BACK wants this nail.
@@ -762,7 +801,12 @@ Credit: max 3 debts. She collects at gate.
 SANCTUARY
 Sanity does not drain in green circle.
 First time: +10 sanity. Once.
-Spring: +10 more. Once."
+Spring: +10 more. Once.
+---
+TREE = HUB
+Each watered root shrinks green circle. Last one kills tree + circle.
+Bowl at tree: give aspect of hate = circle grows back 1 root. not after tree died.
+Small green circles never shrink. Candle in left one: +10 once."
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/10_Tree/Explanation" unique_id=1976045791]
 shape = SubResource("Shape_explain_tree")
@@ -1031,6 +1075,82 @@ is_fake = true
 [node name="SanityZonePresence" type="Node" parent="World/16_Combat/WispFake3" unique_id=33483193]
 script = ExtResource("501_presence")
 
+[node name="17_TreeTasks" type="Node3D" parent="World"]
+
+[node name="RootLeft" type="Node3D" parent="World/17_TreeTasks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0.5, -133)
+script = ExtResource("5_thing")
+free_after = true
+persistent_id = "showcase_root_left"
+requires_flag = "showcase.roots_wanted"
+dialogue = ExtResource("8_dialogue")
+dialogue_cue = "dry_root"
+blocked_cue = "dry_root_wait"
+
+[node name="Mesh" type="MeshInstance3D" parent="World/17_TreeTasks/RootLeft"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.15, 0)
+mesh = SubResource("Mesh_root")
+
+[node name="RootRight" type="Node3D" parent="World/17_TreeTasks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0.5, -122)
+script = ExtResource("5_thing")
+free_after = true
+persistent_id = "showcase_root_right"
+requires_flag = "showcase.roots_wanted"
+dialogue = ExtResource("8_dialogue")
+dialogue_cue = "dry_root"
+blocked_cue = "dry_root_wait"
+
+[node name="Mesh" type="MeshInstance3D" parent="World/17_TreeTasks/RootRight"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.15, 0)
+mesh = SubResource("Mesh_root")
+
+[node name="RootBack" type="Node3D" parent="World/17_TreeTasks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0.5, -170)
+script = ExtResource("5_thing")
+free_after = true
+persistent_id = "showcase_root_back"
+requires_flag = "showcase.roots_wanted"
+dialogue = ExtResource("8_dialogue")
+dialogue_cue = "dry_root"
+blocked_cue = "dry_root_wait"
+
+[node name="Mesh" type="MeshInstance3D" parent="World/17_TreeTasks/RootBack"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.15, 0)
+mesh = SubResource("Mesh_root")
+
+[node name="OfferingBowl" type="Node3D" parent="World/17_TreeTasks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0.5, -144)
+script = ExtResource("5_thing")
+interact_radius = 1.6
+requires_item = ExtResource("6_hate")
+dialogue = ExtResource("8_dialogue")
+dialogue_cue = "tree_offering"
+blocked_cue = "tree_offering_empty"
+
+[node name="Mesh" type="MeshInstance3D" parent="World/17_TreeTasks/OfferingBowl"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
+mesh = SubResource("Mesh_bowl")
+
+[node name="SafePointLeft" parent="World/17_TreeTasks" instance=ExtResource("504_safe")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0.5, -157)
+
+[node name="SafePointRight" parent="World/17_TreeTasks" instance=ExtResource("504_safe")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0.5, -157)
+
+[node name="Candle" type="Node3D" parent="World/17_TreeTasks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.5, -157)
+script = ExtResource("5_thing")
+free_after = true
+persistent_id = "showcase_candle"
+interact_radius = 1.2
+dialogue = ExtResource("8_dialogue")
+dialogue_cue = "candle"
+
+[node name="Mesh" type="MeshInstance3D" parent="World/17_TreeTasks/Candle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+mesh = SubResource("Mesh_candle")
+
 [node name="15_Questions" type="Node3D" parent="World" unique_id=739608681]
 
 [node name="Explanation" type="Area3D" parent="World/15_Questions" unique_id=731330693]
@@ -1057,19 +1177,8 @@ text = "SANITY 0"
 font_size = 24
 outline_size = 10
 
-[node name="Hub" parent="World/15_Questions" unique_id=1130491804 instance=ExtResource("300_door")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15, 0.5, 4.4)
-
-[node name="Label" type="Label3D" parent="World/15_Questions/Hub" unique_id=1841945384]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
-pixel_size = 0.01
-billboard = 1
-text = "HUB + TREE TASKS"
-font_size = 24
-outline_size = 10
-
 [node name="Seeing" parent="World/15_Questions" unique_id=365897852 instance=ExtResource("300_door")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15, 0.5, 1.8)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15, 0.5, 4.4)
 
 [node name="Label" type="Label3D" parent="World/15_Questions/Seeing" unique_id=790077111]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
@@ -1082,7 +1191,7 @@ font_size = 24
 outline_size = 10
 
 [node name="Npc" parent="World/15_Questions" unique_id=1243270960 instance=ExtResource("300_door")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15, 0.5, -0.8)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15, 0.5, 1.8)
 
 [node name="Label" type="Label3D" parent="World/15_Questions/Npc" unique_id=1216336170]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
@@ -1093,7 +1202,7 @@ font_size = 24
 outline_size = 10
 
 [node name="Endings" parent="World/15_Questions" unique_id=318321927 instance=ExtResource("300_door")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15, 0.5, -3.4)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15, 0.5, -0.8)
 
 [node name="Label" type="Label3D" parent="World/15_Questions/Endings" unique_id=860646481]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
@@ -1104,7 +1213,7 @@ font_size = 24
 outline_size = 10
 
 [node name="Skill" parent="World/15_Questions" unique_id=937181394 instance=ExtResource("300_door")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15, 0.5, -6)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15, 0.5, -3.4)
 
 [node name="Label" type="Label3D" parent="World/15_Questions/Skill" unique_id=782255477]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
@@ -1115,7 +1224,7 @@ font_size = 24
 outline_size = 10
 
 [node name="Rules" parent="World/15_Questions" unique_id=67375556 instance=ExtResource("300_door")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15, 0.5, -8.6)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15, 0.5, -6)
 
 [node name="Label" type="Label3D" parent="World/15_Questions/Rules" unique_id=1949076766]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
@@ -1148,9 +1257,12 @@ spring_length = 4.5
 [node name="CameraMouseLean" type="Node" parent="PhantomCamera3D" unique_id=1418823305]
 script = ExtResource("18_lean")
 
+[connection signal="finished" from="World/17_TreeTasks/RootLeft" to="World/8_Sanctuary/Sanctuary" method="complete_task" unbinds=1]
+[connection signal="finished" from="World/17_TreeTasks/RootRight" to="World/8_Sanctuary/Sanctuary" method="complete_task" unbinds=1]
+[connection signal="finished" from="World/17_TreeTasks/RootBack" to="World/8_Sanctuary/Sanctuary" method="complete_task" unbinds=1]
+[connection signal="finished" from="World/17_TreeTasks/OfferingBowl" to="World/8_Sanctuary/Sanctuary" method="regrow" unbinds=1]
 [connection signal="finished" from="World/11_Gate/Chest" to="." method="win"]
 [connection signal="finished" from="World/15_Questions/SanityZero" to="." method="change_level_to" unbinds=1 binds= ["res://scenes/game/levels/questions/sanity_zero.tscn"]]
-[connection signal="finished" from="World/15_Questions/Hub" to="." method="change_level_to" unbinds=1 binds= ["res://scenes/game/levels/questions/hub.tscn"]]
 [connection signal="finished" from="World/15_Questions/Seeing" to="." method="change_level_to" unbinds=1 binds= ["res://scenes/game/levels/questions/seeing.tscn"]]
 [connection signal="finished" from="World/15_Questions/Npc" to="." method="change_level_to" unbinds=1 binds= ["res://scenes/game/levels/questions/npc.tscn"]]
 [connection signal="finished" from="World/15_Questions/Endings" to="." method="change_level_to" unbinds=1 binds= ["res://scenes/game/levels/questions/endings.tscn"]]

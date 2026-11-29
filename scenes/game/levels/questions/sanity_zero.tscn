@@ -6,7 +6,7 @@
 [ext_resource type="Resource" path="res://content/dialogue/questions.dialogue" id="3_dialogue"]
 [ext_resource type="Script" uid="uid://dq5r7n4mxqqoa" path="res://scripts/entities/interactable_thing.gd" id="4_thing"]
 [ext_resource type="PackedScene" path="res://scenes/game/levels/questions/stone.tscn" id="50_stone"]
-[ext_resource type="PackedScene" path="res://scenes/game/levels/questions/safe_point.tscn" id="50_safe"]
+[ext_resource type="PackedScene" path="res://scenes/game/entities/safe_point.tscn" id="50_safe"]
 [ext_resource type="PackedScene" path="res://scenes/game/levels/questions/bread_pickup.tscn" id="50_bread"]
 [ext_resource type="PackedScene" path="res://scenes/game/levels/questions/hate_pickup.tscn" id="50_hate"]
 [ext_resource type="Script" path="res://scripts/entities/explanation_zone.gd" id="400_explanation"]

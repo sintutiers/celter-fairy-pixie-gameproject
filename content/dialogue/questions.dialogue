@@ -45,28 +45,6 @@ Moss grows over your shoes. Then your knees.
 => END
 
 
-~ hub_tree
-Tree: You found me. Good. Stay where the grass is green.
-Tree: Three roots of mine went dry out there. Bring them water.
-Tree: When they drink, I need less room. You will see.
-=> END
-
-
-~ hub_tree_dead
-The bark is cold. The green is gone from the grass.
-% Nothing answers.
-% A leaf comes down. It takes too long.
-=> END
-
-
-~ hub_root
-## each root shrinks the green circle around the tree. last one kills it.
-% A dry root. You pour. It drinks too fast.
-% The root drinks. Behind you the grass goes grey.
-% The root takes all of it.
-=> END
-
-
 ~ journal
 if get_sanity_stage() <= 1
 	Journal. Your handwriting.
@@ -361,24 +339,6 @@ if get_debt_to("hedge") + get_debt_to("magpie") + get_debt_to("fairy") >= 3
 else
 	A narrow door. Everyone you were cruel to stands on the other side.
 	They let you through without a word.
-=> END
-
-
-~ hub_offering
-$> remove_item("aspect_of_hate")
-You put it in the bowl. The roots pull it under.
-The green grass spreads back out a little.
-=> END
-
-
-~ hub_offering_empty
-A bowl in the roots. A red stain at the bottom.
-=> END
-
-
-~ sanctuary_candle
-$> add_sanity(10)
-A candle someone left burning. You warm your hands on it until it goes out.
 => END
 
 

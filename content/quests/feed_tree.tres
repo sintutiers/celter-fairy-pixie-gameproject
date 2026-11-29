@@ -5,4 +5,4 @@
 [resource]
 script = ExtResource("1_quest")
 title = "The Dying Tree"
-stages = PackedStringArray("Bring the tree a loaf of bread.", "Go through the gate the tree opened.")
+stages = PackedStringArray("Bring the tree a loaf of bread.", "Water the 3 dry roots of the tree.", "Water the last 2 dry roots.", "Water the last dry root.", "Go through the gate the tree opened.")

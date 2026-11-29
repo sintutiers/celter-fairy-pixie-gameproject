@@ -205,3 +205,40 @@ Something with antlers blocks the path. Its eyes are too low on its face.
 	$> set_fact("choice.stag", "fed")
 	It eats from your hand. Crumbs stick to its lip.
 => END
+
+
+~ dry_root
+## tree quest stage 1 to 3. each root shrinks green circle around tree, last one kills it.
+$> advance_quest("feed_tree")
+if get_quest_stage("feed_tree") == 4
+	$> set_level_flag("showcase.gate_open")
+	The root takes all of it. Behind you something big goes quiet.
+	Far off, roots pull back from a gate.
+else
+	% A dry root. You pour. It drinks too fast.
+	% The root drinks. Behind you the grass goes grey.
+=> END
+
+
+~ dry_root_wait
+A dry root, cracked open. Nobody asked you to touch it.
+=> END
+
+
+~ tree_offering
+## hub upgrade: green circle grows back by 1 root. not after tree died.
+$> remove_item("aspect_of_hate")
+You put it in the bowl. The roots pull it under.
+The green grass spreads back out a little.
+=> END
+
+
+~ tree_offering_empty
+A bowl in the roots. A red stain at the bottom.
+=> END
+
+
+~ candle
+$> add_sanity(10)
+A candle someone left burning. You warm your hands on it until it goes out.
+=> END

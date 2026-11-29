@@ -1,0 +1,62 @@
+# SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
+# SPDX-License-Identifier: EUPL-1.2
+## [ShrinkingSanctuary] size from tree quest stage ∴ watered roots stay watered after reload,
+## regrow wins room back but last root still kills it. Quest + regrow are facts ∴ [SaveIsolatedTest].
+extends SaveIsolatedTest
+
+const QUEST_ID: String = "feed_tree"
+const START_RADIUS: float = 6.0
+
+
+#region Setup/Teardown
+func before_each() -> void:
+	super()
+	GameState.start_game()
+#endregion
+
+
+#region Tests
+func test_radius_comes_from_quest_stage_on_load() -> void:
+	GameState.set_fact(PlayerApi.QUEST_FACT_PREFIX + QUEST_ID, 2)
+	var sanctuary: ShrinkingSanctuary = _add_sanctuary()
+	# stage 2 = 1 of 3 roots done
+	assert_almost_eq(sanctuary.disc.radius, START_RADIUS * 2.0 / 3.0, 0.001)
+	assert_true(sanctuary.disc.visible)
+
+
+func test_dead_on_load_when_all_roots_done() -> void:
+	GameState.set_fact(PlayerApi.QUEST_FACT_PREFIX + QUEST_ID, 4)
+	var sanctuary: ShrinkingSanctuary = _add_sanctuary()
+	assert_false(sanctuary.disc.visible)
+
+
+func test_regrow_is_saved_but_last_root_still_kills() -> void:
+	GameState.set_fact(PlayerApi.QUEST_FACT_PREFIX + QUEST_ID, 3)
+	var sanctuary: ShrinkingSanctuary = _add_sanctuary()
+	sanctuary.regrow()
+	assert_eq(GameState.get_fact(sanctuary.get_regrown_fact_key(), 0), 1)
+	watch_signals(sanctuary)
+	sanctuary.shrink_time = 0.01
+	sanctuary.complete_task()
+	await wait_for_signal(sanctuary.died, 1.0)
+	assert_signal_emitted(sanctuary, "died")
+#endregion
+
+
+#region Helpers
+func _add_sanctuary() -> ShrinkingSanctuary:
+	var sanctuary: ShrinkingSanctuary = ShrinkingSanctuary.new()
+	sanctuary.collision_mask = SanityArea.PLAYER_LAYER
+	sanctuary.task_quest_id = QUEST_ID
+	var collision: CollisionShape3D = CollisionShape3D.new()
+	var shape: CylinderShape3D = CylinderShape3D.new()
+	shape.radius = START_RADIUS
+	collision.shape = shape
+	sanctuary.add_child(collision)
+	var disc: CSGCylinder3D = CSGCylinder3D.new()
+	disc.radius = START_RADIUS
+	sanctuary.add_child(disc)
+	sanctuary.disc = disc
+	add_child_autofree(sanctuary)
+	return sanctuary
+#endregion

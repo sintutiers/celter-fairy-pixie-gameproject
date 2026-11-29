@@ -1,0 +1,104 @@
+# SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
+# SPDX-License-Identifier: EUPL-1.2
+## Hub sanctuary (GDD hub structure C): shrinks /task done + dies after last ∴ safe zone
+## gets smaller as player does more themselves. Dying tree = only scripted way safe becomes unsafe.
+## [method regrow] = hub upgrade (GDD: upgrade your hub world?), wins back room of 1 task.
+## Death counts tasks, not room ∴ last task kills it even after regrow.
+## W/ [member task_quest_id] done tasks come from quest stage + regrows from fact ∴ size
+## survives reload. Showcase tree uses it, see tree.dialogue.
+## Needs [CylinderShape3D] in first [CollisionShape3D] child.
+class_name ShrinkingSanctuary
+extends SanityArea
+
+## Emitted when last task shrank it to ∅ + it stopped being safe. Also on load when already dead.
+signal died
+
+## Tasks until it dies. Each done one takes same share of radius.
+@export var tasks: int = 3
+## Floor disc that shrinks w/ it.
+@export var disc: CSGCylinder3D
+## Seconds /shrink.
+@export var shrink_time: float = 2.0
+## Quest whose stage counts done tasks, e.g. feed_tree. ∅ = not saved, full again on reload.
+@export var task_quest_id: String = ""
+## Quest stage while 0 tasks are done, 1 task done = this + 1.
+@export var task_quest_first_stage: int = 1
+
+var _shape: CylinderShape3D
+var _start_radius: float
+var _tasks_done: int = 0
+# room won back by regrow, never more than tasks done
+var _regrown: int = 0
+
+
+func _ready() -> void:
+	super._ready()
+	var collision: CollisionShape3D = Component.find_descendant_of_type(self, CollisionShape3D) as CollisionShape3D
+	if not collision or not (collision.shape is CylinderShape3D) or not disc:
+		Log.error("%s: needs CollisionShape3D w/ CylinderShape3D + disc" % name)
+		return
+	# own copy: radius changes at runtime + scene shape resource is shared by every instance
+	_shape = collision.shape.duplicate() as CylinderShape3D
+	collision.shape = _shape
+	_start_radius = _shape.radius
+	if task_quest_id != "":
+		_load_saved_tasks()
+
+
+## Shrinks by 1 task, dies at [member tasks]. Connect [signal InteractableThing.finished] w/ unbinds 1.
+func complete_task() -> void:
+	if _tasks_done >= tasks:
+		return
+	_tasks_done += 1
+	var tween: Tween = _tween_to_task_radius()
+	if _tasks_done < tasks:
+		return
+	await tween.finished
+	_die()
+
+
+## Wins back room of 1 done task. ∅ before first task + after death ∵ death is scripted end.
+## Connect [signal InteractableThing.finished] w/ unbinds 1.
+func regrow() -> void:
+	if _tasks_done - _regrown <= 0 or _tasks_done >= tasks:
+		return
+	_regrown += 1
+	if task_quest_id != "":
+		GameState.set_fact(get_regrown_fact_key(), _regrown)
+	_tween_to_task_radius()
+
+
+## Fact holding regrow count, see [member task_quest_id].
+func get_regrown_fact_key() -> String:
+	return "sanctuary.%s_regrown" % task_quest_id
+
+
+func _load_saved_tasks() -> void:
+	var stage: int = GameState.get_fact(PlayerApi.QUEST_FACT_PREFIX + task_quest_id, -1)
+	_tasks_done = clampi(stage - task_quest_first_stage, 0, tasks)
+	_regrown = mini(GameState.get_fact(get_regrown_fact_key(), 0), _tasks_done)
+	_set_radius(_get_task_radius())
+	if _tasks_done >= tasks:
+		_die()
+
+
+func _die() -> void:
+	# off emits body_exited ∴ drain pause stays balanced
+	set_deferred(&"monitoring", false)
+	disc.hide()
+	died.emit()
+
+
+func _get_task_radius() -> float:
+	return maxf(_start_radius * (1.0 - float(_tasks_done - _regrown) / tasks), 0.01)
+
+
+func _tween_to_task_radius() -> Tween:
+	var tween: Tween = create_tween()
+	tween.tween_method(_set_radius, _shape.radius, _get_task_radius(), shrink_time)
+	return tween
+
+
+func _set_radius(radius: float) -> void:
+	_shape.radius = radius
+	disc.radius = radius
