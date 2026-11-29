@@ -254,11 +254,10 @@ collision_layer = 0
 collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_start"
-group = "basics"
-text = "shitty turorial level 
+text = "shitty showcase level 
 made by the deanste dean that ever deant
 ---
-ONLINE
+ONLINE;
 if other player is in same scene they show up.
 (a security nightmare but idc at this point)
 ---
@@ -310,8 +309,7 @@ collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_jump"
 group = "movement"
-text = "Tab Space for small hop, hold for full jump.
-Run + jump goes further."
+text = "Space for small hop, hold for big jump."
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/1_Jump/Explanation" unique_id=541601367]
 shape = SubResource("Shape_explain_jump")
@@ -347,10 +345,8 @@ collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_wall_jump"
 group = "movement"
-text = "WALL JUMP:
-Hold into wall to slide. Space to jump off,
-then hold toward other wall.
-Same wall twice needs landing first."
+text = "WALL JUMPING;
+Hold into wall to slide. Space to jump off."
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/3_WallJump/Explanation" unique_id=1157241836]
 shape = SubResource("Shape_explain_wall_jump")
@@ -381,9 +377,9 @@ collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_fairy"
 group = "entities"
-text = "FAIRY
-Trades favors. Answers depend on sanity.
-Wants nail from stump far ahead."
+text = "FAIRY:
+Trades favors. Answer depend on sanity.
+Wants nail from stump ahead."
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/4_Fairy/ExplanationFairy" unique_id=432312240]
 shape = SubResource("Shape_explain_fairy")
@@ -597,7 +593,7 @@ persistent_id = "showcase_drain"
 group = "sanity"
 text = "SANITY DRAIN
 Past red line sanity drains.
-At 0 level is lost. screen changes per zone.d"
+At 0 level is lost. screen changes per zone."
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/8_Sanctuary/ExplanationDrain" unique_id=480403588]
 shape = SubResource("Shape_explain_drain")
@@ -717,19 +713,18 @@ persistent_id = "showcase_tree"
 group = "entities"
 text = "NPC, QUEST AND TRADE
 Talk to tree. takes bread and opens gate.
-dtalks differently at low sanity.
-Or opens it on debt. Pay with bread, or it collects at the last chest.
+Or opens it on debt. Pay with bread, or...
 ---
 FAVOR:
 Fairy in hall BACK wants this nail.
 Stuck until she asks and you carry hate.
-Pulling uses up 1 hate.
+Pulling uses 1 hate.
 Give it: 
-she owes you 2. Spend at her or at SHAPE.
+she owes you 2. Spend at FAIRY or SHAPE.
 Keep it: 
 she still takes later, for 1.
-She eats hate: 1 favor each, or 1 debt gone.
-Credit: up to 3 debts. She collects at gate.
+FAIRY eats hate: 1 favor each, or 1 debt gone.
+Credit: max 3 debts. She collects at gate.
 ---
 SANCTUARY
 Sanity does not drain in green circle.
@@ -896,7 +891,7 @@ group = "sanity"
 text = "PROXIMITY
 Sanity drains faster in red circle.
 5 per second extra. Walk away.
-Or feed the idol 3 hate and push it over."
+Or feed IDOL 3 hate and push over."
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/14_Proximity/Explanation" unique_id=789669679]
 shape = SubResource("Shape_explain_proximity")
@@ -914,7 +909,7 @@ collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_questions"
 group = "open_questions"
-text = "OPEN QUESTIONS (GDD + FDD)
+text = "OPEN QUESTIONS
 each door = room w/ answers to try"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/15_Questions/Explanation" unique_id=240993565]
