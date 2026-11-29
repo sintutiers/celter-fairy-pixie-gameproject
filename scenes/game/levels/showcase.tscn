@@ -28,7 +28,7 @@
 [ext_resource type="PackedScene" path="res://scenes/game/levels/questions/question_door.tscn" id="300_door"]
 [ext_resource type="Script" uid="uid://ch42ohfgqnp23" path="res://scripts/entities/explanation_zone.gd" id="400_explanation"]
 [ext_resource type="PackedScene" path="res://scenes/game/entities/wisp.tscn" id="500_wisp"]
-[ext_resource type="Script" path="res://scenes/game/levels/questions/sanity_zone_presence.gd" id="501_presence"]
+[ext_resource type="Script" uid="uid://je4baysejwap" path="res://scenes/game/levels/questions/sanity_zone_presence.gd" id="501_presence"]
 [ext_resource type="Resource" path="res://content/items/cracked_mirror.tres" id="502_mirror"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMaterial_sc"]
@@ -171,15 +171,8 @@ size = Vector3(33, 7.5, 12)
 [sub_resource type="BoxShape3D" id="Shape_explain_proximity"]
 size = Vector3(11.5, 7.5, 16)
 
-[sub_resource type="BoxShape3D" id="Shape_explain_questions"]
-size = Vector3(4.5, 7.5, 20)
-
-[sub_resource type="Resource" id="Tween_sc"]
-script = ExtResource("4_tween")
-
-[sub_resource type="Resource" id="Resource_5m4lm"]
-script = ExtResource("20_kk0hi")
-metadata/_custom_type_script = "uid://b8hhnqsugykly"
+[sub_resource type="BoxShape3D" id="Shape_explain_combat"]
+size = Vector3(33, 7.5, 12.5)
 
 [sub_resource type="StandardMaterial3D" id="Mat_stag"]
 albedo_color = Color(0.04, 0.04, 0.05, 1)
@@ -208,8 +201,15 @@ roughness = 0.1
 material = SubResource("Mat_mirror")
 size = Vector3(0.3, 0.4, 0.03)
 
-[sub_resource type="BoxShape3D" id="Shape_explain_combat"]
-size = Vector3(33, 7.5, 12.5)
+[sub_resource type="BoxShape3D" id="Shape_explain_questions"]
+size = Vector3(4.5, 7.5, 20)
+
+[sub_resource type="Resource" id="Tween_sc"]
+script = ExtResource("4_tween")
+
+[sub_resource type="Resource" id="Resource_5m4lm"]
+script = ExtResource("20_kk0hi")
+metadata/_custom_type_script = "uid://b8hhnqsugykly"
 
 [node name="Showcase" type="Node3D" unique_id=1731593752]
 script = ExtResource("1_heuvt")
@@ -451,7 +451,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -82)
 [node name="Ceiling" type="CSGBox3D" parent="World/5_Crouch" unique_id=1394656077]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.89, 16.162392)
 use_collision = true
-size = Vector3(33, 13.18, 8)
+size = Vector3(28, 13.18, 8)
 material = SubResource("Mat_block")
 
 [node name="Explanation" type="Area3D" parent="World/5_Crouch" unique_id=1849609968]
@@ -529,7 +529,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -96.66503)
 [node name="Roof" type="CSGBox3D" parent="World/7_Room" unique_id=2006793822]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.24, -0.25)
 use_collision = true
-size = Vector3(33, 10.48, 9)
+size = Vector3(29, 10.48, 9)
 material = SubResource("Mat_block")
 
 [node name="Door" parent="World/7_Room" unique_id=1715134074 instance=ExtResource("99_thing_prefab")]
@@ -933,10 +933,10 @@ shape = SubResource("Shape_explain_proximity")
 persistent_id = "showcase_idol"
 requires_flag = "showcase.idol_fed"
 
-[node name="16_Combat" type="Node3D" parent="World"]
+[node name="16_Combat" type="Node3D" parent="World" unique_id=1174033010]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -109.5)
 
-[node name="Explanation" type="Area3D" parent="World/16_Combat"]
+[node name="Explanation" type="Area3D" parent="World/16_Combat" unique_id=276768666]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.25, 1.75)
 collision_layer = 0
 collision_mask = 2
@@ -959,80 +959,77 @@ Cracked mirror, right: fakes lose their eyes, real ones notice you from further.
 OR DONT FIGHT
 The antlered thing on the left can be passed w/o fighting. Hitting it costs sanity."
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="World/16_Combat/Explanation"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/16_Combat/Explanation" unique_id=1095977160]
 shape = SubResource("Shape_explain_combat")
 
-[node name="Stag" type="Node3D" parent="World/16_Combat"]
+[node name="Stag" type="Node3D" parent="World/16_Combat" unique_id=2029911617]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0.5, -1)
 script = ExtResource("5_thing")
 interact_radius = 2.5
 dialogue = ExtResource("8_dialogue")
 dialogue_cue = "stag"
 
-[node name="Visual" type="Node3D" parent="World/16_Combat/Stag"]
+[node name="Visual" type="Node3D" parent="World/16_Combat/Stag" unique_id=892019786]
 
-[node name="Body" type="MeshInstance3D" parent="World/16_Combat/Stag/Visual"]
+[node name="Body" type="MeshInstance3D" parent="World/16_Combat/Stag/Visual" unique_id=787432367]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
 mesh = SubResource("Mesh_stag_body")
 
-[node name="AntlerLeft" type="MeshInstance3D" parent="World/16_Combat/Stag/Visual"]
+[node name="AntlerLeft" type="MeshInstance3D" parent="World/16_Combat/Stag/Visual" unique_id=2020561723]
 transform = Transform3D(0.8660254, 0.5, 0, -0.5, 0.8660254, 0, 0, 0, 1, -0.35, 3, 0)
 mesh = SubResource("Mesh_antler")
 
-[node name="AntlerRight" type="MeshInstance3D" parent="World/16_Combat/Stag/Visual"]
+[node name="AntlerRight" type="MeshInstance3D" parent="World/16_Combat/Stag/Visual" unique_id=933746081]
 transform = Transform3D(0.8660254, -0.5, 0, 0.5, 0.8660254, 0, 0, 0, 1, 0.35, 3, 0)
 mesh = SubResource("Mesh_antler")
 
-[node name="Collision" type="StaticBody3D" parent="World/16_Combat/Stag"]
+[node name="Collision" type="StaticBody3D" parent="World/16_Combat/Stag" unique_id=195541358]
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="World/16_Combat/Stag/Collision"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/16_Combat/Stag/Collision" unique_id=1740243609]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
 shape = SubResource("Shape_stag")
 
-[node name="Mirror" type="Node3D" parent="World/16_Combat"]
+[node name="Mirror" type="Node3D" parent="World/16_Combat" unique_id=1248913262]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0.75, 3)
 script = ExtResource("5_thing")
 free_after = true
-persistent_id = "showcase_mirror"
 locks_player = false
+persistent_id = "showcase_mirror"
 item = ExtResource("502_mirror")
 
-[node name="Mesh" type="MeshInstance3D" parent="World/16_Combat/Mirror"]
+[node name="Mesh" type="MeshInstance3D" parent="World/16_Combat/Mirror" unique_id=1409724498]
 mesh = SubResource("Mesh_mirror")
 
-[node name="WispReal" parent="World/16_Combat" instance=ExtResource("500_wisp")]
+[node name="WispReal" parent="World/16_Combat" unique_id=1424496617 instance=ExtResource("500_wisp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 1.2, -3)
 
-[node name="WispLowReal" parent="World/16_Combat" instance=ExtResource("500_wisp")]
+[node name="WispLowReal" parent="World/16_Combat" unique_id=304784797 instance=ExtResource("500_wisp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, -6)
 
-[node name="SanityZonePresence" type="Node" parent="World/16_Combat/WispLowReal"]
+[node name="SanityZonePresence" type="Node" parent="World/16_Combat/WispLowReal" unique_id=1223969154]
 script = ExtResource("501_presence")
 max_zone = 0
 
-[node name="WispFake1" parent="World/16_Combat" instance=ExtResource("500_wisp")]
+[node name="WispFake1" parent="World/16_Combat" unique_id=855934946 instance=ExtResource("500_wisp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 1.2, -4)
 is_fake = true
 
-[node name="SanityZonePresence" type="Node" parent="World/16_Combat/WispFake1"]
+[node name="SanityZonePresence" type="Node" parent="World/16_Combat/WispFake1" unique_id=1668575323]
 script = ExtResource("501_presence")
-max_zone = 1
 
-[node name="WispFake2" parent="World/16_Combat" instance=ExtResource("500_wisp")]
+[node name="WispFake2" parent="World/16_Combat" unique_id=454558417 instance=ExtResource("500_wisp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 1.2, -6.5)
 is_fake = true
 
-[node name="SanityZonePresence" type="Node" parent="World/16_Combat/WispFake2"]
+[node name="SanityZonePresence" type="Node" parent="World/16_Combat/WispFake2" unique_id=1574747183]
 script = ExtResource("501_presence")
-max_zone = 1
 
-[node name="WispFake3" parent="World/16_Combat" instance=ExtResource("500_wisp")]
+[node name="WispFake3" parent="World/16_Combat" unique_id=1567735030 instance=ExtResource("500_wisp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 1.2, -7.5)
 is_fake = true
 
-[node name="SanityZonePresence" type="Node" parent="World/16_Combat/WispFake3"]
+[node name="SanityZonePresence" type="Node" parent="World/16_Combat/WispFake3" unique_id=33483193]
 script = ExtResource("501_presence")
-max_zone = 1
 
 [node name="15_Questions" type="Node3D" parent="World" unique_id=739608681]
 
