@@ -23,7 +23,7 @@ extends InteractableThing
 @export var knockback: float = 2.5
 ## Fake: ∅ damage, gone on first swing/touch.
 @export var is_fake: bool = false
-## Sits on player layer 2, see [constant SanityArea.PLAYER_LAYER].
+## Sits on player layer 2, see [constant PlayerZone.PLAYER_LAYER].
 @export var touch_area: Area3D
 ## Hidden on fake while player carries [member reveal_item].
 @export var eyes: Node3D
@@ -74,7 +74,7 @@ func _physics_process(delta: float) -> void:
 	var step: float = speed * (low_sanity_speed_scale if _api.sanity.zone <= low_sanity_zone else 1.0) * delta
 	global_position += to_player.normalized() * minf(step, to_player.length())
 	# +z = face ∴ eyes look at player
-	look_at(global_position + to_player, Vector3.UP, true)
+	ThingBehavior.face_horizontally(self, _player.global_position)
 
 
 func _on_swung_at(_by: PlayerApi) -> void:

@@ -79,6 +79,16 @@ func test_level_never_reached_has_no_state() -> void:
 	assert_eq(GameState.get_levels_reached(), 0, "get_level_state only reads")
 
 
+# node w/o owner = added from code ∴ counts as placed in current level
+func test_placed_level_flag_is_flag_of_current_level_for_unowned_node() -> void:
+	GameState.start_game()
+	GameState.set_current_level_path(LEVEL_PATH)
+	var node: Node = autofree(Node.new())
+	GameState.set_placed_level_flag(node, "thing.box_01")
+	assert_true(GameState.get_placed_level_flag(node, "thing.box_01"))
+	assert_true(GameState.get_level_flag(LEVEL_PATH, "thing.box_01"))
+
+
 func test_get_all_facts_is_copy() -> void:
 	GameState.start_game()
 	GameState.set_fact("choice.helped_teto", true)

@@ -4,12 +4,9 @@
 ## drain paused + first entry restores [member first_entry_sanity], once /area.
 ## W/ [member pauses_drain] off + [member extra_drain_per_second] set it is
 ## thing that eats sanity when player is close.
-## Needs [CollisionShape3D] child + mask on physics layer 2 ("player").
+## Needs [CollisionShape3D] child + mask on physics layer 2 ("player"), see [PlayerZone].
 class_name SanityArea
-extends Area3D
-
-## Physics layer 2 ("player"), must be in [member CollisionObject3D.collision_mask].
-const PLAYER_LAYER: int = 1 << 1
+extends PlayerZone
 
 ## Stops sanity drain while inside, see [method SanityComponent.pause_sanity_drain].
 @export var pauses_drain: bool = true
@@ -27,18 +24,12 @@ var _has_been_entered: bool = false
 
 
 func _ready() -> void:
+	super()
 	GameState.check_persistent_id_is_unique(self, persistent_id)
-	# w/o shape/player layer player never enters + area does ∅
-	if not get_children().any(func(child: Node) -> bool: return child is CollisionShape3D or child is CollisionPolygon3D):
-		Log.error("%s: no CollisionShape3D child, player never enters" % name)
-	if collision_mask & PLAYER_LAYER == 0:
-		Log.error("%s: collision_mask misses player layer 2, player never enters" % name)
-	body_entered.connect(_on_body_entered)
-	body_exited.connect(_on_body_exited)
 
 
-func _on_body_entered(body: Node3D) -> void:
-	var sanity: SanityComponent = _get_sanity_component_of_body(body)
+func _on_player_entered(body: Node3D, api: PlayerApi) -> void:
+	var sanity: SanityComponent = _get_sanity_component_of_player(body, api)
 	if not sanity:
 		return
 	if pauses_drain:
@@ -48,8 +39,8 @@ func _on_body_entered(body: Node3D) -> void:
 	_restore_sanity_on_first_entry(sanity)
 
 
-func _on_body_exited(body: Node3D) -> void:
-	var sanity: SanityComponent = _get_sanity_component_of_body(body)
+func _on_player_exited(body: Node3D, api: PlayerApi) -> void:
+	var sanity: SanityComponent = _get_sanity_component_of_player(body, api)
 	if not sanity:
 		return
 	if pauses_drain:
@@ -63,10 +54,9 @@ func _restore_sanity_on_first_entry(sanity: SanityComponent) -> void:
 		return
 	_has_been_entered = true
 	if persistent_id != "" and GameState.has_game_state():
-		var level_path: String = GameState.get_placed_level_path(self)
-		if GameState.get_level_flag(level_path, get_entered_flag_key()):
+		if GameState.get_placed_level_flag(self, get_entered_flag_key()):
 			return
-		GameState.set_level_flag(level_path, get_entered_flag_key())
+		GameState.set_placed_level_flag(self, get_entered_flag_key())
 	GameLog.write(&"sanity", "first entry of", str(name), first_entry_sanity)
 	sanity.add_sanity(first_entry_sanity)
 
@@ -77,10 +67,8 @@ func get_entered_flag_key() -> String:
 	return "sanctuary." + persistent_id
 
 
-# through api like PlayerApi.find_local_player_api ∴ body can be any player body
-func _get_sanity_component_of_body(body: Node3D) -> SanityComponent:
-	var api: PlayerApi = body.get(&"api")
-	if not api or not api.sanity:
+func _get_sanity_component_of_player(body: Node3D, api: PlayerApi) -> SanityComponent:
+	if not api.sanity:
 		Log.error("%s: %s has no SanityComponent, area does nothing" % [name, body.name])
 		return null
 	return api.sanity

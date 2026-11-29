@@ -54,6 +54,12 @@ func test_quest_goes_from_not_started_through_stages_to_done() -> void:
 	assert_true(_api.is_quest_done(QUEST_ID))
 
 
+func test_advancing_quest_tells_fact_listeners() -> void:
+	watch_signals(GameState.events)
+	_api.advance_quest(QUEST_ID)
+	assert_signal_emitted_with_parameters(GameState.events, "fact_changed", [PlayerApi.QUEST_FACT_PREFIX + QUEST_ID, 0])
+
+
 func test_advancing_done_quest_errors() -> void:
 	var stage_count: int = QuestData.load_quest_by_id(QUEST_ID).stages.size()
 	for _advance: int in stage_count + 1:

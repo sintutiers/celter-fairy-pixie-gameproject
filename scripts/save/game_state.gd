@@ -14,6 +14,8 @@ const SAVE_VERSION: int = 2
 ## Extra instance for multiplayer testing passes [code]--save=<name>[/code] after
 ## [code]--[/code] + gets its own file ∵ all editor instances share user://.
 static var save_path: String = _get_save_path()
+## Signals of save data, see [GameStateEvents].
+static var events: GameStateEvents = GameStateEvents.new()
 
 static var _current: GameState
 
@@ -250,6 +252,17 @@ static func get_level_flag(level_path: String, flag: String) -> bool:
 	return level_state != null and level_state.flags.get(flag, false)
 
 
+## [method get_level_flag] of level [param node] was placed in, see [method get_placed_level_path].
+## For things w/ [code]persistent_id[/code]: same key in 2 levels = 2 flags.
+static func get_placed_level_flag(node: Node, flag: String) -> bool:
+	return get_level_flag(get_placed_level_path(node), flag)
+
+
+## [method set_level_flag] in level [param node] was placed in, see [method get_placed_level_flag].
+static func set_placed_level_flag(node: Node, flag: String, value: bool = true) -> void:
+	set_level_flag(get_placed_level_path(node), flag, value)
+
+
 ## Saves immediately. Warns + saves ∅ if level has no state.
 static func set_level_flag(level_path: String, flag: String, value: bool = true) -> void:
 	var level_state: LevelState = get_or_create_level_state(level_path)
@@ -277,7 +290,7 @@ static func get_all_facts() -> Dictionary[String, Variant]:
 	return get_or_create_state().facts.duplicate()
 
 
-## Saves immediately. Warns + saves ∅ w/o game state.
+## Saves immediately + emits [signal GameStateEvents.fact_changed]. Warns + saves ∅ w/o game state.
 ## [param value] must be bool, int, float/String: Array/Dictionary from [method get_fact]
 ## would be live + could change w/o save.
 ## ⚠ Renaming key breaks saves that already hold it.
@@ -290,6 +303,7 @@ static func set_fact(key: String, value: Variant = true) -> void:
 		return
 	get_or_create_state().facts[key] = value
 	save()
+	events.fact_changed.emit(key, value)
 
 
 # uid survives renaming/moving level scene, path doesnt

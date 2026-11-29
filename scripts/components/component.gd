@@ -21,8 +21,14 @@ extends Node
 ## Pushes error when there are several + returns first.
 ## Pushes warning when ∅ is found + [param warn] is true.
 static func find_descendant_of_type(root: Node, type: Variant, warn: bool = false) -> Node:
+	return find_node_of_type(root.find_children("*", "", true, false), type, root, warn)
+
+
+## Like [method find_descendant_of_type] but searches [param nodes] (descendants of [param root]),
+## for callers looking up many types ∴ tree is walked once.
+static func find_node_of_type(nodes: Array[Node], type: Variant, root: Node, warn: bool = false) -> Node:
 	var found: Node = null
-	for node: Node in root.find_children("*", "", true, false):
+	for node: Node in nodes:
 		if not is_instance_of(node, type):
 			continue
 		if found:
@@ -32,6 +38,13 @@ static func find_descendant_of_type(root: Node, type: Variant, warn: bool = fals
 	if not found and warn:
 		Log.warn("%s: no %s found" % [root.name, type])
 	return found
+
+
+## Component of [param type] on local player/null when ∅ player or ∅ such component.
+## For HUD widgets + world things, they find player themselves. Components never call it, body wires them.
+static func find_local_player_component(tree: SceneTree, type: Variant) -> Node:
+	var player: Node = tree.get_first_node_in_group(PlayerApi.GROUP)
+	return find_descendant_of_type(player, type) if player else null
 
 
 func _ready() -> void:

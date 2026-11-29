@@ -20,6 +20,9 @@ extends CharacterBody3D
 ## Set when body enters tree, see [PlayerApi].
 var api: PlayerApi
 
+# filled by first _find_descendant_of_type
+var _descendants: Array[Node] = []
+
 
 func _enter_tree() -> void:
 	# runs again when body is moved in tree, first wiring still holds
@@ -70,4 +73,7 @@ func _enter_tree() -> void:
 
 
 func _find_descendant_of_type(type: Variant) -> Node:
-	return Component.find_descendant_of_type(self, type)
+	# 1 tree walk for all components, not 1 /type
+	if _descendants.is_empty():
+		_descendants = find_children("*", "", true, false)
+	return Component.find_node_of_type(_descendants, type, self)

@@ -173,7 +173,7 @@ func test_no_em_dashes_or_apostrophes() -> void:
 	for path: String in DOC_FILES:
 		assert_true(FileAccess.file_exists(path), "%s missing, update DOC_FILES" % path)
 		texts[path] = FileAccess.get_file_as_string(path)
-	for path: String in DebugCommands.find_dialogue_files("res://"):
+	for path: String in ContentChecks.find_dialogue_files("res://"):
 		texts[path] = FileAccess.get_file_as_string(path)
 	var violations: PackedStringArray = PackedStringArray()
 	for path: String in texts:

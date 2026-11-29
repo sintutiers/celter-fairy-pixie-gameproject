@@ -34,8 +34,7 @@ func _ready() -> void:
 	# player made its api in _enter_tree, which runs before any _ready, see PlayerSpawner
 	_player = get_tree().get_first_node_in_group(PlayerApi.GROUP) as Node3D
 	_api = PlayerApi.find_local_player_api(get_tree())
-	if _player:
-		_interaction = Component.find_descendant_of_type(_player, InteractionComponent) as InteractionComponent
+	_interaction = Component.find_local_player_component(get_tree(), InteractionComponent) as InteractionComponent
 	if not _interaction or not _api.sanity:
 		Log.error("%s: no 3D player with InteractionComponent + SanityComponent in scene" % name)
 		set_process(false)

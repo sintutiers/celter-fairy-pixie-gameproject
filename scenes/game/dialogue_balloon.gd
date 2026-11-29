@@ -15,7 +15,7 @@ extends "res://scenes/balloon.gd"
 
 const GLITCH_TAG: String = "sanity_glitch"
 const JUMPSCARE_TAG: String = "jumpscare"
-## Every tag this balloon reacts to, other tag in .dialogue is typo, see [method DebugCommands.check_dialogue_files].
+## Every tag this balloon reacts to, other tag in .dialogue is typo, see [method ContentChecks.check_dialogue_files].
 const TAGS: Array[String] = [GLITCH_TAG, JUMPSCARE_TAG]
 
 ## Max tilt of glitching text, in degrees.

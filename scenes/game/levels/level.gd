@@ -9,7 +9,7 @@ signal level_changed(level_path : String)
 
 ## Optional path to the next level if using an open world level system.
 @export_file("*.tscn") var next_level_path : String
-## Off = something else in level decides what sanity 0 does, see sanity 0 question room.
+## Off = something else in level decides what sanity 0 does, see [SanityZeroRule].
 @export var loses_on_sanity_zero : bool = true
 
 var level_state : LevelState

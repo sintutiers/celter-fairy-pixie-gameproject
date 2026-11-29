@@ -38,10 +38,7 @@ func _ready() -> void:
 	api.sanity.changed.connect(_on_sanity_changed)
 	api.sanity.zone_changed.connect(_on_sanity_zone_changed)
 	api.sanity.damaged.connect(_on_sanity_damaged)
-	var player: Node = get_tree().get_first_node_in_group(PlayerApi.GROUP)
-	var feedback: ThreatFeedbackComponent = null
-	if player:
-		feedback = Component.find_descendant_of_type(player, ThreatFeedbackComponent) as ThreatFeedbackComponent
+	var feedback: ThreatFeedbackComponent = Component.find_local_player_component(get_tree(), ThreatFeedbackComponent) as ThreatFeedbackComponent
 	_profile = feedback.profile if feedback else null
 	# player ready before this already sent its load signal
 	_on_sanity_changed(api.sanity.value, api.sanity.get_current_sanity_ratio())

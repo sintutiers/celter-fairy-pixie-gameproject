@@ -91,7 +91,7 @@ func _ready() -> void:
 		Log.warn("%s: persistent_id does nothing without free_after" % name)
 	_check_dialogue_cues()
 	# already taken in earlier visit, gone before its zone exists
-	if free_after and persistent_id != "" and GameState.get_level_flag(GameState.get_placed_level_path(self), get_finished_flag_key()):
+	if free_after and persistent_id != "" and GameState.get_placed_level_flag(self, get_finished_flag_key()):
 		queue_free()
 		return
 	_setup_interaction_zone()
@@ -120,7 +120,7 @@ func execute_interaction_for_actor(actor: PlayerApi) -> void:
 	# saved now, not after dialogue: item already saved in inventory ∴ quitting
 	# mid dialogue would leave both pickup + item
 	if free_after and persistent_id != "":
-		GameState.set_level_flag(GameState.get_placed_level_path(self), get_finished_flag_key())
+		GameState.set_placed_level_flag(self, get_finished_flag_key())
 	_is_running = true
 	GameLog.write(&"interact", "started", str(name))
 	started.emit(actor)
@@ -150,7 +150,8 @@ func _check_dialogue_cues() -> void:
 # player sensor monitors, not zone
 func _setup_interaction_zone() -> void:
 	if not interaction_zone:
-		interaction_zone = _find_child_interaction_zone()
+		var child_zones: Array[Node] = find_children("*", "Area3D", false, false)
+		interaction_zone = child_zones.front() if not child_zones.is_empty() else null
 	if not interaction_zone:
 		interaction_zone = _build_default_interaction_zone()
 	interaction_zone.collision_layer = ZONE_LAYER
@@ -158,13 +159,6 @@ func _setup_interaction_zone() -> void:
 	interaction_zone.monitoring = false
 	interaction_zone.monitorable = true
 	interaction_zone.set_meta(_ZONE_OWNER_META, self)
-
-
-func _find_child_interaction_zone() -> Area3D:
-	for child: Node in get_children():
-		if child is Area3D:
-			return child
-	return null
 
 
 func _build_default_interaction_zone() -> Area3D:

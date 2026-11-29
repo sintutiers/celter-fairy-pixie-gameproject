@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: EUPL-1.2
 ## Hidden value answer (GDD cut list "fun value", FDD hidden meter): rolls [constant FUN_FACT]
 ## 1 to 100 once per save, dialogue checks ranges for rare lines. Player never sees number.
-## @experimental: Prototype for FDD questions, see questions rooms.
+## @experimental: Prototype for FDD questions, see showcase 19_Npc.
 class_name FunValue
 extends Node
 

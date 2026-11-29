@@ -2,18 +2,19 @@
 # SPDX-License-Identifier: EUPL-1.2
 ## Quest answer (FDD quests: structure + tracking, journal UI?): board lists every started quest
 ## w/ title + current stage text, done ones say so. Read from quest facts, see [method PlayerApi.get_quest_stage].
-## Quest facts have ∅ signal ∴ call [method refresh_quest_log] after things that move quests.
+## Rewrites itself on every quest fact change ([signal GameStateEvents.fact_changed]).
 ## W/o game state ∅ is saved ∴ board stays empty.
-## @experimental: Prototype for FDD questions, see questions rooms.
+## @experimental: Prototype for FDD questions, see showcase 22_Endings.
 class_name QuestLog
 extends Label3D
 
 
 func _ready() -> void:
+	GameState.events.fact_changed.connect(_on_fact_changed)
 	refresh_quest_log()
 
 
-## Rewrites board from saved quest facts. Connect [signal InteractableThing.finished] w/ unbinds 1.
+## Rewrites board from saved quest facts.
 func refresh_quest_log() -> void:
 	var lines: PackedStringArray = PackedStringArray(["QUESTS"])
 	var facts: Dictionary[String, Variant] = GameState.get_all_facts()
@@ -28,3 +29,8 @@ func refresh_quest_log() -> void:
 	if lines.size() == 1:
 		lines.append("nothing yet")
 	text = "\n".join(lines)
+
+
+func _on_fact_changed(key: String, _value: Variant) -> void:
+	if key.begins_with(PlayerApi.QUEST_FACT_PREFIX):
+		refresh_quest_log()

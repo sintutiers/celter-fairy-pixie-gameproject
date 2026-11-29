@@ -110,7 +110,7 @@ func test_text_without_page_break_is_one_page() -> void:
 # shape + player layer ∴ zone passes its own load check
 func _add_zone(persistent_id: String) -> ExplanationZone:
 	var zone: ExplanationZone = ExplanationZone.new()
-	zone.collision_mask = SanityArea.PLAYER_LAYER
+	zone.collision_mask = PlayerZone.PLAYER_LAYER
 	zone.persistent_id = persistent_id
 	zone.group = "movement"
 	zone.text = TEXT

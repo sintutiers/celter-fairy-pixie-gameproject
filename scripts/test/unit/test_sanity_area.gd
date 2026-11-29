@@ -66,7 +66,7 @@ func test_drain_is_paused_only_while_inside() -> void:
 # shape + player layer ∴ area passes its own load check
 func _add_area(persistent_id: String) -> SanityArea:
 	var area: SanityArea = SanityArea.new()
-	area.collision_mask = SanityArea.PLAYER_LAYER
+	area.collision_mask = PlayerZone.PLAYER_LAYER
 	area.persistent_id = persistent_id
 	area.add_child(CollisionShape3D.new())
 	add_child_autofree(area)

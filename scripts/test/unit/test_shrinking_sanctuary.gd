@@ -56,7 +56,7 @@ func test_task_wo_setup_errors_instead_of_crash() -> void:
 # [param has_disc] false = broken setup
 func _add_sanctuary(has_disc: bool = true) -> ShrinkingSanctuary:
 	var sanctuary: ShrinkingSanctuary = ShrinkingSanctuary.new()
-	sanctuary.collision_mask = SanityArea.PLAYER_LAYER
+	sanctuary.collision_mask = PlayerZone.PLAYER_LAYER
 	sanctuary.task_quest_id = QUEST_ID
 	var collision: CollisionShape3D = CollisionShape3D.new()
 	var shape: CylinderShape3D = CylinderShape3D.new()

@@ -3,11 +3,11 @@
 ## Opens [member text] in [ExplanationPanel] (HUD) when player walks in + writes it
 ## into journal as fact [code]journal.<group>.<persistent_id>[/code], see [JournalBook].
 ## Replaces [Label3D] explanation signs ∵ screen text reads better than text seen at angle.
-## Needs [CollisionShape3D] child + mask on physics layer 2 ("player").
+## Needs [CollisionShape3D] child + mask on physics layer 2 ("player"), see [PlayerZone].
 ## Text lives here for now. Later: content/journal/<group>/<id>.md (markdown), zone
 ## only names entry + fact only marks it read, see [JournalBook].
 class_name ExplanationZone
-extends Area3D
+extends PlayerZone
 
 ## Player entered, panel opens [member text].
 signal player_entered(zone: ExplanationZone)
@@ -46,6 +46,7 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	super()
 	GameState.check_persistent_id_is_unique(self, persistent_id)
 	var id_pattern: RegEx = RegEx.create_from_string(ID_PATTERN)
 	if not id_pattern.search(persistent_id):
@@ -54,13 +55,6 @@ func _ready() -> void:
 		Log.error("%s: group \"%s\" must be lowercase a-z, 0-9 + _, it is part of journal fact key" % [name, group])
 	if text == "":
 		Log.error("%s: no text, panel shows empty box" % name)
-	# w/o shape/player layer player never enters + zone does ∅
-	if not get_children().any(func(child: Node) -> bool: return child is CollisionShape3D or child is CollisionPolygon3D):
-		Log.error("%s: no CollisionShape3D child, player never enters" % name)
-	if collision_mask & SanityArea.PLAYER_LAYER == 0:
-		Log.error("%s: collision_mask misses player layer 2, player never enters" % name)
-	body_entered.connect(_on_body_entered)
-	body_exited.connect(_on_body_exited)
 
 
 ## Fact this zone writes its [member text] into.
@@ -118,9 +112,7 @@ static func find_journal_entries(facts: Dictionary[String, Variant]) -> Dictiona
 	return entries
 
 
-func _on_body_entered(body: Node3D) -> void:
-	if not (body.get(&"api") is PlayerApi):
-		return
+func _on_player_entered(_body: Node3D, _api: PlayerApi) -> void:
 	last_entered_fact_key = get_journal_fact_key()
 	# only on change ∵ set_fact writes save file every call
 	if GameState.has_game_state() and GameState.get_fact(get_journal_fact_key(), "") != text:
@@ -129,6 +121,5 @@ func _on_body_entered(body: Node3D) -> void:
 	player_entered.emit(self)
 
 
-func _on_body_exited(body: Node3D) -> void:
-	if body.get(&"api") is PlayerApi:
-		player_exited.emit(self)
+func _on_player_exited(_body: Node3D, _api: PlayerApi) -> void:
+	player_exited.emit(self)

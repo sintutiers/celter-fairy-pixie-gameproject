@@ -70,7 +70,7 @@ func _read_level_paths() -> Array[String]:
 func _find_flags_set_in_dialogue() -> PackedStringArray:
 	var set_level_flag_pattern: RegEx = RegEx.create_from_string("\\bset_level_flag\\(\\s*\"([^\"]*)\"")
 	var flags: PackedStringArray = PackedStringArray()
-	for path: String in DebugCommands.find_dialogue_files("res://"):
+	for path: String in ContentChecks.find_dialogue_files("res://"):
 		for found: RegExMatch in set_level_flag_pattern.search_all(FileAccess.get_file_as_string(path)):
 			flags.append(found.get_string(1))
 	return flags

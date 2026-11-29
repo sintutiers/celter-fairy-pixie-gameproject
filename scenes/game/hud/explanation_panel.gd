@@ -64,10 +64,8 @@ func _ready() -> void:
 	_previous_button.pressed.connect(func() -> void: _show_page(_page_index - 1))
 	_next_button.pressed.connect(_continue)
 	_box.gui_input.connect(_on_box_gui_input)
-	var player: Node = get_tree().get_first_node_in_group(PlayerApi.GROUP)
-	if player:
-		_interaction = Component.find_descendant_of_type(player, InteractionComponent) as InteractionComponent
-		_player_input = Component.find_descendant_of_type(player, PlayerInputComponent) as PlayerInputComponent
+	_interaction = Component.find_local_player_component(get_tree(), InteractionComponent) as InteractionComponent
+	_player_input = Component.find_local_player_component(get_tree(), PlayerInputComponent) as PlayerInputComponent
 	for action: StringName in [TOGGLE_ACTION, JOURNAL_ACTION]:
 		if not InputMap.has_action(action):
 			Log.error("%s: no input action '%s'" % [name, action])

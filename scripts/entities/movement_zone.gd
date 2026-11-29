@@ -3,10 +3,10 @@
 ## Abilities per zone answer (FDD Movement: which abilities stay per zone, tie to level design?):
 ## inside, player moves w/ copy of own [MovementProfile] w/ [member overrides] set, own one back on exit.
 ## Grants (double jump, dash)/takes (speed, jump height) only here ∴ level design decides, not progression.
-## Needs [CollisionShape3D] child + mask on physics layer 2 ("player"), like [SanityArea].
-## @experimental: Prototype for FDD questions, see questions rooms.
+## Needs [CollisionShape3D] child + mask on physics layer 2 ("player"), see [PlayerZone].
+## @experimental: Prototype for FDD questions, see showcase 23_Quicksand.
 class_name MovementZone
-extends Area3D
+extends PlayerZone
 
 ## [MovementProfile] property name > value inside, e.g. [code]{ &"max_dashes": 1 }[/code].
 @export var overrides: Dictionary[StringName, Variant] = { }
@@ -16,17 +16,14 @@ var _own_profiles: Dictionary[PlatformerMovementBase, MovementProfile] = { }
 
 
 func _ready() -> void:
-	if collision_mask & SanityArea.PLAYER_LAYER == 0:
-		Log.error("%s: collision_mask misses player layer 2, player never enters" % name)
+	super()
 	var profile: MovementProfile = MovementProfile.new()
 	for property: StringName in overrides:
 		if not property in profile:
 			Log.error("%s: MovementProfile has no %s" % [name, property])
-	body_entered.connect(_on_body_entered)
-	body_exited.connect(_on_body_exited)
 
 
-func _on_body_entered(body: Node3D) -> void:
+func _on_player_entered(body: Node3D, _api: PlayerApi) -> void:
 	var movement: PlatformerMovementBase = Component.find_descendant_of_type(body, PlatformerMovementBase) as PlatformerMovementBase
 	if not movement:
 		Log.error("%s: %s has no movement component, zone does nothing" % [name, body.name])
@@ -39,7 +36,7 @@ func _on_body_entered(body: Node3D) -> void:
 	movement.profile = zone_profile
 
 
-func _on_body_exited(body: Node3D) -> void:
+func _on_player_exited(body: Node3D, _api: PlayerApi) -> void:
 	var movement: PlatformerMovementBase = Component.find_descendant_of_type(body, PlatformerMovementBase) as PlatformerMovementBase
 	if movement and movement in _own_profiles:
 		movement.profile = _own_profiles[movement]

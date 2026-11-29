@@ -5,9 +5,9 @@
 ## parent [InteractableThing] appears next to player + talks like interact press
 ## ([method InteractionComponent.execute_interaction]). Its dialogue decides what calling in costs.
 ## Player busy/in dialogue = skipped, next drop tries again.
-## @experimental: Prototype for FDD questions, see questions rooms.
+## @experimental: Prototype for FDD questions, see showcase 22_Endings.
 class_name DebtCollector
-extends Node
+extends ThingBehavior
 
 ## Debt key, same as in dialogue [code]add_debt_to("<creditor>", 1)[/code].
 @export var creditor: String = ""
@@ -17,19 +17,14 @@ extends Node
 @export var distance: float = 1.8
 
 var _thing: InteractableThing
-var _player: Node3D
-var _api: PlayerApi
 var _interaction: InteractionComponent
 
 
-func _ready() -> void:
-	_thing = get_parent() as InteractableThing
-	_player = get_tree().get_first_node_in_group(PlayerApi.GROUP) as Node3D
-	_api = PlayerApi.find_local_player_api(get_tree())
-	if _player:
-		_interaction = Component.find_descendant_of_type(_player, InteractionComponent) as InteractionComponent
+func _on_behavior_ready() -> void:
+	_thing = _parent as InteractableThing
+	_interaction = Component.find_local_player_component(get_tree(), InteractionComponent) as InteractionComponent
 	if not _thing or not _interaction or not _api.sanity or creditor == "":
-		Log.error("%s: needs InteractableThing parent, creditor + 3D player w/ interaction + sanity" % name)
+		Log.error("%s: needs InteractableThing parent, creditor + player w/ interaction + sanity" % name)
 		return
 	_api.sanity.zone_changed.connect(_on_sanity_zone_changed)
 

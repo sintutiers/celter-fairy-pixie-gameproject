@@ -622,11 +622,16 @@ Keeper: Your name is in one of these jars. I can find it. Not for free.
 
 
 ~ other_way
-## only there when bankrupt or everyone hates you, see standing_presence.gd.
+## only there when bankrupt or everyone hates you, see presence.gd (needs_bad_standing).
 if get_debt_to("hedge") + get_debt_to("magpie") + get_debt_to("fairy") >= 3
 	A narrow door nobody uses. Behind it a path goes down, under the roots.
 	Nobody down there has heard what you owe.
 else
 	A narrow door. Everyone you were cruel to stands on the other side.
 	They let you through without a word.
+=> END
+
+
+~ mirror_used
+You look into the mirror. The crack goes right through your face.
 => END

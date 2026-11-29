@@ -20,7 +20,7 @@ size = Vector3(1.2, 2.2, 0.05)
 [sub_resource type="SphereShape3D" id="Shape_zone"]
 radius = 1.8
 
-[node name="QuestionDoor" type="Node3D" node_paths=PackedStringArray("interaction_zone")]
+[node name="Door" type="Node3D" node_paths=PackedStringArray("interaction_zone")]
 script = ExtResource("1_thing")
 interaction_zone = NodePath("InteractionZone")
 metadata/_custom_type_script = "uid://dq5r7n4mxqqoa"

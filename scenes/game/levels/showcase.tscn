@@ -25,30 +25,29 @@
 [ext_resource type="PackedScene" path="res://scenes/game/entities/shape.tscn" id="200_shape"]
 [ext_resource type="PackedScene" path="res://scenes/game/entities/teto.tscn" id="200_teto"]
 [ext_resource type="PackedScene" path="res://scenes/game/entities/tree.tscn" id="200_tree"]
-[ext_resource type="PackedScene" path="res://scenes/game/levels/questions/question_door.tscn" id="300_door"]
+[ext_resource type="PackedScene" path="res://scenes/game/entities/door.tscn" id="300_door"]
 [ext_resource type="Script" uid="uid://ch42ohfgqnp23" path="res://scripts/entities/explanation_zone.gd" id="400_explanation"]
 [ext_resource type="PackedScene" path="res://scenes/game/entities/wisp.tscn" id="500_wisp"]
-[ext_resource type="Script" uid="uid://je4baysejwap" path="res://scenes/game/levels/questions/sanity_zone_presence.gd" id="501_presence"]
+[ext_resource type="Script" uid="uid://je4baysejwap" path="res://scripts/entities/presence.gd" id="501_presence"]
 [ext_resource type="Resource" path="res://content/items/cracked_mirror.tres" id="502_mirror"]
 [ext_resource type="Script" uid="uid://ch4v24p2mhd7t" path="res://scripts/entities/shrinking_sanctuary.gd" id="503_shrinking"]
 [ext_resource type="PackedScene" path="res://scenes/game/entities/safe_point.tscn" id="504_safe"]
-[ext_resource type="Script" uid="uid://07242d41v7sy" path="res://scenes/game/levels/questions/lying_map.gd" id="505_map"]
-[ext_resource type="Script" uid="uid://bglj7p8octn7t" path="res://scenes/game/levels/questions/camera_zone.gd" id="506_camera_zone"]
-[ext_resource type="Script" uid="uid://xgapb7hrsejk" path="res://scenes/game/levels/questions/sanity_audio.gd" id="507_audio"]
-[ext_resource type="PackedScene" path="res://scenes/game/levels/questions/bread_pickup.tscn" id="508_bread"]
+[ext_resource type="Script" uid="uid://07242d41v7sy" path="res://scripts/entities/lying_map.gd" id="505_map"]
+[ext_resource type="Script" uid="uid://bglj7p8octn7t" path="res://scripts/entities/camera_zone.gd" id="506_camera_zone"]
+[ext_resource type="Script" uid="uid://xgapb7hrsejk" path="res://scripts/entities/sanity_audio.gd" id="507_audio"]
+[ext_resource type="PackedScene" path="res://scenes/game/entities/bread_pickup.tscn" id="508_bread"]
 [ext_resource type="AudioStream" uid="uid://s2xdor1521oi" path="res://The Amazing Art and Sound Folder/archive/worldMusic1.mp3" id="509_music"]
 [ext_resource type="AudioStream" uid="uid://bwbl7jm2nl64c" path="res://The Amazing Art and Sound Folder/archive/npcTalkBit1.mp3" id="510_whisper1"]
 [ext_resource type="AudioStream" uid="uid://5blfv8nthmpl" path="res://The Amazing Art and Sound Folder/archive/npcTalkBit2.mp3" id="511_whisper2"]
 [ext_resource type="AudioStream" uid="uid://3e5i1ijsqm" path="res://The Amazing Art and Sound Folder/archive/npcTalkBit3.mp3" id="512_whisper3"]
-[ext_resource type="PackedScene" path="res://scenes/game/levels/questions/wren.tscn" id="513_wren"]
-[ext_resource type="Script" path="res://scenes/game/levels/questions/opinion_behavior.gd" id="514_opinion"]
-[ext_resource type="Script" path="res://scenes/game/levels/questions/fun_value.gd" id="515_fun"]
-[ext_resource type="PackedScene" path="res://scenes/game/levels/questions/stone.tscn" id="516_stone"]
-[ext_resource type="Script" path="res://scenes/game/levels/questions/sanity_zero_rule.gd" id="517_zero_rule"]
-[ext_resource type="Script" path="res://scenes/game/levels/questions/debt_collector.gd" id="522_collector"]
-[ext_resource type="Script" path="res://scenes/game/levels/questions/standing_presence.gd" id="523_standing"]
-[ext_resource type="Script" path="res://scenes/game/levels/questions/quest_log.gd" id="524_quest_log"]
-[ext_resource type="Script" path="res://scenes/game/levels/questions/movement_zone.gd" id="525_movement_zone"]
+[ext_resource type="PackedScene" path="res://scenes/game/entities/wren.tscn" id="513_wren"]
+[ext_resource type="Script" path="res://scripts/entities/opinion_behavior.gd" id="514_opinion"]
+[ext_resource type="Script" path="res://scripts/entities/fun_value.gd" id="515_fun"]
+[ext_resource type="PackedScene" path="res://scenes/game/entities/stone.tscn" id="516_stone"]
+[ext_resource type="Script" path="res://scripts/entities/sanity_zero_rule.gd" id="517_zero_rule"]
+[ext_resource type="Script" path="res://scripts/entities/debt_collector.gd" id="522_collector"]
+[ext_resource type="Script" path="res://scripts/entities/quest_log.gd" id="524_quest_log"]
+[ext_resource type="Script" path="res://scripts/entities/movement_zone.gd" id="525_movement_zone"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMaterial_sc"]
 sky_top_color = Color(0.02, 0.05, 0.06, 1)
@@ -261,11 +260,8 @@ size = Vector3(8, 7.5, 8)
 [sub_resource type="BoxShape3D" id="Shape_explain_sanity_zero"]
 size = Vector3(7, 7.5, 10)
 
-[sub_resource type="StandardMaterial3D" id="Mat_reverse_stone"]
-albedo_color = Color(0.3, 0.33, 0.36, 1)
-
 [sub_resource type="SphereMesh" id="Mesh_reverse_face"]
-material = SubResource("Mat_reverse_stone")
+material = SubResource("Mat_block")
 radius = 0.5
 height = 1.0
 radial_segments = 12
@@ -305,24 +301,16 @@ height = 0.3
 radial_segments = 10
 rings = 5
 
-[sub_resource type="StandardMaterial3D" id="Mat_rules_stone"]
-albedo_color = Color(0.3, 0.33, 0.36, 1)
-
 [sub_resource type="CylinderMesh" id="Mesh_rules_rim"]
-material = SubResource("Mat_rules_stone")
+material = SubResource("Mat_block")
 top_radius = 0.7
 bottom_radius = 0.75
 height = 0.6
 radial_segments = 12
 rings = 1
 
-[sub_resource type="StandardMaterial3D" id="Mat_rules_water"]
-albedo_color = Color(0.03, 0.08, 0.08, 1)
-metallic = 1.0
-roughness = 0.05
-
 [sub_resource type="CylinderMesh" id="Mesh_rules_water"]
-material = SubResource("Mat_rules_water")
+material = SubResource("Mat_water")
 top_radius = 0.6
 bottom_radius = 0.6
 height = 0.02
@@ -1323,7 +1311,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 1.2, -3)
 [node name="WispLowReal" parent="World/16_Combat" unique_id=304784797 instance=ExtResource("500_wisp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, -6)
 
-[node name="SanityZonePresence" type="Node" parent="World/16_Combat/WispLowReal" unique_id=1223969154]
+[node name="Presence" type="Node" parent="World/16_Combat/WispLowReal" unique_id=1223969154]
 script = ExtResource("501_presence")
 max_zone = 0
 
@@ -1331,21 +1319,21 @@ max_zone = 0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 1.2, -4)
 is_fake = true
 
-[node name="SanityZonePresence" type="Node" parent="World/16_Combat/WispFake1" unique_id=1668575323]
+[node name="Presence" type="Node" parent="World/16_Combat/WispFake1" unique_id=1668575323]
 script = ExtResource("501_presence")
 
 [node name="WispFake2" parent="World/16_Combat" unique_id=454558417 instance=ExtResource("500_wisp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 1.2, -6.5)
 is_fake = true
 
-[node name="SanityZonePresence" type="Node" parent="World/16_Combat/WispFake2" unique_id=1574747183]
+[node name="Presence" type="Node" parent="World/16_Combat/WispFake2" unique_id=1574747183]
 script = ExtResource("501_presence")
 
 [node name="WispFake3" parent="World/16_Combat" unique_id=1567735030 instance=ExtResource("500_wisp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 1.2, -7.5)
 is_fake = true
 
-[node name="SanityZonePresence" type="Node" parent="World/16_Combat/WispFake3" unique_id=33483193]
+[node name="Presence" type="Node" parent="World/16_Combat/WispFake3" unique_id=33483193]
 script = ExtResource("501_presence")
 
 [node name="17_TreeTasks" type="Node3D" parent="World" unique_id=997768046]
@@ -1510,7 +1498,7 @@ text = "EXIT >"
 font_size = 24
 outline_size = 0
 
-[node name="SanityZonePresence" type="Node" parent="World/18_Seeing/Map/FakeExit" unique_id=2069588229]
+[node name="Presence" type="Node" parent="World/18_Seeing/Map/FakeExit" unique_id=2069588229]
 script = ExtResource("501_presence")
 
 [node name="JournalBook" type="Node3D" parent="World/18_Seeing" unique_id=2122095422]
@@ -1531,7 +1519,7 @@ item = null
 dialogue = ExtResource("8_dialogue")
 dialogue_cue = "fake_bread"
 
-[node name="SanityZonePresence" type="Node" parent="World/18_Seeing/FakeBread" unique_id=1387400429]
+[node name="Presence" type="Node" parent="World/18_Seeing/FakeBread" unique_id=1387400429]
 script = ExtResource("501_presence")
 
 [node name="FakeKey" type="Node3D" parent="World/18_Seeing" unique_id=1462904397]
@@ -1545,7 +1533,7 @@ metadata/_custom_type_script = "uid://dq5r7n4mxqqoa"
 [node name="Mesh" type="MeshInstance3D" parent="World/18_Seeing/FakeKey" unique_id=837140220]
 mesh = SubResource("Mesh_key")
 
-[node name="SanityZonePresence" type="Node" parent="World/18_Seeing/FakeKey" unique_id=991228296]
+[node name="Presence" type="Node" parent="World/18_Seeing/FakeKey" unique_id=991228296]
 script = ExtResource("501_presence")
 
 [node name="CameraZone" type="Area3D" parent="World/18_Seeing" unique_id=1313091120 node_paths=PackedStringArray("camera")]
@@ -1589,7 +1577,7 @@ npc = "wren"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0.5, -152)
 dialogue_cue = "wren_other"
 
-[node name="SanityZonePresence" type="Node" parent="World/19_Npc/WrenOther"]
+[node name="Presence" type="Node" parent="World/19_Npc/WrenOther"]
 script = ExtResource("501_presence")
 
 [node name="FunValue" type="Node" parent="World/19_Npc"]
@@ -1882,8 +1870,10 @@ text = "THE OTHER WAY"
 font_size = 28
 outline_size = 10
 
-[node name="StandingPresence" type="Node" parent="World/22_Endings/OtherWay"]
-script = ExtResource("523_standing")
+[node name="Presence" type="Node" parent="World/22_Endings/OtherWay"]
+script = ExtResource("501_presence")
+max_zone = 3
+needs_bad_standing = true
 
 [node name="AlcoveFront" type="CSGBox3D" parent="World/22_Endings"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 3.5, -46.75)
@@ -1907,7 +1897,7 @@ shape = SubResource("Shape_endings_false_wall")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 mesh = SubResource("Mesh_endings_false_wall")
 
-[node name="SanityZonePresence" type="Node" parent="World/22_Endings/FalseWall"]
+[node name="Presence" type="Node" parent="World/22_Endings/FalseWall"]
 script = ExtResource("501_presence")
 min_zone = 2
 max_zone = 3
@@ -2110,6 +2100,3 @@ subtitle = NodePath("../HUD/Margin/Bottom/Subtitle")
 [connection signal="finished" from="World/20_SanityZero/StoneBelowZero" to="World/20_SanityZero/SanityZeroRule" method="pick_rule" binds=["below_zero"] unbinds=1]
 [connection signal="finished" from="World/22_Endings/WayOut" to="." method="end_game" binds=["choice.ate_fairy_food"]]
 [connection signal="finished" from="World/22_Endings/OtherWay" to="." method="end_game"]
-[connection signal="finished" from="World/22_Endings/Book" to="World/22_Endings/Book/QuestLog" method="refresh_quest_log" unbinds=1]
-[connection signal="finished" from="World/22_Endings/Magpie" to="World/22_Endings/Book/QuestLog" method="refresh_quest_log" unbinds=1]
-[connection signal="finished" from="World/22_Endings/Hedge" to="World/22_Endings/Book/QuestLog" method="refresh_quest_log" unbinds=1]
