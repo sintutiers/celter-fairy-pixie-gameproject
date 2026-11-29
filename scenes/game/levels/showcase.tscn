@@ -32,6 +32,14 @@
 [ext_resource type="Resource" path="res://content/items/cracked_mirror.tres" id="502_mirror"]
 [ext_resource type="Script" uid="uid://ch4v24p2mhd7t" path="res://scripts/entities/shrinking_sanctuary.gd" id="503_shrinking"]
 [ext_resource type="PackedScene" path="res://scenes/game/entities/safe_point.tscn" id="504_safe"]
+[ext_resource type="Script" path="res://scenes/game/levels/questions/lying_map.gd" id="505_map"]
+[ext_resource type="Script" path="res://scenes/game/levels/questions/camera_zone.gd" id="506_camera_zone"]
+[ext_resource type="Script" path="res://scenes/game/levels/questions/sanity_audio.gd" id="507_audio"]
+[ext_resource type="PackedScene" path="res://scenes/game/levels/questions/bread_pickup.tscn" id="508_bread"]
+[ext_resource type="AudioStream" uid="uid://s2xdor1521oi" path="res://The Amazing Art and Sound Folder/archive/worldMusic1.mp3" id="509_music"]
+[ext_resource type="AudioStream" uid="uid://bwbl7jm2nl64c" path="res://The Amazing Art and Sound Folder/archive/npcTalkBit1.mp3" id="510_whisper1"]
+[ext_resource type="AudioStream" uid="uid://5blfv8nthmpl" path="res://The Amazing Art and Sound Folder/archive/npcTalkBit2.mp3" id="511_whisper2"]
+[ext_resource type="AudioStream" uid="uid://3e5i1ijsqm" path="res://The Amazing Art and Sound Folder/archive/npcTalkBit3.mp3" id="512_whisper3"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMaterial_sc"]
 sky_top_color = Color(0.02, 0.05, 0.06, 1)
@@ -247,6 +255,64 @@ script = ExtResource("4_tween")
 [sub_resource type="Resource" id="Resource_5m4lm"]
 script = ExtResource("20_kk0hi")
 metadata/_custom_type_script = "uid://b8hhnqsugykly"
+
+[sub_resource type="BoxShape3D" id="Shape_camera_zone"]
+size = Vector3(7, 4, 8)
+
+[sub_resource type="StandardMaterial3D" id="Mat_camera_zone"]
+albedo_color = Color(0.08, 0.1, 0.12, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_camera_zone"]
+material = SubResource("Mat_camera_zone")
+size = Vector3(7, 0.02, 8)
+
+[sub_resource type="StandardMaterial3D" id="Mat_board"]
+albedo_color = Color(0.35, 0.3, 0.22, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_board"]
+material = SubResource("Mat_board")
+size = Vector3(3.2, 5, 0.05)
+
+[sub_resource type="BoxMesh" id="Mesh_post"]
+material = SubResource("Mat_board")
+size = Vector3(0.15, 2.5, 0.15)
+
+[sub_resource type="StandardMaterial3D" id="Mat_ink"]
+shading_mode = 0
+albedo_color = Color(0.08, 0.05, 0.04, 1)
+
+[sub_resource type="SphereMesh" id="Mesh_dot"]
+material = SubResource("Mat_ink")
+radius = 0.08
+height = 0.16
+radial_segments = 8
+rings = 4
+
+[sub_resource type="StandardMaterial3D" id="Mat_you"]
+shading_mode = 0
+albedo_color = Color(0.8, 0.1, 0.1, 1)
+
+[sub_resource type="SphereMesh" id="Mesh_you"]
+material = SubResource("Mat_you")
+radius = 0.12
+height = 0.24
+radial_segments = 8
+rings = 4
+
+[sub_resource type="BoxMesh" id="Mesh_book"]
+material = SubResource("Mat_you")
+size = Vector3(0.4, 0.08, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="Mat_key"]
+albedo_color = Color(0.8, 0.65, 0.2, 1)
+metallic = 0.8
+
+[sub_resource type="BoxMesh" id="Mesh_key"]
+material = SubResource("Mat_key")
+size = Vector3(0.35, 0.05, 0.1)
+
+[sub_resource type="BoxShape3D" id="Shape_explain_seeing"]
+size = Vector3(11.5, 7.5, 16)
 
 [node name="Showcase" type="Node3D" unique_id=1731593752]
 script = ExtResource("1_heuvt")
@@ -663,7 +729,12 @@ persistent_id = "showcase_drain"
 group = "sanity"
 text = "SANITY DRAIN
 Past red line sanity drains.
-At 0 level is lost. screen changes per zone."
+At 0 level is lost. screen changes per zone.
+---
+SOUND (GDD: sanity changes audio + music per zone?)
+lower sanity = everything muffled + music detuned, 1 warped theme, not 1 /zone.
+at low sanity voices play from random spots around you.
+subtitles say where (options, Game tab). sanity effects + drain sliders there too."
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/8_Sanctuary/ExplanationDrain" unique_id=480403588]
 shape = SubResource("Shape_explain_drain")
@@ -1151,6 +1222,146 @@ dialogue_cue = "candle"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
 mesh = SubResource("Mesh_candle")
 
+[node name="18_Seeing" type="Node3D" parent="World"]
+
+[node name="Explanation" type="Area3D" parent="World/18_Seeing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.75, 4.25, -164)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("400_explanation")
+persistent_id = "showcase_seeing"
+group = "sanity"
+text = "WHAT YOU SEE (GDD HUD + FDD map/journal/fake items)
+map board: red dot = you, past red line. at low sanity it lies + shows exit that isnt there.
+journal book by tree: changes at low sanity. pause menu journal = memories, not to be trusted (later).
+low sanity: bread by tree + key at gate show up. they are not real.
+---
+CAMERA, dark floor in corner: camera goes high + looks down while you stand there (FDD camera per zone).
+sanity bar: options, Game tab, always / when low / never."
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/18_Seeing/Explanation"]
+shape = SubResource("Shape_explain_seeing")
+
+[node name="Map" type="Node3D" parent="World/18_Seeing" node_paths=PackedStringArray("marker")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 4, -158.5)
+script = ExtResource("505_map")
+room_rect = Rect2(-17, -172.5, 34, 54.5)
+board_size = Vector2(3, 4.8)
+marker = NodePath("You")
+
+[node name="Board" type="MeshInstance3D" parent="World/18_Seeing/Map"]
+mesh = SubResource("Mesh_board")
+
+[node name="Post" type="MeshInstance3D" parent="World/18_Seeing/Map"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.25, -0.1)
+mesh = SubResource("Mesh_post")
+
+[node name="You" type="MeshInstance3D" parent="World/18_Seeing/Map"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.03)
+cast_shadow = 0
+mesh = SubResource("Mesh_you")
+
+[node name="DotTree" type="MeshInstance3D" parent="World/18_Seeing/Map"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, 0.03)
+cast_shadow = 0
+mesh = SubResource("Mesh_dot")
+
+[node name="Label" type="Label3D" parent="World/18_Seeing/Map/DotTree"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0.01)
+pixel_size = 0.01
+modulate = Color(0.08, 0.05, 0.04, 1)
+outline_size = 0
+text = "tree"
+font_size = 20
+
+[node name="DotGate" type="MeshInstance3D" parent="World/18_Seeing/Map"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.475, 0.03)
+cast_shadow = 0
+mesh = SubResource("Mesh_dot")
+
+[node name="Label" type="Label3D" parent="World/18_Seeing/Map/DotGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0.01)
+pixel_size = 0.01
+modulate = Color(0.08, 0.05, 0.04, 1)
+outline_size = 0
+text = "gate"
+font_size = 20
+
+[node name="DotIdol" type="MeshInstance3D" parent="World/18_Seeing/Map"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.06, 1.475, 0.03)
+cast_shadow = 0
+mesh = SubResource("Mesh_dot")
+
+[node name="Label" type="Label3D" parent="World/18_Seeing/Map/DotIdol"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0.01)
+pixel_size = 0.01
+modulate = Color(0.08, 0.05, 0.04, 1)
+outline_size = 0
+text = "idol"
+font_size = 20
+
+[node name="FakeExit" type="Label3D" parent="World/18_Seeing/Map"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 2.1, 0.04)
+pixel_size = 0.01
+modulate = Color(0.08, 0.05, 0.04, 1)
+outline_size = 0
+text = "EXIT >"
+font_size = 24
+
+[node name="SanityZonePresence" type="Node" parent="World/18_Seeing/Map/FakeExit"]
+script = ExtResource("501_presence")
+
+[node name="JournalBook" type="Node3D" parent="World/18_Seeing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 1, -153)
+script = ExtResource("5_thing")
+interact_radius = 1.6
+dialogue = ExtResource("8_dialogue")
+dialogue_cue = "journal_book"
+metadata/_custom_type_script = "uid://dq5r7n4mxqqoa"
+
+[node name="Mesh" type="MeshInstance3D" parent="World/18_Seeing/JournalBook"]
+mesh = SubResource("Mesh_book")
+
+[node name="FakeBread" parent="World/18_Seeing" instance=ExtResource("508_bread")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.5, -149)
+locks_player = true
+item = null
+dialogue = ExtResource("8_dialogue")
+dialogue_cue = "fake_bread"
+
+[node name="SanityZonePresence" type="Node" parent="World/18_Seeing/FakeBread"]
+script = ExtResource("501_presence")
+
+[node name="FakeKey" type="Node3D" parent="World/18_Seeing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.55, -155.5)
+script = ExtResource("5_thing")
+free_after = true
+dialogue = ExtResource("8_dialogue")
+dialogue_cue = "fake_key"
+metadata/_custom_type_script = "uid://dq5r7n4mxqqoa"
+
+[node name="Mesh" type="MeshInstance3D" parent="World/18_Seeing/FakeKey"]
+mesh = SubResource("Mesh_key")
+
+[node name="SanityZonePresence" type="Node" parent="World/18_Seeing/FakeKey"]
+script = ExtResource("501_presence")
+
+[node name="CameraZone" type="Area3D" parent="World/18_Seeing" node_paths=PackedStringArray("camera")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 2.5, -167)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("506_camera_zone")
+camera = NodePath("../../../ZoneCamera")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/18_Seeing/CameraZone"]
+shape = SubResource("Shape_camera_zone")
+
+[node name="Floor" type="MeshInstance3D" parent="World/18_Seeing/CameraZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.99, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_camera_zone")
+
 [node name="15_Questions" type="Node3D" parent="World" unique_id=739608681]
 
 [node name="Explanation" type="Area3D" parent="World/15_Questions" unique_id=731330693]
@@ -1174,19 +1385,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 pixel_size = 0.01
 billboard = 1
 text = "SANITY 0"
-font_size = 24
-outline_size = 10
-
-[node name="Seeing" parent="World/15_Questions" unique_id=365897852 instance=ExtResource("300_door")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15, 0.5, 4.4)
-
-[node name="Label" type="Label3D" parent="World/15_Questions/Seeing" unique_id=790077111]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
-pixel_size = 0.01
-billboard = 1
-text = "WHAT YOU SEE + HEAR
-bar, map, journal,
-fake items, camera, sound"
 font_size = 24
 outline_size = 10
 
@@ -1246,6 +1444,7 @@ script = ExtResource("2_pcam_host")
 [node name="PhantomCamera3D" type="Node3D" parent="." unique_id=1288266566]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5004057, 0)
 script = ExtResource("3_pcam")
+priority = 1
 follow_mode = 6
 tween_resource = SubResource("Tween_sc")
 camera_3d_resource = SubResource("Resource_5m4lm")
@@ -1257,13 +1456,32 @@ spring_length = 4.5
 [node name="CameraMouseLean" type="Node" parent="PhantomCamera3D" unique_id=1418823305]
 script = ExtResource("18_lean")
 
+[node name="ZoneCamera" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.6427876, 0.76604444, 0, -0.76604444, 0.6427876, 12.5, 8, -161)
+script = ExtResource("3_pcam")
+follow_mode = 6
+follow_damping = true
+follow_damping_value = Vector3(0.3, 0.3, 0.3)
+follow_distance = 10.0
+spring_length = 10.0
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("509_music")
+bus = &"Music"
+
+[node name="SanityAudio" type="Node" parent="." node_paths=PackedStringArray("subtitle")]
+script = ExtResource("507_audio")
+subtitle = NodePath("../HUD/Margin/Bottom/Subtitle")
+whispers = Array[AudioStream]([ExtResource("510_whisper1"), ExtResource("511_whisper2"), ExtResource("512_whisper3")])
+
 [connection signal="finished" from="World/11_Gate/Chest" to="." method="win"]
+[connection signal="ready" from="Music" to="Music" method="play"]
+[connection signal="finished" from="Music" to="Music" method="play"]
 [connection signal="finished" from="World/17_TreeTasks/RootLeft" to="World/8_Sanctuary/Sanctuary" method="complete_task" unbinds=1]
 [connection signal="finished" from="World/17_TreeTasks/RootRight" to="World/8_Sanctuary/Sanctuary" method="complete_task" unbinds=1]
 [connection signal="finished" from="World/17_TreeTasks/RootBack" to="World/8_Sanctuary/Sanctuary" method="complete_task" unbinds=1]
 [connection signal="finished" from="World/17_TreeTasks/OfferingBowl" to="World/8_Sanctuary/Sanctuary" method="regrow" unbinds=1]
 [connection signal="finished" from="World/15_Questions/SanityZero" to="." method="change_level_to" unbinds=1 binds= ["res://scenes/game/levels/questions/sanity_zero.tscn"]]
-[connection signal="finished" from="World/15_Questions/Seeing" to="." method="change_level_to" unbinds=1 binds= ["res://scenes/game/levels/questions/seeing.tscn"]]
 [connection signal="finished" from="World/15_Questions/Npc" to="." method="change_level_to" unbinds=1 binds= ["res://scenes/game/levels/questions/npc.tscn"]]
 [connection signal="finished" from="World/15_Questions/Endings" to="." method="change_level_to" unbinds=1 binds= ["res://scenes/game/levels/questions/endings.tscn"]]
 [connection signal="finished" from="World/15_Questions/Skill" to="." method="change_level_to" unbinds=1 binds= ["res://scenes/game/levels/questions/skill.tscn"]]

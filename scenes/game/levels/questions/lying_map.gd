@@ -3,7 +3,7 @@
 ## Map answer (FDD Map + Journal): board shows where player is as [member marker],
 ## [member room_rect] (world x/z) scaled onto [member board_size] (local x/y, board faces +z).
 ## At/below [member lying_zone] marker sits mirrored ∴ map lies.
-## @experimental: Prototype for FDD questions, see questions rooms.
+## @experimental: Prototype for FDD questions, in showcase 18_Seeing.
 class_name LyingMap
 extends Node3D
 

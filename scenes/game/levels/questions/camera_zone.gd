@@ -4,7 +4,7 @@
 ## own angle + distance, level camera again on exit. Low sanity side = fov, see [SanityVisualsComponent].
 ## Level camera needs priority >= 1, [member camera] sits at 0 outside.
 ## Needs [CollisionShape3D] child + mask on physics layer 2 ("player"), like [SanityArea].
-## @experimental: Prototype for FDD questions, see questions rooms.
+## @experimental: Prototype for FDD questions, in showcase 18_Seeing.
 class_name CameraZone
 extends Area3D
 

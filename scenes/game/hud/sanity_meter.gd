@@ -1,12 +1,14 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
 ## Sanity of local player as bar, colored /zone. HUD widget, works alone.
+## Shows always/only when low/never as Sanity Bar option says, see [GameSettings].
 ## Jolts on hit ([signal SanityComponent.damaged]) w/ meter jolt numbers of player
 ## [ThreatFeedbackProfile], ∅ profile/jolt off = ∅ jolt.
 class_name SanityMeter
 extends ProgressBar
 
 ## When bar shows, GDD HUD question: always, only at/below [member low_zone]/never (world only).
+## Values are saved in options ∴ dont reorder.
 enum ShownWhen { ALWAYS, LOW, NEVER }
 
 ## Fill color /[member SanityComponent.zone], 0 = lowest. Zones past end use last color.
@@ -18,12 +20,11 @@ enum ShownWhen { ALWAYS, LOW, NEVER }
 ])
 ## Recolored by zone. Own copy /instance, see resource_local_to_scene in scene.
 @export var fill_style: StyleBoxFlat
-## See [enum ShownWhen], change at runtime w/ [method set_shown_when].
-@export var shown_when: ShownWhen = ShownWhen.ALWAYS
 ## Highest zone bar shows in w/ [constant ShownWhen.LOW].
 @export var low_zone: int = 1
 
 var _zone: int = 0
+var _shown_when: ShownWhen = ShownWhen.ALWAYS
 var _profile: ThreatFeedbackProfile
 var _jolt_tween: Tween
 
@@ -44,17 +45,19 @@ func _ready() -> void:
 	_profile = feedback.profile if feedback else null
 	# player ready before this already sent its load signal
 	_on_sanity_changed(api.sanity.value, api.sanity.get_current_sanity_ratio())
+	_shown_when = GameSettings.get_sanity_bar_shown_when()
 	_on_sanity_zone_changed(api.sanity.zone)
 
 
-## Sets [member shown_when] + shows/hides bar right away.
-func set_shown_when(value: ShownWhen) -> void:
-	shown_when = value
-	_update_shown()
+# options only change in pause menu ∴ read again on unpause
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_UNPAUSED:
+		_shown_when = GameSettings.get_sanity_bar_shown_when()
+		_update_shown()
 
 
 func _update_shown() -> void:
-	visible = shown_when == ShownWhen.ALWAYS or (shown_when == ShownWhen.LOW and _zone <= low_zone)
+	visible = _shown_when == ShownWhen.ALWAYS or (_shown_when == ShownWhen.LOW and _zone <= low_zone)
 
 
 func _on_sanity_changed(_value: float, sanity_ratio: float) -> void:

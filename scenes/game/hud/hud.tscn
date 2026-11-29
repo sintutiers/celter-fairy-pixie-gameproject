@@ -48,10 +48,21 @@ layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 0
 
-[node name="PickupToast" parent="Margin" instance=ExtResource("6_toast")]
+[node name="Bottom" type="VBoxContainer" parent="Margin"]
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 8
+mouse_filter = 2
+
+[node name="Subtitle" type="Label" parent="Margin/Bottom"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"HudLabel"
+horizontal_alignment = 1
+
+[node name="PickupToast" parent="Margin/Bottom" instance=ExtResource("6_toast")]
+layout_mode = 2
 
 [node name="ExplainFeed" parent="Margin" instance=ExtResource("7_explain")]
 layout_mode = 2

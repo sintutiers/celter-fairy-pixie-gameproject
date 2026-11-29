@@ -45,24 +45,6 @@ Moss grows over your shoes. Then your knees.
 => END
 
 
-~ journal
-if get_sanity_stage() <= 1
-	Journal. Your handwriting.
-	"Day 3. Tree is kind. Water the roots. Find the way out past the stones."
-else
-	Journal. Your handwriting, but shakier.
-	"Day 3. Tree is kind. Water the roots. Find the way out past the stones."
-	[#sanity_glitch] "Day 3. The stones moved. Do not trust the tree."
-	The last page is torn out.
-=> END
-
-
-~ fake_item
-% You grab the bread. Your hand closes on nothing.
-% You pocket the key. Your pocket is empty.
-=> END
-
-
 ~ wren
 if get_opinion("wren") >= 1
 	Wren: You again. Good. Stay close, it is cold.

@@ -5,7 +5,7 @@
 ## random spot near player at/below [member whisper_zone]. 1 warped theme, not 1 /zone.
 ## W/ Subtitles option on, [member subtitle] says where each whisper came from (GDD: subtitles for important sounds).
 ## Effects live only while this is in tree. Works alone, finds player itself.
-## @experimental: Prototype for FDD questions, see questions rooms.
+## @experimental: Prototype for FDD questions, in showcase 18_Seeing.
 class_name SanityAudio
 extends Node
 

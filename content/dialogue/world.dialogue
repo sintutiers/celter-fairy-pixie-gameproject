@@ -242,3 +242,25 @@ A bowl in the roots. A red stain at the bottom.
 $> add_sanity(10)
 A candle someone left burning. You warm your hands on it until it goes out.
 => END
+
+
+~ journal_book
+if get_sanity_stage() <= 1
+	A journal. Your handwriting.
+	"Day 3. Tree is kind. Bread first, then the roots. Then it lets you through the gate."
+else
+	A journal. Your handwriting, but shakier.
+	"Day 3. Tree is kind. Bread first, then the roots. Then it lets you through the gate."
+	[#sanity_glitch] "Day 4. It is smaller every time I come back. Do not feed the tree."
+	The last page is torn out.
+=> END
+
+
+~ fake_bread
+You grab the bread. Your hand closes on nothing.
+=> END
+
+
+~ fake_key
+You pocket the key. Your pocket is empty.
+=> END

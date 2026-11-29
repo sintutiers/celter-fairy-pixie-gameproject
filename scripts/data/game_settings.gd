@@ -15,6 +15,8 @@ const SANITY_DRAIN_KEY: StringName = &"SanityDrain"
 const SUBTITLES_KEY: StringName = &"Subtitles"
 ## Option "Auto Explanations": explanation popup opens by itself on walk in, see [ExplanationPanel].
 const AUTO_EXPLANATIONS_KEY: StringName = &"AutoExplanations"
+## Option "Sanity Bar": when HUD sanity bar shows, [enum SanityMeter.ShownWhen] as int.
+const SANITY_BAR_KEY: StringName = &"SanityBar"
 ## Video option "Camera Shake": 0 to 1, scales threat camera effects + rumble, under
 ## [constant AppSettings.VIDEO_SECTION] ∵ template put it in video tab.
 const CAMERA_SHAKE_KEY: StringName = &"CameraShake"
@@ -33,6 +35,11 @@ static func get_sanity_drain_scale() -> float:
 ## [constant CAMERA_SHAKE_KEY], 1 when never set.
 static func get_camera_shake_scale() -> float:
 	return PlayerConfig.get_config(AppSettings.VIDEO_SECTION, CAMERA_SHAKE_KEY, 1.0)
+
+
+## [constant SANITY_BAR_KEY], always when never set.
+static func get_sanity_bar_shown_when() -> SanityMeter.ShownWhen:
+	return PlayerConfig.get_config(AppSettings.GAME_SECTION, SANITY_BAR_KEY, SanityMeter.ShownWhen.ALWAYS)
 
 
 ## [constant AUTO_EXPLANATIONS_KEY], on when never set.
