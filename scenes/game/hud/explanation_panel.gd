@@ -1,9 +1,13 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Screen text of last [ExplanationZone] player walked into: title + pages, see
-## [method ExplanationZone.get_pages]. Stays open after leaving zone, next zone replaces it.
-## Click on box/next button turns page, on last page it closes ("continue").
-## [constant TOGGLE_ACTION]/left click outside box closes it, again reopens last text.
+## Text box for [ExplanationZone]s + journal, looks like dialogue balloon (same theme).
+## Zone: walking in opens its title + pages, see [method ExplanationZone.get_pages].
+## Stays open after leaving zone, next zone replaces it. [constant TOGGLE_ACTION]/left
+## click outside box closes it, again reopens last zone text.
+## Journal: [constant JOURNAL_ACTION] opens every zone text read so far, page by page,
+## last page says [constant JOURNAL_END_TEXT]. Game pauses while it is open ∴ arrow keys
+## turn pages w/o walking.
+## Both: click on box/next button turns page, < back, last page closes.
 ## Hidden during dialogue. HUD widget, works alone.
 ## Covers whole screen while open/player in zone ∴ click outside box reaches it,
 ## left click interact does ∅ then (interact key still works).
@@ -11,16 +15,25 @@
 class_name ExplanationPanel
 extends Control
 
-## Closes/reopens last text.
+## Closes/reopens last zone text.
 const TOGGLE_ACTION: StringName = &"explanation_toggle"
+## Opens/closes journal.
+const JOURNAL_ACTION: StringName = &"journal"
+## Title of journal pages w/o entry: last page + ∅ journal.
+const JOURNAL_TITLE: String = "JOURNAL"
+## Text of last journal page.
+const JOURNAL_END_TEXT: String = "end of journal"
 
 # last zone walked into, ∅ before first
 var _zone: ExplanationZone
 # zones player is in ∴ click outside reopens only while inside one
 var _zones_inside: Array[ExplanationZone] = []
-var _pages: PackedStringArray = PackedStringArray()
+# title + text /page, same index
+var _page_titles: PackedStringArray = PackedStringArray()
+var _page_texts: PackedStringArray = PackedStringArray()
 var _page_index: int = 0
-var _is_open: bool = false
+var _is_zone_open: bool = false
+var _is_journal_open: bool = false
 var _is_dialogue_running: bool = false
 
 @onready var _box: Control = %Box
@@ -42,43 +55,52 @@ func _ready() -> void:
 	_previous_button.pressed.connect(func() -> void: _show_page(_page_index - 1))
 	_next_button.pressed.connect(_continue)
 	_box.gui_input.connect(_on_box_gui_input)
-	if not InputMap.has_action(TOGGLE_ACTION):
-		Log.error("%s: no input action '%s', only click closes text" % [name, TOGGLE_ACTION])
-		return
-	var event: InputEvent = InputEventHelper.get_action_device_event(TOGGLE_ACTION, InputEventHelper.DEVICE_KEYBOARD)
-	_hint_label.text = "click: read on   %s / click outside: close" % InputEventHelper.get_text(event)
+	for action: StringName in [TOGGLE_ACTION, JOURNAL_ACTION]:
+		if not InputMap.has_action(action):
+			Log.error("%s: no input action '%s'" % [name, action])
 
 
 # only clicks outside box get here ∵ box stops mouse
 func _gui_input(event: InputEvent) -> void:
-	var click: InputEventMouseButton = event as InputEventMouseButton
-	if click and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
-		_set_open(not _is_open)
-		accept_event()
+	if not _is_left_click(event):
+		return
+	if _is_journal_open:
+		_close_journal()
+	else:
+		_set_zone_open(not _is_zone_open)
+	accept_event()
 
 
 # click on text reads on, same as next button
 func _on_box_gui_input(event: InputEvent) -> void:
-	var click: InputEventMouseButton = event as InputEventMouseButton
-	if click and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
+	if _is_left_click(event):
 		_continue()
 		_box.accept_event()
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _zone and event.is_action_pressed(TOGGLE_ACTION):
-		_set_open(not _is_open)
-		get_viewport().set_input_as_handled()
+	if event.is_action_pressed(JOURNAL_ACTION):
+		if _is_journal_open:
+			_close_journal()
+		elif not _is_dialogue_running:
+			_open_journal()
+	elif _is_journal_open and event.is_action_pressed(&"ui_right"):
+		_continue()
+	elif _is_journal_open and event.is_action_pressed(&"ui_left"):
+		_show_page(_page_index - 1)
+	elif _zone and not _is_journal_open and event.is_action_pressed(TOGGLE_ACTION):
+		_set_zone_open(not _is_zone_open)
+	else:
+		return
+	get_viewport().set_input_as_handled()
 
 
 func _on_zone_player_entered(zone: ExplanationZone) -> void:
 	_zones_inside.erase(zone)
 	_zones_inside.append(zone)
 	_zone = zone
-	_title_label.text = ExplanationZone.get_title(zone.text)
-	_pages = ExplanationZone.get_pages(zone.text)
-	_show_page(0)
-	_set_open(true)
+	_show_zone_pages()
+	_set_zone_open(true)
 
 
 func _on_zone_player_exited(zone: ExplanationZone) -> void:
@@ -96,31 +118,88 @@ func _on_dialogue_ended(_resource: DialogueResource) -> void:
 	_update_visibility()
 
 
+func _show_zone_pages() -> void:
+	_page_titles.clear()
+	_page_texts.clear()
+	for page: String in ExplanationZone.get_pages(_zone.text):
+		_page_titles.append(ExplanationZone.get_title(_zone.text))
+		_page_texts.append(page)
+	_show_page(0)
+
+
+func _open_journal() -> void:
+	_is_journal_open = true
+	get_tree().paused = true
+	_page_titles.clear()
+	_page_texts.clear()
+	var entries: Dictionary[String, String] = ExplanationZone.find_journal_entries(GameState.get_all_facts())
+	for entry_text: String in entries.values():
+		for page: String in ExplanationZone.get_pages(entry_text):
+			_page_titles.append(ExplanationZone.get_title(entry_text))
+			_page_texts.append(page)
+	_page_titles.append(JOURNAL_TITLE)
+	_page_texts.append("nothing written yet\n\n" + JOURNAL_END_TEXT if entries.is_empty() else JOURNAL_END_TEXT)
+	_show_page(0)
+	_update_visibility()
+
+
+func _close_journal() -> void:
+	_is_journal_open = false
+	get_tree().paused = false
+	if _zone:
+		_show_zone_pages()
+	_update_visibility()
+
+
 # next page, last page closes
 func _continue() -> void:
-	if _page_index < _pages.size() - 1:
+	if _page_index < _page_texts.size() - 1:
 		_show_page(_page_index + 1)
+	elif _is_journal_open:
+		_close_journal()
 	else:
-		_set_open(false)
+		_set_zone_open(false)
 
 
 func _show_page(index: int) -> void:
-	_page_index = clampi(index, 0, _pages.size() - 1)
-	_text_label.text = _pages[_page_index]
-	_page_label.text = "%d / %d" % [_page_index + 1, _pages.size()]
-	# 1 page = no page count, continue still closes
-	_previous_button.visible = _pages.size() > 1
-	_page_label.visible = _pages.size() > 1
+	_page_index = clampi(index, 0, _page_texts.size() - 1)
+	_title_label.text = _page_titles[_page_index]
+	_text_label.text = _page_texts[_page_index]
+	_page_label.text = "%d / %d" % [_page_index + 1, _page_texts.size()]
+	# 1 page = no page count, last button still closes
+	_previous_button.visible = _page_texts.size() > 1
+	_page_label.visible = _page_texts.size() > 1
 	_previous_button.disabled = _page_index == 0
-	_next_button.text = "next" if _page_index < _pages.size() - 1 else "continue"
+	var is_last_page: bool = _page_index == _page_texts.size() - 1
+	if not is_last_page:
+		_next_button.text = "next"
+	else:
+		_next_button.text = "close" if _is_journal_open else "continue"
+	if _is_journal_open:
+		_hint_label.text = "arrows: turn page   %s: close" % _get_key_text(JOURNAL_ACTION)
+	else:
+		_hint_label.text = "click: read on   %s / click outside: close" % _get_key_text(TOGGLE_ACTION)
 
 
-func _set_open(is_open: bool) -> void:
-	_is_open = is_open
+func _set_zone_open(is_open: bool) -> void:
+	_is_zone_open = is_open
 	_update_visibility()
 
 
 func _update_visibility() -> void:
-	_box.visible = _is_open
+	_box.visible = _is_journal_open or _is_zone_open
 	# catches clicks only while they do something: close open box/reopen inside zone
-	visible = _zone != null and not _is_dialogue_running and (_is_open or not _zones_inside.is_empty())
+	var can_click_zone: bool = _zone != null and (_is_zone_open or not _zones_inside.is_empty())
+	visible = not _is_dialogue_running and (_is_journal_open or can_click_zone)
+
+
+func _is_left_click(event: InputEvent) -> bool:
+	var click: InputEventMouseButton = event as InputEventMouseButton
+	return click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT
+
+
+func _get_key_text(action: StringName) -> String:
+	if not InputMap.has_action(action):
+		return "?"
+	var event: InputEvent = InputEventHelper.get_action_device_event(action, InputEventHelper.DEVICE_KEYBOARD)
+	return InputEventHelper.get_text(event)

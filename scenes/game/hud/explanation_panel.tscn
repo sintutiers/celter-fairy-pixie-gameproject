@@ -2,23 +2,8 @@
 
 [ext_resource type="Script" uid="uid://v5rou7s4hy7v" path="res://scenes/game/hud/explanation_panel.gd" id="1_panel"]
 
-[sub_resource type="StyleBoxFlat" id="Style_box"]
-content_margin_left = 24.0
-content_margin_top = 18.0
-content_margin_right = 24.0
-content_margin_bottom = 14.0
-bg_color = Color(0.015, 0.03, 0.03, 0.88)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.86, 0.85, 0.78, 0.25)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
-
 [node name="ExplanationPanel" type="Control"]
+process_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -28,69 +13,75 @@ script = ExtResource("1_panel")
 
 [node name="Box" type="PanelContainer" parent="."]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(720, 0)
+custom_minimum_size = Vector2(760, 0)
 anchors_preset = 7
 anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -360.0
+offset_left = -380.0
 offset_top = -96.0
-offset_right = 360.0
+offset_right = 380.0
 offset_bottom = -96.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_styles/panel = SubResource("Style_box")
 
-[node name="Lines" type="VBoxContainer" parent="Box"]
+[node name="Margin" type="MarginContainer" parent="Box"]
+layout_mode = 2
+
+[node name="Lines" type="VBoxContainer" parent="Box/Margin"]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Title" type="Label" parent="Box/Lines"]
+[node name="Title" type="Label" parent="Box/Margin/Lines"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_constants/outline_size = 0
 theme_override_font_sizes/font_size = 28
 
-[node name="Rule" type="HSeparator" parent="Box/Lines"]
+[node name="Rule" type="HSeparator" parent="Box/Margin/Lines"]
 modulate = Color(1, 1, 1, 0.3)
 layout_mode = 2
 
-[node name="Text" type="Label" parent="Box/Lines"]
+[node name="Text" type="Label" parent="Box/Margin/Lines"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_constants/outline_size = 0
 theme_override_constants/line_spacing = 4
+theme_override_font_sizes/font_size = 22
 autowrap_mode = 3
 
-[node name="Footer" type="HBoxContainer" parent="Box/Lines"]
+[node name="Footer" type="HBoxContainer" parent="Box/Margin/Lines"]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Previous" type="Button" parent="Box/Lines/Footer"]
+[node name="Previous" type="Button" parent="Box/Margin/Lines/Footer"]
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
 text = "<"
-flat = true
 
-[node name="Page" type="Label" parent="Box/Lines/Footer"]
+[node name="Page" type="Label" parent="Box/Margin/Lines/Footer"]
 unique_name_in_owner = true
 modulate = Color(1, 1, 1, 0.6)
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
+theme_override_constants/outline_size = 0
+theme_override_font_sizes/font_size = 18
 vertical_alignment = 1
 
-[node name="Hint" type="Label" parent="Box/Lines/Footer"]
+[node name="Hint" type="Label" parent="Box/Margin/Lines/Footer"]
 unique_name_in_owner = true
 modulate = Color(1, 1, 1, 0.5)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 14
+theme_override_constants/outline_size = 0
+theme_override_font_sizes/font_size = 16
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="Next" type="Button" parent="Box/Lines/Footer"]
+[node name="Next" type="Button" parent="Box/Margin/Lines/Footer"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(110, 0)
+custom_minimum_size = Vector2(130, 0)
 layout_mode = 2
 focus_mode = 0
 text = "continue"

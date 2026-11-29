@@ -1,8 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
 ## [ExplanationZone] tells panel when player enters/leaves, splits text in title + pages
-## + writes it into journal, [JournalList] reads it back. Player is driven through
-## body_entered + body_exited ∴ no physics overlap needed. Entry is saved ∴ [SaveIsolatedTest].
+## + writes it into journal, [method ExplanationZone.find_journal_entries] reads it back.
+## Player is driven through body_entered + body_exited ∴ no physics overlap needed.
+## Entry is saved ∴ [SaveIsolatedTest].
 extends SaveIsolatedTest
 
 const TEXT: String = "WALL JUMP:\nHold into wall to slide."
@@ -40,14 +41,14 @@ func test_entering_writes_journal_entry() -> void:
 	GameState.start_game()
 	var zone: ExplanationZone = _add_zone("test_wall_jump")
 	zone.body_entered.emit(_body)
-	var entries: Dictionary[String, String] = JournalList.find_journal_entries(GameState.get_all_facts())
+	var entries: Dictionary[String, String] = ExplanationZone.find_journal_entries(GameState.get_all_facts())
 	assert_eq(entries.size(), 1)
 	assert_eq(entries.get("journal.test_wall_jump"), TEXT)
 
 
 func test_journal_skips_other_facts() -> void:
 	var facts: Dictionary[String, Variant] = {"choice.helped_teto": true, "journal.test_a": "A:\ntext"}
-	var entries: Dictionary[String, String] = JournalList.find_journal_entries(facts)
+	var entries: Dictionary[String, String] = ExplanationZone.find_journal_entries(facts)
 	assert_eq(entries.size(), 1)
 	assert_true(entries.has("journal.test_a"))
 

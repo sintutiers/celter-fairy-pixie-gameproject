@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
 ## Opens [member text] in [ExplanationPanel] (HUD) when player walks in + writes it
-## into journal as fact [code]journal.<persistent_id>[/code], see [JournalList].
+## into journal as fact [code]journal.<persistent_id>[/code], panel shows journal too.
 ## Replaces [Label3D] explanation signs ∵ screen text reads better than text seen at angle.
 ## Needs [CollisionShape3D] child + mask on physics layer 2 ("player").
 class_name ExplanationZone
@@ -63,6 +63,19 @@ static func get_pages(zone_text: String) -> PackedStringArray:
 	for page: String in ("\n" + body + "\n").split("\n%s\n" % PAGE_BREAK):
 		pages.append(page.strip_edges())
 	return pages
+
+
+## Fact key > text of every journal entry in [param facts], in order they were read.
+static func find_journal_entries(facts: Dictionary[String, Variant]) -> Dictionary[String, String]:
+	var entries: Dictionary[String, String] = {}
+	for key: String in facts:
+		if not key.begins_with(JOURNAL_FACT_PREFIX):
+			continue
+		if facts[key] is String:
+			entries[key] = facts[key]
+		else:
+			Log.error("fact %s is %s, journal entry must be text" % [key, type_string(typeof(facts[key]))])
+	return entries
 
 
 func _on_body_entered(body: Node3D) -> void:
