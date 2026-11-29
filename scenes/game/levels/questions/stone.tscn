@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" uid="uid://dq5r7n4mxqqoa" path="res://scripts/entities/interactable_thing.gd" id="1_thing"]
-[ext_resource type="Resource" path="res://content/dialogue/questions.dialogue" id="2_dialogue"]
+[ext_resource type="Resource" path="res://content/dialogue/world.dialogue" id="2_dialogue"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_stone"]
 albedo_color = Color(0.3, 0.33, 0.36, 1)

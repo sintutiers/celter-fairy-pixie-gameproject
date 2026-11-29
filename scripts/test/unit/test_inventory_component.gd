@@ -39,7 +39,7 @@ func test_removing_last_one_drops_item() -> void:
 	assert_does_not_have(_inventory.items, item)
 
 
-# fail forward (sanity_zero_room.gd) takes last key as newest pickup
+# fail forward (sanity_zero_rule.gd) takes last key as newest pickup
 func test_restacked_item_moves_to_end() -> void:
 	var first: ItemData = _make_item(5)
 	var second: ItemData = _make_item(5)

@@ -29,6 +29,13 @@ func change_level_to(level_path : String) -> void:
 		return
 	level_changed.emit(level_path)
 
+## End credits. For ending doors: connect [signal InteractableThing.finished].
+## [param blocking_fact] set in save = door stays shut, ∅ ending.
+func end_game(by: PlayerApi, blocking_fact: String = "") -> void:
+	if not blocking_fact.is_empty() and by.get_fact(blocking_fact):
+		return
+	SceneLoader.load_scene(MaaacksGameTemplate.get_ending_scene_path())
+
 func open_tutorials() -> void:
 	%TutorialManager.open_tutorials()
 	if level_state:
