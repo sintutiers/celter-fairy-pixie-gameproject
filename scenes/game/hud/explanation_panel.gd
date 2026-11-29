@@ -5,13 +5,16 @@
 ## Auto Explanations option is on, see [GameSettings]. After that [constant TOGGLE_ACTION] opens it.
 ## Looks like dialogue balloon (same theme variations). Next zone replaces it.
 ## Full text stays in journal (pause menu, [constant JOURNAL_ACTION]), see [JournalBook].
-## While open game pauses + popup takes every key, like dialogue: left/right (arrows, A/D)
+## While open popup takes every key, like dialogue: left/right (arrows, A/D)
 ## + accept turn pages, [constant TOGGLE_ACTION]/cancel close, [constant JOURNAL_ACTION]
 ## closes + passes key on ∴ game_menu_controller.gd opens journal on this entry.
 ## Click on box/next turns page too, < back. [constant TOGGLE_ACTION]/left click outside
 ## box reopens last text while player is still in zone. Hidden during dialogue. HUD widget, works alone.
-## Covers whole screen while open/player in zone ∴ click outside box reaches it,
-## left click interact does ∅ then (interact key still works).
+## Covers whole screen while open/player in zone ∴ click outside box reaches it.
+## Closed + thing in reach ([method InteractionComponent.find_nearest_interactable]): click passes on
+## to interact instead of reopening.
+## Only first auto open /zone pauses game. Later opens let world run, player only stands
+## (input off, see [member PlayerInputComponent.is_enabled]).
 ## @experimental: Placeholder look until art direction is decided.
 class_name ExplanationPanel
 extends Control
@@ -36,6 +39,12 @@ var _is_dialogue_running: bool = false
 var _is_pausing_game: bool = false
 # popup opened by itself for _zone this visit ∴ click outside may reopen it, else clicks stay interact
 var _was_auto_opened: bool = false
+# open popup pauses game, only first auto open /zone
+var _is_freezing: bool = false
+# ∅ = no 3D player ∴ clicks never pass on to interact
+var _interaction: InteractionComponent
+# ∅ = no 3D player ∴ nothing to stop while unpaused popup is open
+var _player_input: PlayerInputComponent
 
 @onready var _box: Control = %Box
 @onready var _title_label: Label = %Title
@@ -43,7 +52,6 @@ var _was_auto_opened: bool = false
 @onready var _page_label: Label = %Page
 @onready var _previous_button: Button = %Previous
 @onready var _next_button: Button = %Next
-@onready var _hint_label: Label = %Hint
 
 
 func _ready() -> void:
@@ -56,18 +64,21 @@ func _ready() -> void:
 	_previous_button.pressed.connect(func() -> void: _show_page(_page_index - 1))
 	_next_button.pressed.connect(_continue)
 	_box.gui_input.connect(_on_box_gui_input)
+	var player: Node = get_tree().get_first_node_in_group(PlayerApi.GROUP)
+	if player:
+		_interaction = Component.find_descendant_of_type(player, InteractionComponent) as InteractionComponent
+		_player_input = Component.find_descendant_of_type(player, PlayerInputComponent) as PlayerInputComponent
 	for action: StringName in [TOGGLE_ACTION, JOURNAL_ACTION]:
 		if not InputMap.has_action(action):
 			Log.error("%s: no input action '%s'" % [name, action])
-	_hint_label.text = "left / right / enter: turn page   %s / esc: close   %s: memories" % [
-		_get_key_text(TOGGLE_ACTION),
-		_get_key_text(JOURNAL_ACTION),
-	]
 
 
 # only clicks outside box get here ∵ box stops mouse
 func _gui_input(event: InputEvent) -> void:
 	if _is_left_click(event):
+		# not accepted + mouse_filter pass ∴ player input gets it in _unhandled_input
+		if not _box.visible and _interaction and _interaction.find_nearest_interactable():
+			return
 		_set_open(not _box.visible)
 		accept_event()
 
@@ -115,9 +126,10 @@ func _on_zone_player_entered(zone: ExplanationZone) -> void:
 	_pages = ExplanationZone.get_pages(zone.text)
 	_show_page(0)
 	_was_auto_opened = GameSettings.has_auto_explanations() and zone.get_auto_open_count() < auto_open_limit
+	var is_first_open: bool = _was_auto_opened and zone.get_auto_open_count() == 0
 	if _was_auto_opened:
 		zone.add_auto_open()
-	_set_open(_was_auto_opened)
+	_set_open(_was_auto_opened, is_first_open)
 
 
 func _on_zone_player_exited(zone: ExplanationZone) -> void:
@@ -151,11 +163,12 @@ func _show_page(index: int) -> void:
 	_previous_button.visible = _pages.size() > 1
 	_page_label.visible = _pages.size() > 1
 	_previous_button.disabled = _page_index == 0
-	_next_button.text = "next" if _page_index < _pages.size() - 1 else "continue"
+	_next_button.text = "next" if _page_index < _pages.size() - 1 else "exit"
 
 
-func _set_open(is_open: bool) -> void:
+func _set_open(is_open: bool, freezes: bool = false) -> void:
 	_is_open = is_open
+	_is_freezing = is_open and freezes
 	_update_visibility()
 
 
@@ -164,10 +177,14 @@ func _update_visibility() -> void:
 	# catches clicks only while they do something: close open box/reopen inside zone
 	var can_click_zone: bool = _is_open or (_was_auto_opened and not _zones_inside.is_empty())
 	visible = not _is_dialogue_running and _zone != null and can_click_zone
-	# open popup pauses ∴ keys dont walk + sanity waits while reading
-	if _is_box_shown() != _is_pausing_game:
-		_is_pausing_game = _is_box_shown()
+	# first open pauses ∴ sanity waits while reading, later ones only stop player
+	var should_pause: bool = _is_box_shown() and _is_freezing
+	if should_pause != _is_pausing_game:
+		_is_pausing_game = should_pause
 		get_tree().paused = _is_pausing_game
+	# held keys are polled ∴ popup taking key events alone doesnt stop walking
+	if _player_input:
+		_player_input.is_enabled = not _is_box_shown()
 
 
 func _is_box_shown() -> bool:
@@ -177,10 +194,3 @@ func _is_box_shown() -> bool:
 func _is_left_click(event: InputEvent) -> bool:
 	var click: InputEventMouseButton = event as InputEventMouseButton
 	return click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT
-
-
-func _get_key_text(action: StringName) -> String:
-	if not InputMap.has_action(action):
-		return "?"
-	var event: InputEvent = InputEventHelper.get_action_device_event(action, InputEventHelper.DEVICE_KEYBOARD)
-	return InputEventHelper.get_text(event)

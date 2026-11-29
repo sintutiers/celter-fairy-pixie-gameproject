@@ -6,6 +6,10 @@
 class_name PlayerInputComponent
 extends InputComponent
 
+## False = empty frames, held keys too ∴ player stands, see [ExplanationPanel].
+## Replay [member InputComponent.frames] still play.
+var is_enabled: bool = true
+
 var _jump_pressed: bool = false
 var _jump_released: bool = false
 var _dash_pressed: bool = false
@@ -41,6 +45,8 @@ func _build_frame() -> InputFrame:
 	if not frames.is_empty():
 		return super()
 	var frame: InputFrame = InputFrame.new()
+	if not is_enabled:
+		return frame
 	# held state stays polled, tracking it from events desyncs when UI consumes release
 	frame.move = Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
 	frame.run = Input.is_action_pressed(&"run")
