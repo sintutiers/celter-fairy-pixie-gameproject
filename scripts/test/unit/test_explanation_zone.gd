@@ -65,6 +65,22 @@ func test_auto_open_count_is_saved() -> void:
 	assert_eq(reloaded.get_auto_open_count(), 2)
 
 
+func test_only_first_walk_ins_open_popup_and_first_pauses() -> void:
+	GameState.start_game()
+	var zone: ExplanationZone = _add_zone("test_wall_jump")
+	zone.auto_open_limit = 2
+	assert_eq(zone.register_walk_in(true), ExplanationZone.WalkInOpen.PAUSING)
+	assert_eq(zone.register_walk_in(true), ExplanationZone.WalkInOpen.OPEN)
+	assert_eq(zone.register_walk_in(true), ExplanationZone.WalkInOpen.NONE)
+
+
+func test_walk_in_w_option_off_opens_nothing_and_counts_nothing() -> void:
+	GameState.start_game()
+	var zone: ExplanationZone = _add_zone("test_wall_jump")
+	assert_eq(zone.register_walk_in(false), ExplanationZone.WalkInOpen.NONE)
+	assert_eq(zone.get_auto_open_count(), 0)
+
+
 func test_group_comes_from_fact_key() -> void:
 	assert_eq(ExplanationZone.get_group_from_fact_key("journal.movement.test_a"), "movement")
 	assert_eq(ExplanationZone.get_group_from_fact_key("journal.test_a"), ExplanationZone.UNGROUPED, "saves from before groups")

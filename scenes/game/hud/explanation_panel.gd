@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
 ## Popup of [ExplanationZone] player walked into: title + pages, see [method ExplanationZone.get_pages].
-## Opens by itself only first [member auto_open_limit] walk ins /zone (saved) + only while
-## Auto Explanations option is on, see [GameSettings]. After that [constant TOGGLE_ACTION] opens it.
+## Zone decides if walk in opens it ([method ExplanationZone.register_walk_in]), after that
+## [constant TOGGLE_ACTION] opens it. Panel only shows it + takes input.
 ## Looks like dialogue balloon (same theme variations). Next zone replaces it.
 ## Full text stays in journal (pause menu, [constant JOURNAL_ACTION]), see [JournalBook].
 ## While open popup takes every key, like dialogue: left/right (arrows, A/D)
@@ -13,7 +13,7 @@
 ## Covers whole screen while open/player in zone ∴ click outside box reaches it.
 ## Closed + thing in reach ([method InteractionComponent.find_nearest_interactable]): click passes on
 ## to interact instead of reopening.
-## Only first auto open /zone pauses game. Later opens let world run, player only stands
+## [constant ExplanationZone.WalkInOpen.PAUSING] pauses game, other opens let world run, player only stands
 ## (input off, see [member PlayerInputComponent.is_enabled]).
 ## @experimental: Placeholder look until art direction is decided.
 class_name ExplanationPanel
@@ -23,9 +23,6 @@ extends Control
 const TOGGLE_ACTION: StringName = &"explanation_toggle"
 ## Opens journal in pause menu, see game_menu_controller.gd.
 const JOURNAL_ACTION: StringName = &"journal"
-
-## Walk ins /zone that open popup by itself, later ones only w/ [constant TOGGLE_ACTION].
-@export var auto_open_limit: int = 2
 
 # last zone walked into, ∅ before first
 var _zone: ExplanationZone
@@ -39,7 +36,7 @@ var _is_dialogue_running: bool = false
 var _is_pausing_game: bool = false
 # popup opened by itself for _zone this visit ∴ click outside may reopen it, else clicks stay interact
 var _was_auto_opened: bool = false
-# open popup pauses game, only first auto open /zone
+# open popup pauses game, see ExplanationZone.WalkInOpen.PAUSING
 var _is_freezing: bool = false
 # ∅ = no 3D player ∴ clicks never pass on to interact
 var _interaction: InteractionComponent
@@ -123,11 +120,9 @@ func _on_zone_player_entered(zone: ExplanationZone) -> void:
 	_title_label.text = ExplanationZone.get_title(zone.text)
 	_pages = ExplanationZone.get_pages(zone.text)
 	_show_page(0)
-	_was_auto_opened = GameSettings.has_auto_explanations() and zone.get_auto_open_count() < auto_open_limit
-	var is_first_open: bool = _was_auto_opened and zone.get_auto_open_count() == 0
-	if _was_auto_opened:
-		zone.add_auto_open()
-	_set_open(_was_auto_opened, is_first_open)
+	var walk_in_open: ExplanationZone.WalkInOpen = zone.register_walk_in(GameSettings.has_auto_explanations())
+	_was_auto_opened = walk_in_open != ExplanationZone.WalkInOpen.NONE
+	_set_open(_was_auto_opened, walk_in_open == ExplanationZone.WalkInOpen.PAUSING)
 
 
 func _on_zone_player_exited(zone: ExplanationZone) -> void:

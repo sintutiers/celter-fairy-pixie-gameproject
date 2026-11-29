@@ -16,6 +16,9 @@ signal player_exited(zone: ExplanationZone)
 ## Journal fact got new/changed text, not on every entry. Toast says journal updated.
 signal journal_written(zone: ExplanationZone)
 
+## How popup opens on walk in, see [method register_walk_in].
+enum WalkInOpen { NONE, PAUSING, OPEN }
+
 ## Every zone joins it on enter tree ∴ widgets find all of them in their _ready.
 const GROUP: StringName = &"explanation_zones"
 ## Journal fact key = prefix + [member persistent_id].
@@ -39,6 +42,8 @@ static var last_entered_fact_key: String = ""
 @export var group: String = "basics"
 ## First line = title, rest = pages split by line [constant PAGE_BREAK].
 @export_multiline var text: String = ""
+## Walk ins that open popup by itself (saved), later ones only w/ [constant ExplanationPanel.TOGGLE_ACTION].
+@export var auto_open_limit: int = 2
 
 
 func _enter_tree() -> void:
@@ -62,7 +67,7 @@ func get_journal_fact_key() -> String:
 	return "%s%s.%s" % [JOURNAL_FACT_PREFIX, group, persistent_id]
 
 
-## Fact counting walk ins that opened popup by itself, see [member ExplanationPanel.auto_open_limit].
+## Fact counting walk ins that opened popup by itself, see [member auto_open_limit].
 func get_auto_open_fact_key() -> String:
 	return "explanation.%s_auto_opens" % persistent_id
 
@@ -76,6 +81,17 @@ func get_auto_open_count() -> int:
 func add_auto_open() -> void:
 	if GameState.has_game_state():
 		GameState.set_fact(get_auto_open_fact_key(), get_auto_open_count() + 1)
+
+
+## Decides + counts how popup opens for this walk in. [param is_auto_open_on] = Auto Explanations
+## option ([method GameSettings.has_auto_explanations]). PAUSING = first auto open (game pauses
+## while reading), OPEN = later ones up to [member auto_open_limit], NONE after that/option off.
+func register_walk_in(is_auto_open_on: bool) -> WalkInOpen:
+	var count: int = get_auto_open_count()
+	if not is_auto_open_on or count >= auto_open_limit:
+		return WalkInOpen.NONE
+	add_auto_open()
+	return WalkInOpen.PAUSING if count == 0 else WalkInOpen.OPEN
 
 
 ## Group part of journal [param fact_key], [constant UNGROUPED] for keys from before groups.
