@@ -17,8 +17,11 @@ const EXCLUDED_DIRECTORIES: Array[String] = [
 ]
 ## Only these read [Input], rest gets [InputFrame] through [InputComponent] ∴ replays + tests drive it.
 const INPUT_READING_SCRIPTS: Array[String] = ["res://scripts/components/player_input_component.gd"]
-## Only these touch [Input] for output (gamepad rumble), never to read it.
-const INPUT_OUTPUT_SCRIPTS: Array[String] = ["res://scripts/components/threat_feedback_component.gd"]
+## Only these touch [Input] for output (gamepad rumble, mouse capture), never to read it.
+const INPUT_OUTPUT_SCRIPTS: Array[String] = [
+	"res://scripts/components/threat_feedback_component.gd",
+	"res://scripts/autoload/debug_commands.gd",
+]
 ## Sounds on this bus (music) may overlap, see [method test_same_sound_never_overlaps].
 const MUSIC_BUS: String = "Music"
 ## Docs w/ same writing voice as code comments. Design docs (GDD/FDD/TDD) are not checked.

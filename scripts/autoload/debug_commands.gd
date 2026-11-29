@@ -10,6 +10,7 @@
 ## must be passed as second argument even when function name matches.
 ##
 ## Adds [StateChartPanel] to [code]DebugMenu[/code] ∴ F3 shows player state chart too.
+## W/ Debug > Visible Collision Shapes on, colors area shapes by purpose, see [constant COLLISION_COLORS].
 ## Gives [code]DebugMenu[/code] [constant DEV_THEME] ∴ dev UI keeps plain font, game uses dialogue font.
 extends Node
 
@@ -17,6 +18,16 @@ extends Node
 const STATE_CHART_PANEL_SCENE: PackedScene = preload("res://scenes/game/hud/state_chart_panel.tscn")
 ## Plain font for dev facing UI, project theme gives everything else dialogue font.
 const DEV_THEME: Theme = preload("res://content/themes/dev_theme.tres")
+## Visible Collision Shapes color /purpose, see [method get_collision_purpose].
+## Other shapes keep project color (debug/shapes/collision/shape_color).
+const COLLISION_COLORS: Dictionary[StringName, Color] = {
+	&"dialogue": Color(1.0, 0.85, 0.1, 0.35),
+	&"interaction": Color(1.0, 0.5, 0.1, 0.35),
+	&"explanation": Color(0.2, 0.5, 1.0, 0.2),
+	&"sanctuary": Color(0.2, 0.9, 0.4, 0.25),
+	&"sanity_drain": Color(1.0, 0.15, 0.15, 0.25),
+	&"camera": Color(0.7, 0.3, 1.0, 0.2),
+}
 
 ## On = [ExplainFeed] shows what dialogue + pickups did, design notes + why
 ## options are locked. Not saved, off on every start.
@@ -45,6 +56,8 @@ func _ready() -> void:
 	LimboConsole.register_command(show_save_file, "savefile", "Shows the save file in the file manager.")
 	LimboConsole.add_argument_autocomplete_source("give", 0, _get_all_item_ids)
 	LimboConsole.add_argument_autocomplete_source("use", 0, _get_all_item_ids)
+	if get_tree().debug_collisions_hint:
+		get_tree().node_added.connect(_on_node_added_color_collision_shape)
 	# DebugMenu is addon scene ∴ panel is added from here, not saved in it
 	DebugMenu.add_child.call_deferred(STATE_CHART_PANEL_SCENE.instantiate())
 	var debug_menu_control: Control = DebugMenu.get_node_or_null(^"DebugMenu") as Control
@@ -104,10 +117,7 @@ func toggle_explain() -> void:
 ## Flips [member is_free_looking]. Captures mouse while on ∴ it turns w/o hitting screen edge.
 func toggle_free_look() -> void:
 	is_free_looking = not is_free_looking
-	# not Input.mouse_mode ∵ only InputComponent touches Input
-	DisplayServer.mouse_set_mode(
-		DisplayServer.MOUSE_MODE_CAPTURED if is_free_looking else DisplayServer.MOUSE_MODE_VISIBLE,
-	)
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if is_free_looking else Input.MOUSE_MODE_VISIBLE
 	LimboConsole.info("free look %s" % ("on" if is_free_looking else "off"))
 
 
@@ -201,6 +211,40 @@ func _get_all_item_ids() -> Array[String]:
 		if file.get_extension() == "tres":
 			ids.append(file.get_basename())
 	return ids
+
+
+#region Collision colors
+## Purpose of [param shape] for [constant COLLISION_COLORS] by area it belongs to,
+## &"" = not one of them, keeps project color.
+static func get_collision_purpose(shape: CollisionShape3D) -> StringName:
+	var area: Area3D = shape.get_parent() as Area3D
+	if not area:
+		return &""
+	if area is ExplanationZone:
+		return &"explanation"
+	if area is CameraZone:
+		return &"camera"
+	if area is SanityArea:
+		return &"sanity_drain" if (area as SanityArea).extra_drain_per_second > 0.0 else &"sanctuary"
+	var thing: InteractableThing = InteractableThing.get_interactable_from_zone(area)
+	if thing:
+		return &"dialogue" if thing.dialogue else &"interaction"
+	return &""
+
+
+func _on_node_added_color_collision_shape(node: Node) -> void:
+	# deferred ∵ thing marks its zone in own _ready, after shape entered tree
+	if node is CollisionShape3D:
+		_color_collision_shape.call_deferred(node)
+
+
+func _color_collision_shape(shape: CollisionShape3D) -> void:
+	if not is_instance_valid(shape):
+		return
+	var purpose: StringName = get_collision_purpose(shape)
+	if purpose in COLLISION_COLORS:
+		shape.debug_color = COLLISION_COLORS[purpose]
+#endregion
 
 
 #region Dialogue check
