@@ -1,0 +1,6 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="FontFile" uid="uid://cxe45hu0q8f1b" path="res://content/misc/NotoSans-Regular.ttf" id="1_font"]
+
+[resource]
+default_font = ExtResource("1_font")

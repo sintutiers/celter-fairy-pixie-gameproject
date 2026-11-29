@@ -27,7 +27,6 @@ title = "2D Tutorial"
 text = "Use a keyboard or gamepad to move left, move right, and jump!"
 
 [node name="TitleLabel" parent="ContentContainer/BoxContainer/TitleMargin/BoxContainer" parent_id_path=PackedInt32Array(1788474031) index="0" unique_id=1049966061]
-theme_override_font_sizes/font_size = 20
 text = "2D Tutorial"
 
 [node name="BoxContainer" parent="ContentContainer/BoxContainer/BodyMargin" parent_id_path=PackedInt32Array(590613964) index="0" unique_id=1957884530]

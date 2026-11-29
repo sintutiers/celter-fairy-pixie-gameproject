@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" uid="uid://bthuskee7ai1d" path="res://scenes/game/dialogue_balloon.gd" id="1_36de5"]
 [ext_resource type="Texture2D" uid="uid://bp7t2exveuhmj" path="res://scripts/components/teto_kidnapp_miku.png" id="4_jumpscare"]
-[ext_resource type="Theme" path="res://content/misc/game_ui_theme.tres" id="5_theme"]
 [ext_resource type="PackedScene" uid="uid://ckvgyvclnwggo" path="res://addons/dialogue_manager/nodes/dialogue_label/dialogue_label.tscn" id="2_a8ve6"]
 [ext_resource type="Script" uid="uid://bb52rsfwhkxbn" path="res://addons/dialogue_manager/nodes/responses_menu/dialogue_responses_menu.gd" id="3_72ixx"]
 
@@ -48,6 +47,8 @@ script = ExtResource("1_36de5")
 jumpscare_texture = ExtResource("4_jumpscare")
 
 [node name="Balloon" type="Control" parent="." unique_id=154399927]
+accessibility_name = "Dialogue"
+accessibility_description = "Click or press accept to continue."
 unique_name_in_owner = true
 layout_mode = 3
 anchors_preset = 15
@@ -55,9 +56,9 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme = ExtResource("5_theme")
 
 [node name="MarginContainer" type="MarginContainer" parent="Balloon" unique_id=1302081376]
+theme_type_variation = &"DialogueMargin"
 layout_mode = 1
 anchors_preset = 12
 anchor_top = 1.0
@@ -68,11 +69,13 @@ grow_horizontal = 2
 grow_vertical = 0
 
 [node name="PanelContainer" type="PanelContainer" parent="Balloon/MarginContainer" unique_id=2145270309]
+theme_type_variation = &"DialoguePanel"
 clip_children = 2
 layout_mode = 2
 mouse_filter = 1
 
 [node name="MarginContainer" type="MarginContainer" parent="Balloon/MarginContainer/PanelContainer" unique_id=903640783]
+theme_type_variation = &"DialogueMargin"
 layout_mode = 2
 
 [node name="HBoxContainer" type="HBoxContainer" parent="Balloon/MarginContainer/PanelContainer/MarginContainer" unique_id=1685890612]
@@ -83,6 +86,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 
 [node name="CharacterLabel" type="RichTextLabel" parent="Balloon/MarginContainer/PanelContainer/MarginContainer/HBoxContainer/VBoxContainer" unique_id=1567782692]
+theme_type_variation = &"DialogueText"
 unique_name_in_owner = true
 modulate = Color(0.55, 0.85, 0.7, 0.9)
 layout_mode = 2
@@ -93,6 +97,7 @@ fit_content = true
 scroll_active = false
 
 [node name="DialogueLabel" parent="Balloon/MarginContainer/PanelContainer/MarginContainer/HBoxContainer/VBoxContainer" unique_id=1301798052 instance=ExtResource("2_a8ve6")]
+theme_type_variation = &"DialogueText"
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
@@ -132,6 +137,7 @@ response_template = NodePath("ResponseExample")
 auto_focus_first_item = false
 
 [node name="ResponseExample" type="Button" parent="Balloon/CenterContainer/ResponsesMenu" unique_id=1446810977]
+theme_type_variation = &"DialogueButton"
 layout_mode = 2
 text = "Response example"
 

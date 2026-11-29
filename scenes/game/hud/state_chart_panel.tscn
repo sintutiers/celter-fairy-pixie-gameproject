@@ -2,8 +2,10 @@
 
 [ext_resource type="PackedScene" uid="uid://bcwkugn6v3oy7" path="res://addons/godot_state_charts/utilities/state_chart_debugger.tscn" id="1_debugger"]
 [ext_resource type="Script" path="res://scenes/game/hud/state_chart_panel.gd" id="2_panel"]
+[ext_resource type="Theme" path="res://content/themes/dev_theme.tres" id="9_dev_theme"]
 
 [node name="StateChartPanel" instance=ExtResource("1_debugger")]
+theme = ExtResource("9_dev_theme")
 editor_description = "right side below DebugMenu panel (ends at y 408)"
 anchor_left = 0.65
 offset_top = 424.0

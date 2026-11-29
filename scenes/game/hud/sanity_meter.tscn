@@ -7,6 +7,8 @@ resource_local_to_scene = true
 bg_color = Color(0.8, 0.86, 0.92, 1)
 
 [node name="SanityMeter" type="ProgressBar"]
+accessibility_name = "Sanity"
+accessibility_description = "Drains over time, safe places stop it. At 0 the level is lost."
 custom_minimum_size = Vector2(220, 12)
 theme_override_styles/fill = SubResource("StyleBoxFlat_fill")
 max_value = 1.0

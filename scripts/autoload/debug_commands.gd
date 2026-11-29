@@ -10,10 +10,13 @@
 ## must be passed as second argument even when function name matches.
 ##
 ## Adds [StateChartPanel] to [code]DebugMenu[/code] ∴ F3 shows player state chart too.
+## Gives [code]DebugMenu[/code] [constant DEV_THEME] ∴ dev UI keeps plain font, game uses dialogue font.
 extends Node
 
 ## Added to [code]DebugMenu[/code] on start, see [StateChartPanel].
 const STATE_CHART_PANEL_SCENE: PackedScene = preload("res://scenes/game/hud/state_chart_panel.tscn")
+## Plain font for dev facing UI, project theme gives everything else dialogue font.
+const DEV_THEME: Theme = preload("res://content/themes/dev_theme.tres")
 
 ## On = [ExplainFeed] shows what dialogue + pickups did, design notes + why
 ## options are locked. Not saved, off on every start.
@@ -44,6 +47,11 @@ func _ready() -> void:
 	LimboConsole.add_argument_autocomplete_source("use", 0, _get_all_item_ids)
 	# DebugMenu is addon scene ∴ panel is added from here, not saved in it
 	DebugMenu.add_child.call_deferred(STATE_CHART_PANEL_SCENE.instantiate())
+	var debug_menu_control: Control = DebugMenu.get_node_or_null(^"DebugMenu") as Control
+	if debug_menu_control:
+		debug_menu_control.theme = DEV_THEME
+	else:
+		Log.error("DebugMenu autoload has no DebugMenu Control, F3 menu shows dialogue font")
 	# exported builds hold no .dialogue source, only compiled resources
 	if OS.has_feature("editor"):
 		check_dialogue_files()

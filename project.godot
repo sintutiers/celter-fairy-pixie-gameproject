@@ -91,7 +91,7 @@ folder_colors={
 
 [gui]
 
-theme/custom="res://content/misc/lore.tres"
+theme/custom="res://content/themes/game_theme.tres"
 
 [input]
 
