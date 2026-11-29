@@ -2088,6 +2088,7 @@ spring_length = 10.0
 
 [node name="Music" type="AudioStreamPlayer" parent="." unique_id=1737179775]
 stream = ExtResource("509_music")
+autoplay = true
 bus = &"Music"
 
 [node name="SanityAudio" type="Node" parent="." unique_id=1244392443 node_paths=PackedStringArray("subtitle")]
@@ -2100,8 +2101,6 @@ subtitle = NodePath("../HUD/Margin/Bottom/Subtitle")
 [connection signal="finished" from="World/17_TreeTasks/RootRight" to="World/8_Sanctuary/Sanctuary" method="complete_task" unbinds=1]
 [connection signal="finished" from="World/17_TreeTasks/RootBack" to="World/8_Sanctuary/Sanctuary" method="complete_task" unbinds=1]
 [connection signal="finished" from="World/17_TreeTasks/OfferingBowl" to="World/8_Sanctuary/Sanctuary" method="regrow" unbinds=1]
-[connection signal="finished" from="Music" to="Music" method="play"]
-[connection signal="ready" from="Music" to="Music" method="play"]
 
 [editable path="World/6_Interact/SignPost"]
 [editable path="World/7_Room/Door"]
