@@ -30,7 +30,7 @@
 [ext_resource type="PackedScene" path="res://scenes/game/entities/wisp.tscn" id="500_wisp"]
 [ext_resource type="Script" uid="uid://je4baysejwap" path="res://scenes/game/levels/questions/sanity_zone_presence.gd" id="501_presence"]
 [ext_resource type="Resource" path="res://content/items/cracked_mirror.tres" id="502_mirror"]
-[ext_resource type="Script" path="res://scripts/entities/shrinking_sanctuary.gd" id="503_shrinking"]
+[ext_resource type="Script" uid="uid://ch4v24p2mhd7t" path="res://scripts/entities/shrinking_sanctuary.gd" id="503_shrinking"]
 [ext_resource type="PackedScene" path="res://scenes/game/entities/safe_point.tscn" id="504_safe"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMaterial_sc"]
@@ -203,16 +203,6 @@ roughness = 0.1
 material = SubResource("Mat_mirror")
 size = Vector3(0.3, 0.4, 0.03)
 
-[sub_resource type="BoxShape3D" id="Shape_explain_questions"]
-size = Vector3(4.5, 7.5, 20)
-
-[sub_resource type="Resource" id="Tween_sc"]
-script = ExtResource("4_tween")
-
-[sub_resource type="Resource" id="Resource_5m4lm"]
-script = ExtResource("20_kk0hi")
-metadata/_custom_type_script = "uid://b8hhnqsugykly"
-
 [sub_resource type="StandardMaterial3D" id="Mat_root"]
 albedo_color = Color(0.25, 0.18, 0.1, 1)
 
@@ -247,6 +237,16 @@ bottom_radius = 0.06
 height = 0.3
 radial_segments = 8
 rings = 1
+
+[sub_resource type="BoxShape3D" id="Shape_explain_questions"]
+size = Vector3(4.5, 7.5, 20)
+
+[sub_resource type="Resource" id="Tween_sc"]
+script = ExtResource("4_tween")
+
+[sub_resource type="Resource" id="Resource_5m4lm"]
+script = ExtResource("20_kk0hi")
+metadata/_custom_type_script = "uid://b8hhnqsugykly"
 
 [node name="Showcase" type="Node3D" unique_id=1731593752]
 script = ExtResource("1_heuvt")
@@ -680,9 +680,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -22)
 collision_layer = 0
 collision_mask = 2
 script = ExtResource("503_shrinking")
-persistent_id = "showcase_sanctuary"
 disc = NodePath("../Disc")
 task_quest_id = "feed_tree"
+persistent_id = "showcase_sanctuary"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/8_Sanctuary/Sanctuary" unique_id=1104738253]
 shape = SubResource("Shape_sanctuary")
@@ -1075,9 +1075,9 @@ is_fake = true
 [node name="SanityZonePresence" type="Node" parent="World/16_Combat/WispFake3" unique_id=33483193]
 script = ExtResource("501_presence")
 
-[node name="17_TreeTasks" type="Node3D" parent="World"]
+[node name="17_TreeTasks" type="Node3D" parent="World" unique_id=997768046]
 
-[node name="RootLeft" type="Node3D" parent="World/17_TreeTasks"]
+[node name="RootLeft" type="Node3D" parent="World/17_TreeTasks" unique_id=1013921443]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0.5, -133)
 script = ExtResource("5_thing")
 free_after = true
@@ -1087,11 +1087,11 @@ dialogue = ExtResource("8_dialogue")
 dialogue_cue = "dry_root"
 blocked_cue = "dry_root_wait"
 
-[node name="Mesh" type="MeshInstance3D" parent="World/17_TreeTasks/RootLeft"]
+[node name="Mesh" type="MeshInstance3D" parent="World/17_TreeTasks/RootLeft" unique_id=1328592858]
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.15, 0)
 mesh = SubResource("Mesh_root")
 
-[node name="RootRight" type="Node3D" parent="World/17_TreeTasks"]
+[node name="RootRight" type="Node3D" parent="World/17_TreeTasks" unique_id=1374486618]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0.5, -122)
 script = ExtResource("5_thing")
 free_after = true
@@ -1101,11 +1101,11 @@ dialogue = ExtResource("8_dialogue")
 dialogue_cue = "dry_root"
 blocked_cue = "dry_root_wait"
 
-[node name="Mesh" type="MeshInstance3D" parent="World/17_TreeTasks/RootRight"]
+[node name="Mesh" type="MeshInstance3D" parent="World/17_TreeTasks/RootRight" unique_id=1354006564]
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.15, 0)
 mesh = SubResource("Mesh_root")
 
-[node name="RootBack" type="Node3D" parent="World/17_TreeTasks"]
+[node name="RootBack" type="Node3D" parent="World/17_TreeTasks" unique_id=1214540717]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0.5, -170)
 script = ExtResource("5_thing")
 free_after = true
@@ -1115,11 +1115,11 @@ dialogue = ExtResource("8_dialogue")
 dialogue_cue = "dry_root"
 blocked_cue = "dry_root_wait"
 
-[node name="Mesh" type="MeshInstance3D" parent="World/17_TreeTasks/RootBack"]
+[node name="Mesh" type="MeshInstance3D" parent="World/17_TreeTasks/RootBack" unique_id=1484348511]
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.15, 0)
 mesh = SubResource("Mesh_root")
 
-[node name="OfferingBowl" type="Node3D" parent="World/17_TreeTasks"]
+[node name="OfferingBowl" type="Node3D" parent="World/17_TreeTasks" unique_id=1263782794]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0.5, -144)
 script = ExtResource("5_thing")
 interact_radius = 1.6
@@ -1128,17 +1128,17 @@ dialogue = ExtResource("8_dialogue")
 dialogue_cue = "tree_offering"
 blocked_cue = "tree_offering_empty"
 
-[node name="Mesh" type="MeshInstance3D" parent="World/17_TreeTasks/OfferingBowl"]
+[node name="Mesh" type="MeshInstance3D" parent="World/17_TreeTasks/OfferingBowl" unique_id=1459564248]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
 mesh = SubResource("Mesh_bowl")
 
-[node name="SafePointLeft" parent="World/17_TreeTasks" instance=ExtResource("504_safe")]
+[node name="SafePointLeft" parent="World/17_TreeTasks" unique_id=1241936619 instance=ExtResource("504_safe")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0.5, -157)
 
-[node name="SafePointRight" parent="World/17_TreeTasks" instance=ExtResource("504_safe")]
+[node name="SafePointRight" parent="World/17_TreeTasks" unique_id=944063042 instance=ExtResource("504_safe")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0.5, -157)
 
-[node name="Candle" type="Node3D" parent="World/17_TreeTasks"]
+[node name="Candle" type="Node3D" parent="World/17_TreeTasks" unique_id=1411191447]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.5, -157)
 script = ExtResource("5_thing")
 free_after = true
@@ -1147,7 +1147,7 @@ interact_radius = 1.2
 dialogue = ExtResource("8_dialogue")
 dialogue_cue = "candle"
 
-[node name="Mesh" type="MeshInstance3D" parent="World/17_TreeTasks/Candle"]
+[node name="Mesh" type="MeshInstance3D" parent="World/17_TreeTasks/Candle" unique_id=1062004987]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
 mesh = SubResource("Mesh_candle")
 
@@ -1257,11 +1257,11 @@ spring_length = 4.5
 [node name="CameraMouseLean" type="Node" parent="PhantomCamera3D" unique_id=1418823305]
 script = ExtResource("18_lean")
 
+[connection signal="finished" from="World/11_Gate/Chest" to="." method="win"]
 [connection signal="finished" from="World/17_TreeTasks/RootLeft" to="World/8_Sanctuary/Sanctuary" method="complete_task" unbinds=1]
 [connection signal="finished" from="World/17_TreeTasks/RootRight" to="World/8_Sanctuary/Sanctuary" method="complete_task" unbinds=1]
 [connection signal="finished" from="World/17_TreeTasks/RootBack" to="World/8_Sanctuary/Sanctuary" method="complete_task" unbinds=1]
 [connection signal="finished" from="World/17_TreeTasks/OfferingBowl" to="World/8_Sanctuary/Sanctuary" method="regrow" unbinds=1]
-[connection signal="finished" from="World/11_Gate/Chest" to="." method="win"]
 [connection signal="finished" from="World/15_Questions/SanityZero" to="." method="change_level_to" unbinds=1 binds= ["res://scenes/game/levels/questions/sanity_zero.tscn"]]
 [connection signal="finished" from="World/15_Questions/Seeing" to="." method="change_level_to" unbinds=1 binds= ["res://scenes/game/levels/questions/seeing.tscn"]]
 [connection signal="finished" from="World/15_Questions/Npc" to="." method="change_level_to" unbinds=1 binds= ["res://scenes/game/levels/questions/npc.tscn"]]
