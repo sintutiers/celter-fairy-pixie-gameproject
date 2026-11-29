@@ -1,0 +1,140 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/game/levels/questions/question_room.tscn" id="1_room"]
+[ext_resource type="Resource" path="res://content/dialogue/questions.dialogue" id="2_dialogue"]
+[ext_resource type="Script" uid="uid://dq5r7n4mxqqoa" path="res://scripts/entities/interactable_thing.gd" id="3_thing"]
+[ext_resource type="PackedScene" path="res://scenes/game/levels/questions/sweeper.tscn" id="4_sweeper"]
+[ext_resource type="Script" path="res://scenes/game/levels/questions/movement_zone.gd" id="5_movement_zone"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_block"]
+albedo_color = Color(0.3, 0.33, 0.36, 1)
+
+[sub_resource type="BoxShape3D" id="Shape_moss"]
+size = Vector3(6, 8, 6)
+
+[sub_resource type="StandardMaterial3D" id="Mat_moss"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.3, 0.9, 0.5, 0.12)
+
+[sub_resource type="BoxMesh" id="Mesh_moss"]
+material = SubResource("Mat_moss")
+size = Vector3(6, 8, 6)
+
+[sub_resource type="BoxShape3D" id="Shape_mud"]
+size = Vector3(6, 3, 6)
+
+[sub_resource type="StandardMaterial3D" id="Mat_mud"]
+albedo_color = Color(0.15, 0.1, 0.06, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_mud"]
+material = SubResource("Mat_mud")
+size = Vector3(6, 0.04, 6)
+
+[sub_resource type="StandardMaterial3D" id="Mat_water"]
+albedo_color = Color(0.03, 0.08, 0.08, 1)
+metallic = 1.0
+roughness = 0.05
+[sub_resource type="CylinderMesh" id="Mesh_spring"]
+material = SubResource("Mat_water")
+top_radius = 0.4
+bottom_radius = 0.4
+height = 0.1
+radial_segments = 12
+rings = 1
+
+[node name="Skill" instance=ExtResource("1_room")]
+
+[node name="Sign" type="Label3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, -6)
+pixel_size = 0.01
+text = "SKILL (GDD loop: where is movement used? + FDD abilities per zone)\nleft: dodge zone. jump the thorns, touching them drains fast. spring at the end.\nright: green air gives double jump + dash, only inside. high ledge needs both.\nmud: slow legs, short jumps. zones decide abilities, not upgrades."
+font_size = 32
+outline_size = 12
+
+[node name="Sweeper1" parent="World" instance=ExtResource("4_sweeper")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0.5, -11)
+
+[node name="Sweeper2" parent="World" instance=ExtResource("4_sweeper")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0.5, -20.5)
+
+[node name="Sweeper3" parent="World" instance=ExtResource("4_sweeper")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0.5, -30)
+
+[node name="CorridorWall" type="CSGBox3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 2, -22)
+use_collision = true
+size = Vector3(0.5, 3, 30)
+material = SubResource("Mat_block")
+
+[node name="SpringLow" type="Node3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0.5, -35)
+script = ExtResource("3_thing")
+free_after = true
+dialogue = ExtResource("2_dialogue")
+dialogue_cue = "skill_reward"
+metadata/_custom_type_script = "uid://dq5r7n4mxqqoa"
+
+[node name="Water" type="MeshInstance3D" parent="World/SpringLow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+mesh = SubResource("Mesh_spring")
+
+[node name="LedgeLow" type="CSGBox3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 1.25, -14)
+use_collision = true
+size = Vector3(4, 1.5, 4)
+material = SubResource("Mat_block")
+
+[node name="LedgeHigh" type="CSGBox3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 3.15, -22)
+use_collision = true
+size = Vector3(4, 5.3, 4)
+material = SubResource("Mat_block")
+
+[node name="Moss" type="Area3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 6, -17)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("5_movement_zone")
+overrides = Dictionary[StringName, Variant]({
+&"max_jumps": 2,
+&"max_dashes": 1
+})
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/Moss"]
+shape = SubResource("Shape_moss")
+
+[node name="Mesh" type="MeshInstance3D" parent="World/Moss"]
+cast_shadow = 0
+mesh = SubResource("Mesh_moss")
+
+[node name="SpringHigh" type="Node3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 5.8, -22)
+script = ExtResource("3_thing")
+free_after = true
+dialogue = ExtResource("2_dialogue")
+dialogue_cue = "skill_reward"
+metadata/_custom_type_script = "uid://dq5r7n4mxqqoa"
+
+[node name="Water" type="MeshInstance3D" parent="World/SpringHigh"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+mesh = SubResource("Mesh_spring")
+
+[node name="Mud" type="Area3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 2, -28)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("5_movement_zone")
+overrides = Dictionary[StringName, Variant]({
+&"move_speed": 2.5,
+&"run_speed": 3.5,
+&"jump_height": 0.6
+})
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/Mud"]
+shape = SubResource("Shape_mud")
+
+[node name="Mesh" type="MeshInstance3D" parent="World/Mud"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.48, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_mud")

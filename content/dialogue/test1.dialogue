@@ -3,5 +3,5 @@ if has_item("aspect_of_hate")
 	You already have ASPECT OF HATE.
 	=> END
 You find ASPECT OF HATE
-$> give_item("aspect_of_hate")
+$> add_item("aspect_of_hate")
 => END

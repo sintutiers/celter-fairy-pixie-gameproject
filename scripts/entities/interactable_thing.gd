@@ -113,7 +113,7 @@ func execute_interaction_for_actor(actor: PlayerApi) -> void:
 	if requires_item and not actor.has_item(requires_item.get_item_id()):
 		await _block_interaction_for_actor(actor, REQUIRES_ITEM)
 		return
-	if item and not actor.give_item(item.get_item_id(), item_count):
+	if item and not actor.add_item(item.get_item_id(), item_count):
 		await _block_interaction_for_actor(actor, FULL)
 		return
 	# saved now, not after dialogue: item already saved in inventory ∴ quitting

@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: EUPL-1.2
 ## Shows sanity loss on screen: tints, tilts, splits colors, darkens + warps view /sanity zone
 ## + shakes 3D camera + narrows its view. Grain + light vignette stay on at full sanity, see shader.
+## All of it scaled by Sanity Effects option, 0 = off, see [method GameSettings.get_sanity_effects_scale].
 ## Listens to [signal SanityComponent.zone_changed] ∴ meter knows ∅ about visuals.
 ## Sound + enemy reactions belong in their own listeners, not here.
 ## @experimental: Placeholder look until art direction is decided.
@@ -29,20 +30,21 @@ var _base_fov: float
 
 var _material: ShaderMaterial = ShaderMaterial.new()
 var _tween: Tween
+var _rect: ColorRect = ColorRect.new()
+var _effects_scale: float = 1.0
 
 
 func _on_ready() -> void:
 	_material.shader = SHADER
 	# unset parameter reads back as null, _process needs number
 	_material.set_shader_parameter(&"strength", 0.0)
-	var rect: ColorRect = ColorRect.new()
-	rect.material = _material
-	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_rect.material = _material
+	_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
 	var layer: CanvasLayer = CanvasLayer.new()
 	# over world, under HUD (layer 1) + dialogue balloon (layer 100)
 	layer.layer = 0
-	layer.add_child(rect)
+	layer.add_child(_rect)
 	add_child(layer)
 
 
@@ -55,8 +57,22 @@ func _on_setup() -> void:
 			% [name, sanity_component.thresholds.size() + 1, strength_per_zone.size()],
 		)
 		return
-	_material.set_shader_parameter(&"strength", strength_per_zone[sanity_component.zone])
+	_read_effects_scale()
+	_material.set_shader_parameter(&"strength", strength_per_zone[sanity_component.zone] * _effects_scale)
 	sanity_component.zone_changed.connect(_on_sanity_zone_changed)
+
+
+# options only change in pause menu ∴ read again on unpause
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_UNPAUSED and sanity_component:
+		_read_effects_scale()
+		_on_sanity_zone_changed(sanity_component.zone)
+
+
+func _read_effects_scale() -> void:
+	_effects_scale = GameSettings.get_sanity_effects_scale()
+	# 0 also drops grain + base vignette, not only zone strength
+	_rect.visible = _effects_scale > 0.0
 
 
 # through camera offsets, not transform: camera addon owns transform
@@ -87,7 +103,7 @@ func _on_sanity_zone_changed(zone: int) -> void:
 	_tween.tween_property(
 		_material,
 		"shader_parameter/strength",
-		strength_per_zone[zone],
+		strength_per_zone[zone] * _effects_scale,
 		fade_time,
 	)
 	set_process(true)

@@ -14,7 +14,7 @@ elif get_opinion("teto") == 0
 elif get_opinion("teto") >= 4
 	if not get_fact("teto.told_april")
 		$> set_fact("teto.told_april")
-		$> add_debt("teto", 1)
+		$> add_debt_to("teto", 1)
 		## hearing it adds 1 debt. she never says so.
 		Teto: Can I tell you something? It is not on the test. [ID:baupjsuxjq75l_2a4fb5]
 		Teto: The day after my birthday I waited by the phone. They said it was only for one day. [ID:baupjsuxjq75l_e328e4]
@@ -25,8 +25,8 @@ elif get_opinion("teto") >= 4
 else
 	% Teto: There you are. You took your time. [ID:baupjsuxjq75l_842cbe]
 	% Teto: [rainbow sat=1]Hi! Hi![/rainbow] [wait=1.0] [color=#777]you did not say hi back.[/color] The others stopped coming. You will keep coming. Right? [ID:baupjsuxjq75l_96240d]
-if get_favor("teto") + get_debt("teto") > 0
-	Teto: [color=#777]ledger // she owes you {{get_favor("teto")}} // you owe her {{get_debt("teto")}}[/color] [ID:baupjsuxjq75l_d49658]
+if get_favor_from("teto") + get_debt_to("teto") > 0
+	Teto: [color=#777]ledger // she owes you {{get_favor_from("teto")}} // you owe her {{get_debt_to("teto")}}[/color] [ID:baupjsuxjq75l_d49658]
 => teto_choose_topic
 
 
@@ -53,7 +53,7 @@ Teto: [b]Question two.[/b] The bag. [wait=0.8] Is it moving? [ID:baupjsuxjq75l_1
 - Its breathing. [ID:baupjsuxjq75l_d62cc9]
 	=>< teto_punish_wrong_answer
 	Teto: That is you. Hold your breath. [wait=1.2] [shake rate=6 level=3]See?[/shake] It stopped. [ID:baupjsuxjq75l_8f86e7]
-- Can I see inside? [if get_sanity_zone() < 2 /] [ID:baupjsuxjq75l_8656a0]
+- Can I see inside? [if get_sanity_stage() > 1 /] [ID:baupjsuxjq75l_8656a0]
 	$> add_sanity(-10)
 	She holds it open. It is dark in there, and much bigger than the bag. [#sanity_glitch] [ID:baupjsuxjq75l_5a69f6]
 	Teto: Okay. That is enough looking. [ID:baupjsuxjq75l_588864]
@@ -64,24 +64,24 @@ Teto: [b]Question three.[/b] The bonus round! [color=#777]after this one you can
 ~ teto_choose_topic
 - What is in the bag? [ID:baupjsuxjq75l_5e2978]
 	=> teto_ask_about_bag
-- Spend a favor. Bread. [if get_favor("teto") >= 1 /] [ID:baupjsuxjq75l_fd2e27]
-	if give_item("bread")
-		$> add_favor("teto", -1)
-		Teto: Here. I owe you {{get_favor("teto")}}. [ID:baupjsuxjq75l_0fe3f9]
+- Spend a favor. Bread. [if get_favor_from("teto") >= 1 /] [ID:baupjsuxjq75l_fd2e27]
+	if add_item("bread")
+		$> add_favor_from("teto", -1)
+		Teto: Here. I owe you {{get_favor_from("teto")}}. [ID:baupjsuxjq75l_0fe3f9]
 	else
 		Teto: Your hands are full. [color=#777]put something down. i will look after it, with the other things people put down back here.[/color] [ID:baupjsuxjq75l_b5b56e]
 	=> teto_choose_topic
-- Borrow bread. [if get_debt("teto") < 3 /] [ID:baupjsuxjq75l_1623a9]
-	if give_item("bread")
-		$> add_debt("teto", 1)
+- Borrow bread. [if get_debt_to("teto") < 3 /] [ID:baupjsuxjq75l_1623a9]
+	if add_item("bread")
+		$> add_debt_to("teto", 1)
 		## she never collects.
-		Teto: Take it. You owe me {{get_debt("teto")}}. [color=#777]i will not ask for it back.[/color] [ID:baupjsuxjq75l_406426]
+		Teto: Take it. You owe me {{get_debt_to("teto")}}. [color=#777]i will not ask for it back.[/color] [ID:baupjsuxjq75l_406426]
 	else
 		Teto: You cannot carry more. [ID:baupjsuxjq75l_9a824a]
 	=> teto_choose_topic
-- Pay her back with bread. [if get_debt("teto") >= 1 and has_item("bread") /] [ID:baupjsuxjq75l_aadfe7]
+- Pay her back with bread. [if get_debt_to("teto") >= 1 and has_item("bread") /] [ID:baupjsuxjq75l_aadfe7]
 	$> remove_item("bread")
-	$> add_debt("teto", -1)
+	$> add_debt_to("teto", -1)
 	$> add_opinion("teto", 1)
 	Teto: Returned. I will keep it next to her, so she knows you were here. [ID:baupjsuxjq75l_0cff51]
 	=> teto_choose_topic
@@ -159,7 +159,7 @@ Teto: [b]When is my birthday?[/b] [ID:baupjsuxjq75l_30c37e]
 	=>< teto_punish_wrong_answer
 	Teto: That was somebody elses. [ID:baupjsuxjq75l_a8636a]
 	Teto: Shes almost gone now.
-- Every day. [if get_sanity_zone() < 2 /] [ID:baupjsuxjq75l_83e140]
+- Every day. [if get_sanity_stage() > 1 /] [ID:baupjsuxjq75l_83e140]
 	Teto: [#sanity_glitch] Yes! Every day! [wait=0.8] So you can bring cake! Every day. [ID:baupjsuxjq75l_92d069]
 	Teto: [#sanity_glitch] until there is nothing left. 
 	=> teto_reward_passed_exam
@@ -221,8 +221,8 @@ Teto: [wait=1.0] No. Do not answer that. [b]Next question.[/b] [ID:baupjsuxjq75l
 ~ teto_reward_passed_exam
 if get_fact("teto.exams_passed", 0) < 3
 	$> set_fact("teto.exams_passed", get_fact("teto.exams_passed", 0) + 1)
-	$> add_favor("teto", 1)
-	Teto: [rainbow sat=1][b]PASSED![/b][/rainbow] I owe you {{get_favor("teto")}}. [color=#777]i always pay! nobody ever asks me what with.[/color] [ID:baupjsuxjq75l_57481d]
+	$> add_favor_from("teto", 1)
+	Teto: [rainbow sat=1][b]PASSED![/b][/rainbow] I owe you {{get_favor_from("teto")}}. [color=#777]i always pay! nobody ever asks me what with.[/color] [ID:baupjsuxjq75l_57481d]
 else
 	Teto: Passed again. [wait=0.6] You can stop now, you know. [ID:baupjsuxjq75l_9a69eb]
 => teto_choose_topic

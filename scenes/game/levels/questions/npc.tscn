@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/game/levels/questions/fun_value.gd" id="6_fun"]
+[ext_resource type="PackedScene" path="res://scenes/game/levels/questions/question_room.tscn" id="1_room"]
+[ext_resource type="Script" path="res://scenes/game/levels/questions/opinion_behavior.gd" id="4_opinion"]
+[ext_resource type="Script" path="res://scenes/game/levels/questions/sanity_zone_presence.gd" id="5_presence"]
+[ext_resource type="PackedScene" path="res://scenes/game/levels/questions/wren.tscn" id="50_wren"]
+[ext_resource type="PackedScene" path="res://scenes/game/levels/questions/bread_pickup.tscn" id="50_bread"]
+
+[node name="Npc" instance=ExtResource("1_room")]
+
+[node name="Sign" type="Label3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, -6)
+pixel_size = 0.01
+text = "NPC (FDD NPC + dialogue questions)\nWren shows opinion by what she does, never a number: likes you = follows, dislikes = keeps away + turns her back.\nshe remembers what you did in other rooms (facts, forever). some lines change at low sanity, not all.\nat low sanity another Wren shows up. only you see her (hallucination = just dialogue conditions).\nlow sanity: she asks you a question. right = favor or calm, wrong = -15 (GDD higher risk question).\nhidden fun value 1-100 /save, about 1 in 16 saves she says smth rare."
+font_size = 32
+outline_size = 12
+
+[node name="Wren" parent="World" instance=ExtResource("50_wren")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -16)
+
+[node name="OpinionBehavior" type="Node" parent="World/Wren"]
+script = ExtResource("4_opinion")
+npc = "wren"
+
+[node name="WrenOther" parent="World" instance=ExtResource("50_wren")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.5, -24)
+dialogue_cue = "wren_other"
+
+[node name="SanityZonePresence" type="Node" parent="World/WrenOther"]
+script = ExtResource("5_presence")
+
+[node name="Bread1" parent="World" instance=ExtResource("50_bread")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.5, -10)
+
+[node name="Bread2" parent="World" instance=ExtResource("50_bread")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.5, -11)
+
+[node name="FunValue" type="Node" parent="World"]
+script = ExtResource("6_fun")

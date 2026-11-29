@@ -1,10 +1,10 @@
 ~ tree
-if get_debt("tree") > 0
+if get_debt_to("tree") > 0
 	Tree: Bread. You owe. The roots are counting. [ID:cjkrh3hqpi5wh_674083]
 	Tree: They are patient. I am sorry. [ID:cjkrh3hqpi5wh_64fe77]
 	- Pay with bread [if has_item("bread") /] [ID:cjkrh3hqpi5wh_f98899]
 		$> remove_item("bread")
-		$> add_debt("tree", -1)
+		$> add_debt_to("tree", -1)
 		$> add_opinion("tree", 1)
 		Tree: Paid. The roots let go of you for now. They remember the shape of your feet. [ID:cjkrh3hqpi5wh_ca44f3]
 	- Not yet [ID:cjkrh3hqpi5wh_8b5687]
@@ -15,11 +15,11 @@ if get_debt("tree") > 0
 if is_quest_done("feed_tree")
 	Tree: You went through. Good. Do not come back. I will not be me much longer. [ID:cjkrh3hqpi5wh_691652]
 	=> END
-if get_sanity_zone() == 0
+if get_sanity_stage() == 3
 	% Tree: [#sanity_glitch] Y o u  a r e  f a d i n g. [ID:cjkrh3hqpi5wh_6ba1c6]
 	% Tree: [#sanity_glitch] I said bread. Did I say bread? I said something. [ID:cjkrh3hqpi5wh_dfd80d]
 	% Tree: [#sanity_glitch] You are still here. That is not always good. [ID:cjkrh3hqpi5wh_525c57]
-if get_quest_stage("feed_tree") == -1
+if not is_quest_started("feed_tree")
 	Tree: I am dying. It starts in the roots and climbs. It is slow. Will you help? [ID:cjkrh3hqpi5wh_584a13]
 	- Yes [ID:cjkrh3hqpi5wh_50ed47]
 		$> advance_quest("feed_tree")
@@ -51,7 +51,7 @@ if get_quest_stage("feed_tree") == 0
 		$> advance_quest("feed_tree")
 		Tree: It screamed going down. It will do. The gate is open. [ID:cjkrh3hqpi5wh_434900]
 	- Open it now. I will owe you. [ID:cjkrh3hqpi5wh_d196fc]
-		$> add_debt("tree", 1)
+		$> add_debt_to("tree", 1)
 		$> set_level_flag("showcase.gate_open")
 		$> advance_quest("feed_tree")
 		## pay the debt here with bread.

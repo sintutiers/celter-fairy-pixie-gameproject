@@ -1,0 +1,214 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/game/levels/questions/question_room.tscn" id="1_room"]
+[ext_resource type="Resource" path="res://content/dialogue/questions.dialogue" id="2_dialogue"]
+[ext_resource type="Script" uid="uid://dq5r7n4mxqqoa" path="res://scripts/entities/interactable_thing.gd" id="3_thing"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_bright"]
+shading_mode = 0
+albedo_color = Color(1, 0.95, 0.8, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_dim"]
+shading_mode = 0
+albedo_color = Color(0.35, 0.45, 0.75, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_grey"]
+albedo_color = Color(0.6, 0.6, 0.58, 1)
+
+[sub_resource type="SphereMesh" id="Mesh_fae_bright"]
+material = SubResource("Mat_bright")
+radius = 0.15
+height = 0.3
+radial_segments = 10
+rings = 5
+
+[sub_resource type="SphereMesh" id="Mesh_fae_dim"]
+material = SubResource("Mat_dim")
+radius = 0.15
+height = 0.3
+radial_segments = 10
+rings = 5
+
+[sub_resource type="SphereMesh" id="Mesh_fae_grey"]
+material = SubResource("Mat_grey")
+radius = 0.15
+height = 0.3
+radial_segments = 10
+rings = 5
+
+[sub_resource type="StandardMaterial3D" id="Mat_stone"]
+albedo_color = Color(0.3, 0.33, 0.36, 1)
+
+[sub_resource type="CylinderMesh" id="Mesh_rim"]
+material = SubResource("Mat_stone")
+top_radius = 0.7
+bottom_radius = 0.75
+height = 0.6
+radial_segments = 12
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="Mat_water"]
+albedo_color = Color(0.03, 0.08, 0.08, 1)
+metallic = 1.0
+roughness = 0.05
+
+[sub_resource type="CylinderMesh" id="Mesh_water"]
+material = SubResource("Mat_water")
+top_radius = 0.6
+bottom_radius = 0.6
+height = 0.02
+radial_segments = 12
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="Mat_wood"]
+albedo_color = Color(0.22, 0.14, 0.08, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_table"]
+material = SubResource("Mat_wood")
+size = Vector3(1.8, 0.8, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_food"]
+albedo_color = Color(0.45, 0.12, 0.3, 1)
+emission_enabled = true
+emission = Color(0.5, 0.15, 0.35, 1)
+
+[sub_resource type="SphereMesh" id="Mesh_food"]
+material = SubResource("Mat_food")
+radius = 0.1
+height = 0.2
+radial_segments = 8
+rings = 4
+
+[node name="Rules" instance=ExtResource("1_room")]
+
+[node name="Sign" type="Label3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, -6)
+pixel_size = 0.01
+text = "WORLD RULES (GDD: fae cant lie? iron? food? + fairies: 1 court or several, who lies)
+fae cant lie. 2 courts: bright (seelie) says it straight, dim (unseelie) says true things that lead you wrong.
+grey one = not fae. changeling, lies, but to keep you safe. figure out which well is clean.
+fairy food, right: eat = +25 sanity, but THE WAY OUT (favors + endings room) never opens for you again. saved.
+iron = combat room. names = favors + endings room."
+font_size = 32
+outline_size = 12
+
+[node name="FaeBright" type="Node3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.5, -12)
+script = ExtResource("3_thing")
+interact_radius = 1.8
+dialogue = ExtResource("2_dialogue")
+dialogue_cue = "fae_bright"
+metadata/_custom_type_script = "uid://dq5r7n4mxqqoa"
+
+[node name="Body" type="MeshInstance3D" parent="World/FaeBright"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_fae_bright")
+
+[node name="FaeDim" type="Node3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -12)
+script = ExtResource("3_thing")
+interact_radius = 1.8
+dialogue = ExtResource("2_dialogue")
+dialogue_cue = "fae_dim"
+metadata/_custom_type_script = "uid://dq5r7n4mxqqoa"
+
+[node name="Body" type="MeshInstance3D" parent="World/FaeDim"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_fae_dim")
+
+[node name="FaeGrey" type="Node3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.5, -12)
+script = ExtResource("3_thing")
+interact_radius = 1.8
+dialogue = ExtResource("2_dialogue")
+dialogue_cue = "fae_grey"
+metadata/_custom_type_script = "uid://dq5r7n4mxqqoa"
+
+[node name="Body" type="MeshInstance3D" parent="World/FaeGrey"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_fae_grey")
+
+[node name="WellLeft" type="Node3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.5, -22)
+script = ExtResource("3_thing")
+interact_radius = 1.6
+dialogue = ExtResource("2_dialogue")
+dialogue_cue = "well_clean"
+metadata/_custom_type_script = "uid://dq5r7n4mxqqoa"
+
+[node name="Rim" type="MeshInstance3D" parent="World/WellLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_rim")
+
+[node name="Water" type="MeshInstance3D" parent="World/WellLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_water")
+
+[node name="WellMiddle" type="Node3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -22)
+script = ExtResource("3_thing")
+interact_radius = 1.6
+dialogue = ExtResource("2_dialogue")
+dialogue_cue = "well_deep"
+metadata/_custom_type_script = "uid://dq5r7n4mxqqoa"
+
+[node name="Rim" type="MeshInstance3D" parent="World/WellMiddle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_rim")
+
+[node name="Water" type="MeshInstance3D" parent="World/WellMiddle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_water")
+
+[node name="WellRight" type="Node3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.5, -22)
+script = ExtResource("3_thing")
+interact_radius = 1.6
+dialogue = ExtResource("2_dialogue")
+dialogue_cue = "well_dry"
+metadata/_custom_type_script = "uid://dq5r7n4mxqqoa"
+
+[node name="Rim" type="MeshInstance3D" parent="World/WellRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_rim")
+
+[node name="FairyFood" type="Node3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0.5, -30)
+script = ExtResource("3_thing")
+dialogue = ExtResource("2_dialogue")
+dialogue_cue = "fairy_food"
+metadata/_custom_type_script = "uid://dq5r7n4mxqqoa"
+
+[node name="Table" type="MeshInstance3D" parent="World/FairyFood"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_table")
+
+[node name="Food1" type="MeshInstance3D" parent="World/FairyFood"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0.9, 0.1)
+cast_shadow = 0
+mesh = SubResource("Mesh_food")
+
+[node name="Food2" type="MeshInstance3D" parent="World/FairyFood"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0.9, -0.2)
+cast_shadow = 0
+mesh = SubResource("Mesh_food")
+
+[node name="Food3" type="MeshInstance3D" parent="World/FairyFood"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.9, 0.2)
+cast_shadow = 0
+mesh = SubResource("Mesh_food")
+
+[node name="TableLight" type="OmniLight3D" parent="World/FairyFood"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+light_color = Color(1, 0.6, 0.8, 1)
+light_energy = 0.8
+omni_range = 4.0

@@ -9,6 +9,8 @@ signal level_changed(level_path : String)
 
 ## Optional path to the next level if using an open world level system.
 @export_file("*.tscn") var next_level_path : String
+## Off = something else in level decides what sanity 0 does, see sanity 0 question room.
+@export var loses_on_sanity_zero : bool = true
 
 var level_state : LevelState
 
@@ -17,6 +19,15 @@ var level_state : LevelState
 ## to the next level in the level manager's list.
 func win(_by: PlayerApi = null) -> void:
 	level_won.emit(next_level_path)
+
+## Goes straight to [param level_path], ∅ won screen. For doors between levels:
+## connect [signal InteractableThing.finished] w/ path as bind + unbinds 1.
+## Run from editor = ∅ level manager ∴ changes scene itself.
+func change_level_to(level_path : String) -> void:
+	if level_changed.get_connections().is_empty():
+		get_tree().change_scene_to_file(level_path)
+		return
+	level_changed.emit(level_path)
 
 func open_tutorials() -> void:
 	%TutorialManager.open_tutorials()
@@ -32,7 +43,7 @@ func _ready() -> void:
 	# Placeholder rule until the FDD decides what sanity 0 does: the level is lost.
 	# A player placed in the level scene is ready before this runs.
 	var player: PlayerApi = PlayerApi.find_local_player_api(get_tree())
-	if player and player.sanity:
+	if loses_on_sanity_zero and player and player.sanity:
 		player.sanity.depleted.connect(level_lost.emit)
 
 func _on_tutorial_button_pressed() -> void:

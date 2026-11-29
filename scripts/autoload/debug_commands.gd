@@ -54,7 +54,7 @@ func give_item(id: String, count: int = 1) -> void:
 	var api: PlayerApi = _get_player_api()
 	if not api:
 		return
-	if api.give_item(id, count):
+	if api.add_item(id, count):
 		LimboConsole.info("+%d %s" % [count, id])
 	else:
 		LimboConsole.error("could not give %d %s, see the errors above" % [count, id])
@@ -190,7 +190,7 @@ func _get_all_item_ids() -> Array[String]:
 func check_dialogue_files() -> int:
 	# typo in .dialogue id only fails once line is reached ∴ rare branches slip through testing
 	var id_call_pattern: RegEx = RegEx.create_from_string(
-		"\\b(give_item|remove_item|has_item|use_item|get_quest_stage|is_quest_done|advance_quest)\\(\\s*\"([^\"]*)\"",
+		"\\b(add_item|remove_item|has_item|use_item|get_quest_stage|is_quest_started|is_quest_done|advance_quest)\\(\\s*\"([^\"]*)\"",
 	)
 	# option condition must end in " /]", plain "]" compiles but shows as text + is never checked
 	var unclosed_condition_pattern: RegEx = RegEx.create_from_string("(?m)^\\s*- .*\\[if [^\\]]*[^/]\\]$")

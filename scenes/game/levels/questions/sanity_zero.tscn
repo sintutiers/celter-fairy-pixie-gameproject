@@ -1,0 +1,129 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/game/levels/questions/neglect_drain.gd" id="8_neglect"]
+[ext_resource type="PackedScene" path="res://scenes/game/levels/questions/question_room.tscn" id="1_room"]
+[ext_resource type="Script" path="res://scenes/game/levels/questions/sanity_zero_room.gd" id="2_room_script"]
+[ext_resource type="Resource" path="res://content/dialogue/questions.dialogue" id="3_dialogue"]
+[ext_resource type="Script" uid="uid://dq5r7n4mxqqoa" path="res://scripts/entities/interactable_thing.gd" id="4_thing"]
+[ext_resource type="PackedScene" path="res://scenes/game/levels/questions/stone.tscn" id="50_stone"]
+[ext_resource type="PackedScene" path="res://scenes/game/levels/questions/safe_point.tscn" id="50_safe"]
+[ext_resource type="PackedScene" path="res://scenes/game/levels/questions/bread_pickup.tscn" id="50_bread"]
+[ext_resource type="PackedScene" path="res://scenes/game/levels/questions/hate_pickup.tscn" id="50_hate"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_stone"]
+albedo_color = Color(0.3, 0.33, 0.36, 1)
+
+[sub_resource type="SphereMesh" id="Mesh_face"]
+material = SubResource("Mat_stone")
+radius = 0.5
+height = 1.0
+radial_segments = 12
+rings = 6
+
+[node name="SanityZero" node_paths=PackedStringArray("sanctuaries", "rule_label", "reverse_stone") instance=ExtResource("1_room")]
+script = ExtResource("2_room_script")
+sanctuaries = [NodePath("World/SanctuaryNear"), NodePath("World/SanctuaryFar")]
+rule_label = NodePath("World/RuleLabel")
+reverse_stone = NodePath("World/ReverseStone")
+dialogue = ExtResource("3_dialogue")
+loses_on_sanity_zero = false
+
+[node name="Sign" type="Label3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, -6)
+pixel_size = 0.01
+text = "SANITY 0 (FDD: big open one)
+pick what happens at a stone, then drain to 0 in red circle.
+fail forward: wake in last green circle you stood in, newest item gone, counted.
+reload: room restarts w/ 25 sanity.
+ending: sanity 0 ends game.
+ignore everything: 20s w/o talking/reading = drain grows every second, no cap. any talk resets.
+below zero: game goes on at 0. stone face in back: same options, opposite outcome, until sanity goes up."
+font_size = 32
+outline_size = 12
+
+[node name="RuleLabel" type="Label3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, -12)
+pixel_size = 0.01
+text = "AT SANITY 0: FAIL FORWARD"
+font_size = 48
+outline_size = 16
+modulate = Color(0.9, 0.3, 0.3, 1)
+
+[node name="StoneFailForward" parent="World" instance=ExtResource("50_stone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.5, -10)
+
+[node name="Label" type="Label3D" parent="World/StoneFailForward"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+pixel_size = 0.01
+billboard = 1
+text = "fail forward"
+font_size = 32
+outline_size = 12
+
+[node name="StoneReload" parent="World" instance=ExtResource("50_stone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -10)
+dialogue_cue = "rule_reload"
+
+[node name="Label" type="Label3D" parent="World/StoneReload"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+pixel_size = 0.01
+billboard = 1
+text = "reload"
+font_size = 32
+outline_size = 12
+
+[node name="StoneEnding" parent="World" instance=ExtResource("50_stone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.5, -10)
+dialogue_cue = "rule_ending"
+
+[node name="Label" type="Label3D" parent="World/StoneEnding"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+pixel_size = 0.01
+billboard = 1
+text = "ending"
+font_size = 32
+outline_size = 12
+
+[node name="SanctuaryNear" parent="World" instance=ExtResource("50_safe")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.5, -18)
+
+[node name="SanctuaryFar" parent="World" instance=ExtResource("50_safe")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.5, -30)
+
+[node name="Bread" parent="World" instance=ExtResource("50_bread")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0.5, -22)
+
+[node name="Hate" parent="World" instance=ExtResource("50_hate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.5, -22)
+
+[node name="StoneBelowZero" parent="World" instance=ExtResource("50_stone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.5, -10)
+dialogue_cue = "rule_below_zero"
+
+[node name="Label" type="Label3D" parent="World/StoneBelowZero"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+pixel_size = 0.01
+billboard = 1
+text = "below zero"
+font_size = 32
+outline_size = 12
+
+[node name="ReverseStone" type="Node3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -28)
+script = ExtResource("4_thing")
+interact_radius = 1.8
+dialogue = ExtResource("3_dialogue")
+dialogue_cue = "reverse_stone"
+metadata/_custom_type_script = "uid://dq5r7n4mxqqoa"
+
+[node name="Face" type="MeshInstance3D" parent="World/ReverseStone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+mesh = SubResource("Mesh_face")
+
+[node name="NeglectDrain" type="Node" parent="World"]
+script = ExtResource("8_neglect")
+
+[connection signal="finished" from="World/StoneFailForward" to="." method="pick_rule" binds=["fail_forward"] unbinds=1]
+[connection signal="finished" from="World/StoneReload" to="." method="pick_rule" binds=["reload"] unbinds=1]
+[connection signal="finished" from="World/StoneEnding" to="." method="pick_rule" binds=["ending"] unbinds=1]
+[connection signal="finished" from="World/StoneBelowZero" to="." method="pick_rule" binds=["below_zero"] unbinds=1]

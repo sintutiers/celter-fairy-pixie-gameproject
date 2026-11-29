@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
 ## Sanity meter. Changes through [method add_sanity]/flat [member drain_per_second].
+## Flat drain is scaled by Sanity Drain option, see [method GameSettings.get_sanity_drain_scale].
 ## Drain stops through [method pause_sanity_drain]: locking interactions pause it
 ## ([signal InteractionComponent.interact_started], wired by [PlayerBody]),
 ## [SanityArea] while player is inside.
@@ -29,12 +30,13 @@ var value: float
 var zone: int = 0
 
 var _pause_count: int = 0
+var _drain_scale: float = 1.0
 
 
 func _physics_process(delta: float) -> void:
 	if _pause_count > 0 or drain_per_second <= 0.0:
 		return
-	add_sanity(-drain_per_second * delta)
+	add_sanity(-drain_per_second * _drain_scale * delta)
 
 
 ## Returns value / max_sanity, from 0 to 1.
@@ -99,7 +101,14 @@ func _on_ready() -> void:
 	changed.emit(value, get_current_sanity_ratio())
 
 
+# options only change in pause menu ∴ read again on unpause
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_UNPAUSED:
+		_drain_scale = GameSettings.get_sanity_drain_scale()
+
+
 func _on_setup() -> void:
+	_drain_scale = GameSettings.get_sanity_drain_scale()
 	var ascending: PackedFloat32Array = thresholds.duplicate()
 	ascending.sort()
 	if ascending != thresholds:

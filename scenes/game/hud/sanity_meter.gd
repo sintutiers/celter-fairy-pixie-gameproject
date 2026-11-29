@@ -4,6 +4,9 @@
 class_name SanityMeter
 extends ProgressBar
 
+## When bar shows, GDD HUD question: always, only at/below [member low_zone]/never (world only).
+enum ShownWhen { ALWAYS, LOW, NEVER }
+
 ## Fill color /[member SanityComponent.zone], 0 = lowest. Zones past end use last color.
 @export var zone_colors: PackedColorArray = PackedColorArray([
 	Color(0.55, 0.05, 0.12),
@@ -13,6 +16,12 @@ extends ProgressBar
 ])
 ## Recolored by zone. Own copy /instance, see resource_local_to_scene in scene.
 @export var fill_style: StyleBoxFlat
+## See [enum ShownWhen], change at runtime w/ [method set_shown_when].
+@export var shown_when: ShownWhen = ShownWhen.ALWAYS
+## Highest zone bar shows in w/ [constant ShownWhen.LOW].
+@export var low_zone: int = 1
+
+var _zone: int = 0
 
 
 func _ready() -> void:
@@ -28,11 +37,23 @@ func _ready() -> void:
 	_on_sanity_zone_changed(api.sanity.zone)
 
 
+## Sets [member shown_when] + shows/hides bar right away.
+func set_shown_when(value: ShownWhen) -> void:
+	shown_when = value
+	_update_shown()
+
+
+func _update_shown() -> void:
+	visible = shown_when == ShownWhen.ALWAYS or (shown_when == ShownWhen.LOW and _zone <= low_zone)
+
+
 func _on_sanity_changed(_value: float, sanity_ratio: float) -> void:
 	value = sanity_ratio
 
 
 func _on_sanity_zone_changed(zone: int) -> void:
+	_zone = zone
+	_update_shown()
 	if zone_colors.is_empty() or not fill_style:
 		return
 	fill_style.bg_color = zone_colors[mini(zone, zone_colors.size() - 1)]

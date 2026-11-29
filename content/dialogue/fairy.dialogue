@@ -5,7 +5,7 @@ if get_fact("choice.nail_kept")
 		$> remove_item("iron_nail")
 		$> set_fact("choice.nail_kept", false)
 		$> add_opinion("fairy", 1)
-		$> add_favor("fairy", 1)
+		$> add_favor_from("fairy", 1)
 		Fairy: Late. I owe you 1 for it, instead of 2. [ID:c3r7el8kj7cjw_b406d1]
 	- Keep it [ID:c3r7el8kj7cjw_5ad3d5]
 		$> add_opinion("fairy", -1)
@@ -18,7 +18,7 @@ if has_item("jar")
 		$> remove_item("jar")
 		$> advance_quest("jar")
 		$> set_fact("choice.jar", "fairy")
-		$> add_favor("fairy", 1)
+		$> add_favor_from("fairy", 1)
 		$> add_opinion("fairy", 1)
 		Fairy: Mine, as I said. It will stop screaming soon. I owe you 1. [ID:c3r7el8kj7cjw_f359d2]
 	- Open it here [ID:c3r7el8kj7cjw_18bad6]
@@ -41,7 +41,7 @@ if get_quest_stage("iron_nail") == 1
 			$> remove_item("iron_nail")
 			$> advance_quest("iron_nail")
 			$> add_opinion("fairy", 1)
-			$> add_favor("fairy", 2)
+			$> add_favor_from("fairy", 2)
 			Fairy: The nail is gone. I owe you 2. Come to me when you want to spend them. [ID:c3r7el8kj7cjw_34b9fb]
 		- Keep it [ID:c3r7el8kj7cjw_18c967]
 			$> set_fact("choice.nail_kept")
@@ -60,10 +60,10 @@ if not get_level_flag("showcase.fairy_met")
 	% Fairy: A human. Lost, by the look of you. [ID:c3r7el8kj7cjw_3185b0]
 	% Fairy: You have a very readable face. I have already read it twice. [ID:c3r7el8kj7cjw_e7f546]
 	Fairy: Where did you come from? [ID:c3r7el8kj7cjw_7f8e6a]
-	- I do not remember. [if get_sanity_zone() >= 2 /] [ID:c3r7el8kj7cjw_9ba814]
+	- I do not remember. [if get_sanity_stage() <= 1 /] [ID:c3r7el8kj7cjw_9ba814]
 		$> add_opinion("fairy", 1)
 		Fairy: Honest. That will not last. [ID:c3r7el8kj7cjw_4af508]
-	- You know where. You sent me here. [if get_sanity_zone() < 2 /] [ID:c3r7el8kj7cjw_9e0744]
+	- You know where. You sent me here. [if get_sanity_stage() > 1 /] [ID:c3r7el8kj7cjw_9e0744]
 		$> add_opinion("fairy", -1)
 		$> add_sanity(-5)
 		Fairy: I like that you think I did. It means some of me is already living in you. [ID:c3r7el8kj7cjw_954e25]
@@ -85,15 +85,15 @@ Fairy: I would ask a favor. A small one. There is an iron nail in a stump. Pull 
 ~ fairy_ledger
 if get_opinion("fairy") < 0
 	Fairy: You. I give less to those I do not like. I decide what less means. [ID:c3r7el8kj7cjw_b1b573]
-Fairy: By my count I owe you {{get_favor("fairy")}}, and you owe me {{get_debt("fairy")}}. [ID:c3r7el8kj7cjw_7c2895]
+Fairy: By my count I owe you {{get_favor_from("fairy")}}, and you owe me {{get_debt_to("fairy")}}. [ID:c3r7el8kj7cjw_7c2895]
 Fairy: I keep my count somewhere warm, where you cannot see it. [ID:c3r7el8kj7cjw_05157d]
-- A truth. One favor. [if get_favor("fairy") >= 1 /] [ID:c3r7el8kj7cjw_7acd9b]
-	$> add_favor("fairy", -1)
+- A truth. One favor. [if get_favor_from("fairy") >= 1 /] [ID:c3r7el8kj7cjw_7acd9b]
+	$> add_favor_from("fairy", -1)
 	## under sanity 50 touching the shape is safe.
 	Fairy: The shape past the red line is not there when your mind is going. It gets thinner as you do. [ID:c3r7el8kj7cjw_d02196]
 ## pays 15 sanity, 10 when her opinion is under 0.
-- Calm. One favor. [if get_favor("fairy") >= 1 /] [ID:c3r7el8kj7cjw_8bda19]
-	$> add_favor("fairy", -1)
+- Calm. One favor. [if get_favor_from("fairy") >= 1 /] [ID:c3r7el8kj7cjw_8bda19]
+	$> add_favor_from("fairy", -1)
 	if get_opinion("fairy") < 0
 		$> add_sanity(10)
 		Fairy: Calm. The smallest I had. You never said which size. [ID:c3r7el8kj7cjw_814caa]
@@ -101,31 +101,31 @@ Fairy: I keep my count somewhere warm, where you cannot see it. [ID:c3r7el8kj7cj
 		$> add_sanity(15)
 		Fairy: Calm, as agreed. Do not get used to it. [ID:c3r7el8kj7cjw_74fb37]
 ## up to 3 debts. she takes 25 sanity each at the gate.
-- Calm now. Pay later. [if get_debt("fairy") < 3 /] [ID:c3r7el8kj7cjw_0c4aa7]
-	$> add_debt("fairy", 1)
+- Calm now. Pay later. [if get_debt_to("fairy") < 3 /] [ID:c3r7el8kj7cjw_0c4aa7]
+	$> add_debt_to("fairy", 1)
 	$> add_sanity(20)
 	Fairy: Calm, now. You will pay at the gate. [ID:c3r7el8kj7cjw_9507a5]
 	Fairy: I take it from the part of you that is still deciding whether to trust me. That part is smaller every time. [ID:c3r7el8kj7cjw_3bd50b]
-- Call it even. One favor for one debt. [if get_favor("fairy") >= 1 and get_debt("fairy") >= 1 /] [ID:c3r7el8kj7cjw_3aee13]
-	$> add_favor("fairy", -1)
-	$> add_debt("fairy", -1)
+- Call it even. One favor for one debt. [if get_favor_from("fairy") >= 1 and get_debt_to("fairy") >= 1 /] [ID:c3r7el8kj7cjw_3aee13]
+	$> add_favor_from("fairy", -1)
+	$> add_debt_to("fairy", -1)
 	$> add_opinion("fairy", -1)
 	Fairy: One for one. How dull. I was looking forward to collecting. [ID:c3r7el8kj7cjw_c95246]
 ## pays a debt first, else she owes 1. red pile never runs out.
 - Take this hate. [if has_item("aspect_of_hate") /] [ID:c3r7el8kj7cjw_f5210e]
 	$> remove_item("aspect_of_hate")
-	if get_debt("fairy") > 0
-		$> add_debt("fairy", -1)
+	if get_debt_to("fairy") > 0
+		$> add_debt_to("fairy", -1)
 		Fairy: Hate. I will eat it. One debt is gone. It tastes like you. [ID:c3r7el8kj7cjw_092cee]
 	else
-		$> add_favor("fairy", 1)
+		$> add_favor_from("fairy", 1)
 		Fairy: Hate. I will eat it. I owe you 1 more. Bring more. You make so much of it. [ID:c3r7el8kj7cjw_40a030]
 ## right answer pays once. wrong ones cost sanity and can be retried.
-- Ask me something. [if get_sanity_zone() < 2 and get_fact("choice.fairy_risk", "") != "right" /] [ID:c3r7el8kj7cjw_c35f1e]
+- Ask me something. [if get_sanity_stage() > 1 and get_fact("choice.fairy_risk", "") != "right" /] [ID:c3r7el8kj7cjw_c35f1e]
 	Fairy: Answer me, then. What holds the gate shut? [ID:c3r7el8kj7cjw_f81609]
 	- Roots [ID:c3r7el8kj7cjw_14d622]
 		$> set_fact("choice.fairy_risk", "right")
-		$> add_favor("fairy", 1)
+		$> add_favor_from("fairy", 1)
 		Fairy: Correct. I hate that. I owe you 1 more. [ID:c3r7el8kj7cjw_e1264a]
 	- Iron [ID:c3r7el8kj7cjw_98716f]
 		$> set_fact("choice.fairy_risk", "wrong")

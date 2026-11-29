@@ -70,7 +70,14 @@ func _add_interaction_sensor() -> void:
 #region Interaction
 func _interact_with_nearest_interactable() -> void:
 	var target: InteractableThing = find_nearest_interactable()
-	if not target:
+	if target:
+		await execute_interaction(target)
+
+
+## Runs [param target] for player like interact press, w/ lock when [member InteractableThing.locks_player].
+## For things that come to player (debt called in). ∅ while disabled, locked/another interaction runs.
+func execute_interaction(target: InteractableThing) -> void:
+	if not is_enabled or is_locked or _is_busy:
 		return
 	var locks: bool = target.locks_player
 	_is_busy = true

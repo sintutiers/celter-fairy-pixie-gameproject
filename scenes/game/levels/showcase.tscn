@@ -25,6 +25,7 @@
 [ext_resource type="PackedScene" path="res://scenes/game/entities/idol.tscn" id="200_idol"]
 [ext_resource type="PackedScene" path="res://scenes/game/entities/cassie.tscn" id="200_cassie"]
 [ext_resource type="PackedScene" path="res://scenes/game/entities/teto.tscn" id="200_teto"]
+[ext_resource type="PackedScene" path="res://scenes/game/levels/questions/question_door.tscn" id="300_door"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMaterial_sc"]
 sky_top_color = Color(0.02, 0.05, 0.06, 1)
@@ -833,6 +834,104 @@ outline_size = 16
 persistent_id = "showcase_idol"
 requires_flag = "showcase.idol_fed"
 
+[node name="15_Questions" type="Node3D" parent="World"]
+
+[node name="Sign" type="Label3D" parent="World/15_Questions"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 15.5, 4.5, -7.5)
+pixel_size = 0.01
+text = "OPEN QUESTIONS (GDD + FDD)
+each door = room w/ answers to try"
+font_size = 40
+outline_size = 16
+
+[node name="SanityZero" parent="World/15_Questions" instance=ExtResource("300_door")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 15, 0.5, 3)
+
+[node name="Label" type="Label3D" parent="World/15_Questions/SanityZero"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+pixel_size = 0.01
+billboard = 1
+text = "SANITY 0"
+font_size = 32
+outline_size = 12
+
+[node name="Combat" parent="World/15_Questions" instance=ExtResource("300_door")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 15, 0.5, 0)
+
+[node name="Label" type="Label3D" parent="World/15_Questions/Combat"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+pixel_size = 0.01
+billboard = 1
+text = "COMBAT"
+font_size = 32
+outline_size = 12
+
+[node name="Hub" parent="World/15_Questions" instance=ExtResource("300_door")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 15, 0.5, -3)
+
+[node name="Label" type="Label3D" parent="World/15_Questions/Hub"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+pixel_size = 0.01
+billboard = 1
+text = "HUB + TREE TASKS"
+font_size = 32
+outline_size = 12
+
+[node name="Seeing" parent="World/15_Questions" instance=ExtResource("300_door")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 15, 0.5, -6)
+
+[node name="Label" type="Label3D" parent="World/15_Questions/Seeing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+pixel_size = 0.01
+billboard = 1
+text = "WHAT YOU SEE + HEAR\nbar, map, journal, fake items, camera, sound"
+font_size = 32
+outline_size = 12
+
+[node name="Npc" parent="World/15_Questions" instance=ExtResource("300_door")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 15, 0.5, -9)
+
+[node name="Label" type="Label3D" parent="World/15_Questions/Npc"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+pixel_size = 0.01
+billboard = 1
+text = "NPC"
+font_size = 32
+outline_size = 12
+
+[node name="Endings" parent="World/15_Questions" instance=ExtResource("300_door")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 15, 0.5, -12)
+
+[node name="Label" type="Label3D" parent="World/15_Questions/Endings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+pixel_size = 0.01
+billboard = 1
+text = "FAVORS + ENDINGS"
+font_size = 32
+outline_size = 12
+
+[node name="Skill" parent="World/15_Questions" instance=ExtResource("300_door")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 15, 0.5, -15)
+
+[node name="Label" type="Label3D" parent="World/15_Questions/Skill"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+pixel_size = 0.01
+billboard = 1
+text = "SKILL + ABILITIES"
+font_size = 32
+outline_size = 12
+
+[node name="Rules" parent="World/15_Questions" instance=ExtResource("300_door")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 15, 0.5, -18)
+
+[node name="Label" type="Label3D" parent="World/15_Questions/Rules"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+pixel_size = 0.01
+billboard = 1
+text = "WORLD RULES"
+font_size = 32
+outline_size = 12
+
 [node name="Camera3D" type="Camera3D" parent="." unique_id=62485440]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5004057, 0)
 top_level = true
@@ -857,6 +956,14 @@ spring_length = 4.5
 script = ExtResource("18_lean")
 
 [connection signal="finished" from="World/11_Gate/Chest" to="." method="win"]
+[connection signal="finished" from="World/15_Questions/SanityZero" to="." method="change_level_to" binds=["res://scenes/game/levels/questions/sanity_zero.tscn"] unbinds=1]
+[connection signal="finished" from="World/15_Questions/Combat" to="." method="change_level_to" binds=["res://scenes/game/levels/questions/combat.tscn"] unbinds=1]
+[connection signal="finished" from="World/15_Questions/Hub" to="." method="change_level_to" binds=["res://scenes/game/levels/questions/hub.tscn"] unbinds=1]
+[connection signal="finished" from="World/15_Questions/Seeing" to="." method="change_level_to" binds=["res://scenes/game/levels/questions/seeing.tscn"] unbinds=1]
+[connection signal="finished" from="World/15_Questions/Npc" to="." method="change_level_to" binds=["res://scenes/game/levels/questions/npc.tscn"] unbinds=1]
+[connection signal="finished" from="World/15_Questions/Endings" to="." method="change_level_to" binds=["res://scenes/game/levels/questions/endings.tscn"] unbinds=1]
+[connection signal="finished" from="World/15_Questions/Skill" to="." method="change_level_to" binds=["res://scenes/game/levels/questions/skill.tscn"] unbinds=1]
+[connection signal="finished" from="World/15_Questions/Rules" to="." method="change_level_to" binds=["res://scenes/game/levels/questions/rules.tscn"] unbinds=1]
 
 [editable path="World/6_Interact/SignPost"]
 [editable path="World/7_Room/Door"]

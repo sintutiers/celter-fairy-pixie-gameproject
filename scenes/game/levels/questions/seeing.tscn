@@ -1,0 +1,330 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/game/levels/questions/camera_zone.gd" id="7_camera_zone"]
+[ext_resource type="Script" uid="uid://csjccrhj5wnx7" path="res://addons/phantom_camera/scripts/phantom_camera/phantom_camera_3d.gd" id="8_pcam"]
+[ext_resource type="PackedScene" path="res://scenes/game/levels/questions/question_room.tscn" id="1_room"]
+[ext_resource type="Script" path="res://scenes/game/levels/questions/seeing_room.gd" id="2_room_script"]
+[ext_resource type="Resource" path="res://content/dialogue/questions.dialogue" id="3_dialogue"]
+[ext_resource type="Script" uid="uid://dq5r7n4mxqqoa" path="res://scripts/entities/interactable_thing.gd" id="4_thing"]
+[ext_resource type="Script" path="res://scenes/game/levels/questions/lying_map.gd" id="5_map"]
+[ext_resource type="Script" path="res://scenes/game/levels/questions/sanity_zone_presence.gd" id="6_presence"]
+[ext_resource type="PackedScene" path="res://scenes/game/levels/questions/bread_pickup.tscn" id="50_bread"]
+[ext_resource type="Script" path="res://scenes/game/levels/questions/sanity_audio.gd" id="2_audio"]
+[ext_resource type="AudioStream" uid="uid://s2xdor1521oi" path="res://The Amazing Art and Sound Folder/archive/worldMusic1.mp3" id="3_music"]
+[ext_resource type="AudioStream" uid="uid://bwbl7jm2nl64c" path="res://The Amazing Art and Sound Folder/archive/npcTalkBit1.mp3" id="4_whisper1"]
+[ext_resource type="AudioStream" uid="uid://5blfv8nthmpl" path="res://The Amazing Art and Sound Folder/archive/npcTalkBit2.mp3" id="5_whisper2"]
+[ext_resource type="AudioStream" uid="uid://3e5i1ijsqm" path="res://The Amazing Art and Sound Folder/archive/npcTalkBit3.mp3" id="6_whisper3"]
+
+[sub_resource type="BoxShape3D" id="Shape_camera_zone"]
+size = Vector3(7, 4, 8)
+
+[sub_resource type="StandardMaterial3D" id="Mat_camera_zone"]
+albedo_color = Color(0.08, 0.1, 0.12, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_camera_zone"]
+material = SubResource("Mat_camera_zone")
+size = Vector3(7, 0.02, 8)
+
+[sub_resource type="StandardMaterial3D" id="Mat_pad"]
+albedo_color = Color(0.25, 0.1, 0.35, 1)
+
+[sub_resource type="CylinderMesh" id="Mesh_pad"]
+material = SubResource("Mat_pad")
+top_radius = 0.8
+bottom_radius = 0.8
+height = 0.04
+radial_segments = 16
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="Mat_board"]
+albedo_color = Color(0.35, 0.3, 0.22, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_board"]
+material = SubResource("Mat_board")
+size = Vector3(3.2, 4.2, 0.05)
+
+[sub_resource type="BoxMesh" id="Mesh_post"]
+material = SubResource("Mat_board")
+size = Vector3(0.15, 2.5, 0.15)
+
+[sub_resource type="StandardMaterial3D" id="Mat_ink"]
+shading_mode = 0
+albedo_color = Color(0.08, 0.05, 0.04, 1)
+
+[sub_resource type="SphereMesh" id="Mesh_dot"]
+material = SubResource("Mat_ink")
+radius = 0.08
+height = 0.16
+radial_segments = 8
+rings = 4
+
+[sub_resource type="StandardMaterial3D" id="Mat_you"]
+shading_mode = 0
+albedo_color = Color(0.8, 0.1, 0.1, 1)
+
+[sub_resource type="SphereMesh" id="Mesh_you"]
+material = SubResource("Mat_you")
+radius = 0.12
+height = 0.24
+radial_segments = 8
+rings = 4
+
+[sub_resource type="BoxMesh" id="Mesh_book"]
+material = SubResource("Mat_you")
+size = Vector3(0.4, 0.08, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="Mat_key"]
+albedo_color = Color(0.8, 0.65, 0.2, 1)
+metallic = 0.8
+
+[sub_resource type="BoxMesh" id="Mesh_key"]
+material = SubResource("Mat_key")
+size = Vector3(0.35, 0.05, 0.1)
+
+[node name="Seeing" node_paths=PackedStringArray("sanity_meter") instance=ExtResource("1_room")]
+script = ExtResource("2_room_script")
+sanity_meter = NodePath("HUD/Margin/Player/SanityMeter")
+
+[node name="Sign" type="Label3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, -6)
+pixel_size = 0.01
+text = "WHAT YOU SEE (GDD HUD + FDD map/journal/fake items)
+pads, left: walk on one = sanity bar always / only when low / never.
+map, right: red dot = you. at low sanity it lies + shows exit that isnt there.
+journal, back left: changes at low sanity. objective only inside it.
+low sanity: items show up in back. they are not real.
+CAMERA, back right corner: camera goes high + looks down while you stand there (FDD camera per zone)."
+font_size = 32
+outline_size = 12
+
+[node name="PadAlways" type="Node3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.0, 0.5, -11)
+script = ExtResource("4_thing")
+auto = true
+auto_radius = 0.8
+metadata/_custom_type_script = "uid://dq5r7n4mxqqoa"
+
+[node name="Mesh" type="MeshInstance3D" parent="World/PadAlways"]
+mesh = SubResource("Mesh_pad")
+
+[node name="Label" type="Label3D" parent="World/PadAlways"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+pixel_size = 0.01
+billboard = 1
+text = "bar: always"
+font_size = 28
+outline_size = 10
+
+[node name="PadLow" type="Node3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0.5, -11)
+script = ExtResource("4_thing")
+auto = true
+auto_radius = 0.8
+metadata/_custom_type_script = "uid://dq5r7n4mxqqoa"
+
+[node name="Mesh" type="MeshInstance3D" parent="World/PadLow"]
+mesh = SubResource("Mesh_pad")
+
+[node name="Label" type="Label3D" parent="World/PadLow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+pixel_size = 0.01
+billboard = 1
+text = "bar: when low"
+font_size = 28
+outline_size = 10
+
+[node name="PadNever" type="Node3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.0, 0.5, -11)
+script = ExtResource("4_thing")
+auto = true
+auto_radius = 0.8
+metadata/_custom_type_script = "uid://dq5r7n4mxqqoa"
+
+[node name="Mesh" type="MeshInstance3D" parent="World/PadNever"]
+mesh = SubResource("Mesh_pad")
+
+[node name="Label" type="Label3D" parent="World/PadNever"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+pixel_size = 0.01
+billboard = 1
+text = "bar: never"
+font_size = 28
+outline_size = 10
+
+[node name="Map" type="Node3D" parent="World" node_paths=PackedStringArray("marker")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 3, -14)
+script = ExtResource("5_map")
+marker = NodePath("You")
+
+[node name="Board" type="MeshInstance3D" parent="World/Map"]
+mesh = SubResource("Mesh_board")
+
+[node name="Post" type="MeshInstance3D" parent="World/Map"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.25, -0.1)
+mesh = SubResource("Mesh_post")
+
+[node name="You" type="MeshInstance3D" parent="World/Map"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.03)
+cast_shadow = 0
+mesh = SubResource("Mesh_you")
+
+[node name="DotDoor" type="MeshInstance3D" parent="World/Map"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, -1.2, 0.03)
+cast_shadow = 0
+mesh = SubResource("Mesh_dot")
+
+[node name="Label" type="Label3D" parent="World/Map/DotDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0.01)
+pixel_size = 0.01
+modulate = Color(0.08, 0.05, 0.04, 1)
+outline_size = 0
+text = "door"
+font_size = 20
+
+[node name="DotWell" type="MeshInstance3D" parent="World/Map"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, -1.2, 0.03)
+cast_shadow = 0
+mesh = SubResource("Mesh_dot")
+
+[node name="Label" type="Label3D" parent="World/Map/DotWell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0.01)
+pixel_size = 0.01
+modulate = Color(0.08, 0.05, 0.04, 1)
+outline_size = 0
+text = "well"
+font_size = 20
+
+[node name="DotJournal" type="MeshInstance3D" parent="World/Map"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0.9, 0.03)
+cast_shadow = 0
+mesh = SubResource("Mesh_dot")
+
+[node name="Label" type="Label3D" parent="World/Map/DotJournal"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0.01)
+pixel_size = 0.01
+modulate = Color(0.08, 0.05, 0.04, 1)
+outline_size = 0
+text = "journal"
+font_size = 20
+
+[node name="FakeExit" type="Label3D" parent="World/Map"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 1.8, 0.04)
+pixel_size = 0.01
+modulate = Color(0.08, 0.05, 0.04, 1)
+outline_size = 0
+text = "EXIT >"
+font_size = 24
+
+[node name="SanityZonePresence" type="Node" parent="World/Map/FakeExit"]
+script = ExtResource("6_presence")
+
+[node name="Journal" type="Node3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 1.3, -24)
+script = ExtResource("4_thing")
+interact_radius = 1.6
+dialogue = ExtResource("3_dialogue")
+dialogue_cue = "journal"
+metadata/_custom_type_script = "uid://dq5r7n4mxqqoa"
+
+[node name="Mesh" type="MeshInstance3D" parent="World/Journal"]
+mesh = SubResource("Mesh_book")
+
+[node name="FakeBread" parent="World" instance=ExtResource("50_bread")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0.5, -30)
+locks_player = true
+item = null
+dialogue = ExtResource("3_dialogue")
+dialogue_cue = "fake_item"
+
+[node name="SanityZonePresence" type="Node" parent="World/FakeBread"]
+script = ExtResource("6_presence")
+
+[node name="FakeKey" type="Node3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.55, -28)
+script = ExtResource("4_thing")
+free_after = true
+dialogue = ExtResource("3_dialogue")
+dialogue_cue = "fake_item"
+metadata/_custom_type_script = "uid://dq5r7n4mxqqoa"
+
+[node name="Mesh" type="MeshInstance3D" parent="World/FakeKey"]
+mesh = SubResource("Mesh_key")
+
+[node name="SanityZonePresence" type="Node" parent="World/FakeKey"]
+script = ExtResource("6_presence")
+
+[node name="CameraZone" type="Area3D" parent="World" node_paths=PackedStringArray("camera")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 2.5, -32)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("7_camera_zone")
+camera = NodePath("../../ZoneCamera")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/CameraZone"]
+shape = SubResource("Shape_camera_zone")
+
+[node name="Floor" type="MeshInstance3D" parent="World/CameraZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.99, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_camera_zone")
+
+[node name="PhantomCamera3D" parent="."]
+priority = 1
+
+[node name="ZoneCamera" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.6427876, 0.76604444, 0, -0.76604444, 0.6427876, 10.5, 8, -26)
+script = ExtResource("8_pcam")
+follow_mode = 6
+follow_damping = true
+follow_damping_value = Vector3(0.3, 0.3, 0.3)
+follow_distance = 10.0
+spring_length = 10.0
+
+[node name="SignSound" type="Label3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, -37.9)
+pixel_size = 0.01
+text = "SOUND (GDD: sanity changes audio + music per zone?)
+drain sanity at red circle, listen.
+lower sanity = everything muffled + music detuned, 1 warped theme, not 1 /zone.
+at low sanity voices play from random spots around you.
+subtitles say where (options, Game tab). sanity effects + drain sliders there too."
+font_size = 32
+outline_size = 12
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("3_music")
+bus = &"Music"
+
+[node name="Subtitles" type="CanvasLayer" parent="."]
+
+[node name="Subtitle" type="Label" parent="Subtitles"]
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -300.0
+offset_top = -140.0
+offset_right = 300.0
+offset_bottom = -100.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.85, 0.82, 0.72, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.05, 0.05, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+
+[node name="SanityAudio" type="Node" parent="." node_paths=PackedStringArray("subtitle")]
+script = ExtResource("2_audio")
+subtitle = NodePath("../Subtitles/Subtitle")
+whispers = Array[AudioStream]([ExtResource("4_whisper1"), ExtResource("5_whisper2"), ExtResource("6_whisper3")])
+
+[connection signal="finished" from="World/PadAlways" to="." method="set_meter_shown_when" binds=[0] unbinds=1]
+[connection signal="finished" from="World/PadLow" to="." method="set_meter_shown_when" binds=[1] unbinds=1]
+[connection signal="finished" from="World/PadNever" to="." method="set_meter_shown_when" binds=[2] unbinds=1]
+[connection signal="ready" from="Music" to="Music" method="play"]
+[connection signal="finished" from="Music" to="Music" method="play"]

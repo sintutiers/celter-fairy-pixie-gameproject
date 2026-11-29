@@ -1,0 +1,174 @@
+[gd_scene format=3]
+
+[ext_resource type="Resource" uid="uid://ds0jpb0tn23s0" path="res://content/items/aspect_of_hate.tres" id="7_hate_item"]
+[ext_resource type="PackedScene" path="res://scenes/game/levels/questions/hate_pickup.tscn" id="51_hate"]
+[ext_resource type="PackedScene" path="res://scenes/game/levels/questions/question_room.tscn" id="1_room"]
+[ext_resource type="Resource" path="res://content/dialogue/questions.dialogue" id="2_dialogue"]
+[ext_resource type="Script" uid="uid://dq5r7n4mxqqoa" path="res://scripts/entities/interactable_thing.gd" id="3_thing"]
+[ext_resource type="Script" path="res://scenes/game/levels/questions/shrinking_sanctuary.gd" id="4_shrinking"]
+[ext_resource type="PackedScene" path="res://scenes/game/entities/tree.tscn" id="6_tree"]
+
+[ext_resource type="PackedScene" path="res://scenes/game/levels/questions/safe_point.tscn" id="50_safe"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_bowl"]
+albedo_color = Color(0.2, 0.14, 0.1, 1)
+
+[sub_resource type="CylinderMesh" id="Mesh_bowl"]
+material = SubResource("Mat_bowl")
+top_radius = 0.4
+bottom_radius = 0.25
+height = 0.25
+radial_segments = 10
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="Mat_candle"]
+albedo_color = Color(0.9, 0.85, 0.7, 1)
+emission_enabled = true
+emission = Color(1, 0.6, 0.25, 1)
+
+[sub_resource type="CylinderMesh" id="Mesh_candle"]
+material = SubResource("Mat_candle")
+top_radius = 0.06
+bottom_radius = 0.06
+height = 0.3
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderShape3D" id="Shape_hub"]
+height = 4.0
+radius = 7.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_safe"]
+albedo_color = Color(0.3, 0.8, 0.4, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_root"]
+albedo_color = Color(0.25, 0.18, 0.1, 1)
+
+[sub_resource type="CylinderMesh" id="Mesh_root"]
+material = SubResource("Mat_root")
+top_radius = 0.08
+bottom_radius = 0.2
+height = 1.6
+radial_segments = 8
+rings = 1
+
+[node name="Hub" instance=ExtResource("1_room")]
+
+[node name="Sign" type="Label3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, -6)
+pixel_size = 0.01
+text = "HUB STRUCTURE (GDD world/hub) + TREE TASKS
+C: tree = hub. 3 dry roots in corners = 3 tasks. each one done, green circle shrinks.
+after last one tree dies, circle gone. only scripted way safe becomes unsafe.
+B: small safe points (small green circles) never shrink.
+A: central hub w/ zones off it = showcase + these doors already.
+UPGRADE: bowl at tree, give aspect of hate = circle grows back 1 task. not after tree died.
+candle in left safe point = +10 once (FDD sanctuary objects)."
+font_size = 32
+outline_size = 12
+
+[node name="Tree" parent="World" instance=ExtResource("6_tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -22)
+dialogue = ExtResource("2_dialogue")
+dialogue_cue = "hub_tree"
+
+[node name="Sanctuary" type="Area3D" parent="World" node_paths=PackedStringArray("disc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -22)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("4_shrinking")
+disc = NodePath("Disc")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/Sanctuary"]
+shape = SubResource("Shape_hub")
+
+[node name="Disc" type="CSGCylinder3D" parent="World/Sanctuary"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.99, 0)
+radius = 7.0
+height = 0.02
+sides = 32
+material = SubResource("Mat_safe")
+
+[node name="RootFar1" type="Node3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.5, -34)
+script = ExtResource("3_thing")
+free_after = true
+dialogue = ExtResource("2_dialogue")
+dialogue_cue = "hub_root"
+metadata/_custom_type_script = "uid://dq5r7n4mxqqoa"
+
+[node name="Mesh" type="MeshInstance3D" parent="World/RootFar1"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.15, 0)
+mesh = SubResource("Mesh_root")
+
+[node name="RootFar2" type="Node3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0.5, -34)
+script = ExtResource("3_thing")
+free_after = true
+dialogue = ExtResource("2_dialogue")
+dialogue_cue = "hub_root"
+metadata/_custom_type_script = "uid://dq5r7n4mxqqoa"
+
+[node name="Mesh" type="MeshInstance3D" parent="World/RootFar2"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.15, 0)
+mesh = SubResource("Mesh_root")
+
+[node name="RootNear" type="Node3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.5, -12)
+script = ExtResource("3_thing")
+free_after = true
+dialogue = ExtResource("2_dialogue")
+dialogue_cue = "hub_root"
+metadata/_custom_type_script = "uid://dq5r7n4mxqqoa"
+
+[node name="Mesh" type="MeshInstance3D" parent="World/RootNear"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.15, 0)
+mesh = SubResource("Mesh_root")
+
+[node name="SafePointLeft" parent="World" instance=ExtResource("50_safe")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0.5, -26)
+first_entry_sanity = 5.0
+
+[node name="SafePointRight" parent="World" instance=ExtResource("50_safe")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0.5, -14)
+first_entry_sanity = 5.0
+
+[node name="OfferingBowl" type="Node3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0.5, -18)
+script = ExtResource("3_thing")
+interact_radius = 1.6
+requires_item = ExtResource("7_hate_item")
+dialogue = ExtResource("2_dialogue")
+dialogue_cue = "hub_offering"
+blocked_cue = "hub_offering_empty"
+metadata/_custom_type_script = "uid://dq5r7n4mxqqoa"
+
+[node name="Mesh" type="MeshInstance3D" parent="World/OfferingBowl"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
+mesh = SubResource("Mesh_bowl")
+
+[node name="HateNear" parent="World" instance=ExtResource("51_hate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.5, -8)
+
+[node name="HateFar" parent="World" instance=ExtResource("51_hate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.5, -34)
+
+[node name="Candle" type="Node3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.5, -26)
+script = ExtResource("3_thing")
+free_after = true
+interact_radius = 1.2
+dialogue = ExtResource("2_dialogue")
+dialogue_cue = "sanctuary_candle"
+metadata/_custom_type_script = "uid://dq5r7n4mxqqoa"
+
+[node name="Mesh" type="MeshInstance3D" parent="World/Candle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_candle")
+
+[connection signal="finished" from="World/RootFar1" to="World/Sanctuary" method="complete_task" unbinds=1]
+[connection signal="finished" from="World/RootFar2" to="World/Sanctuary" method="complete_task" unbinds=1]
+[connection signal="finished" from="World/RootNear" to="World/Sanctuary" method="complete_task" unbinds=1]
+[connection signal="died" from="World/Sanctuary" to="World/Tree" method="set" binds=["dialogue_cue", "hub_tree_dead"]]
+[connection signal="finished" from="World/OfferingBowl" to="World/Sanctuary" method="regrow" unbinds=1]

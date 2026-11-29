@@ -23,18 +23,18 @@ func before_each() -> void:
 
 #region Items
 func test_given_item_is_carried() -> void:
-	assert_true(_api.give_item(ITEM_ID, 2))
+	assert_true(_api.add_item(ITEM_ID, 2))
 	assert_true(_api.has_item(ITEM_ID, 2))
 	assert_false(_api.has_item(ITEM_ID, 3))
 
 
 func test_given_item_is_saved_by_id() -> void:
-	_api.give_item(ITEM_ID, 2)
+	_api.add_item(ITEM_ID, 2)
 	assert_eq(GameState.get_or_create_state().inventory.get(ITEM_ID), 2)
 
 
 func test_removing_more_than_carried_removes_nothing() -> void:
-	_api.give_item(ITEM_ID)
+	_api.add_item(ITEM_ID)
 	assert_false(_api.remove_item(ITEM_ID, 2))
 	assert_true(_api.has_item(ITEM_ID))
 #endregion
@@ -43,10 +43,12 @@ func test_removing_more_than_carried_removes_nothing() -> void:
 #region Quests
 func test_quest_goes_from_not_started_through_stages_to_done() -> void:
 	assert_eq(_api.get_quest_stage(QUEST_ID), -1, "not started")
+	assert_false(_api.is_quest_started(QUEST_ID))
 	var stage_count: int = QuestData.load_quest_by_id(QUEST_ID).stages.size()
 	for stage: int in stage_count:
 		_api.advance_quest(QUEST_ID)
 		assert_eq(_api.get_quest_stage(QUEST_ID), stage)
+		assert_true(_api.is_quest_started(QUEST_ID))
 		assert_false(_api.is_quest_done(QUEST_ID))
 	_api.advance_quest(QUEST_ID)
 	assert_true(_api.is_quest_done(QUEST_ID))
@@ -62,6 +64,18 @@ func test_advancing_done_quest_errors() -> void:
 #endregion
 
 
+#region Sanity
+# default thresholds 0.25, 0.5, 0.75 of 100, FDD stage 0 = full
+func test_sanity_stage_counts_like_fdd() -> void:
+	_api.sanity.set_current_sanity_value(80.0)
+	assert_eq(_api.get_sanity_stage(), 0)
+	_api.sanity.set_current_sanity_value(30.0)
+	assert_eq(_api.get_sanity_stage(), 2)
+	_api.sanity.set_current_sanity_value(10.0)
+	assert_eq(_api.get_sanity_stage(), 3)
+#endregion
+
+
 #region Facts
 func test_opinion_adds_up_and_may_go_below_zero() -> void:
 	_api.add_opinion("teto", 2)
@@ -70,24 +84,24 @@ func test_opinion_adds_up_and_may_go_below_zero() -> void:
 
 
 func test_favor_cannot_be_spent_below_zero() -> void:
-	assert_true(_api.add_favor("fairy", 2))
-	assert_false(_api.add_favor("fairy", -3))
+	assert_true(_api.add_favor_from("fairy", 2))
+	assert_false(_api.add_favor_from("fairy", -3))
 	assert_push_error("cannot add -3")
-	assert_eq(_api.get_favor("fairy"), 2)
+	assert_eq(_api.get_favor_from("fairy"), 2)
 
 
 func test_debt_cannot_be_paid_below_zero() -> void:
-	assert_true(_api.add_debt("fairy", 1))
-	assert_false(_api.add_debt("fairy", -2))
+	assert_true(_api.add_debt_to("fairy", 1))
+	assert_false(_api.add_debt_to("fairy", -2))
 	assert_push_error("cannot add -2")
-	assert_eq(_api.get_debt("fairy"), 1)
+	assert_eq(_api.get_debt_to("fairy"), 1)
 
 
 func test_favor_and_debt_are_separate() -> void:
-	_api.add_favor("fairy", 2)
-	_api.add_debt("fairy", 1)
-	assert_eq(_api.get_favor("fairy"), 2)
-	assert_eq(_api.get_debt("fairy"), 1)
+	_api.add_favor_from("fairy", 2)
+	_api.add_debt_to("fairy", 1)
+	assert_eq(_api.get_favor_from("fairy"), 2)
+	assert_eq(_api.get_debt_to("fairy"), 1)
 
 
 func test_level_flag_belongs_to_current_level() -> void:
@@ -102,7 +116,7 @@ func test_level_flag_belongs_to_current_level() -> void:
 #region Missing components
 func test_item_call_without_inventory_errors() -> void:
 	var api: PlayerApi = PlayerApi.new(null, null)
-	assert_false(api.give_item(ITEM_ID))
+	assert_false(api.add_item(ITEM_ID))
 	assert_push_error("no InventoryComponent")
 
 

@@ -7,9 +7,9 @@
 ## Made by [PlayerBody] + [PlayerBody2D], passed to dialogues as extra game state:
 ## [codeblock]
 ## if has_item("showcase_key")
-##     $> give_item("aspect_of_hate", 2)
+##     $> add_item("aspect_of_hate", 2)
 ##     $> add_opinion("cassie", 1)
-##     $> add_favor("fairy", 2)
+##     $> add_favor_from("fairy", 2)
 ##     $> advance_quest("help_cassie")
 ## [/codeblock]
 ## Items are ids, see [method ItemData.load_item_by_id].
@@ -22,9 +22,9 @@ const GROUP: StringName = &"player"
 const QUEST_FACT_PREFIX: String = "quest."
 ## Fact key = prefix + npc, see [method get_opinion]. ⚠ Changing prefix breaks saves.
 const OPINION_FACT_PREFIX: String = "opinion."
-## Fact key = prefix + npc, see [method get_favor]. ⚠ Changing prefix breaks saves.
+## Fact key = prefix + npc, see [method get_favor_from]. ⚠ Changing prefix breaks saves.
 const FAVOR_FACT_PREFIX: String = "favor."
-## Fact key = prefix + npc, see [method get_debt]. ⚠ Changing prefix breaks saves.
+## Fact key = prefix + npc, see [method get_debt_to]. ⚠ Changing prefix breaks saves.
 const DEBT_FACT_PREFIX: String = "debt."
 
 ## Null when player has ∅. Item methods > push error.
@@ -45,7 +45,7 @@ static func find_local_player_api(tree: SceneTree) -> PlayerApi:
 
 
 ## Gives [param count] of item w/ [param id]. Returns false if there is no room.
-func give_item(id: String, count: int = 1) -> bool:
+func add_item(id: String, count: int = 1) -> bool:
 	return _require_inventory() and inventory.add_inventory_item(ItemData.load_item_by_id(id), count)
 
 
@@ -73,13 +73,13 @@ func add_sanity(amount: float) -> void:
 	sanity.add_sanity(amount)
 
 
-## Number of sanity thresholds player is at/above, 0 = lowest.
-## See [member SanityComponent.zone].
-func get_sanity_zone() -> int:
+## Sanity stage as FDD counts it: 0 = full (75-100), 3 = lowest (0-25) w/ default thresholds.
+## Reverse of [member SanityComponent.zone] (0 = lowest) ∴ dialogue reads like FDD.
+func get_sanity_stage() -> int:
 	if not sanity:
-		Log.error("player has no SanityComponent, get_sanity_zone() returns 0")
+		Log.error("player has no SanityComponent, get_sanity_stage() returns 0")
 		return 0
-	return sanity.zone
+	return sanity.thresholds.size() - sanity.zone
 
 
 ## Returns flag in current level, false when unset.
@@ -103,8 +103,8 @@ func get_fact(key: String, default: Variant = false) -> Variant:
 
 
 ## Sets global fact + saves, see [method GameState.set_fact].
-## Every dialogue choice should end up here, in [method add_opinion], [method add_favor],
-## [method add_debt]/in [method advance_quest]: no fake choices.
+## Every dialogue choice should end up here, in [method add_opinion], [method add_favor_from],
+## [method add_debt_to]/in [method advance_quest]: no fake choices.
 func set_fact(key: String, value: Variant = true) -> void:
 	GameLog.write(&"ledger", key, "=", value)
 	GameState.set_fact(key, value)
@@ -120,26 +120,26 @@ func add_opinion(npc: String, amount: int) -> void:
 	set_fact(OPINION_FACT_PREFIX + npc, get_opinion(npc) + amount)
 
 
-## Size of what [param npc] owes player, 0 when ∅. Other direction is [method get_debt],
+## Size of what [param npc] owes player, 0 when ∅. Other direction is [method get_debt_to],
 ## both can be open w/ same npc at once.
-func get_favor(npc: String) -> int:
+func get_favor_from(npc: String) -> int:
 	return get_fact(FAVOR_FACT_PREFIX + npc, 0)
 
 
-## Adds [param amount] to [method get_favor], negative spends.
+## Adds [param amount] to [method get_favor_from], negative spends.
 ## Returns false + spends ∅ when less is owed.
-func add_favor(npc: String, amount: int) -> bool:
+func add_favor_from(npc: String, amount: int) -> bool:
 	return _add_to_ledger_fact(FAVOR_FACT_PREFIX + npc, amount)
 
 
-## Size of what player owes [param npc], 0 when ∅. Other direction is [method get_favor].
-func get_debt(npc: String) -> int:
+## Size of what player owes [param npc], 0 when ∅. Other direction is [method get_favor_from].
+func get_debt_to(npc: String) -> int:
 	return get_fact(DEBT_FACT_PREFIX + npc, 0)
 
 
-## Adds [param amount] to [method get_debt], negative pays off.
+## Adds [param amount] to [method get_debt_to], negative pays off.
 ## Returns false + pays ∅ when less is owed.
-func add_debt(npc: String, amount: int) -> bool:
+func add_debt_to(npc: String, amount: int) -> bool:
 	return _add_to_ledger_fact(DEBT_FACT_PREFIX + npc, amount)
 
 
@@ -149,6 +149,11 @@ func get_quest_stage(id: String) -> int:
 	if not QuestData.load_quest_by_id(id):
 		return -1
 	return get_fact(QUEST_FACT_PREFIX + id, -1)
+
+
+## True once quest got its first [method advance_quest].
+func is_quest_started(id: String) -> bool:
+	return get_quest_stage(id) >= 0
 
 
 ## True once quest moved past its last stage.

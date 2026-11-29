@@ -1,5 +1,6 @@
 ## Game tab of options menu: reset, export + import of save,
 ## see [method GameState.export_save] + [method GameState.import_save].
+## Accessibility options are template option controls in scene, read through [GameSettings].
 extends Control
 
 @onready var _save_file_dialog: FileDialog = %SaveFileDialog

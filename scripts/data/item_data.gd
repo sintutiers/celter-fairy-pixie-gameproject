@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
 ## One kind of item, saved as .tres in [constant DIR]. Id is file name,
-## which is what .dialogue files use: [code]give_item("apple")[/code].
+## which is what .dialogue files use: [code]add_item("apple")[/code].
 class_name ItemData
 extends Resource
 
@@ -38,6 +38,6 @@ func get_display_label() -> String:
 	return display_name if display_name != "" else get_item_id()
 
 
-## Id .dialogue files + [method PlayerApi.give_item] use: file name w/o extension.
+## Id .dialogue files + [method PlayerApi.add_item] use: file name w/o extension.
 func get_item_id() -> String:
 	return resource_path.get_file().get_basename()

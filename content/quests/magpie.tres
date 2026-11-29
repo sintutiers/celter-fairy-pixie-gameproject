@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/quest_data.gd" id="1_quest"]
+
+[resource]
+script = ExtResource("1_quest")
+title = "The Magpie"
+stages = PackedStringArray("Give the magpie something shiny.", "Spend what the magpie owes you.")

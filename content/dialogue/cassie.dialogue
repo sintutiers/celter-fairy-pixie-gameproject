@@ -22,8 +22,8 @@ else
 Cassie: There is a door behind me. I tried it until my hands stopped working. Will you? [ID:brdijciqw4uj4_1e3b6f]
 - Help her [ID:brdijciqw4uj4_6d62a0]
 	$> add_sanity(10)
-	$> give_item("showcase_key")
-	if get_quest_stage("help_cassie") == -1
+	$> add_item("showcase_key")
+	if not is_quest_started("help_cassie")
 		$> advance_quest("help_cassie")
 	$> add_opinion("cassie", 1)
 	Cassie: Here. My key. The last one who held it went through and did not come back. [ID:brdijciqw4uj4_e38f97]
@@ -42,26 +42,26 @@ if get_opinion("cassie") < 0
 	Cassie: The door is open. I am grateful. I am. I also remember you leaving. I see it every time I close my eyes. [ID:brdijciqw4uj4_5a6c22]
 else
 	Cassie: You came back and opened it. I did not think anyone would. [ID:brdijciqw4uj4_555dfa]
-Cassie: I owe you {{get_favor("cassie")}}. I count it at night and during the day. Here they look the same. [ID:brdijciqw4uj4_80d0bd]
-- Hate. One favor. [if get_favor("cassie") >= 1 /] [ID:brdijciqw4uj4_a8a1d0]
-	if give_item("aspect_of_hate")
-		$> add_favor("cassie", -1)
+Cassie: I owe you {{get_favor_from("cassie")}}. I count it at night and during the day. Here they look the same. [ID:brdijciqw4uj4_80d0bd]
+- Hate. One favor. [if get_favor_from("cassie") >= 1 /] [ID:brdijciqw4uj4_a8a1d0]
+	if add_item("aspect_of_hate")
+		$> add_favor_from("cassie", -1)
 		Cassie: Take it. One hate. It whispers when I hold it. It says things about you. [ID:brdijciqw4uj4_2158c2]
 	else
 		Cassie: Your hands are full. I will keep the favor with the rest of what I keep. [ID:brdijciqw4uj4_e55483]
-- What does the fairy want? One favor. [if get_favor("cassie") >= 1 /] [ID:brdijciqw4uj4_8dd459]
-	$> add_favor("cassie", -1)
+- What does the fairy want? One favor. [if get_favor_from("cassie") >= 1 /] [ID:brdijciqw4uj4_8dd459]
+	$> add_favor_from("cassie", -1)
 	$> set_fact("choice.cassie_told")
 	Cassie: She waits at the gate and smiles while she takes. She took something from me once. I only know because there is a gap where it was. [ID:brdijciqw4uj4_8def89]
-- Talk to the fairy for me. One favor. [if get_favor("cassie") >= 1 and get_debt("fairy") >= 1 /] [ID:brdijciqw4uj4_357d49]
-	$> add_favor("cassie", -1)
-	$> add_debt("fairy", -1)
+- Talk to the fairy for me. One favor. [if get_favor_from("cassie") >= 1 and get_debt_to("fairy") >= 1 /] [ID:brdijciqw4uj4_357d49]
+	$> add_favor_from("cassie", -1)
+	$> add_debt_to("fairy", -1)
 	$> add_opinion("fairy", -1)
 	Cassie: I talked to her and your debt is gone. She looked at me the whole time, and she is still looking. [ID:brdijciqw4uj4_490ce4]
 ## repeatable, the loaf never runs out.
 - Take this bread. [if has_item("bread") /] [ID:brdijciqw4uj4_5002b1]
 	$> remove_item("bread")
-	$> add_favor("cassie", 1)
+	$> add_favor_from("cassie", 1)
 	$> add_opinion("cassie", 1)
 	Cassie: For me? I forgot what food tastes like. I forgot a lot of things. [ID:brdijciqw4uj4_81c9f0]
 	Cassie: [#sanity_glitch] I will not forget that you brought it. I will keep it where I keep the other things. [ID:brdijciqw4uj4_bd4e46]
