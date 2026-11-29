@@ -47,18 +47,18 @@ Moss grows over your shoes. Then your knees.
 
 ~ wren
 if get_opinion("wren") >= 1
-	Wren: You again. Good. Stay close, it is cold.
+	Wren: You again. Good. Stand where I can see you.
 elif get_opinion("wren") <= -1
-	Wren: Not you. Stand somewhere else.
+	Wren: Not you. Stand over there. No. Further.
 else
 	Wren: Oh. A tall one. Mind your feet.
 ## remembers other rooms through facts.
-if get_fact("choice.stag") == "hit"
-	Wren: You hit the antlered one. Everyone heard about it.
-elif get_fact("choice.stag") == "fed"
-	Wren: You fed the antlered one from your hand? Huh.
+if get_fact("choice.stag", "") == "hit"
+	Wren: You hit the antlered one. It is still standing there. Waiting for you to say sorry.
+elif get_fact("choice.stag", "") == "fed"
+	Wren: You fed the antlered one from your hand. It counted your fingers after.
 if get_fact("sanity_zero.times", 0) > 0
-	Wren: You slept on the stone bed. I saw. You snore.
+	Wren: You slept on the stone bed. I sat on your chest. You did not wake up.
 if get_sanity_stage() > 1
 	Wren: Why do you keep looking behind me?
 ## fun 61-66 = about 1 in 16 saves, see fun_value.gd.
@@ -69,14 +69,14 @@ if get_fact("fun_value.roll", 0) >= 61 and get_fact("fun_value.roll", 0) <= 66
 - Give her bread [if has_item("bread") /]
 	$> remove_item("bread")
 	$> add_opinion("wren", 1)
-	Wren: For me? I will eat it slow.
+	Wren: For me? I will eat it slow. Do not go yet.
 - Ask about the other one [if get_sanity_stage() > 1 /]
 	$> set_fact("choice.wren_other", "asked")
 	Wren: What other one? There is one of me.
 	Wren: [#sanity_glitch] Who are you talking to?
 - Shoo her away
 	$> add_opinion("wren", -1)
-	Wren: Fine. I will remember that.
+	Wren: Fine. I know where you sleep.
 - Leave
 	Wren: Bye then.
 => END
@@ -90,7 +90,9 @@ Wren: What did you have before you came here?
 	$> add_sanity(-15)
 	Wren: Everyone says that. No.
 - A name
-	Wren: Yes. You can have something for that.
+	Wren: Yes. Say it for me.
+	Wren: Hm. Shorter than I thought.
+	Wren: You can have something for it.
 	- She owes you one
 		$> add_favor_from("wren", 1)
 		Wren: One. Do not waste it.
@@ -110,9 +112,9 @@ The other Wren: Do not tell her. She cries.
 - Agree
 	$> add_sanity(-5)
 	$> set_fact("choice.wren_other", "agreed")
-	The other Wren: Good. You are on my side now.
+	The other Wren: Good. Then you can stay when she goes.
 - Say nothing
-	The other Wren: [#sanity_glitch] Suit yourself.
+	The other Wren: [#sanity_glitch] She said you would do that.
 => END
 
 
