@@ -107,7 +107,7 @@ func _get_direction_name(offset: Vector3) -> String:
 	return "ahead" if front > 0.0 else "behind you"
 
 
-# first effect of [param type] on [param bus], turned on/null + error
+# first effect of type on bus, turned on/null + error
 func _enable_bus_effect(bus: StringName, type: Variant) -> AudioEffect:
 	var bus_index: int = AudioServer.get_bus_index(bus)
 	for effect_index: int in AudioServer.get_bus_effect_count(bus_index) if bus_index != -1 else 0:

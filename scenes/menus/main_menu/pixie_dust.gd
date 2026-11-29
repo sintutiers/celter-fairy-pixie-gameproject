@@ -6,11 +6,11 @@ extends CPUParticles2D
 
 
 func _ready() -> void:
-	get_viewport().size_changed.connect(_fit_to_screen)
-	_fit_to_screen()
+	get_viewport().size_changed.connect(_fit_dust_to_screen)
+	_fit_dust_to_screen()
 
 
-func _fit_to_screen() -> void:
+func _fit_dust_to_screen() -> void:
 	var screen_size: Vector2 = get_viewport_rect().size
 	position = screen_size / 2.0
 	emission_rect_extents = screen_size / 2.0

@@ -55,21 +55,21 @@ func _on_setup() -> void:
 	_heartbeat_player.stream = profile.heartbeat_sound
 	if profile.heartbeat_enabled and not profile.heartbeat_sound:
 		Log.error("%s: heartbeat_enabled but profile has no heartbeat_sound" % name)
-	_heartbeat_player.bus = _get_existing_bus(profile.heartbeat_bus)
+	_heartbeat_player.bus = _get_existing_audio_bus(profile.heartbeat_bus)
 	_hit_player.stream = profile.hit_sound
-	_hit_player.bus = _get_existing_bus(profile.hit_sound_bus)
+	_hit_player.bus = _get_existing_audio_bus(profile.hit_sound_bus)
 	if profile.hit_sound_enabled and not profile.hit_sound:
 		Log.error("%s: hit_sound_enabled but profile has no hit_sound" % name)
 	_material.set_shader_parameter(&"vignette_color", profile.vignette_color)
 	_material.set_shader_parameter(&"flash_color", profile.flash_color)
-	_read_option_scales()
+	_read_feedback_option_scales()
 	sanity_component.damaged.connect(_on_sanity_damaged)
 
 
 # options only change in pause menu ∴ read again on unpause
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_UNPAUSED and profile:
-		_read_option_scales()
+		_read_feedback_option_scales()
 
 
 func _physics_process(delta: float) -> void:
@@ -78,18 +78,18 @@ func _physics_process(delta: float) -> void:
 	_beat_phase += delta * lerpf(profile.heartbeat_bpm.x, profile.heartbeat_bpm.y, _nearness) / 60.0
 	if _beat_phase >= 1.0:
 		_beat_phase -= 1.0
-		_on_heartbeat()
-	_update_screen()
-	_update_camera()
+		_play_heartbeat()
+	_update_screen_effects()
+	_update_camera_effects()
 
 
 
-func _read_option_scales() -> void:
+func _read_feedback_option_scales() -> void:
 	_effects_scale = GameSettings.get_sanity_effects_scale()
 	_camera_scale = GameSettings.get_camera_shake_scale()
 
 
-func _get_existing_bus(bus: StringName) -> StringName:
+func _get_existing_audio_bus(bus: StringName) -> StringName:
 	if AudioServer.get_bus_index(bus) == -1:
 		Log.error("%s: no audio bus '%s', plays on Master" % [name, bus])
 		return &"Master"
@@ -106,7 +106,7 @@ func _find_nearest_enemy_distance() -> float:
 	return nearest
 
 
-func _on_heartbeat() -> void:
+func _play_heartbeat() -> void:
 	if _nearness < 0.01:
 		return
 	if profile.heartbeat_enabled and profile.heartbeat_sound:
@@ -119,7 +119,7 @@ func _on_heartbeat() -> void:
 		Input.start_joy_vibration(0, strength.x, strength.y, profile.rumble_time)
 
 
-func _update_screen() -> void:
+func _update_screen_effects() -> void:
 	var vignette: float = 0.0
 	if profile.vignette_enabled:
 		# sharp at beat, fades till next one
@@ -129,7 +129,7 @@ func _update_screen() -> void:
 	_material.set_shader_parameter(&"flash", _flash * _effects_scale)
 
 
-func _update_camera() -> void:
+func _update_camera_effects() -> void:
 	if not sanity_visuals:
 		return
 	var shake: float = _damage_shake

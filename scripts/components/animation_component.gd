@@ -15,7 +15,7 @@ var sprite: Node
 var movement_component: PlatformerMovementBase
 
 var _is_airborne: bool = false
-# landing animation playing, ground motion changes held back until it ends
+# ground motion changes wait until landing animation ends
 var _is_landing: bool = false
 # tumbling (airspin) must not be replaced by falling loop
 var _is_tumbling: bool = false

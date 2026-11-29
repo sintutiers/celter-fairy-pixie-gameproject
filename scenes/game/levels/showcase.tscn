@@ -41,13 +41,13 @@
 [ext_resource type="AudioStream" uid="uid://5blfv8nthmpl" path="res://The Amazing Art and Sound Folder/archive/npcTalkBit2.mp3" id="511_whisper2"]
 [ext_resource type="AudioStream" uid="uid://3e5i1ijsqm" path="res://The Amazing Art and Sound Folder/archive/npcTalkBit3.mp3" id="512_whisper3"]
 [ext_resource type="PackedScene" path="res://scenes/game/entities/wren.tscn" id="513_wren"]
-[ext_resource type="Script" path="res://scripts/entities/opinion_behavior.gd" id="514_opinion"]
-[ext_resource type="Script" path="res://scripts/entities/fun_value.gd" id="515_fun"]
+[ext_resource type="Script" uid="uid://dnix2xa8rtco3" path="res://scripts/entities/opinion_behavior.gd" id="514_opinion"]
+[ext_resource type="Script" uid="uid://dxuntx87vnn84" path="res://scripts/entities/fun_value.gd" id="515_fun"]
 [ext_resource type="PackedScene" path="res://scenes/game/entities/stone.tscn" id="516_stone"]
-[ext_resource type="Script" path="res://scripts/entities/sanity_zero_rule.gd" id="517_zero_rule"]
-[ext_resource type="Script" path="res://scripts/entities/debt_collector.gd" id="522_collector"]
-[ext_resource type="Script" path="res://scripts/entities/quest_log.gd" id="524_quest_log"]
-[ext_resource type="Script" path="res://scripts/entities/movement_zone.gd" id="525_movement_zone"]
+[ext_resource type="Script" uid="uid://jxo52cntqh65" path="res://scripts/entities/sanity_zero_rule.gd" id="517_zero_rule"]
+[ext_resource type="Script" uid="uid://jewrrjejwhhr" path="res://scripts/entities/debt_collector.gd" id="522_collector"]
+[ext_resource type="Script" uid="uid://cpa5ka65vh73n" path="res://scripts/entities/quest_log.gd" id="524_quest_log"]
+[ext_resource type="Script" uid="uid://cnnywxxrgmqk" path="res://scripts/entities/movement_zone.gd" id="525_movement_zone"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMaterial_sc"]
 sky_top_color = Color(0.02, 0.05, 0.06, 1)
@@ -254,6 +254,64 @@ height = 0.3
 radial_segments = 8
 rings = 1
 
+[sub_resource type="BoxShape3D" id="Shape_explain_seeing"]
+size = Vector3(11.5, 7.5, 16)
+
+[sub_resource type="StandardMaterial3D" id="Mat_board"]
+albedo_color = Color(0.35, 0.3, 0.22, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_board"]
+material = SubResource("Mat_board")
+size = Vector3(3.2, 5, 0.05)
+
+[sub_resource type="BoxMesh" id="Mesh_post"]
+material = SubResource("Mat_board")
+size = Vector3(0.15, 2.5, 0.15)
+
+[sub_resource type="StandardMaterial3D" id="Mat_you"]
+shading_mode = 0
+albedo_color = Color(0.8, 0.1, 0.1, 1)
+
+[sub_resource type="SphereMesh" id="Mesh_you"]
+material = SubResource("Mat_you")
+radius = 0.12
+height = 0.24
+radial_segments = 8
+rings = 4
+
+[sub_resource type="StandardMaterial3D" id="Mat_ink"]
+shading_mode = 0
+albedo_color = Color(0.08, 0.05, 0.04, 1)
+
+[sub_resource type="SphereMesh" id="Mesh_dot"]
+material = SubResource("Mat_ink")
+radius = 0.08
+height = 0.16
+radial_segments = 8
+rings = 4
+
+[sub_resource type="BoxMesh" id="Mesh_book"]
+material = SubResource("Mat_you")
+size = Vector3(0.4, 0.08, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="Mat_key"]
+albedo_color = Color(0.8, 0.65, 0.2, 1)
+metallic = 0.8
+
+[sub_resource type="BoxMesh" id="Mesh_key"]
+material = SubResource("Mat_key")
+size = Vector3(0.35, 0.05, 0.1)
+
+[sub_resource type="BoxShape3D" id="Shape_camera_zone"]
+size = Vector3(7, 4, 8)
+
+[sub_resource type="StandardMaterial3D" id="Mat_camera_zone"]
+albedo_color = Color(0.08, 0.1, 0.12, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_camera_zone"]
+material = SubResource("Mat_camera_zone")
+size = Vector3(7, 0.02, 8)
+
 [sub_resource type="BoxShape3D" id="Shape_explain_npc"]
 size = Vector3(8, 7.5, 8)
 
@@ -262,8 +320,6 @@ size = Vector3(7, 7.5, 10)
 
 [sub_resource type="SphereMesh" id="Mesh_reverse_face"]
 material = SubResource("Mat_block")
-radius = 0.5
-height = 1.0
 radial_segments = 12
 
 [sub_resource type="BoxShape3D" id="Shape_explain_rules"]
@@ -273,13 +329,6 @@ size = Vector3(9, 7.5, 14)
 shading_mode = 0
 albedo_color = Color(1, 0.95, 0.8, 1)
 
-[sub_resource type="StandardMaterial3D" id="Mat_rules_dim"]
-shading_mode = 0
-albedo_color = Color(0.35, 0.45, 0.75, 1)
-
-[sub_resource type="StandardMaterial3D" id="Mat_rules_grey"]
-albedo_color = Color(0.6, 0.6, 0.58, 1)
-
 [sub_resource type="SphereMesh" id="Mesh_rules_fae_bright"]
 material = SubResource("Mat_rules_bright")
 radius = 0.15
@@ -287,12 +336,19 @@ height = 0.3
 radial_segments = 10
 rings = 5
 
+[sub_resource type="StandardMaterial3D" id="Mat_rules_dim"]
+shading_mode = 0
+albedo_color = Color(0.35, 0.45, 0.75, 1)
+
 [sub_resource type="SphereMesh" id="Mesh_rules_fae_dim"]
 material = SubResource("Mat_rules_dim")
 radius = 0.15
 height = 0.3
 radial_segments = 10
 rings = 5
+
+[sub_resource type="StandardMaterial3D" id="Mat_rules_grey"]
+albedo_color = Color(0.6, 0.6, 0.58, 1)
 
 [sub_resource type="SphereMesh" id="Mesh_rules_fae_grey"]
 material = SubResource("Mat_rules_grey")
@@ -342,17 +398,14 @@ size = Vector3(9, 7.5, 14)
 [sub_resource type="BoxShape3D" id="Shape_explain_endings"]
 size = Vector3(11, 7.5, 10)
 
-[sub_resource type="BoxShape3D" id="Shape_explain_quicksand"]
-size = Vector3(7, 7.5, 7)
-
 [sub_resource type="StandardMaterial3D" id="Mat_endings_wall"]
 albedo_color = Color(0.16, 0.2, 0.19, 1)
 
-[sub_resource type="BoxMesh" id="Mesh_endings_false_wall"]
-material = SubResource("Mat_endings_wall")
+[sub_resource type="BoxShape3D" id="Shape_endings_false_wall"]
 size = Vector3(0.5, 6, 7)
 
-[sub_resource type="BoxShape3D" id="Shape_endings_false_wall"]
+[sub_resource type="BoxMesh" id="Mesh_endings_false_wall"]
+material = SubResource("Mat_endings_wall")
 size = Vector3(0.5, 6, 7)
 
 [sub_resource type="StandardMaterial3D" id="Mat_endings_keeper"]
@@ -417,13 +470,16 @@ rings = 4
 [sub_resource type="StandardMaterial3D" id="Mat_endings_book"]
 albedo_color = Color(0.3, 0.12, 0.1, 1)
 
+[sub_resource type="BoxMesh" id="Mesh_endings_stand"]
+material = SubResource("Mat_endings_book")
+size = Vector3(0.15, 0.8, 0.15)
+
 [sub_resource type="BoxMesh" id="Mesh_endings_book"]
 material = SubResource("Mat_endings_book")
 size = Vector3(0.45, 0.08, 0.35)
 
-[sub_resource type="BoxMesh" id="Mesh_endings_stand"]
-material = SubResource("Mat_endings_book")
-size = Vector3(0.15, 0.8, 0.15)
+[sub_resource type="BoxShape3D" id="Shape_explain_quicksand"]
+size = Vector3(7, 7.5, 7)
 
 [sub_resource type="BoxShape3D" id="Shape_quicksand_mud"]
 size = Vector3(6, 3, 6)
@@ -434,64 +490,6 @@ albedo_color = Color(0.15, 0.1, 0.06, 1)
 [sub_resource type="BoxMesh" id="Mesh_quicksand_mud"]
 material = SubResource("Mat_quicksand_mud")
 size = Vector3(6, 0.04, 6)
-
-[sub_resource type="BoxShape3D" id="Shape_explain_seeing"]
-size = Vector3(11.5, 7.5, 16)
-
-[sub_resource type="StandardMaterial3D" id="Mat_board"]
-albedo_color = Color(0.35, 0.3, 0.22, 1)
-
-[sub_resource type="BoxMesh" id="Mesh_board"]
-material = SubResource("Mat_board")
-size = Vector3(3.2, 5, 0.05)
-
-[sub_resource type="BoxMesh" id="Mesh_post"]
-material = SubResource("Mat_board")
-size = Vector3(0.15, 2.5, 0.15)
-
-[sub_resource type="StandardMaterial3D" id="Mat_you"]
-shading_mode = 0
-albedo_color = Color(0.8, 0.1, 0.1, 1)
-
-[sub_resource type="SphereMesh" id="Mesh_you"]
-material = SubResource("Mat_you")
-radius = 0.12
-height = 0.24
-radial_segments = 8
-rings = 4
-
-[sub_resource type="StandardMaterial3D" id="Mat_ink"]
-shading_mode = 0
-albedo_color = Color(0.08, 0.05, 0.04, 1)
-
-[sub_resource type="SphereMesh" id="Mesh_dot"]
-material = SubResource("Mat_ink")
-radius = 0.08
-height = 0.16
-radial_segments = 8
-rings = 4
-
-[sub_resource type="BoxMesh" id="Mesh_book"]
-material = SubResource("Mat_you")
-size = Vector3(0.4, 0.08, 0.3)
-
-[sub_resource type="StandardMaterial3D" id="Mat_key"]
-albedo_color = Color(0.8, 0.65, 0.2, 1)
-metallic = 0.8
-
-[sub_resource type="BoxMesh" id="Mesh_key"]
-material = SubResource("Mat_key")
-size = Vector3(0.35, 0.05, 0.1)
-
-[sub_resource type="BoxShape3D" id="Shape_camera_zone"]
-size = Vector3(7, 4, 8)
-
-[sub_resource type="StandardMaterial3D" id="Mat_camera_zone"]
-albedo_color = Color(0.08, 0.1, 0.12, 1)
-
-[sub_resource type="BoxMesh" id="Mesh_camera_zone"]
-material = SubResource("Mat_camera_zone")
-size = Vector3(7, 0.02, 8)
 
 [sub_resource type="Resource" id="Tween_sc"]
 script = ExtResource("4_tween")
@@ -1205,7 +1203,6 @@ script = ExtResource("400_explanation")
 persistent_id = "showcase_encounter"
 group = "entities"
 text = "ENCOUNTER:
-Past red line.
 Options depend on items and favors. 
 Touching depends on sanity."
 
@@ -1249,7 +1246,7 @@ script = ExtResource("400_explanation")
 persistent_id = "showcase_combat"
 group = "combat"
 text = "COMBAT
-Wisps chase you. Touch = sanity hit, heartbeat gets louder when they get close.
+Wisps chase you. Touch = sanity hit, heartbeat gets louder when get close.
 Interact near one = swing branch. 3 swings kill it.
 ---
 FAKE OR REAL
@@ -1421,7 +1418,7 @@ collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_seeing"
 group = "sanity"
-text = "WHAT YOU SEE (GDD HUD + FDD map/journal/fake items)
+text = "WHAT YOU SEE
 map board: red dot = you, past red line. at low sanity it lies + shows exit that isnt there.
 journal book by tree: changes at low sanity. pause menu journal = memories, not to be trusted (later).
 low sanity: bread by tree + key at gate show up. they are not real.
@@ -1552,40 +1549,45 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.99, 0)
 cast_shadow = 0
 mesh = SubResource("Mesh_camera_zone")
 
-[node name="19_Npc" type="Node3D" parent="World"]
+[node name="19_Npc" type="Node3D" parent="World" unique_id=1895309402]
 
-[node name="Explanation" type="Area3D" parent="World/19_Npc"]
+[node name="Explanation" type="Area3D" parent="World/19_Npc" unique_id=682297089]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 3.75, -146)
 collision_layer = 0
 collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_npc"
 group = "open_questions"
-text = "NPC (FDD NPC + dialogue questions)\nWren shows opinion by what she does, never a number: likes you = follows, dislikes = keeps away + turns her back.\nshe remembers what you did in other rooms (facts, forever). some lines change at low sanity, not all.\nat low sanity another Wren shows up. only you see her (hallucination = just dialogue conditions).\nlow sanity: she asks you a question. right = favor or calm, wrong = -15 (GDD higher risk question).\nhidden fun value 1-100 /save, about 1 in 16 saves she says smth rare."
+text = "NPC (FDD NPC + dialogue questions)
+Wren shows opinion by what she does, never a number: likes you = follows, dislikes = keeps away + turns her back.
+she remembers what you did in other rooms (facts, forever). some lines change at low sanity, not all.
+at low sanity another Wren shows up. only you see her (hallucination = just dialogue conditions).
+low sanity: she asks you a question. right = favor or calm, wrong = -15 (GDD higher risk question).
+hidden fun value 1-100 /save, about 1 in 16 saves she says smth rare."
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="World/19_Npc/Explanation"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/19_Npc/Explanation" unique_id=164507760]
 shape = SubResource("Shape_explain_npc")
 
-[node name="Wren" parent="World/19_Npc" instance=ExtResource("513_wren")]
+[node name="Wren" parent="World/19_Npc" unique_id=511661907 instance=ExtResource("513_wren")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0.5, -146)
 
-[node name="OpinionBehavior" type="Node" parent="World/19_Npc/Wren"]
+[node name="OpinionBehavior" type="Node" parent="World/19_Npc/Wren" unique_id=159530123]
 script = ExtResource("514_opinion")
 npc = "wren"
 
-[node name="WrenOther" parent="World/19_Npc" instance=ExtResource("513_wren")]
+[node name="WrenOther" parent="World/19_Npc" unique_id=897006162 instance=ExtResource("513_wren")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0.5, -152)
 dialogue_cue = "wren_other"
 
-[node name="Presence" type="Node" parent="World/19_Npc/WrenOther"]
+[node name="Presence" type="Node" parent="World/19_Npc/WrenOther" unique_id=409186930]
 script = ExtResource("501_presence")
 
-[node name="FunValue" type="Node" parent="World/19_Npc"]
+[node name="FunValue" type="Node" parent="World/19_Npc" unique_id=1949764989]
 script = ExtResource("515_fun")
 
-[node name="20_SanityZero" type="Node3D" parent="World"]
+[node name="20_SanityZero" type="Node3D" parent="World" unique_id=1209796110]
 
-[node name="Explanation" type="Area3D" parent="World/20_SanityZero"]
+[node name="Explanation" type="Area3D" parent="World/20_SanityZero" unique_id=2125123057]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 3.75, -122)
 collision_layer = 0
 collision_mask = 2
@@ -1599,67 +1601,58 @@ fail forward: wake in last small green circle you stood in, newest item gone, co
 reload: showcase restarts w/ 25 sanity.
 below zero: game goes on at 0. stone face behind gate, left: same options, opposite outcome, until sanity goes up."
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="World/20_SanityZero/Explanation"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/20_SanityZero/Explanation" unique_id=206509622]
 shape = SubResource("Shape_explain_sanity_zero")
 
-[node name="RuleLabel" type="Label3D" parent="World/20_SanityZero"]
+[node name="RuleLabel" type="Label3D" parent="World/20_SanityZero" unique_id=427237678]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.5, 3.5, -122)
 pixel_size = 0.01
 billboard = 1
+modulate = Color(0.9, 0.3, 0.3, 1)
 text = "AT SANITY 0: ENDING"
 font_size = 48
 outline_size = 16
-modulate = Color(0.9, 0.3, 0.3, 1)
 
-[node name="StoneEnding" parent="World/20_SanityZero" instance=ExtResource("516_stone")]
+[node name="StoneEnding" parent="World/20_SanityZero" unique_id=1677643595 instance=ExtResource("516_stone")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0.5, -119)
 dialogue_cue = "rule_ending"
 
-[node name="Label" type="Label3D" parent="World/20_SanityZero/StoneEnding"]
+[node name="Label" type="Label3D" parent="World/20_SanityZero/StoneEnding" unique_id=606414148]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
 pixel_size = 0.01
 billboard = 1
 text = "ending"
-font_size = 32
-outline_size = 12
 
-[node name="StoneFailForward" parent="World/20_SanityZero" instance=ExtResource("516_stone")]
+[node name="StoneFailForward" parent="World/20_SanityZero" unique_id=642254918 instance=ExtResource("516_stone")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0.5, -121)
-dialogue_cue = "rule_fail_forward"
 
-[node name="Label" type="Label3D" parent="World/20_SanityZero/StoneFailForward"]
+[node name="Label" type="Label3D" parent="World/20_SanityZero/StoneFailForward" unique_id=1129647569]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
 pixel_size = 0.01
 billboard = 1
 text = "fail forward"
-font_size = 32
-outline_size = 12
 
-[node name="StoneReload" parent="World/20_SanityZero" instance=ExtResource("516_stone")]
+[node name="StoneReload" parent="World/20_SanityZero" unique_id=1171055937 instance=ExtResource("516_stone")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0.5, -123)
 dialogue_cue = "rule_reload"
 
-[node name="Label" type="Label3D" parent="World/20_SanityZero/StoneReload"]
+[node name="Label" type="Label3D" parent="World/20_SanityZero/StoneReload" unique_id=1453658537]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
 pixel_size = 0.01
 billboard = 1
 text = "reload"
-font_size = 32
-outline_size = 12
 
-[node name="StoneBelowZero" parent="World/20_SanityZero" instance=ExtResource("516_stone")]
+[node name="StoneBelowZero" parent="World/20_SanityZero" unique_id=102849322 instance=ExtResource("516_stone")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0.5, -125)
 dialogue_cue = "rule_below_zero"
 
-[node name="Label" type="Label3D" parent="World/20_SanityZero/StoneBelowZero"]
+[node name="Label" type="Label3D" parent="World/20_SanityZero/StoneBelowZero" unique_id=1027214052]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
 pixel_size = 0.01
 billboard = 1
 text = "below zero"
-font_size = 32
-outline_size = 12
 
-[node name="ReverseStone" type="Node3D" parent="World/20_SanityZero"]
+[node name="ReverseStone" type="Node3D" parent="World/20_SanityZero" unique_id=2109346611]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.5, -170)
 script = ExtResource("5_thing")
 interact_radius = 1.8
@@ -1667,20 +1660,20 @@ dialogue = ExtResource("8_dialogue")
 dialogue_cue = "reverse_stone"
 metadata/_custom_type_script = "uid://dq5r7n4mxqqoa"
 
-[node name="Face" type="MeshInstance3D" parent="World/20_SanityZero/ReverseStone"]
+[node name="Face" type="MeshInstance3D" parent="World/20_SanityZero/ReverseStone" unique_id=705587151]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
 mesh = SubResource("Mesh_reverse_face")
 
-[node name="SanityZeroRule" type="Node" parent="World/20_SanityZero" node_paths=PackedStringArray("sanctuaries", "rule_label", "reverse_stone")]
+[node name="SanityZeroRule" type="Node" parent="World/20_SanityZero" unique_id=1425706285 node_paths=PackedStringArray("sanctuaries", "rule_label", "reverse_stone")]
 script = ExtResource("517_zero_rule")
 sanctuaries = [NodePath("../../17_TreeTasks/SafePointLeft"), NodePath("../../17_TreeTasks/SafePointRight")]
 rule_label = NodePath("../RuleLabel")
-reverse_stone = NodePath("../ReverseStone")
 dialogue = ExtResource("8_dialogue")
+reverse_stone = NodePath("../ReverseStone")
 
-[node name="21_Rules" type="Node3D" parent="World"]
+[node name="21_Rules" type="Node3D" parent="World" unique_id=12013881]
 
-[node name="Explanation" type="Area3D" parent="World/21_Rules"]
+[node name="Explanation" type="Area3D" parent="World/21_Rules" unique_id=939323783]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 3.75, -31)
 collision_layer = 0
 collision_mask = 2
@@ -1693,10 +1686,10 @@ grey one = not fae. changeling, lies, but to keep you safe. figure out which wel
 fairy food, right: eat = +25 sanity, but THE WAY OUT (endings, right side) never opens for you again. saved.
 iron = showcase combat, past the key gate. names = endings, right side."
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="World/21_Rules/Explanation"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/21_Rules/Explanation" unique_id=947757479]
 shape = SubResource("Shape_explain_rules")
 
-[node name="FaeBright" type="Node3D" parent="World/21_Rules"]
+[node name="FaeBright" type="Node3D" parent="World/21_Rules" unique_id=1615633844]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0.5, -26)
 script = ExtResource("5_thing")
 interact_radius = 1.8
@@ -1704,12 +1697,12 @@ dialogue = ExtResource("8_dialogue")
 dialogue_cue = "fae_bright"
 metadata/_custom_type_script = "uid://dq5r7n4mxqqoa"
 
-[node name="Body" type="MeshInstance3D" parent="World/21_Rules/FaeBright"]
+[node name="Body" type="MeshInstance3D" parent="World/21_Rules/FaeBright" unique_id=1641670750]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
 cast_shadow = 0
 mesh = SubResource("Mesh_rules_fae_bright")
 
-[node name="FaeDim" type="Node3D" parent="World/21_Rules"]
+[node name="FaeDim" type="Node3D" parent="World/21_Rules" unique_id=60464479]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0.5, -26)
 script = ExtResource("5_thing")
 interact_radius = 1.8
@@ -1717,12 +1710,12 @@ dialogue = ExtResource("8_dialogue")
 dialogue_cue = "fae_dim"
 metadata/_custom_type_script = "uid://dq5r7n4mxqqoa"
 
-[node name="Body" type="MeshInstance3D" parent="World/21_Rules/FaeDim"]
+[node name="Body" type="MeshInstance3D" parent="World/21_Rules/FaeDim" unique_id=1787188969]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
 cast_shadow = 0
 mesh = SubResource("Mesh_rules_fae_dim")
 
-[node name="FaeGrey" type="Node3D" parent="World/21_Rules"]
+[node name="FaeGrey" type="Node3D" parent="World/21_Rules" unique_id=1108715951]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.5, -26)
 script = ExtResource("5_thing")
 interact_radius = 1.8
@@ -1730,12 +1723,12 @@ dialogue = ExtResource("8_dialogue")
 dialogue_cue = "fae_grey"
 metadata/_custom_type_script = "uid://dq5r7n4mxqqoa"
 
-[node name="Body" type="MeshInstance3D" parent="World/21_Rules/FaeGrey"]
+[node name="Body" type="MeshInstance3D" parent="World/21_Rules/FaeGrey" unique_id=996276282]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
 cast_shadow = 0
 mesh = SubResource("Mesh_rules_fae_grey")
 
-[node name="WellLeft" type="Node3D" parent="World/21_Rules"]
+[node name="WellLeft" type="Node3D" parent="World/21_Rules" unique_id=2100517760]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0.5, -31)
 script = ExtResource("5_thing")
 interact_radius = 1.6
@@ -1743,17 +1736,17 @@ dialogue = ExtResource("8_dialogue")
 dialogue_cue = "well_clean"
 metadata/_custom_type_script = "uid://dq5r7n4mxqqoa"
 
-[node name="Rim" type="MeshInstance3D" parent="World/21_Rules/WellLeft"]
+[node name="Rim" type="MeshInstance3D" parent="World/21_Rules/WellLeft" unique_id=400761258]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
 cast_shadow = 0
 mesh = SubResource("Mesh_rules_rim")
 
-[node name="Water" type="MeshInstance3D" parent="World/21_Rules/WellLeft"]
+[node name="Water" type="MeshInstance3D" parent="World/21_Rules/WellLeft" unique_id=1426540705]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
 cast_shadow = 0
 mesh = SubResource("Mesh_rules_water")
 
-[node name="WellMiddle" type="Node3D" parent="World/21_Rules"]
+[node name="WellMiddle" type="Node3D" parent="World/21_Rules" unique_id=1730489954]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0.5, -31)
 script = ExtResource("5_thing")
 interact_radius = 1.6
@@ -1761,17 +1754,17 @@ dialogue = ExtResource("8_dialogue")
 dialogue_cue = "well_deep"
 metadata/_custom_type_script = "uid://dq5r7n4mxqqoa"
 
-[node name="Rim" type="MeshInstance3D" parent="World/21_Rules/WellMiddle"]
+[node name="Rim" type="MeshInstance3D" parent="World/21_Rules/WellMiddle" unique_id=880417662]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
 cast_shadow = 0
 mesh = SubResource("Mesh_rules_rim")
 
-[node name="Water" type="MeshInstance3D" parent="World/21_Rules/WellMiddle"]
+[node name="Water" type="MeshInstance3D" parent="World/21_Rules/WellMiddle" unique_id=993902799]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
 cast_shadow = 0
 mesh = SubResource("Mesh_rules_water")
 
-[node name="WellRight" type="Node3D" parent="World/21_Rules"]
+[node name="WellRight" type="Node3D" parent="World/21_Rules" unique_id=1039266030]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.5, -31)
 script = ExtResource("5_thing")
 interact_radius = 1.6
@@ -1779,77 +1772,88 @@ dialogue = ExtResource("8_dialogue")
 dialogue_cue = "well_dry"
 metadata/_custom_type_script = "uid://dq5r7n4mxqqoa"
 
-[node name="Rim" type="MeshInstance3D" parent="World/21_Rules/WellRight"]
+[node name="Rim" type="MeshInstance3D" parent="World/21_Rules/WellRight" unique_id=726242410]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
 cast_shadow = 0
 mesh = SubResource("Mesh_rules_rim")
 
-[node name="FairyFood" type="Node3D" parent="World/21_Rules"]
+[node name="FairyFood" type="Node3D" parent="World/21_Rules" unique_id=957603312]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0.5, -36)
 script = ExtResource("5_thing")
 dialogue = ExtResource("8_dialogue")
 dialogue_cue = "fairy_food"
 metadata/_custom_type_script = "uid://dq5r7n4mxqqoa"
 
-[node name="Table" type="MeshInstance3D" parent="World/21_Rules/FairyFood"]
+[node name="Table" type="MeshInstance3D" parent="World/21_Rules/FairyFood" unique_id=2123583976]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
 cast_shadow = 0
 mesh = SubResource("Mesh_rules_table")
 
-[node name="Food1" type="MeshInstance3D" parent="World/21_Rules/FairyFood"]
+[node name="Food1" type="MeshInstance3D" parent="World/21_Rules/FairyFood" unique_id=283650047]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0.9, 0.1)
 cast_shadow = 0
 mesh = SubResource("Mesh_rules_food")
 
-[node name="Food2" type="MeshInstance3D" parent="World/21_Rules/FairyFood"]
+[node name="Food2" type="MeshInstance3D" parent="World/21_Rules/FairyFood" unique_id=1156577319]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0.9, -0.2)
 cast_shadow = 0
 mesh = SubResource("Mesh_rules_food")
 
-[node name="Food3" type="MeshInstance3D" parent="World/21_Rules/FairyFood"]
+[node name="Food3" type="MeshInstance3D" parent="World/21_Rules/FairyFood" unique_id=289000156]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.9, 0.2)
 cast_shadow = 0
 mesh = SubResource("Mesh_rules_food")
 
-[node name="TableLight" type="OmniLight3D" parent="World/21_Rules/FairyFood"]
+[node name="TableLight" type="OmniLight3D" parent="World/21_Rules/FairyFood" unique_id=1496170676]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 light_color = Color(1, 0.6, 0.8, 1)
 light_energy = 0.8
 omni_range = 4.0
 
-[node name="22_Endings" type="Node3D" parent="World"]
+[node name="22_Endings" type="Node3D" parent="World" unique_id=1020865718]
 
-[node name="ExplanationLedger" type="Area3D" parent="World/22_Endings"]
+[node name="ExplanationLedger" type="Area3D" parent="World/22_Endings" unique_id=623124039]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 3.75, -30)
 collision_layer = 0
 collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_endings_ledger"
 group = "open_questions"
-text = "FAVORS + DEBTS (GDD ledger + FDD how to show favors?)\nhedge lends sanity now. borrow it, then let sanity drop low: it comes to you + calls it in at worst moment.\nmagpie owes you after a gift. spend it + she pays the way favors get paid here: rules met, task not.\nledger book = only place favors show. at low sanity it lies.\nmagpie can pay your hedge debt: then she owes you + you owe her. favor for sanity = +15, quest step = +10.\nlie to hedge that you paid: works while sane, at low sanity you get caught. owe 3+ in total = nobody deals w/ you.
+text = "FAVORS + DEBTS (GDD ledger + FDD how to show favors?)
+hedge lends sanity now. borrow it, then let sanity drop low: it comes to you + calls it in at worst moment.
+magpie owes you after a gift. spend it + she pays the way favors get paid here: rules met, task not.
+ledger book = only place favors show. at low sanity it lies.
+magpie can pay your hedge debt: then she owes you + you owe her. favor for sanity = +15, quest step = +10.
+lie to hedge that you paid: works while sane, at low sanity you get caught. owe 3+ in total = nobody deals w/ you.
 board over book = quest log: every started quest + what to do next, from save."
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="World/22_Endings/ExplanationLedger"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/22_Endings/ExplanationLedger" unique_id=1187062587]
 shape = SubResource("Shape_explain_endings_ledger")
 
-[node name="Explanation" type="Area3D" parent="World/22_Endings"]
+[node name="Explanation" type="Area3D" parent="World/22_Endings" unique_id=784341990]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 3.75, -50)
 collision_layer = 0
 collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_endings"
 group = "open_questions"
-text = "ENDINGS (GDD ending structure + true ending gating + your name)\nTHE WAY OUT: fake ending, door = end credits. good side if more is owed to you than you owe, else bad side.\ntrue ending needs your name back. the Keeper has it, behind a wall on the right.\nthat wall is only there while you are sane. drain to see the gap.\nfavors from hedge + magpie (right, after run jump) + fairy count here.\nfairy food in showcase shuts THE WAY OUT.\nTHE OTHER WAY, end credits too: only there when you owe 3+ in total or everyone hates you (GDD bankruptcy, FDD when your a dick)."
+text = "ENDINGS (GDD ending structure + true ending gating + your name)
+THE WAY OUT: fake ending, door = end credits. good side if more is owed to you than you owe, else bad side.
+true ending needs your name back. the Keeper has it, behind a wall on the right.
+that wall is only there while you are sane. drain to see the gap.
+favors from hedge + magpie (right, after run jump) + fairy count here.
+fairy food in showcase shuts THE WAY OUT.
+THE OTHER WAY, end credits too: only there when you owe 3+ in total or everyone hates you (GDD bankruptcy, FDD when your a dick)."
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="World/22_Endings/Explanation"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/22_Endings/Explanation" unique_id=1482985293]
 shape = SubResource("Shape_explain_endings")
 
-[node name="WayOut" parent="World/22_Endings" instance=ExtResource("300_door")]
+[node name="WayOut" parent="World/22_Endings" unique_id=50470815 instance=ExtResource("300_door")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0.5, -54.5)
 dialogue = ExtResource("8_dialogue")
 dialogue_cue = "way_out"
 
-[node name="Label" type="Label3D" parent="World/22_Endings/WayOut"]
+[node name="Label" type="Label3D" parent="World/22_Endings/WayOut" unique_id=128352647]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 pixel_size = 0.01
 billboard = 1
@@ -1857,12 +1861,12 @@ text = "THE WAY OUT"
 font_size = 28
 outline_size = 10
 
-[node name="OtherWay" parent="World/22_Endings" instance=ExtResource("300_door")]
+[node name="OtherWay" parent="World/22_Endings" unique_id=1275580323 instance=ExtResource("300_door")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0.5, -54.5)
 dialogue = ExtResource("8_dialogue")
 dialogue_cue = "other_way"
 
-[node name="Label" type="Label3D" parent="World/22_Endings/OtherWay"]
+[node name="Label" type="Label3D" parent="World/22_Endings/OtherWay" unique_id=159843312]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 pixel_size = 0.01
 billboard = 1
@@ -1870,39 +1874,38 @@ text = "THE OTHER WAY"
 font_size = 28
 outline_size = 10
 
-[node name="Presence" type="Node" parent="World/22_Endings/OtherWay"]
+[node name="Presence" type="Node" parent="World/22_Endings/OtherWay" unique_id=1876149871]
 script = ExtResource("501_presence")
 max_zone = 3
 needs_bad_standing = true
 
-[node name="AlcoveFront" type="CSGBox3D" parent="World/22_Endings"]
+[node name="AlcoveFront" type="CSGBox3D" parent="World/22_Endings" unique_id=1600382407]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 3.5, -46.75)
 use_collision = true
 size = Vector3(5, 6, 0.5)
 material = SubResource("Mat_endings_wall")
 
-[node name="AlcoveBack" type="CSGBox3D" parent="World/22_Endings"]
+[node name="AlcoveBack" type="CSGBox3D" parent="World/22_Endings" unique_id=297117595]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 3.5, -53.25)
 use_collision = true
 size = Vector3(5, 6, 0.5)
 material = SubResource("Mat_endings_wall")
 
-[node name="FalseWall" type="StaticBody3D" parent="World/22_Endings"]
+[node name="FalseWall" type="StaticBody3D" parent="World/22_Endings" unique_id=543833579]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.25, 3.5, -50)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="World/22_Endings/FalseWall"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/22_Endings/FalseWall" unique_id=684462746]
 shape = SubResource("Shape_endings_false_wall")
 
-[node name="Mesh" type="MeshInstance3D" parent="World/22_Endings/FalseWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+[node name="Mesh" type="MeshInstance3D" parent="World/22_Endings/FalseWall" unique_id=249908312]
 mesh = SubResource("Mesh_endings_false_wall")
 
-[node name="Presence" type="Node" parent="World/22_Endings/FalseWall"]
+[node name="Presence" type="Node" parent="World/22_Endings/FalseWall" unique_id=1915677164]
 script = ExtResource("501_presence")
 min_zone = 2
 max_zone = 3
 
-[node name="Keeper" type="Node3D" parent="World/22_Endings"]
+[node name="Keeper" type="Node3D" parent="World/22_Endings" unique_id=1066618043]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0.5, -50)
 script = ExtResource("5_thing")
 interact_radius = 1.8
@@ -1910,81 +1913,81 @@ dialogue = ExtResource("8_dialogue")
 dialogue_cue = "keeper"
 metadata/_custom_type_script = "uid://dq5r7n4mxqqoa"
 
-[node name="Body" type="MeshInstance3D" parent="World/22_Endings/Keeper"]
+[node name="Body" type="MeshInstance3D" parent="World/22_Endings/Keeper" unique_id=1851677286]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
 mesh = SubResource("Mesh_endings_keeper")
 
-[node name="Jar1" type="MeshInstance3D" parent="World/22_Endings/Keeper"]
+[node name="Jar1" type="MeshInstance3D" parent="World/22_Endings/Keeper" unique_id=1914728121]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 0.18, -1.2)
 mesh = SubResource("Mesh_endings_jar")
 
-[node name="Jar2" type="MeshInstance3D" parent="World/22_Endings/Keeper"]
+[node name="Jar2" type="MeshInstance3D" parent="World/22_Endings/Keeper" unique_id=1245590605]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 0.18, 0.9)
 mesh = SubResource("Mesh_endings_jar")
 
-[node name="Jar3" type="MeshInstance3D" parent="World/22_Endings/Keeper"]
+[node name="Jar3" type="MeshInstance3D" parent="World/22_Endings/Keeper" unique_id=284274129]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.18, -2.1)
 mesh = SubResource("Mesh_endings_jar")
 
-[node name="Jar4" type="MeshInstance3D" parent="World/22_Endings/Keeper"]
+[node name="Jar4" type="MeshInstance3D" parent="World/22_Endings/Keeper" unique_id=1552640369]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.18, 2.4)
 mesh = SubResource("Mesh_endings_jar")
 
-[node name="Hedge" type="Node3D" parent="World/22_Endings"]
+[node name="Hedge" type="Node3D" parent="World/22_Endings" unique_id=1503419173]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.5, -27)
 script = ExtResource("5_thing")
 dialogue = ExtResource("8_dialogue")
 dialogue_cue = "hedge"
 metadata/_custom_type_script = "uid://dq5r7n4mxqqoa"
 
-[node name="Mesh" type="MeshInstance3D" parent="World/22_Endings/Hedge"]
+[node name="Mesh" type="MeshInstance3D" parent="World/22_Endings/Hedge" unique_id=754787598]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 mesh = SubResource("Mesh_endings_hedge")
 
-[node name="Hand1" type="MeshInstance3D" parent="World/22_Endings/Hedge"]
+[node name="Hand1" type="MeshInstance3D" parent="World/22_Endings/Hedge" unique_id=166386186]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 1.2, 0.52)
 mesh = SubResource("Mesh_endings_hand")
 
-[node name="Hand2" type="MeshInstance3D" parent="World/22_Endings/Hedge"]
+[node name="Hand2" type="MeshInstance3D" parent="World/22_Endings/Hedge" unique_id=201221099]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 0.6, 0.52)
 mesh = SubResource("Mesh_endings_hand")
 
-[node name="Hand3" type="MeshInstance3D" parent="World/22_Endings/Hedge"]
+[node name="Hand3" type="MeshInstance3D" parent="World/22_Endings/Hedge" unique_id=867879764]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 1.4, 0.52)
 mesh = SubResource("Mesh_endings_hand")
 
-[node name="Hand4" type="MeshInstance3D" parent="World/22_Endings/Hedge"]
+[node name="Hand4" type="MeshInstance3D" parent="World/22_Endings/Hedge" unique_id=820166896]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0.9, 0.52)
 mesh = SubResource("Mesh_endings_hand")
 
-[node name="Hand5" type="MeshInstance3D" parent="World/22_Endings/Hedge"]
+[node name="Hand5" type="MeshInstance3D" parent="World/22_Endings/Hedge" unique_id=821032762]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.4, 0.52)
 mesh = SubResource("Mesh_endings_hand")
 
-[node name="Hand6" type="MeshInstance3D" parent="World/22_Endings/Hedge"]
+[node name="Hand6" type="MeshInstance3D" parent="World/22_Endings/Hedge" unique_id=705523143]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 1.6, 0.52)
 mesh = SubResource("Mesh_endings_hand")
 
-[node name="DebtCollector" type="Node" parent="World/22_Endings/Hedge"]
+[node name="DebtCollector" type="Node" parent="World/22_Endings/Hedge" unique_id=1288863707]
 script = ExtResource("522_collector")
 creditor = "hedge"
 
-[node name="Magpie" type="Node3D" parent="World/22_Endings"]
+[node name="Magpie" type="Node3D" parent="World/22_Endings" unique_id=172544173]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0.5, -27)
 script = ExtResource("5_thing")
 dialogue = ExtResource("8_dialogue")
 dialogue_cue = "magpie"
 metadata/_custom_type_script = "uid://dq5r7n4mxqqoa"
 
-[node name="Body" type="MeshInstance3D" parent="World/22_Endings/Magpie"]
+[node name="Body" type="MeshInstance3D" parent="World/22_Endings/Magpie" unique_id=824928138]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 mesh = SubResource("Mesh_endings_magpie")
 
-[node name="Belly" type="MeshInstance3D" parent="World/22_Endings/Magpie"]
+[node name="Belly" type="MeshInstance3D" parent="World/22_Endings/Magpie" unique_id=873913521]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0.12)
 mesh = SubResource("Mesh_endings_belly")
 
-[node name="Book" type="Node3D" parent="World/22_Endings"]
+[node name="Book" type="Node3D" parent="World/22_Endings" unique_id=1514570463]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 0.5, -33)
 script = ExtResource("5_thing")
 interact_radius = 1.6
@@ -1992,15 +1995,15 @@ dialogue = ExtResource("8_dialogue")
 dialogue_cue = "ledger"
 metadata/_custom_type_script = "uid://dq5r7n4mxqqoa"
 
-[node name="Stand" type="MeshInstance3D" parent="World/22_Endings/Book"]
+[node name="Stand" type="MeshInstance3D" parent="World/22_Endings/Book" unique_id=1763795895]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
 mesh = SubResource("Mesh_endings_stand")
 
-[node name="Mesh" type="MeshInstance3D" parent="World/22_Endings/Book"]
+[node name="Mesh" type="MeshInstance3D" parent="World/22_Endings/Book" unique_id=2093995608]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.84, 0)
 mesh = SubResource("Mesh_endings_book")
 
-[node name="QuestLog" type="Label3D" parent="World/22_Endings/Book"]
+[node name="QuestLog" type="Label3D" parent="World/22_Endings/Book" unique_id=1511818987]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)
 pixel_size = 0.01
 text = "QUESTS"
@@ -2008,35 +2011,36 @@ font_size = 28
 outline_size = 10
 script = ExtResource("524_quest_log")
 
-[node name="23_Quicksand" type="Node3D" parent="World"]
+[node name="23_Quicksand" type="Node3D" parent="World" unique_id=1048385546]
 
-[node name="Explanation" type="Area3D" parent="World/23_Quicksand"]
+[node name="Explanation" type="Area3D" parent="World/23_Quicksand" unique_id=1344052563]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.75, -29.5)
 collision_layer = 0
 collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_quicksand"
 group = "open_questions"
-text = "QUICKSAND (GDD loop: where is movement used? + FDD abilities per zone)\nmud: slow legs, short jumps. zones decide abilities, not upgrades."
+text = "QUICKSAND (GDD loop: where is movement used? + FDD abilities per zone)
+mud: slow legs, short jumps. zones decide abilities, not upgrades."
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="World/23_Quicksand/Explanation"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/23_Quicksand/Explanation" unique_id=763016370]
 shape = SubResource("Shape_explain_quicksand")
 
-[node name="Quicksand" type="Area3D" parent="World/23_Quicksand"]
+[node name="Quicksand" type="Area3D" parent="World/23_Quicksand" unique_id=236938991]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -29.5)
 collision_layer = 0
 collision_mask = 2
 script = ExtResource("525_movement_zone")
 overrides = Dictionary[StringName, Variant]({
+&"jump_height": 0.6,
 &"move_speed": 2.5,
-&"run_speed": 3.5,
-&"jump_height": 0.6
+&"run_speed": 3.5
 })
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="World/23_Quicksand/Quicksand"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/23_Quicksand/Quicksand" unique_id=121276134]
 shape = SubResource("Shape_quicksand_mud")
 
-[node name="Mesh" type="MeshInstance3D" parent="World/23_Quicksand/Quicksand"]
+[node name="Mesh" type="MeshInstance3D" parent="World/23_Quicksand/Quicksand" unique_id=58268317]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.48, 0)
 cast_shadow = 0
 mesh = SubResource("Mesh_quicksand_mud")
@@ -2091,12 +2095,12 @@ subtitle = NodePath("../HUD/Margin/Bottom/Subtitle")
 [connection signal="finished" from="World/17_TreeTasks/RootRight" to="World/8_Sanctuary/Sanctuary" method="complete_task" unbinds=1]
 [connection signal="finished" from="World/17_TreeTasks/RootBack" to="World/8_Sanctuary/Sanctuary" method="complete_task" unbinds=1]
 [connection signal="finished" from="World/17_TreeTasks/OfferingBowl" to="World/8_Sanctuary/Sanctuary" method="regrow" unbinds=1]
+[connection signal="finished" from="World/20_SanityZero/StoneEnding" to="World/20_SanityZero/SanityZeroRule" method="pick_rule" unbinds=1 binds= ["ending"]]
+[connection signal="finished" from="World/20_SanityZero/StoneFailForward" to="World/20_SanityZero/SanityZeroRule" method="pick_rule" unbinds=1 binds= ["fail_forward"]]
+[connection signal="finished" from="World/20_SanityZero/StoneReload" to="World/20_SanityZero/SanityZeroRule" method="pick_rule" unbinds=1 binds= ["reload"]]
+[connection signal="finished" from="World/20_SanityZero/StoneBelowZero" to="World/20_SanityZero/SanityZeroRule" method="pick_rule" unbinds=1 binds= ["below_zero"]]
+[connection signal="finished" from="World/22_Endings/WayOut" to="." method="end_game" binds= ["choice.ate_fairy_food"]]
+[connection signal="finished" from="World/22_Endings/OtherWay" to="." method="end_game"]
 
 [editable path="World/6_Interact/SignPost"]
 [editable path="World/7_Room/Door"]
-[connection signal="finished" from="World/20_SanityZero/StoneEnding" to="World/20_SanityZero/SanityZeroRule" method="pick_rule" binds=["ending"] unbinds=1]
-[connection signal="finished" from="World/20_SanityZero/StoneFailForward" to="World/20_SanityZero/SanityZeroRule" method="pick_rule" binds=["fail_forward"] unbinds=1]
-[connection signal="finished" from="World/20_SanityZero/StoneReload" to="World/20_SanityZero/SanityZeroRule" method="pick_rule" binds=["reload"] unbinds=1]
-[connection signal="finished" from="World/20_SanityZero/StoneBelowZero" to="World/20_SanityZero/SanityZeroRule" method="pick_rule" binds=["below_zero"] unbinds=1]
-[connection signal="finished" from="World/22_Endings/WayOut" to="." method="end_game" binds=["choice.ate_fairy_food"]]
-[connection signal="finished" from="World/22_Endings/OtherWay" to="." method="end_game"]

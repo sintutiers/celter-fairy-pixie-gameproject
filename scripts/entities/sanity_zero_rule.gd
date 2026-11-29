@@ -59,17 +59,17 @@ func _ready() -> void:
 	_wake_sanctuary = sanctuaries[0]
 	for sanctuary: SanityArea in sanctuaries:
 		sanctuary.body_entered.connect(_on_sanctuary_entered.bind(sanctuary))
-	_show_rule()
+	_update_rule_label()
 
 
 ## Sets what sanity 0 does, [param picked] = 1 of rule constants. Stones call it w/ bind.
 func pick_rule(picked: String) -> void:
 	rule = picked
 	_picked_rule = picked
-	_show_rule()
+	_update_rule_label()
 
 
-func _show_rule() -> void:
+func _update_rule_label() -> void:
 	rule_label.text = "AT SANITY 0: %s" % rule.replace("_", " ").to_upper()
 
 

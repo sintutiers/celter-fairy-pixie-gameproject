@@ -41,7 +41,7 @@ func _on_ready() -> void:
 	process_physics_priority = 100
 
 
-func _build_frame() -> InputFrame:
+func _build_input_frame() -> InputFrame:
 	if not frames.is_empty():
 		return super()
 	var frame: InputFrame = InputFrame.new()

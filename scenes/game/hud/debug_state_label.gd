@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Shows sanity numbers, inventory slots + every fact as text. Developer view, see [member Hud.show_debug_state].
+## Shows sanity numbers, inventory slots + every fact as text. Developer view, see [member Hud.shows_debug_state].
 ## Rewritten on [signal GameStateEvents.fact_changed], [signal SanityComponent.changed] +
 ## [signal InventoryComponent.changed], only while shown.
 class_name DebugStateLabel

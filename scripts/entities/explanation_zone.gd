@@ -78,7 +78,7 @@ func get_auto_open_count() -> int:
 
 
 ## Counts 1 more popup that opened by itself. ∅ w/o game state.
-func add_auto_open() -> void:
+func add_auto_open_count() -> void:
 	if GameState.has_game_state():
 		GameState.set_fact(get_auto_open_fact_key(), get_auto_open_count() + 1)
 
@@ -90,7 +90,7 @@ func register_walk_in(is_auto_open_on: bool) -> WalkInOpen:
 	var count: int = get_auto_open_count()
 	if not is_auto_open_on or count >= auto_open_limit:
 		return WalkInOpen.NONE
-	add_auto_open()
+	add_auto_open_count()
 	return WalkInOpen.PAUSING if count == 0 else WalkInOpen.OPEN
 
 

@@ -6,10 +6,10 @@ class_name Hud
 extends CanvasLayer
 
 ## Shows [DebugStateLabel]. Off: still developer view, not for players.
-@export var show_debug_state: bool = false
+@export var shows_debug_state: bool = false
 
 @onready var _debug_state_label: DebugStateLabel = %DebugStateLabel
 
 
 func _ready() -> void:
-	_debug_state_label.visible = show_debug_state
+	_debug_state_label.visible = shows_debug_state

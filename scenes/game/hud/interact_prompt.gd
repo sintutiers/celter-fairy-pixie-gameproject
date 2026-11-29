@@ -44,7 +44,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	_update_lying(delta)
+	_update_prompt_lying(delta)
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	if not camera or _interaction.is_locked or not _interaction.is_enabled:
 		hide()
@@ -62,7 +62,7 @@ func _process(delta: float) -> void:
 	position = camera.unproject_position(world_position) - size / 2.0
 
 
-func _update_lying(delta: float) -> void:
+func _update_prompt_lying(delta: float) -> void:
 	if _api.sanity.zone > lying_zone:
 		_is_lying = false
 		return

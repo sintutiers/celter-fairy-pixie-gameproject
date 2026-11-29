@@ -59,7 +59,7 @@ func complete_task() -> void:
 	if _tasks_done < tasks:
 		return
 	await tween.finished
-	_die()
+	_kill_sanctuary()
 
 
 ## Wins back room of 1 done task. ∅ before first task + after death ∵ death is scripted end.
@@ -85,12 +85,12 @@ func _load_saved_tasks() -> void:
 	var stage: int = GameState.get_fact(PlayerApi.QUEST_FACT_PREFIX + task_quest_id, -1)
 	_tasks_done = clampi(stage - task_quest_first_stage, 0, tasks)
 	_regrown = mini(GameState.get_fact(get_regrown_fact_key(), 0), _tasks_done)
-	_set_radius(_get_task_radius())
+	_set_sanctuary_radius(_get_task_radius())
 	if _tasks_done >= tasks:
-		_die()
+		_kill_sanctuary()
 
 
-func _die() -> void:
+func _kill_sanctuary() -> void:
 	# off emits body_exited ∴ drain pause stays balanced
 	set_deferred(&"monitoring", false)
 	disc.hide()
@@ -105,10 +105,10 @@ func _tween_to_task_radius() -> Tween:
 	if _radius_tween:
 		_radius_tween.kill()
 	_radius_tween = create_tween()
-	_radius_tween.tween_method(_set_radius, _shape.radius, _get_task_radius(), shrink_time)
+	_radius_tween.tween_method(_set_sanctuary_radius, _shape.radius, _get_task_radius(), shrink_time)
 	return _radius_tween
 
 
-func _set_radius(radius: float) -> void:
+func _set_sanctuary_radius(radius: float) -> void:
 	_shape.radius = radius
 	disc.radius = radius

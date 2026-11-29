@@ -50,10 +50,10 @@ func _ready() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_UNPAUSED:
 		_shown_when = GameSettings.get_sanity_bar_shown_when()
-		_update_shown()
+		_update_bar_visibility()
 
 
-func _update_shown() -> void:
+func _update_bar_visibility() -> void:
 	visible = _shown_when == ShownWhen.ALWAYS or (_shown_when == ShownWhen.LOW and _zone <= low_zone)
 
 
@@ -77,10 +77,10 @@ func _on_sanity_damaged(amount: float) -> void:
 	var step_time: float = _profile.meter_jolt_time / shakes.size()
 	for index: int in shakes.size():
 		_jolt_tween.tween_property(self, ^"position:x", rest + reach * shakes[index], step_time).set_delay(step_time * index)
-	_jolt_tween.chain().tween_callback(_end_jolt)
+	_jolt_tween.chain().tween_callback(_end_damage_jolt)
 
 
-func _end_jolt() -> void:
+func _end_damage_jolt() -> void:
 	var container: Container = get_parent() as Container
 	if container:
 		container.queue_sort()
@@ -88,7 +88,7 @@ func _end_jolt() -> void:
 
 func _on_sanity_zone_changed(zone: int) -> void:
 	_zone = zone
-	_update_shown()
+	_update_bar_visibility()
 	if zone_colors.is_empty() or not fill_style:
 		return
 	fill_style.bg_color = zone_colors[mini(zone, zone_colors.size() - 1)]

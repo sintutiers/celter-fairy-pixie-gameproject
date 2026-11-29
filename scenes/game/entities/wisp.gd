@@ -73,7 +73,6 @@ func _physics_process(delta: float) -> void:
 		return
 	var step: float = speed * (low_sanity_speed_scale if _api.sanity.zone <= low_sanity_zone else 1.0) * delta
 	global_position += to_player.normalized() * minf(step, to_player.length())
-	# +z = face ∴ eyes look at player
 	ThingBehavior.face_horizontally(self, _player.global_position)
 
 
@@ -82,7 +81,7 @@ func _on_swung_at(_by: PlayerApi) -> void:
 	if is_fake or _hits_left <= 0:
 		queue_free()
 		return
-	_knock_back()
+	_knock_back_from_player()
 
 
 func _on_touched(body: Node3D) -> void:
@@ -92,7 +91,7 @@ func _on_touched(body: Node3D) -> void:
 		queue_free()
 		return
 	_api.take_sanity_damage(touch_sanity)
-	_knock_back()
+	_knock_back_from_player()
 
 
 func _on_inventory_changed() -> void:
@@ -101,7 +100,7 @@ func _on_inventory_changed() -> void:
 	eyes.visible = not (is_fake and _is_revealed)
 
 
-func _knock_back() -> void:
+func _knock_back_from_player() -> void:
 	var away: Vector3 = global_position - _player.global_position
 	away.y = 0.0
 	global_position += away.normalized() * knockback

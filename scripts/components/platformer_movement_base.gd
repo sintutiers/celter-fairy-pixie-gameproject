@@ -120,7 +120,7 @@ var _logged_input_direction: Vector2i = Vector2i.ZERO
 @abstract func _set_collision_shape_crouched(crouched: bool) -> void
 
 
-# standing shape fits at current position, gates leaving crouch under low ceiling
+# gates leaving crouch under low ceiling
 @abstract func _has_room_to_stand() -> bool
 #endregion
 
@@ -350,7 +350,6 @@ func _apply_horizontal_movement(
 	_update_facing(input_direction)
 
 
-# zero x keeps old facing
 func _update_facing(input_direction: Vector2) -> void:
 	if is_zero_approx(input_direction.x):
 		return

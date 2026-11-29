@@ -37,7 +37,7 @@ func test_damaged_only_on_hits() -> void:
 	watch_signals(sanity)
 	sanity.add_sanity(-5.0)
 	assert_signal_not_emitted(sanity, "damaged", "drain/dialogue cost")
-	sanity.take_damage(8.0)
+	sanity.take_sanity_damage(8.0)
 	assert_signal_emitted_with_parameters(sanity, "damaged", [8.0])
 	assert_eq(sanity.value, 37.0)
 

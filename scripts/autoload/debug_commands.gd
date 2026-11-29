@@ -40,7 +40,7 @@ var _drain_paused_sanity: SanityComponent
 func _ready() -> void:
 	LimboConsole.register_command(give_item, "give", "Gives an item. Usage: give <item_id> <count>")
 	LimboConsole.register_command(
-		set_sanity,
+		set_player_sanity,
 		"sanity",
 		"Sets player sanity. Usage: sanity <value>",
 	)
@@ -95,7 +95,7 @@ func use_item(id: String) -> void:
 
 
 ## Sets sanity meter to [param value], clamped to [member SanityComponent.max_sanity].
-func set_sanity(value: float) -> void:
+func set_player_sanity(value: float) -> void:
 	var api: PlayerApi = _get_player_api()
 	if not api:
 		return

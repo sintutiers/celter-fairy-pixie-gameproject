@@ -24,8 +24,7 @@ const TOGGLE_ACTION: StringName = &"explanation_toggle"
 ## Opens journal in pause menu, see game_menu_controller.gd.
 const JOURNAL_ACTION: StringName = &"journal"
 
-# last zone walked into, ∅ before first
-var _zone: ExplanationZone
+var _last_entered_zone: ExplanationZone
 # zones player is in ∴ click outside reopens only while inside one
 var _zones_inside: Array[ExplanationZone] = []
 var _pages: PackedStringArray = PackedStringArray()
@@ -34,10 +33,9 @@ var _is_open: bool = false
 var _is_dialogue_running: bool = false
 # tree pause is ours to undo, not pause menus
 var _is_pausing_game: bool = false
-# popup opened by itself for _zone this visit ∴ click outside may reopen it, else clicks stay interact
+# popup opened by itself for _last_entered_zone this visit ∴ click outside may reopen it, else clicks stay interact
 var _was_auto_opened: bool = false
-# open popup pauses game, see ExplanationZone.WalkInOpen.PAUSING
-var _is_freezing: bool = false
+var _pauses_while_open: bool = false
 # ∅ = no 3D player ∴ clicks never pass on to interact
 var _interaction: InteractionComponent
 # ∅ = no 3D player ∴ nothing to stop while unpaused popup is open
@@ -59,7 +57,7 @@ func _ready() -> void:
 	DialogueManager.dialogue_started.connect(_on_dialogue_started)
 	DialogueManager.dialogue_ended.connect(_on_dialogue_ended)
 	_previous_button.pressed.connect(func() -> void: _show_page(_page_index - 1))
-	_next_button.pressed.connect(_continue)
+	_next_button.pressed.connect(_show_next_page_or_close)
 	_box.gui_input.connect(_on_box_gui_input)
 	_interaction = Component.find_local_player_component(get_tree(), InteractionComponent) as InteractionComponent
 	_player_input = Component.find_local_player_component(get_tree(), PlayerInputComponent) as PlayerInputComponent
@@ -74,14 +72,14 @@ func _gui_input(event: InputEvent) -> void:
 		# not accepted + mouse_filter pass ∴ player input gets it in _unhandled_input
 		if not _box.visible and _interaction and _interaction.find_nearest_interactable():
 			return
-		_set_open(not _box.visible)
+		_set_popup_open(not _box.visible)
 		accept_event()
 
 
 # click on text reads on, same as next button
 func _on_box_gui_input(event: InputEvent) -> void:
 	if _is_left_click(event):
-		_continue()
+		_show_next_page_or_close()
 		_box.accept_event()
 
 
@@ -94,58 +92,57 @@ func _input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed(JOURNAL_ACTION):
 		# not handled ∴ menu controller sees it next + opens journal
-		_set_open(false)
+		_set_popup_open(false)
 		return
 	if event.is_action_pressed(TOGGLE_ACTION) or event.is_action_pressed(&"ui_cancel"):
-		_set_open(false)
+		_set_popup_open(false)
 	elif event.is_action_pressed(&"ui_right") or event.is_action_pressed(&"move_right") or event.is_action_pressed(&"ui_accept"):
-		_continue()
+		_show_next_page_or_close()
 	elif event.is_action_pressed(&"ui_left") or event.is_action_pressed(&"move_left"):
 		_show_page(_page_index - 1)
 	# every other key too, nothing else reacts while popup is open
 	get_viewport().set_input_as_handled()
 
 
-# popup closed: reopen key
+# open popup takes keys in _input ∴ only closed popup gets here
 func _unhandled_input(event: InputEvent) -> void:
-	if _zone and not _is_dialogue_running and event.is_action_pressed(TOGGLE_ACTION):
-		_set_open(true)
+	if _last_entered_zone and not _is_dialogue_running and event.is_action_pressed(TOGGLE_ACTION):
+		_set_popup_open(true)
 		get_viewport().set_input_as_handled()
 
 
 func _on_zone_player_entered(zone: ExplanationZone) -> void:
 	_zones_inside.erase(zone)
 	_zones_inside.append(zone)
-	_zone = zone
+	_last_entered_zone = zone
 	_title_label.text = ExplanationZone.get_title(zone.text)
 	_pages = ExplanationZone.get_pages(zone.text)
 	_show_page(0)
 	var walk_in_open: ExplanationZone.WalkInOpen = zone.register_walk_in(GameSettings.has_auto_explanations())
 	_was_auto_opened = walk_in_open != ExplanationZone.WalkInOpen.NONE
-	_set_open(_was_auto_opened, walk_in_open == ExplanationZone.WalkInOpen.PAUSING)
+	_set_popup_open(_was_auto_opened, walk_in_open == ExplanationZone.WalkInOpen.PAUSING)
 
 
 func _on_zone_player_exited(zone: ExplanationZone) -> void:
 	_zones_inside.erase(zone)
-	_update_visibility()
+	_apply_popup_state()
 
 
 func _on_dialogue_started(_resource: DialogueResource) -> void:
 	_is_dialogue_running = true
-	_update_visibility()
+	_apply_popup_state()
 
 
 func _on_dialogue_ended(_resource: DialogueResource) -> void:
 	_is_dialogue_running = false
-	_update_visibility()
+	_apply_popup_state()
 
 
-# next page, last page closes
-func _continue() -> void:
+func _show_next_page_or_close() -> void:
 	if _page_index < _pages.size() - 1:
 		_show_page(_page_index + 1)
 	else:
-		_set_open(false)
+		_set_popup_open(false)
 
 
 func _show_page(index: int) -> void:
@@ -159,19 +156,19 @@ func _show_page(index: int) -> void:
 	_next_button.text = "next" if _page_index < _pages.size() - 1 else "exit"
 
 
-func _set_open(is_open: bool, freezes: bool = false) -> void:
+func _set_popup_open(is_open: bool, is_pausing: bool = false) -> void:
 	_is_open = is_open
-	_is_freezing = is_open and freezes
-	_update_visibility()
+	_pauses_while_open = is_open and is_pausing
+	_apply_popup_state()
 
 
-func _update_visibility() -> void:
+func _apply_popup_state() -> void:
 	_box.visible = _is_open
 	# catches clicks only while they do something: close open box/reopen inside zone
 	var can_click_zone: bool = _is_open or (_was_auto_opened and not _zones_inside.is_empty())
-	visible = not _is_dialogue_running and _zone != null and can_click_zone
+	visible = not _is_dialogue_running and _last_entered_zone != null and can_click_zone
 	# first open pauses ∴ sanity waits while reading, later ones only stop player
-	var should_pause: bool = _is_box_shown() and _is_freezing
+	var should_pause: bool = _is_box_shown() and _pauses_while_open
 	if should_pause != _is_pausing_game:
 		_is_pausing_game = should_pause
 		get_tree().paused = _is_pausing_game

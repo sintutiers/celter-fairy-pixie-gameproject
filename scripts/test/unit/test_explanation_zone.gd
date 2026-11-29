@@ -59,8 +59,8 @@ func test_journal_written_only_when_text_is_new() -> void:
 func test_auto_open_count_is_saved() -> void:
 	GameState.start_game()
 	var zone: ExplanationZone = _add_zone("test_wall_jump")
-	zone.add_auto_open()
-	zone.add_auto_open()
+	zone.add_auto_open_count()
+	zone.add_auto_open_count()
 	var reloaded: ExplanationZone = _add_zone("test_wall_jump")
 	assert_eq(reloaded.get_auto_open_count(), 2)
 

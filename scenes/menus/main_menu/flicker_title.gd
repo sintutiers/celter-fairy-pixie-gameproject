@@ -25,40 +25,40 @@ var _tween: Tween
 
 
 func _ready() -> void:
-	_queue_flicker()
+	_queue_next_title_flicker()
 
 
-func _queue_flicker() -> void:
+func _queue_next_title_flicker() -> void:
 	_tween = create_tween()
 	_tween.tween_interval(randf_range(min_wait, max_wait))
-	_tween.tween_callback(_flicker)
+	_tween.tween_callback(_flicker_title)
 
 
-func _flicker() -> void:
+func _flicker_title() -> void:
 	# read at each flicker ∴ text set by config name label is kept
 	var clean_text: String = _label.text
 	var rest_position: Vector2 = _label.position
 	_tween = create_tween()
 	for i: int in randi_range(2, 4):
-		_tween.tween_callback(_twitch.bind(clean_text, rest_position))
+		_tween.tween_callback(_show_corrupted_title.bind(clean_text, rest_position))
 		_tween.tween_interval(randf_range(0.03, 0.08))
-	_tween.tween_callback(_restore.bind(clean_text, rest_position))
-	_tween.tween_callback(_queue_flicker)
+	_tween.tween_callback(_restore_clean_title.bind(clean_text, rest_position))
+	_tween.tween_callback(_queue_next_title_flicker)
 
 
-func _twitch(clean_text: String, rest_position: Vector2) -> void:
+func _show_corrupted_title(clean_text: String, rest_position: Vector2) -> void:
 	_label.position = rest_position + Vector2(randf_range(-max_offset, max_offset), 0.0)
 	_label.modulate = flicker_color
-	_label.text = _corrupt(clean_text)
+	_label.text = _get_corrupted_text(clean_text)
 
 
-func _restore(clean_text: String, rest_position: Vector2) -> void:
+func _restore_clean_title(clean_text: String, rest_position: Vector2) -> void:
 	_label.position = rest_position
 	_label.modulate = Color.WHITE
 	_label.text = clean_text
 
 
-func _corrupt(clean_text: String) -> String:
+func _get_corrupted_text(clean_text: String) -> String:
 	var corrupted: String = ""
 	for character: String in clean_text:
 		if character != " " and randf() < corrupt_chance:

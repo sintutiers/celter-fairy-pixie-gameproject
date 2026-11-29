@@ -47,7 +47,7 @@ var _ui_scale_slider: HSlider
 func _ready() -> void:
 	_read_base_font_sizes()
 	apply_ui_scale()
-	apply_text_scale(_get_config(TEXT_SCALE_KEY, 1.0))
+	apply_text_scale(_get_video_config(TEXT_SCALE_KEY, 1.0))
 	get_tree().root.size_changed.connect(_on_window_size_changed)
 	get_tree().node_added.connect(_on_node_added)
 
@@ -67,10 +67,10 @@ static func get_auto_ui_scale(window_size: Vector2, base_size: Vector2, font_siz
 
 ## Applies auto/saved slider UI scale to root window.
 func apply_ui_scale() -> void:
-	if _get_config(UI_SCALE_AUTO_KEY, true):
+	if _get_video_config(UI_SCALE_AUTO_KEY, true):
 		get_tree().root.content_scale_factor = _get_auto_ui_scale_for_window()
 	else:
-		get_tree().root.content_scale_factor = _get_config(UI_SCALE_KEY, 1.0)
+		get_tree().root.content_scale_factor = _get_video_config(UI_SCALE_KEY, 1.0)
 
 
 ## Multiplies dialogue font sizes by [param value], 1.0 = sizes in game_theme.tres.
@@ -91,7 +91,7 @@ func _get_auto_ui_scale_for_window() -> float:
 	return get_auto_ui_scale(Vector2(get_tree().root.size), base_size, font_size)
 
 
-func _get_config(key: String, default: Variant) -> Variant:
+func _get_video_config(key: String, default: Variant) -> Variant:
 	return PlayerConfig.get_config(AppSettings.VIDEO_SECTION, key, default)
 
 
@@ -110,7 +110,7 @@ func _read_base_font_sizes() -> void:
 
 
 func _on_window_size_changed() -> void:
-	if _get_config(UI_SCALE_AUTO_KEY, true):
+	if _get_video_config(UI_SCALE_AUTO_KEY, true):
 		apply_ui_scale()
 
 
@@ -122,18 +122,18 @@ func _on_node_added(node: Node) -> void:
 		return
 	match option.key:
 		UI_SCALE_KEY:
-			_ui_scale_slider = _setup_slider(option, UI_SCALE_RANGE, _apply_ui_scale_slider)
+			_ui_scale_slider = _setup_scale_slider(option, UI_SCALE_RANGE, _apply_ui_scale_slider)
 			if _ui_scale_slider:
-				_ui_scale_slider.editable = not _get_config(UI_SCALE_AUTO_KEY, true)
+				_ui_scale_slider.editable = not _get_video_config(UI_SCALE_AUTO_KEY, true)
 		TEXT_SCALE_KEY:
-			_setup_slider(option, TEXT_SCALE_RANGE, apply_text_scale)
+			_setup_scale_slider(option, TEXT_SCALE_RANGE, apply_text_scale)
 		UI_SCALE_AUTO_KEY:
 			option.setting_changed.connect(_on_ui_scale_auto_changed)
 
 
 # value from slider, config may not be saved yet ∵ Maaack saves after this runs
 func _apply_ui_scale_slider(value: float) -> void:
-	if not _get_config(UI_SCALE_AUTO_KEY, true):
+	if not _get_video_config(UI_SCALE_AUTO_KEY, true):
 		get_tree().root.content_scale_factor = value
 
 
@@ -147,8 +147,8 @@ func _on_ui_scale_auto_changed(is_auto: bool) -> void:
 		get_tree().root.content_scale_factor = _get_auto_ui_scale_for_window()
 
 
-# range + value label on Maaack slider, [param apply] gets value on release/key press
-func _setup_slider(option: OptionControl, value_range: Vector2, apply: Callable) -> HSlider:
+# apply gets value on release/key press, not every drag step
+func _setup_scale_slider(option: OptionControl, value_range: Vector2, apply: Callable) -> HSlider:
 	var slider: HSlider = option.get_node_or_null(^"HSlider") as HSlider
 	if not slider:
 		Log.error("%s: no HSlider child, %s not applied" % [option.name, option.key])

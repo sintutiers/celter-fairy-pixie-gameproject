@@ -58,7 +58,7 @@ func _on_setup() -> void:
 		return
 	if not sanity_component.has_one_value_per_zone(strength_per_zone.size(), self, "strength_per_zone"):
 		return
-	_read_effects_scale()
+	_read_sanity_effects_scale()
 	_material.set_shader_parameter(&"strength", strength_per_zone[sanity_component.zone] * _effects_scale)
 	sanity_component.zone_changed.connect(_on_sanity_zone_changed)
 
@@ -66,11 +66,11 @@ func _on_setup() -> void:
 # options only change in pause menu ∴ read again on unpause
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_UNPAUSED and sanity_component:
-		_read_effects_scale()
+		_read_sanity_effects_scale()
 		_on_sanity_zone_changed(sanity_component.zone)
 
 
-func _read_effects_scale() -> void:
+func _read_sanity_effects_scale() -> void:
 	_effects_scale = GameSettings.get_sanity_effects_scale()
 	# 0 also drops grain + base vignette, not only zone strength
 	screen_rect.visible = _effects_scale > 0.0

@@ -3,7 +3,7 @@
 ## Base class for input sources. Builds one [InputFrame] /physics frame + caches it,
 ## ∴ every caller in same frame gets same object.
 ## Used as is, it plays [member frames] back (replay, see [InputReplay]).
-## Override [method _build_frame] for new source (player, AI, etc).
+## Override [method _build_input_frame] for new source (player, AI, etc).
 class_name InputComponent
 extends Component
 
@@ -22,12 +22,12 @@ func get_frame() -> InputFrame:
 	var index: int = Engine.get_physics_frames()
 	if index != _frame_index:
 		_frame_index = index
-		_frame = _build_frame()
+		_frame = _build_input_frame()
 	return _frame
 
 
 ## Override for new input source. Called <= once /physics frame, see [method get_frame].
-func _build_frame() -> InputFrame:
+func _build_input_frame() -> InputFrame:
 	if _next_frame_index >= frames.size():
 		return InputFrame.new()
 	var frame: InputFrame = frames[_next_frame_index]

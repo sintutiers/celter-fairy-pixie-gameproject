@@ -61,7 +61,6 @@ func _physics_process(delta: float) -> void:
 	if not _body.is_on_floor():
 		_body.velocity += _body.get_gravity() * delta
 	_body.move_and_slide()
-	# watches player, unless it dislikes them
 	face_horizontally(_body, _player.global_position, _opinion <= dislikes_at)
 
 

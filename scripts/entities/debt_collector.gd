@@ -3,7 +3,7 @@
 ## Ledger answer (GDD Debt Ledger: unpaid debt gets called in at bad time): while player owes
 ## [member creditor] ([method PlayerApi.get_debt_to]) + sanity drops to/below [member call_zone],
 ## parent [InteractableThing] appears next to player + talks like interact press
-## ([method InteractionComponent.execute_interaction]). Its dialogue decides what calling in costs.
+## ([method InteractionComponent.execute_interaction_with_thing]). Its dialogue decides what calling in costs.
 ## Player busy/in dialogue = skipped, next drop tries again.
 ## @experimental: Prototype for FDD questions, see showcase 22_Endings.
 class_name DebtCollector
@@ -37,4 +37,4 @@ func _on_sanity_zone_changed(zone: int) -> void:
 	toward_camera.y = 0.0
 	var spot: Vector3 = _player.global_position + toward_camera.normalized() * distance
 	_thing.global_position = Vector3(spot.x, _thing.global_position.y, spot.z)
-	_interaction.execute_interaction(_thing)
+	_interaction.execute_interaction_with_thing(_thing)

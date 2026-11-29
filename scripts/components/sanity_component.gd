@@ -16,7 +16,7 @@ signal changed(value: float, ratio: float)
 signal zone_changed(zone: int)
 ## Emitted when value hits 0.
 signal depleted
-## Emitted on hit, see [method take_damage]. Not on slow drain ∴ effects react to hits only.
+## Emitted on hit, see [method take_sanity_damage]. Not on slow drain ∴ effects react to hits only.
 signal damaged(amount: float)
 
 ## Top of meter, also start value when ∅ is saved.
@@ -62,9 +62,9 @@ func get_current_sanity_ratio() -> float:
 
 ## Loses [param amount] sanity in one hit (enemy touch etc.) + emits [signal damaged].
 ## Drain + dialogue costs use [method add_sanity] ∴ they play ∅ hit effects.
-func take_damage(amount: float) -> void:
+func take_sanity_damage(amount: float) -> void:
 	if amount <= 0.0:
-		Log.error("take_damage(%s): amount must be above 0, use add_sanity to restore" % amount)
+		Log.error("take_sanity_damage(%s): amount must be above 0, use add_sanity to restore" % amount)
 		return
 	add_sanity(-amount)
 	damaged.emit(amount)
