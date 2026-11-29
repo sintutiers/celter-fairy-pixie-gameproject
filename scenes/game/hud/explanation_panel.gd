@@ -1,6 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
 ## Popup of [ExplanationZone] player walked into: title + pages, see [method ExplanationZone.get_pages].
+## Opens by itself only first [member auto_open_limit] walk ins /zone (saved) + only while
+## Auto Explanations option is on, see [GameSettings]. After that [constant TOGGLE_ACTION] opens it.
 ## Looks like dialogue balloon (same theme variations). Next zone replaces it.
 ## Full text stays in journal (pause menu, [constant JOURNAL_ACTION]), see [JournalBook].
 ## While open game pauses + popup takes every key, like dialogue: left/right (arrows, A/D)
@@ -19,6 +21,9 @@ const TOGGLE_ACTION: StringName = &"explanation_toggle"
 ## Opens journal in pause menu, see game_menu_controller.gd.
 const JOURNAL_ACTION: StringName = &"journal"
 
+## Walk ins /zone that open popup by itself, later ones only w/ [constant TOGGLE_ACTION].
+@export var auto_open_limit: int = 2
+
 # last zone walked into, ∅ before first
 var _zone: ExplanationZone
 # zones player is in ∴ click outside reopens only while inside one
@@ -29,6 +34,8 @@ var _is_open: bool = false
 var _is_dialogue_running: bool = false
 # tree pause is ours to undo, not pause menus
 var _is_pausing_game: bool = false
+# popup opened by itself for _zone this visit ∴ click outside may reopen it, else clicks stay interact
+var _was_auto_opened: bool = false
 
 @onready var _box: Control = %Box
 @onready var _title_label: Label = %Title
@@ -107,7 +114,10 @@ func _on_zone_player_entered(zone: ExplanationZone) -> void:
 	_title_label.text = ExplanationZone.get_title(zone.text)
 	_pages = ExplanationZone.get_pages(zone.text)
 	_show_page(0)
-	_set_open(true)
+	_was_auto_opened = GameSettings.has_auto_explanations() and zone.get_auto_open_count() < auto_open_limit
+	if _was_auto_opened:
+		zone.add_auto_open()
+	_set_open(_was_auto_opened)
 
 
 func _on_zone_player_exited(zone: ExplanationZone) -> void:
@@ -152,7 +162,8 @@ func _set_open(is_open: bool) -> void:
 func _update_visibility() -> void:
 	_box.visible = _is_open
 	# catches clicks only while they do something: close open box/reopen inside zone
-	visible = not _is_dialogue_running and _zone != null and (_is_open or not _zones_inside.is_empty())
+	var can_click_zone: bool = _is_open or (_was_auto_opened and not _zones_inside.is_empty())
+	visible = not _is_dialogue_running and _zone != null and can_click_zone
 	# open popup pauses ∴ keys dont walk + sanity waits while reading
 	if _is_box_shown() != _is_pausing_game:
 		_is_pausing_game = _is_box_shown()

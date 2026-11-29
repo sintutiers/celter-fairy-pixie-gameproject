@@ -71,6 +71,14 @@ key = "Subtitles"
 section = "GameSettings"
 default_value = true
 
+[node name="AutoExplanationsControl" parent="VBoxContainer" instance=ExtResource("5_toggle")]
+layout_mode = 2
+option_name = "Auto Explanations"
+option_section = 4
+key = "AutoExplanations"
+section = "GameSettings"
+default_value = true
+
 [node name="SaveFileDialog" type="FileDialog" parent="."]
 unique_name_in_owner = true
 access = 2

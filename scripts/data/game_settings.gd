@@ -13,6 +13,8 @@ const SANITY_EFFECTS_KEY: StringName = &"SanityEffects"
 const SANITY_DRAIN_KEY: StringName = &"SanityDrain"
 ## Option "Subtitles": captions for important sounds.
 const SUBTITLES_KEY: StringName = &"Subtitles"
+## Option "Auto Explanations": explanation popup opens by itself on walk in, see [ExplanationPanel].
+const AUTO_EXPLANATIONS_KEY: StringName = &"AutoExplanations"
 ## Video option "Camera Shake": 0 to 1, scales threat camera effects + rumble, under
 ## [constant AppSettings.VIDEO_SECTION] ∵ template put it in video tab.
 const CAMERA_SHAKE_KEY: StringName = &"CameraShake"
@@ -31,6 +33,11 @@ static func get_sanity_drain_scale() -> float:
 ## [constant CAMERA_SHAKE_KEY], 1 when never set.
 static func get_camera_shake_scale() -> float:
 	return PlayerConfig.get_config(AppSettings.VIDEO_SECTION, CAMERA_SHAKE_KEY, 1.0)
+
+
+## [constant AUTO_EXPLANATIONS_KEY], on when never set.
+static func has_auto_explanations() -> bool:
+	return PlayerConfig.get_config(AppSettings.GAME_SECTION, AUTO_EXPLANATIONS_KEY, true)
 
 
 ## [constant SUBTITLES_KEY], on when never set.

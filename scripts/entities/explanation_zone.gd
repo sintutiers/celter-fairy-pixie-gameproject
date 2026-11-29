@@ -68,6 +68,22 @@ func get_journal_fact_key() -> String:
 	return "%s%s.%s" % [JOURNAL_FACT_PREFIX, group, persistent_id]
 
 
+## Fact counting walk ins that opened popup by itself, see [member ExplanationPanel.auto_open_limit].
+func get_auto_open_fact_key() -> String:
+	return "explanation.%s_auto_opens" % persistent_id
+
+
+## Times popup opened by itself for this zone, saved. 0 w/o game state.
+func get_auto_open_count() -> int:
+	return GameState.get_fact(get_auto_open_fact_key(), 0)
+
+
+## Counts 1 more popup that opened by itself. ∅ w/o game state.
+func add_auto_open() -> void:
+	if GameState.has_game_state():
+		GameState.set_fact(get_auto_open_fact_key(), get_auto_open_count() + 1)
+
+
 ## Group part of journal [param fact_key], [constant UNGROUPED] for keys from before groups.
 static func get_group_from_fact_key(fact_key: String) -> String:
 	if fact_key.get_slice_count(".") < 3:

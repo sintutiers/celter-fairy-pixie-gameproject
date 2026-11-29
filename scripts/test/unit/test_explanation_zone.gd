@@ -56,6 +56,15 @@ func test_journal_written_only_when_text_is_new() -> void:
 	assert_signal_emit_count(zone, "journal_written", 1)
 
 
+func test_auto_open_count_is_saved() -> void:
+	GameState.start_game()
+	var zone: ExplanationZone = _add_zone("test_wall_jump")
+	zone.add_auto_open()
+	zone.add_auto_open()
+	var reloaded: ExplanationZone = _add_zone("test_wall_jump")
+	assert_eq(reloaded.get_auto_open_count(), 2)
+
+
 func test_group_comes_from_fact_key() -> void:
 	assert_eq(ExplanationZone.get_group_from_fact_key("journal.movement.test_a"), "movement")
 	assert_eq(ExplanationZone.get_group_from_fact_key("journal.test_a"), ExplanationZone.UNGROUPED, "saves from before groups")
