@@ -30,7 +30,7 @@ func _ready() -> void:
 	LimboConsole.register_command(
 		set_sanity,
 		"sanity",
-		"Sets the player's sanity. Usage: sanity <value>",
+		"Sets player sanity. Usage: sanity <value>",
 	)
 	LimboConsole.register_command(use_item, "use", "Uses a carried item. Usage: use <item_id>")
 	LimboConsole.register_command(toggle_explain, "explain", "Toggles explaining what dialogue and pickups did.")

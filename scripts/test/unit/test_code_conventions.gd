@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
 ## TDD conventions grep can check, on every .gd w/ SPDX header outside [constant EXCLUDED_DIRECTORIES].
+## Writing voice (no em dash/apostrophe) also on [constant DOC_FILES] + .dialogue files.
 ## Maaack template scripts have no header ∴ they are left alone.
 ## Judgment rules (abstraction, naming quality, comment tone) stay review work, regex gets them wrong.
 extends GutTest
@@ -16,6 +17,8 @@ const EXCLUDED_DIRECTORIES: Array[String] = [
 ]
 ## Only these read [Input], rest gets [InputFrame] through [InputComponent] ∴ replays + tests drive it.
 const INPUT_READING_SCRIPTS: Array[String] = ["res://scripts/components/player_input_component.gd"]
+## Docs w/ same writing voice as code comments. Design docs (GDD/FDD/TDD) are not checked.
+const DOC_FILES: Array[String] = ["res://README.md"]
 
 # path > source of every script w/ SPDX header, read once
 var _sources: Dictionary[String, String] = {}
@@ -151,6 +154,27 @@ func test_components_extend_component() -> void:
 		if not base:
 			violations.append(path)
 	_assert_no_violations(violations, "script in scripts/components/ does not extend Component (Components)")
+
+
+# writing voice: dont/isnt + no em dash (AI tell). Comments + strings count, both are read
+func test_no_em_dashes_or_apostrophes() -> void:
+	# letter + apostrophe + letter = contraction/possessive, quoting like '%s' passes
+	var pattern: RegEx = RegEx.create_from_string("\u2014|\u2019|[A-Za-z]'[A-Za-z]")
+	# markdown link target is file name, cant be renamed from here
+	var link_target_pattern: RegEx = RegEx.create_from_string("\\(<[^>]*>\\)")
+	var texts: Dictionary[String, String] = _sources.duplicate()
+	for path: String in DOC_FILES:
+		assert_true(FileAccess.file_exists(path), "%s missing, update DOC_FILES" % path)
+		texts[path] = FileAccess.get_file_as_string(path)
+	for path: String in DebugCommands.find_dialogue_files("res://"):
+		texts[path] = FileAccess.get_file_as_string(path)
+	var violations: PackedStringArray = PackedStringArray()
+	for path: String in texts:
+		var lines: PackedStringArray = texts[path].split("\n")
+		for index: int in lines.size():
+			if pattern.search(link_target_pattern.sub(lines[index], "", true)):
+				violations.append("%s:%d: %s" % [path, index + 1, lines[index].strip_edges()])
+	_assert_no_violations(violations, "em dash or apostrophe, write dont/isnt (writing voice)")
 
 
 # fix warning instead of hiding it

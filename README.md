@@ -18,7 +18,7 @@ our super amazing cool fairy/pixel/celtic game we are making, feel free to contr
 ```
 > A man looks upon a god
 > A benevolent tyrant
-> He see's a being that will sentence millions to death
+> He sees a being that will sentence millions to death
 > that will trample all in the name of their better
 > A shackled man looks upon a destroyer
 > He looks upon a god of decay
@@ -27,6 +27,6 @@ our super amazing cool fairy/pixel/celtic game we are making, feel free to contr
 > he does not speak to free himself of chains
 > he will remain bound
 > but with a collar instead of a chain
-> but his chainer's
+> but his chainers
 > they will be broken
 ```
