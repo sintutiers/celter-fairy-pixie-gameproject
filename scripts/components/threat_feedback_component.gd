@@ -11,10 +11,12 @@
 class_name ThreatFeedbackComponent
 extends Component
 
-const SHADER: Shader = preload("res://scripts/components/threat_feedback.gdshader")
 ## Default of [member ThreatFeedbackProfile.enemy_group], enemies join it themselves.
 const ENEMY_GROUP_DEFAULT: StringName = &"enemies"
 
+## Full screen rect w/ ShaderMaterial of threat_feedback.gdshader, in ScreenEffects (CanvasLayer 0)
+## of player scene after sanity visuals rect ∴ drawn over it, under HUD (layer 1).
+@export var screen_rect: ColorRect
 ## Every effect + its numbers, see [ThreatFeedbackProfile].
 @export var profile: ThreatFeedbackProfile
 
@@ -35,28 +37,19 @@ var _flash_tween: Tween
 var _damage_shake_tween: Tween
 var _effects_scale: float = 1.0
 var _camera_scale: float = 1.0
-var _material: ShaderMaterial = ShaderMaterial.new()
 var _heartbeat_player: AudioStreamPlayer = AudioStreamPlayer.new()
 var _hit_player: AudioStreamPlayer = AudioStreamPlayer.new()
+var _material: ShaderMaterial
 
 
 func _on_ready() -> void:
-	_material.shader = SHADER
-	var rect: ColorRect = ColorRect.new()
-	rect.material = _material
-	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
-	var layer: CanvasLayer = CanvasLayer.new()
-	# over world + sanity visuals (also 0, added earlier), under HUD (layer 1)
-	layer.layer = 0
-	layer.add_child(rect)
-	add_child(layer)
+	_material = screen_rect.material as ShaderMaterial if screen_rect else null
 	add_child(_heartbeat_player)
 	add_child(_hit_player)
 
 
 func _on_setup() -> void:
-	if not _require_dependencies({ "profile": profile, "sanity_component": sanity_component, "body": body }):
+	if not _require_dependencies({ "profile": profile, "sanity_component": sanity_component, "body": body, "screen_rect w/ ShaderMaterial": _material }):
 		set_physics_process(false)
 		return
 	_heartbeat_player.stream = profile.heartbeat_sound

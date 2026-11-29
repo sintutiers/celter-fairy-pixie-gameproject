@@ -41,6 +41,13 @@ func test_depleted_fires_once_at_zero() -> void:
 	assert_signal_emit_count(sanity.depleted, 1)
 
 
+func test_values_per_zone_must_match_zone_count() -> void:
+	var sanity: SanityComponent = autofree(SanityComponent.new())
+	assert_true(sanity.has_one_value_per_zone(sanity.get_zone_count(), sanity, "values"))
+	assert_false(sanity.has_one_value_per_zone(sanity.get_zone_count() - 1, sanity, "values"))
+	assert_push_error("values needs")
+
+
 func test_starts_full_without_save() -> void:
 	var sanity: SanityComponent = SanityComponent.new()
 	add_child_autofree(sanity)

@@ -1460,6 +1460,7 @@ script = ExtResource("18_lean")
 transform = Transform3D(1, 0, 0, 0, 0.6427876, 0.76604444, 0, -0.76604444, 0.6427876, 12.5, 8, -161)
 script = ExtResource("3_pcam")
 follow_mode = 6
+camera_3d_resource = SubResource("Resource_5m4lm")
 follow_damping = true
 follow_damping_value = Vector3(0.3, 0.3, 0.3)
 follow_distance = 10.0

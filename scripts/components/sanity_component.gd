@@ -41,6 +41,20 @@ func _physics_process(delta: float) -> void:
 	add_sanity(-drain_per_second * _drain_scale * delta)
 
 
+## Zones meter is split into, [member thresholds] size + 1.
+func get_zone_count() -> int:
+	return thresholds.size() + 1
+
+
+## True when [param value_count] = [method get_zone_count], else error naming [param user] +
+## [param values_name]. For exports w/ 1 value /zone, index = [member zone].
+func has_one_value_per_zone(value_count: int, user: Node, values_name: String) -> bool:
+	if value_count == get_zone_count():
+		return true
+	Log.error("%s: %s needs %d entries, has %d" % [user.name, values_name, get_zone_count(), value_count])
+	return false
+
+
 ## Returns value / max_sanity, from 0 to 1.
 func get_current_sanity_ratio() -> float:
 	return value / max_sanity

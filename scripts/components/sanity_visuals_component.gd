@@ -3,14 +3,17 @@
 ## Shows sanity loss on screen: tints, tilts, splits colors, darkens + warps view /sanity zone
 ## + shakes 3D camera + narrows its view. Grain + light vignette stay on at full sanity, see shader.
 ## All of it scaled by Sanity Effects option, 0 = off, see [method GameSettings.get_sanity_effects_scale].
+## View narrows through [method PhantomCamera3D.set_fov] of active pcam ∴ addon blends it on camera
+## switch. Every pcam needs [Camera3DResource], w/o one fov stays + error.
 ## Listens to [signal SanityComponent.zone_changed] ∴ meter knows ∅ about visuals.
 ## Sound + enemy reactions belong in their own listeners, not here.
 ## @experimental: Placeholder look until art direction is decided.
 class_name SanityVisualsComponent
 extends Component
 
-const SHADER: Shader = preload("res://scripts/components/sanity_visuals.gdshader")
-
+## Full screen rect w/ ShaderMaterial of sanity_visuals.gdshader, in ScreenEffects (CanvasLayer 0)
+## of player scene: over world, under HUD (layer 1) + dialogue balloon (layer 100).
+@export var screen_rect: ColorRect
 ## Effect strength (0 to 1) /zone, index = [member SanityComponent.zone].
 ## Needs [member SanityComponent.thresholds] size + 1 entries.
 @export var strength_per_zone: PackedFloat32Array = PackedFloat32Array([1.0, 0.6, 0.3, 0.0])
@@ -37,37 +40,23 @@ var extra_fov_scale: float = 1.0:
 		if value != 1.0:
 			set_process(true)
 
-var _camera: Camera3D
-var _base_fov: float
+# fov of own resource copy before scaling, also holds pcams w/o resource ∴ they error once
+var _base_fov_per_pcam: Dictionary[PhantomCamera3D, float] = { }
 
-var _material: ShaderMaterial = ShaderMaterial.new()
+var _material: ShaderMaterial
 var _tween: Tween
-var _rect: ColorRect = ColorRect.new()
 var _effects_scale: float = 1.0
 
 
 func _on_ready() -> void:
-	_material.shader = SHADER
-	# unset parameter reads back as null, _process needs number
-	_material.set_shader_parameter(&"strength", 0.0)
-	_rect.material = _material
-	_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
-	var layer: CanvasLayer = CanvasLayer.new()
-	# over world, under HUD (layer 1) + dialogue balloon (layer 100)
-	layer.layer = 0
-	layer.add_child(_rect)
-	add_child(layer)
+	_material = screen_rect.material as ShaderMaterial if screen_rect else null
 
 
 func _on_setup() -> void:
-	if not _require_dependencies({ "sanity_component": sanity_component }):
+	if not _require_dependencies({ "sanity_component": sanity_component, "screen_rect w/ ShaderMaterial": _material }):
+		set_process(false)
 		return
-	if strength_per_zone.size() != sanity_component.thresholds.size() + 1:
-		Log.error(
-			"%s: strength_per_zone needs %d entries, has %d"
-			% [name, sanity_component.thresholds.size() + 1, strength_per_zone.size()],
-		)
+	if not sanity_component.has_one_value_per_zone(strength_per_zone.size(), self, "strength_per_zone"):
 		return
 	_read_effects_scale()
 	_material.set_shader_parameter(&"strength", strength_per_zone[sanity_component.zone] * _effects_scale)
@@ -84,7 +73,7 @@ func _notification(what: int) -> void:
 func _read_effects_scale() -> void:
 	_effects_scale = GameSettings.get_sanity_effects_scale()
 	# 0 also drops grain + base vignette, not only zone strength
-	_rect.visible = _effects_scale > 0.0
+	screen_rect.visible = _effects_scale > 0.0
 
 
 # through camera offsets, not transform: camera addon owns transform
@@ -93,12 +82,9 @@ func _process(_delta: float) -> void:
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	if not camera:
 		return
-	# camera addon writes fov only on camera switch ∴ base read once /camera
-	if camera != _camera:
-		_camera = camera
-		_base_fov = camera.fov
 	var strength: float = _material.get_shader_parameter(&"strength")
-	camera.fov = _base_fov * lerpf(1.0, fov_scale, strength) * extra_fov_scale
+	# before offsets: resource change makes addon write all camera fields, offsets included
+	_scale_active_pcam_fov(camera, lerpf(1.0, fov_scale, strength) * extra_fov_scale)
 	var reach: float = shake_distance * strength + extra_shake_distance
 	var time: float = Time.get_ticks_msec() / 1000.0 * shake_speed
 	# two speeds that never line up ∴ sway doesnt visibly repeat
@@ -107,6 +93,31 @@ func _process(_delta: float) -> void:
 	# sleeps at full sanity once offsets + fov are back, zone change wakes it
 	var has_extras: bool = extra_shake_distance > 0.0 or extra_fov_scale != 1.0
 	set_process(strength > 0.0 or has_extras or (_tween != null and _tween.is_running()))
+
+
+# through pcam, not camera: addon writes camera fov on switch + blends to live pcam fov
+func _scale_active_pcam_fov(camera: Camera3D, fov_multiplier: float) -> void:
+	var pcam: PhantomCamera3D = _get_active_pcam(camera)
+	if not pcam:
+		return
+	if not pcam in _base_fov_per_pcam:
+		_base_fov_per_pcam[pcam] = camera.fov
+		if pcam.camera_3d_resource:
+			# own copy: fov changes at runtime + resource can be shared by every instance
+			pcam.camera_3d_resource = pcam.camera_3d_resource.duplicate()
+			_base_fov_per_pcam[pcam] = pcam.get_fov()
+		else:
+			Log.error("%s: %s has no Camera3DResource, sanity fov does nothing there" % [name, pcam.name])
+	if pcam.camera_3d_resource:
+		pcam.set_fov(_base_fov_per_pcam[pcam] * fov_multiplier)
+
+
+# ∅ when camera has no PhantomCameraHost
+func _get_active_pcam(camera: Camera3D) -> PhantomCamera3D:
+	for host: PhantomCameraHost in PhantomCameraManager.get_phantom_camera_hosts():
+		if host.camera_3d == camera:
+			return host.get_active_pcam() as PhantomCamera3D
+	return null
 
 
 func _on_sanity_zone_changed(zone: int) -> void:

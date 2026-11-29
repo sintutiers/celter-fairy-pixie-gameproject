@@ -30,6 +30,8 @@
 [ext_resource type="Script" uid="uid://ejkwp3ydv186" path="res://scripts/components/net_sync_component.gd" id="28_ejpuu"]
 [ext_resource type="Script" path="res://scripts/components/threat_feedback_component.gd" id="29_threat"]
 [ext_resource type="Resource" path="res://content/feedback/threat_feedback.tres" id="30_threat_profile"]
+[ext_resource type="Shader" path="res://scripts/components/sanity_visuals.gdshader" id="90_sanity_visuals_shader"]
+[ext_resource type="Shader" path="res://scripts/components/threat_feedback.gdshader" id="91_threat_feedback_shader"]
 
 [sub_resource type="Resource" id="Resource_dis3n"]
 script = ExtResource("2_0lqjd")
@@ -914,6 +916,13 @@ animations = [{
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_0gu67"]
 height = 1.0378418
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sanity_visuals"]
+shader = ExtResource("90_sanity_visuals_shader")
+shader_parameter/strength = 0.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_threat_feedback"]
+shader = ExtResource("91_threat_feedback_shader")
+
 [node name="CharacterBody3D" type="CharacterBody3D" unique_id=542873658]
 collision_layer = 3
 collision_mask = 3
@@ -953,12 +962,35 @@ script = ExtResource("26_0lqjd")
 drain_per_second = 1.0
 metadata/_custom_type_script = "uid://dujfd7ts273sj"
 
-[node name="SanityVisualsComponent" type="Node" parent="." unique_id=1420417890]
+[node name="SanityVisualsComponent" type="Node" parent="." unique_id=1420417890 node_paths=PackedStringArray("screen_rect")]
 script = ExtResource("27_sanvis")
+screen_rect = NodePath("../ScreenEffects/SanityVisualsRect")
 
-[node name="ThreatFeedbackComponent" type="Node" parent="."]
+[node name="ThreatFeedbackComponent" type="Node" parent="." node_paths=PackedStringArray("screen_rect")]
 script = ExtResource("29_threat")
+screen_rect = NodePath("../ScreenEffects/ThreatFeedbackRect")
 profile = ExtResource("30_threat_profile")
+
+[node name="ScreenEffects" type="CanvasLayer" parent="."]
+layer = 0
+
+[node name="SanityVisualsRect" type="ColorRect" parent="ScreenEffects"]
+material = SubResource("ShaderMaterial_sanity_visuals")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="ThreatFeedbackRect" type="ColorRect" parent="ScreenEffects"]
+material = SubResource("ShaderMaterial_threat_feedback")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 
 [node name="InventoryComponent" type="Node" parent="." unique_id=937944801]
 script = ExtResource("23_7hl3x")

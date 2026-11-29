@@ -4,7 +4,8 @@
 ## (low pass on Master), detunes music (pitch shift on Music bus) + plays [member whispers] from
 ## random spot near player at/below [member whisper_zone]. 1 warped theme, not 1 /zone.
 ## W/ Subtitles option on, [member subtitle] says where each whisper came from (GDD: subtitles for important sounds).
-## Effects live only while this is in tree. Works alone, finds player itself.
+## Low pass + pitch shift sit off in default_bus_layout.tres, on only while this is in tree.
+## Works alone, finds player itself.
 ## @experimental: Prototype for FDD questions, in showcase 18_Seeing.
 class_name SanityAudio
 extends Node
@@ -33,8 +34,8 @@ const MUSIC_BUS: StringName = &"Music"
 
 var _api: PlayerApi
 var _player: Node3D
-var _low_pass: AudioEffectLowPassFilter = AudioEffectLowPassFilter.new()
-var _pitch_shift: AudioEffectPitchShift = AudioEffectPitchShift.new()
+var _low_pass: AudioEffectLowPassFilter
+var _pitch_shift: AudioEffectPitchShift
 var _whisper_player: AudioStreamPlayer3D = AudioStreamPlayer3D.new()
 var _tween: Tween
 
@@ -45,17 +46,15 @@ func _ready() -> void:
 	if not _player or not _api.sanity:
 		Log.error("%s: needs 3D player w/ SanityComponent" % name)
 		return
-	var zones: int = _api.sanity.thresholds.size() + 1
-	if cutoff_per_zone.size() != zones or pitch_per_zone.size() != zones:
-		Log.error("%s: cutoff_per_zone + pitch_per_zone need %d entries" % [name, zones])
+	# both checked ∴ both errors show
+	var has_cutoffs: bool = _api.sanity.has_one_value_per_zone(cutoff_per_zone.size(), self, "cutoff_per_zone")
+	var has_pitches: bool = _api.sanity.has_one_value_per_zone(pitch_per_zone.size(), self, "pitch_per_zone")
+	if not has_cutoffs or not has_pitches:
 		return
-	var master_index: int = AudioServer.get_bus_index(MASTER_BUS)
-	var music_index: int = AudioServer.get_bus_index(MUSIC_BUS)
-	if master_index == -1 or music_index == -1:
-		Log.error("%s: needs audio buses %s + %s" % [name, MASTER_BUS, MUSIC_BUS])
+	_low_pass = _enable_bus_effect(MASTER_BUS, AudioEffectLowPassFilter) as AudioEffectLowPassFilter
+	_pitch_shift = _enable_bus_effect(MUSIC_BUS, AudioEffectPitchShift) as AudioEffectPitchShift
+	if not _low_pass or not _pitch_shift:
 		return
-	AudioServer.add_bus_effect(master_index, _low_pass)
-	AudioServer.add_bus_effect(music_index, _pitch_shift)
 	_low_pass.cutoff_hz = cutoff_per_zone[_api.sanity.zone]
 	_pitch_shift.pitch_scale = pitch_per_zone[_api.sanity.zone]
 	_api.sanity.zone_changed.connect(_on_sanity_zone_changed)
@@ -68,10 +67,10 @@ func _ready() -> void:
 	add_child(timer)
 
 
-# bus effects outlive scenes ∴ removed here, else menu stays muffled
+# bus effects outlive scenes ∴ off here, else menu stays muffled
 func _exit_tree() -> void:
-	_remove_bus_effect(MASTER_BUS, _low_pass)
-	_remove_bus_effect(MUSIC_BUS, _pitch_shift)
+	_disable_bus_effect(MASTER_BUS, _low_pass)
+	_disable_bus_effect(MUSIC_BUS, _pitch_shift)
 
 
 func _on_sanity_zone_changed(zone: int) -> void:
@@ -108,9 +107,21 @@ func _get_direction_name(offset: Vector3) -> String:
 	return "ahead" if front > 0.0 else "behind you"
 
 
-func _remove_bus_effect(bus: StringName, effect: AudioEffect) -> void:
+# first effect of [param type] on [param bus], turned on/null + error
+func _enable_bus_effect(bus: StringName, type: Variant) -> AudioEffect:
 	var bus_index: int = AudioServer.get_bus_index(bus)
-	for effect_index: int in AudioServer.get_bus_effect_count(bus_index):
+	for effect_index: int in AudioServer.get_bus_effect_count(bus_index) if bus_index != -1 else 0:
+		var effect: AudioEffect = AudioServer.get_bus_effect(bus_index, effect_index)
+		if is_instance_of(effect, type):
+			AudioServer.set_bus_effect_enabled(bus_index, effect_index, true)
+			return effect
+	Log.error("%s: audio bus %s needs %s in default_bus_layout.tres" % [name, bus, type])
+	return null
+
+
+func _disable_bus_effect(bus: StringName, effect: AudioEffect) -> void:
+	var bus_index: int = AudioServer.get_bus_index(bus)
+	for effect_index: int in AudioServer.get_bus_effect_count(bus_index) if bus_index != -1 else 0:
 		if AudioServer.get_bus_effect(bus_index, effect_index) == effect:
-			AudioServer.remove_bus_effect(bus_index, effect_index)
+			AudioServer.set_bus_effect_enabled(bus_index, effect_index, false)
 			return
