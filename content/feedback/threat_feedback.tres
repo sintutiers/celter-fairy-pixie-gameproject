@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="ThreatFeedbackProfile" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/threat_feedback_profile.gd" id="1_profile"]
+[ext_resource type="AudioStream" uid="uid://bf83rou4binbl" path="res://The Amazing Art and Sound Folder/archive/deathSound.mp3" id="2_hit"]
+
+[resource]
+script = ExtResource("1_profile")
+hit_sound = ExtResource("2_hit")

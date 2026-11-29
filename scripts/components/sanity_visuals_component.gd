@@ -24,6 +24,18 @@ const SHADER: Shader = preload("res://scripts/components/sanity_visuals.gdshader
 @export_range(0.5, 1.0, 0.01) var fov_scale: float = 0.9
 
 var sanity_component: SanityComponent
+## Sway added on top of zone sway, in metres. Set by [ThreatFeedbackComponent]. 0 = none.
+var extra_shake_distance: float = 0.0:
+	set(value):
+		extra_shake_distance = value
+		if value > 0.0:
+			set_process(true)
+## FOV multiplier on top of zone fov. Set by [ThreatFeedbackComponent]. 1 = none.
+var extra_fov_scale: float = 1.0:
+	set(value):
+		extra_fov_scale = value
+		if value != 1.0:
+			set_process(true)
 
 var _camera: Camera3D
 var _base_fov: float
@@ -86,14 +98,15 @@ func _process(_delta: float) -> void:
 		_camera = camera
 		_base_fov = camera.fov
 	var strength: float = _material.get_shader_parameter(&"strength")
-	camera.fov = _base_fov * lerpf(1.0, fov_scale, strength)
-	var reach: float = shake_distance * strength
+	camera.fov = _base_fov * lerpf(1.0, fov_scale, strength) * extra_fov_scale
+	var reach: float = shake_distance * strength + extra_shake_distance
 	var time: float = Time.get_ticks_msec() / 1000.0 * shake_speed
 	# two speeds that never line up ∴ sway doesnt visibly repeat
 	camera.h_offset = sin(time) * reach
 	camera.v_offset = sin(time * 1.3) * reach
 	# sleeps at full sanity once offsets + fov are back, zone change wakes it
-	set_process(strength > 0.0 or (_tween != null and _tween.is_running()))
+	var has_extras: bool = extra_shake_distance > 0.0 or extra_fov_scale != 1.0
+	set_process(strength > 0.0 or has_extras or (_tween != null and _tween.is_running()))
 
 
 func _on_sanity_zone_changed(zone: int) -> void:

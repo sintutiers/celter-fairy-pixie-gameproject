@@ -31,6 +31,7 @@ func _enter_tree() -> void:
 	var animation: AnimationComponent = _find_descendant_of_type(AnimationComponent)
 	var sanity: SanityComponent = _find_descendant_of_type(SanityComponent)
 	var sanity_visuals: SanityVisualsComponent = _find_descendant_of_type(SanityVisualsComponent)
+	var threat_feedback: ThreatFeedbackComponent = _find_descendant_of_type(ThreatFeedbackComponent)
 	var inventory: InventoryComponent = _find_descendant_of_type(InventoryComponent)
 	var net_sync: NetSyncComponent = _find_descendant_of_type(NetSyncComponent)
 	var sprite: AnimatedSprite3D = _find_descendant_of_type(AnimatedSprite3D)
@@ -42,6 +43,10 @@ func _enter_tree() -> void:
 		interaction.interact_ended.connect(sanity.resume_sanity_drain)
 	if sanity_visuals:
 		sanity_visuals.sanity_component = sanity
+	if threat_feedback:
+		threat_feedback.sanity_component = sanity
+		threat_feedback.sanity_visuals = sanity_visuals
+		threat_feedback.body = self
 	if inventory:
 		inventory.sanity_component = sanity
 		inventory.api = api

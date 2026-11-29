@@ -17,6 +17,10 @@ const EXCLUDED_DIRECTORIES: Array[String] = [
 ]
 ## Only these read [Input], rest gets [InputFrame] through [InputComponent] ∴ replays + tests drive it.
 const INPUT_READING_SCRIPTS: Array[String] = ["res://scripts/components/player_input_component.gd"]
+## Only these touch [Input] for output (gamepad rumble), never to read it.
+const INPUT_OUTPUT_SCRIPTS: Array[String] = ["res://scripts/components/threat_feedback_component.gd"]
+## Sounds on this bus (music) may overlap, see [method test_same_sound_never_overlaps].
+const MUSIC_BUS: String = "Music"
 ## Docs w/ same writing voice as code comments. Design docs (GDD/FDD/TDD) are not checked.
 const DOC_FILES: Array[String] = ["res://README.md"]
 
@@ -26,7 +30,7 @@ var _sources: Dictionary[String, String] = {}
 
 #region Setup/Teardown
 func before_all() -> void:
-	for path: String in _find_scripts("res://"):
+	for path: String in _find_files("res://", "gd"):
 		var source: String = FileAccess.get_file_as_string(path)
 		if source.begins_with(SPDX_HEADER):
 			_sources[path] = source
@@ -36,7 +40,7 @@ func before_all() -> void:
 #region Tests
 func test_scripts_folder_has_spdx_headers() -> void:
 	var violations: PackedStringArray = PackedStringArray()
-	for path: String in _find_scripts("res://scripts"):
+	for path: String in _find_files("res://scripts", "gd"):
 		if path not in _sources:
 			violations.append(path)
 	_assert_no_violations(violations, "script w/o SPDX header (Adding New Stuff)")
@@ -67,7 +71,7 @@ func test_components_get_dependencies_from_body() -> void:
 func test_only_input_components_read_input() -> void:
 	var violations: PackedStringArray = _find_code_lines(
 		RegEx.create_from_string("\\bInput\\."),
-		func(path: String) -> bool: return path not in INPUT_READING_SCRIPTS,
+		func(path: String) -> bool: return path not in INPUT_READING_SCRIPTS and path not in INPUT_OUTPUT_SCRIPTS,
 	)
 	_assert_no_violations(violations, "reads Input directly, use InputComponent.get_frame() (ANTIPATTERNS)")
 
@@ -184,21 +188,73 @@ func test_no_warning_ignore() -> void:
 		func(_path: String) -> bool: return true,
 	)
 	_assert_no_violations(violations, "@warning_ignore hides warning, fix it instead")
+
+
+# same file twice at once restarts it: 1 player /sound w/ max_polyphony 1, play() again cuts
+# old sound (Godot docs AudioStreamPlayer.max_polyphony). Music + Maaack UI sounds left out
+func test_same_sound_never_overlaps() -> void:
+	# SoundManager pool hands each call own player ∴ same file plays twice at once
+	var violations: PackedStringArray = _find_code_lines(
+		RegEx.create_from_string("SoundManager\\.play_sound"),
+		func(_path: String) -> bool: return true,
+	)
+	violations.append_array(_find_code_lines(
+		RegEx.create_from_string("max_polyphony\\s*=\\s*(?!1\\b)"),
+		func(_path: String) -> bool: return true,
+	))
+	violations.append_array(_find_overlapping_scene_players())
+	_assert_no_violations(violations, "same audio file can play twice at once, give it 1 player w/ max_polyphony 1")
+
+
+# rule above leans on this default
+func test_audio_players_restart_by_default() -> void:
+	for player: Node in [AudioStreamPlayer.new(), AudioStreamPlayer2D.new(), AudioStreamPlayer3D.new()]:
+		assert_eq(player.get(&"max_polyphony"), 1, "%s plays overlapping by default" % player.get_class())
+		player.free()
 #endregion
 
 
 #region Helpers
-func _find_scripts(directory: String) -> PackedStringArray:
+func _find_files(directory: String, extension: String) -> PackedStringArray:
 	var paths: PackedStringArray = PackedStringArray()
 	if directory in EXCLUDED_DIRECTORIES:
 		return paths
 	# DirAccess skips hidden folders ∴ .godot + worktree copies are not read
 	for folder: String in DirAccess.get_directories_at(directory):
-		paths.append_array(_find_scripts(directory.path_join(folder)))
+		paths.append_array(_find_files(directory.path_join(folder), extension))
 	for file: String in DirAccess.get_files_at(directory):
-		if file.get_extension() == "gd":
+		if file.get_extension() == extension:
 			paths.append(directory.path_join(file))
 	return paths
+
+
+# "path: node" for audio players in own scenes that overlap: max_polyphony > 1 or
+# 2 players w/ same stream in 1 scene, music bus left out
+func _find_overlapping_scene_players() -> PackedStringArray:
+	var player_pattern: RegEx = RegEx.create_from_string("^\\[node name=\"([^\"]+)\" type=\"AudioStreamPlayer(2D|3D)?\"")
+	var stream_pattern: RegEx = RegEx.create_from_string("(?m)^stream = (\\w+\\(\"[^\"]+\"\\))")
+	var polyphony_pattern: RegEx = RegEx.create_from_string("(?m)^max_polyphony = (\\d+)")
+	var music_pattern: RegEx = RegEx.create_from_string("(?m)^bus = &\"%s\"" % MUSIC_BUS)
+	var found: PackedStringArray = PackedStringArray()
+	for path: String in _find_files("res://", "tscn"):
+		# stream > node names playing it
+		var players: Dictionary[String, Array] = {}
+		for block: String in FileAccess.get_file_as_string(path).split("\n["):
+			var player: RegExMatch = player_pattern.search("[" + block)
+			if not player or music_pattern.search(block):
+				continue
+			var polyphony: RegExMatch = polyphony_pattern.search(block)
+			if polyphony and polyphony.get_string(1).to_int() > 1:
+				found.append("%s: %s max_polyphony %s" % [path, player.get_string(1), polyphony.get_string(1)])
+			var stream: RegExMatch = stream_pattern.search(block)
+			if stream:
+				if not players.has(stream.get_string(1)):
+					players[stream.get_string(1)] = []
+				players[stream.get_string(1)].append(player.get_string(1))
+		for stream: String in players:
+			if players[stream].size() > 1:
+				found.append("%s: %s share %s" % [path, ", ".join(PackedStringArray(players[stream])), stream])
+	return found
 
 
 # "path:line: code" for every non comment line matching [param pattern] in scripts [param is_checked] accepts

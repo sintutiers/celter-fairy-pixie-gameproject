@@ -13,6 +13,9 @@ const SANITY_EFFECTS_KEY: StringName = &"SanityEffects"
 const SANITY_DRAIN_KEY: StringName = &"SanityDrain"
 ## Option "Subtitles": captions for important sounds.
 const SUBTITLES_KEY: StringName = &"Subtitles"
+## Video option "Camera Shake": 0 to 1, scales threat camera effects + rumble, under
+## [constant AppSettings.VIDEO_SECTION] ∵ template put it in video tab.
+const CAMERA_SHAKE_KEY: StringName = &"CameraShake"
 
 
 ## [constant SANITY_EFFECTS_KEY], 1 when never set.
@@ -23,6 +26,11 @@ static func get_sanity_effects_scale() -> float:
 ## [constant SANITY_DRAIN_KEY], 1 when never set.
 static func get_sanity_drain_scale() -> float:
 	return PlayerConfig.get_config(AppSettings.GAME_SECTION, SANITY_DRAIN_KEY, 1.0)
+
+
+## [constant CAMERA_SHAKE_KEY], 1 when never set.
+static func get_camera_shake_scale() -> float:
+	return PlayerConfig.get_config(AppSettings.VIDEO_SECTION, CAMERA_SHAKE_KEY, 1.0)
 
 
 ## [constant SUBTITLES_KEY], on when never set.

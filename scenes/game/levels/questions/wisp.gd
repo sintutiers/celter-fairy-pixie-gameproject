@@ -43,6 +43,11 @@ var _has_weakness: bool = false
 var _is_revealed: bool = false
 
 
+func _enter_tree() -> void:
+	# fakes too: they look same ∴ player fears them same, see ThreatFeedbackComponent
+	add_to_group(ThreatFeedbackComponent.ENEMY_GROUP_DEFAULT)
+
+
 func _ready() -> void:
 	super._ready()
 	_player = get_tree().get_first_node_in_group(PlayerApi.GROUP) as Node3D
@@ -84,7 +89,7 @@ func _on_touched(body: Node3D) -> void:
 	if is_fake:
 		queue_free()
 		return
-	_api.add_sanity(-touch_sanity)
+	_api.take_sanity_damage(touch_sanity)
 	_knock_back()
 
 
