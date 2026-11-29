@@ -27,6 +27,9 @@
 [ext_resource type="PackedScene" path="res://scenes/game/entities/tree.tscn" id="200_tree"]
 [ext_resource type="PackedScene" path="res://scenes/game/levels/questions/question_door.tscn" id="300_door"]
 [ext_resource type="Script" uid="uid://ch42ohfgqnp23" path="res://scripts/entities/explanation_zone.gd" id="400_explanation"]
+[ext_resource type="PackedScene" path="res://scenes/game/entities/wisp.tscn" id="500_wisp"]
+[ext_resource type="Script" path="res://scenes/game/levels/questions/sanity_zone_presence.gd" id="501_presence"]
+[ext_resource type="Resource" path="res://content/items/cracked_mirror.tres" id="502_mirror"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMaterial_sc"]
 sky_top_color = Color(0.02, 0.05, 0.06, 1)
@@ -135,7 +138,7 @@ size = Vector3(40, 20, 126)
 albedo_color = Color(0.7, 0.1, 0.1, 1)
 
 [sub_resource type="BoxShape3D" id="Shape_explain_drain"]
-size = Vector3(33, 7.5, 20)
+size = Vector3(33, 7.5, 7)
 
 [sub_resource type="StandardMaterial3D" id="Mat_safe"]
 albedo_color = Color(0.3, 0.8, 0.4, 1)
@@ -177,6 +180,36 @@ script = ExtResource("4_tween")
 [sub_resource type="Resource" id="Resource_5m4lm"]
 script = ExtResource("20_kk0hi")
 metadata/_custom_type_script = "uid://b8hhnqsugykly"
+
+[sub_resource type="StandardMaterial3D" id="Mat_stag"]
+albedo_color = Color(0.04, 0.04, 0.05, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_stag_body"]
+material = SubResource("Mat_stag")
+size = Vector3(0.6, 2.6, 0.5)
+
+[sub_resource type="CylinderMesh" id="Mesh_antler"]
+material = SubResource("Mat_stag")
+top_radius = 0.02
+bottom_radius = 0.06
+height = 1.2
+radial_segments = 6
+rings = 1
+
+[sub_resource type="BoxShape3D" id="Shape_stag"]
+size = Vector3(0.6, 2.6, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="Mat_mirror"]
+albedo_color = Color(0.7, 0.75, 0.8, 1)
+metallic = 1.0
+roughness = 0.1
+
+[sub_resource type="BoxMesh" id="Mesh_mirror"]
+material = SubResource("Mat_mirror")
+size = Vector3(0.3, 0.4, 0.03)
+
+[sub_resource type="BoxShape3D" id="Shape_explain_combat"]
+size = Vector3(33, 7.5, 12.5)
 
 [node name="Showcase" type="Node3D" unique_id=1731593752]
 script = ExtResource("1_heuvt")
@@ -585,7 +618,7 @@ size = Vector3(33, 0.05, 0.5)
 material = SubResource("Mat_hate")
 
 [node name="ExplanationDrain" type="Area3D" parent="World/8_Sanctuary" unique_id=304990366]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.25, 15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.25, 8.5)
 collision_layer = 0
 collision_mask = 2
 script = ExtResource("400_explanation")
@@ -900,6 +933,107 @@ shape = SubResource("Shape_explain_proximity")
 persistent_id = "showcase_idol"
 requires_flag = "showcase.idol_fed"
 
+[node name="16_Combat" type="Node3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -109.5)
+
+[node name="Explanation" type="Area3D" parent="World/16_Combat"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.25, 1.75)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("400_explanation")
+persistent_id = "showcase_combat"
+group = "combat"
+text = "COMBAT
+Wisps chase you. Touch = sanity hit, heartbeat gets louder when they get close.
+Interact near one = swing branch. 3 swings kill it.
+---
+FAKE OR REAL
+Low sanity = more wisps, and fakes look the same.
+Fake = gone on first swing or touch, no damage.
+Come back here when sanity is low.
+---
+EQUIPMENT
+Iron nail from the stump past the red line: 1 swing kills. Fairy wants it too.
+Cracked mirror, right: fakes lose their eyes, real ones notice you from further.
+---
+OR DONT FIGHT
+The antlered thing on the left can be passed w/o fighting. Hitting it costs sanity."
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/16_Combat/Explanation"]
+shape = SubResource("Shape_explain_combat")
+
+[node name="Stag" type="Node3D" parent="World/16_Combat"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0.5, -1)
+script = ExtResource("5_thing")
+interact_radius = 2.5
+dialogue = ExtResource("8_dialogue")
+dialogue_cue = "stag"
+
+[node name="Visual" type="Node3D" parent="World/16_Combat/Stag"]
+
+[node name="Body" type="MeshInstance3D" parent="World/16_Combat/Stag/Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+mesh = SubResource("Mesh_stag_body")
+
+[node name="AntlerLeft" type="MeshInstance3D" parent="World/16_Combat/Stag/Visual"]
+transform = Transform3D(0.8660254, 0.5, 0, -0.5, 0.8660254, 0, 0, 0, 1, -0.35, 3, 0)
+mesh = SubResource("Mesh_antler")
+
+[node name="AntlerRight" type="MeshInstance3D" parent="World/16_Combat/Stag/Visual"]
+transform = Transform3D(0.8660254, -0.5, 0, 0.5, 0.8660254, 0, 0, 0, 1, 0.35, 3, 0)
+mesh = SubResource("Mesh_antler")
+
+[node name="Collision" type="StaticBody3D" parent="World/16_Combat/Stag"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/16_Combat/Stag/Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+shape = SubResource("Shape_stag")
+
+[node name="Mirror" type="Node3D" parent="World/16_Combat"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0.75, 3)
+script = ExtResource("5_thing")
+free_after = true
+persistent_id = "showcase_mirror"
+locks_player = false
+item = ExtResource("502_mirror")
+
+[node name="Mesh" type="MeshInstance3D" parent="World/16_Combat/Mirror"]
+mesh = SubResource("Mesh_mirror")
+
+[node name="WispReal" parent="World/16_Combat" instance=ExtResource("500_wisp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 1.2, -3)
+
+[node name="WispLowReal" parent="World/16_Combat" instance=ExtResource("500_wisp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, -6)
+
+[node name="SanityZonePresence" type="Node" parent="World/16_Combat/WispLowReal"]
+script = ExtResource("501_presence")
+max_zone = 0
+
+[node name="WispFake1" parent="World/16_Combat" instance=ExtResource("500_wisp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 1.2, -4)
+is_fake = true
+
+[node name="SanityZonePresence" type="Node" parent="World/16_Combat/WispFake1"]
+script = ExtResource("501_presence")
+max_zone = 1
+
+[node name="WispFake2" parent="World/16_Combat" instance=ExtResource("500_wisp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 1.2, -6.5)
+is_fake = true
+
+[node name="SanityZonePresence" type="Node" parent="World/16_Combat/WispFake2"]
+script = ExtResource("501_presence")
+max_zone = 1
+
+[node name="WispFake3" parent="World/16_Combat" instance=ExtResource("500_wisp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 1.2, -7.5)
+is_fake = true
+
+[node name="SanityZonePresence" type="Node" parent="World/16_Combat/WispFake3"]
+script = ExtResource("501_presence")
+max_zone = 1
+
 [node name="15_Questions" type="Node3D" parent="World" unique_id=739608681]
 
 [node name="Explanation" type="Area3D" parent="World/15_Questions" unique_id=731330693]
@@ -926,19 +1060,8 @@ text = "SANITY 0"
 font_size = 24
 outline_size = 10
 
-[node name="Combat" parent="World/15_Questions" unique_id=1668585937 instance=ExtResource("300_door")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15, 0.5, 4.4)
-
-[node name="Label" type="Label3D" parent="World/15_Questions/Combat" unique_id=645246499]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
-pixel_size = 0.01
-billboard = 1
-text = "COMBAT"
-font_size = 24
-outline_size = 10
-
 [node name="Hub" parent="World/15_Questions" unique_id=1130491804 instance=ExtResource("300_door")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15, 0.5, 1.8)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15, 0.5, 4.4)
 
 [node name="Label" type="Label3D" parent="World/15_Questions/Hub" unique_id=1841945384]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
@@ -949,7 +1072,7 @@ font_size = 24
 outline_size = 10
 
 [node name="Seeing" parent="World/15_Questions" unique_id=365897852 instance=ExtResource("300_door")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15, 0.5, -0.8)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15, 0.5, 1.8)
 
 [node name="Label" type="Label3D" parent="World/15_Questions/Seeing" unique_id=790077111]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
@@ -962,7 +1085,7 @@ font_size = 24
 outline_size = 10
 
 [node name="Npc" parent="World/15_Questions" unique_id=1243270960 instance=ExtResource("300_door")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15, 0.5, -3.4)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15, 0.5, -0.8)
 
 [node name="Label" type="Label3D" parent="World/15_Questions/Npc" unique_id=1216336170]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
@@ -973,7 +1096,7 @@ font_size = 24
 outline_size = 10
 
 [node name="Endings" parent="World/15_Questions" unique_id=318321927 instance=ExtResource("300_door")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15, 0.5, -6)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15, 0.5, -3.4)
 
 [node name="Label" type="Label3D" parent="World/15_Questions/Endings" unique_id=860646481]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
@@ -984,7 +1107,7 @@ font_size = 24
 outline_size = 10
 
 [node name="Skill" parent="World/15_Questions" unique_id=937181394 instance=ExtResource("300_door")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15, 0.5, -8.6)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15, 0.5, -6)
 
 [node name="Label" type="Label3D" parent="World/15_Questions/Skill" unique_id=782255477]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
@@ -995,7 +1118,7 @@ font_size = 24
 outline_size = 10
 
 [node name="Rules" parent="World/15_Questions" unique_id=67375556 instance=ExtResource("300_door")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15, 0.5, -11.2)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15, 0.5, -8.6)
 
 [node name="Label" type="Label3D" parent="World/15_Questions/Rules" unique_id=1949076766]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
@@ -1030,7 +1153,6 @@ script = ExtResource("18_lean")
 
 [connection signal="finished" from="World/11_Gate/Chest" to="." method="win"]
 [connection signal="finished" from="World/15_Questions/SanityZero" to="." method="change_level_to" unbinds=1 binds= ["res://scenes/game/levels/questions/sanity_zero.tscn"]]
-[connection signal="finished" from="World/15_Questions/Combat" to="." method="change_level_to" unbinds=1 binds= ["res://scenes/game/levels/questions/combat.tscn"]]
 [connection signal="finished" from="World/15_Questions/Hub" to="." method="change_level_to" unbinds=1 binds= ["res://scenes/game/levels/questions/hub.tscn"]]
 [connection signal="finished" from="World/15_Questions/Seeing" to="." method="change_level_to" unbinds=1 binds= ["res://scenes/game/levels/questions/seeing.tscn"]]
 [connection signal="finished" from="World/15_Questions/Npc" to="." method="change_level_to" unbinds=1 binds= ["res://scenes/game/levels/questions/npc.tscn"]]

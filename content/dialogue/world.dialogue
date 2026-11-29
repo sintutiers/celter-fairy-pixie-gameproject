@@ -179,3 +179,29 @@ $> advance_quest("idol")
 $> add_sanity(15)
 It falls. The red drains out of the floor. You feel lighter, and you do not know what you lost. [ID:xyndj6m2nwcq_01cb69]
 => END
+
+
+~ stag
+## showcase 16_Combat: FDD combat option A, threat passed w/o real fight.
+Something with antlers blocks the path. Its eyes are too low on its face.
+- Run
+	$> add_sanity(-10)
+	$> set_fact("choice.stag", "ran")
+	You run. You hear it breathing behind you for a long time.
+- Hit it with the branch
+	$> add_sanity(-20)
+	$> set_fact("choice.stag", "hit")
+	The branch goes in too easy.
+	It does not bleed. It steps aside and watches you go.
+- Stand still
+	$> set_fact("choice.stag", "still")
+	if get_sanity_stage() > 1
+		It leans in and smells your hair. Then it walks off.
+	else
+		$> add_sanity(-5)
+		It stares at you. You look away first. It lets you pass.
+- Give it bread [if has_item("bread") /]
+	$> remove_item("bread")
+	$> set_fact("choice.stag", "fed")
+	It eats from your hand. Crumbs stick to its lip.
+=> END

@@ -1,11 +1,13 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Real-time combat answer (FDD Combat option C): floats at player, touch costs sanity,
+## Real-time combat (FDD Combat option C), showcase 16_Combat: floats at player, touch = sanity hit,
 ## interact press near it = branch swing, [member hits] swings kill it.
 ## [member is_fake] = looks same, ∅ damage + gone on first swing/touch ∴ player cant tell
 ## them apart before hitting. Interaction is swing for now ∵ no attack input yet.
 ## Equipment = carried items, see [member weakness_item] + [member reveal_item]. Low sanity = faster.
-## @experimental: Prototype for FDD questions, see questions rooms.
+## Weak to iron nail from fairy quest stump ∴ keeping it vs giving it to fairy is a choice.
+## Joins enemy group ∴ [ThreatFeedbackComponent] plays heartbeat + vignette near it.
+## @experimental: Prototype until FDD combat decision.
 class_name Wisp
 extends InteractableThing
 
