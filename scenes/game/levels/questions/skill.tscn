@@ -55,6 +55,7 @@ collision_layer = 0
 collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "skill"
+group = "open_questions"
 text = "SKILL (GDD loop: where is movement used? + FDD abilities per zone)\nleft: dodge zone. jump the thorns, touching them drains fast. spring at the end.\nright: green air gives double jump + dash, only inside. high ledge needs both.\nmud: slow legs, short jumps. zones decide abilities, not upgrades."
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/Explanation"]

@@ -38,6 +38,7 @@ collision_layer = 0
 collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "sanity_zero"
+group = "open_questions"
 text = "SANITY 0 (FDD: big open one)
 pick what happens at a stone, then drain to 0 in red circle.
 fail forward: wake in last green circle you stood in, newest item gone, counted.

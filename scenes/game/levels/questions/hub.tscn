@@ -64,6 +64,7 @@ collision_layer = 0
 collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "hub"
+group = "open_questions"
 text = "HUB STRUCTURE (GDD world/hub) + TREE TASKS
 C: tree = hub. 3 dry roots in corners = 3 tasks. each one done, green circle shrinks.
 after last one tree dies, circle gone. only scripted way safe becomes unsafe.

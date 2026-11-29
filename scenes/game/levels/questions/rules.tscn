@@ -91,6 +91,7 @@ collision_layer = 0
 collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "rules"
+group = "open_questions"
 text = "WORLD RULES (GDD: fae cant lie? iron? food? + fairies: 1 court or several, who lies)
 fae cant lie. 2 courts: bright (seelie) says it straight, dim (unseelie) says true things that lead you wrong.
 grey one = not fae. changeling, lies, but to keep you safe. figure out which well is clean.

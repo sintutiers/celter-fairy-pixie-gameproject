@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: EUPL-1.2
 ## Shows "you picked up Bread", "no room for Bread"/"you used Bread" briefly > fades.
 ## Listens to [signal InventoryComponent.item_added], [signal InventoryComponent.add_failed]
-## + [signal InventoryComponent.item_used].
+## + [signal InventoryComponent.item_used]. Also "journal updated" on
+## [signal ExplanationZone.journal_written].
 ## @experimental: Placeholder until there is inventory UI.
 class_name PickupToast
 extends Label
@@ -15,6 +16,8 @@ var _tween: Tween
 
 func _ready() -> void:
 	text = ""
+	for zone: ExplanationZone in get_tree().get_nodes_in_group(ExplanationZone.GROUP):
+		zone.journal_written.connect(_on_journal_written)
 	# player made its api in _enter_tree, which runs before any _ready, see PlayerSpawner
 	var api: PlayerApi = PlayerApi.find_local_player_api(get_tree())
 	if not api or not api.inventory:
@@ -23,6 +26,10 @@ func _ready() -> void:
 	api.inventory.item_added.connect(_on_item_added)
 	api.inventory.add_failed.connect(_on_add_failed)
 	api.inventory.item_used.connect(_on_item_used)
+
+
+func _on_journal_written(zone: ExplanationZone) -> void:
+	_show_toast_message("journal updated: %s" % ExplanationZone.get_title(zone.text))
 
 
 func _on_item_added(item: ItemData, count: int) -> void:

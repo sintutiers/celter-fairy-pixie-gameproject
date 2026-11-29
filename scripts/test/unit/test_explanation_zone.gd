@@ -43,7 +43,22 @@ func test_entering_writes_journal_entry() -> void:
 	zone.body_entered.emit(_body)
 	var entries: Dictionary[String, String] = ExplanationZone.find_journal_entries(GameState.get_all_facts())
 	assert_eq(entries.size(), 1)
-	assert_eq(entries.get("journal.test_wall_jump"), TEXT)
+	assert_eq(entries.get("journal.movement.test_wall_jump"), TEXT)
+	assert_eq(ExplanationZone.last_entered_fact_key, "journal.movement.test_wall_jump")
+
+
+func test_journal_written_only_when_text_is_new() -> void:
+	GameState.start_game()
+	var zone: ExplanationZone = _add_zone("test_wall_jump")
+	watch_signals(zone)
+	zone.body_entered.emit(_body)
+	zone.body_entered.emit(_body)
+	assert_signal_emit_count(zone, "journal_written", 1)
+
+
+func test_group_comes_from_fact_key() -> void:
+	assert_eq(ExplanationZone.get_group_from_fact_key("journal.movement.test_a"), "movement")
+	assert_eq(ExplanationZone.get_group_from_fact_key("journal.test_a"), ExplanationZone.UNGROUPED, "saves from before groups")
 
 
 func test_journal_skips_other_facts() -> void:
@@ -75,6 +90,7 @@ func _add_zone(persistent_id: String) -> ExplanationZone:
 	var zone: ExplanationZone = ExplanationZone.new()
 	zone.collision_mask = SanityArea.PLAYER_LAYER
 	zone.persistent_id = persistent_id
+	zone.group = "movement"
 	zone.text = TEXT
 	zone.add_child(CollisionShape3D.new())
 	add_child_autofree(zone)

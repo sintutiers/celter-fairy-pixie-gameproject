@@ -254,6 +254,7 @@ collision_layer = 0
 collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_start"
+group = "basics"
 text = "shitty turorial level 
 made by the deanste dean that ever deant
 ---
@@ -308,6 +309,7 @@ collision_layer = 0
 collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_jump"
+group = "movement"
 text = "Tab Space for small hop, hold for full jump.
 Run + jump goes further."
 
@@ -344,6 +346,7 @@ collision_layer = 0
 collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_wall_jump"
+group = "movement"
 text = "WALL JUMP:
 Hold into wall to slide. Space to jump off,
 then hold toward other wall.
@@ -377,6 +380,7 @@ collision_layer = 0
 collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_fairy"
+group = "entities"
 text = "FAIRY
 Trades favors. Answers depend on sanity.
 Wants nail from stump far ahead."
@@ -427,6 +431,7 @@ collision_layer = 0
 collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_crouch"
+group = "movement"
 text = "CROUCH: 
 hold Ctrl"
 
@@ -456,6 +461,7 @@ collision_layer = 0
 collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_interact"
+group = "interaction"
 text = "INTERACT: 
 E or left click
 Talk to ENTITY, read sign, open gate."
@@ -588,6 +594,7 @@ collision_layer = 0
 collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_drain"
+group = "sanity"
 text = "SANITY DRAIN
 Past red line sanity drains.
 At 0 level is lost. screen changes per zone.d"
@@ -640,6 +647,7 @@ collision_layer = 0
 collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_items"
+group = "interaction"
 text = "ITEMS
 Left: bread, stacks. Console: use bread (+15 sanity).
 ---
@@ -706,6 +714,7 @@ collision_layer = 0
 collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_tree"
+group = "entities"
 text = "NPC, QUEST AND TRADE
 Talk to tree. takes bread and opens gate.
 dtalks differently at low sanity.
@@ -861,6 +870,7 @@ collision_layer = 0
 collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_encounter"
+group = "entities"
 text = "ENCOUNTER:
 Past red line.
 Options depend on items and favors. 
@@ -882,6 +892,7 @@ collision_layer = 0
 collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_proximity"
+group = "sanity"
 text = "PROXIMITY
 Sanity drains faster in red circle.
 5 per second extra. Walk away.
@@ -902,6 +913,7 @@ collision_layer = 0
 collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_questions"
+group = "open_questions"
 text = "OPEN QUESTIONS (GDD + FDD)
 each door = room w/ answers to try"
 

@@ -106,6 +106,7 @@ collision_layer = 0
 collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "endings"
+group = "open_questions"
 text = "ENDINGS (GDD ending structure + true ending gating + your name)\nTHE WAY OUT, back: fake ending. good side if more is owed to you than you owe, else bad side.\ntrue ending needs your name back. the Keeper has it, behind a wall on the left.\nthat wall is only there while you are sane. drain to see the gap.\nfavors from front of room + showcase fairy count here.\nfairy food from rules room shuts THE WAY OUT.\nTHE OTHER WAY, right: only there when you owe 3+ in total or everyone hates you (GDD bankruptcy, FDD when your a dick)."
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/Explanation"]
@@ -201,6 +202,7 @@ collision_layer = 0
 collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "endings_ledger"
+group = "open_questions"
 text = "FAVORS + DEBTS (GDD ledger + FDD how to show favors?)\nhedge lends sanity now. borrow it, then let sanity drop low: it comes to you + calls it in at worst moment.\nmagpie owes you after a gift. spend it + she pays the way favors get paid here: rules met, task not.\nledger book = only place favors show. at low sanity it lies.\nmagpie can pay your hedge debt: then she owes you + you owe her. favor for sanity = +15, quest step = +10.\nlie to hedge that you paid: works while sane, at low sanity you get caught. owe 3+ in total = nobody deals w/ you.
 board over book = quest log: every started quest + what to do next, from save."
 

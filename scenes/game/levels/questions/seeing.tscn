@@ -98,6 +98,7 @@ collision_layer = 0
 collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "seeing"
+group = "open_questions"
 text = "WHAT YOU SEE (GDD HUD + FDD map/journal/fake items)
 pads, left: walk on one = sanity bar always / only when low / never.
 map, right: red dot = you. at low sanity it lies + shows exit that isnt there.
@@ -298,6 +299,7 @@ collision_layer = 0
 collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "seeing_sound"
+group = "open_questions"
 text = "SOUND (GDD: sanity changes audio + music per zone?)
 drain sanity at red circle, listen.
 lower sanity = everything muffled + music detuned, 1 warped theme, not 1 /zone.

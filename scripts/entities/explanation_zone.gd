@@ -1,9 +1,11 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
 ## Opens [member text] in [ExplanationPanel] (HUD) when player walks in + writes it
-## into journal as fact [code]journal.<persistent_id>[/code], panel shows journal too.
+## into journal as fact [code]journal.<group>.<persistent_id>[/code], see [JournalBook].
 ## Replaces [Label3D] explanation signs ∵ screen text reads better than text seen at angle.
 ## Needs [CollisionShape3D] child + mask on physics layer 2 ("player").
+## Text lives here for now. Later: content/journal/<group>/<id>.md (markdown), zone
+## only names entry + fact only marks it read, see [JournalBook].
 class_name ExplanationZone
 extends Area3D
 
@@ -11,6 +13,8 @@ extends Area3D
 signal player_entered(zone: ExplanationZone)
 ## Player left, panel stays open but click outside it no longer reopens it.
 signal player_exited(zone: ExplanationZone)
+## Journal fact got new/changed text, not on every entry. Toast says journal updated.
+signal journal_written(zone: ExplanationZone)
 
 ## Every zone joins it on enter tree ∴ widgets find all of them in their _ready.
 const GROUP: StringName = &"explanation_zones"
@@ -18,11 +22,21 @@ const GROUP: StringName = &"explanation_zones"
 const JOURNAL_FACT_PREFIX: String = "journal."
 ## Line in [member text] that starts new page.
 const PAGE_BREAK: String = "---"
+## Group of journal facts w/o group (saves from before groups).
+const UNGROUPED: String = "other"
+## Fact ids + group ids: lowercase a-z, 0-9 + _.
+const ID_PATTERN: String = "^[a-z0-9_]+$"
+
+## Journal fact key of last zone player walked into, "" before first. J opens journal on it.
+static var last_entered_fact_key: String = ""
 
 ## Journal entry key, lowercase a-z, 0-9 + _. Unique within level is checked,
 ## within game is not: same id in 2 levels = 1 entry. Prefix w/ level, e.g. showcase_wall_jump.
 ## ⚠ Renaming it breaks saves that already hold it.
 @export var persistent_id: String = ""
+## Journal group: sidebar + index heading, e.g. movement, sanity. Same format as [member persistent_id].
+## ⚠ Renaming it breaks saves that already hold entry.
+@export var group: String = "basics"
 ## First line = title, rest = pages split by line [constant PAGE_BREAK].
 @export_multiline var text: String = ""
 
@@ -33,8 +47,11 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	GameState.check_persistent_id_is_unique(self, persistent_id)
-	if not RegEx.create_from_string("^[a-z0-9_]+$").search(persistent_id):
+	var id_pattern: RegEx = RegEx.create_from_string(ID_PATTERN)
+	if not id_pattern.search(persistent_id):
 		Log.error("%s: persistent_id \"%s\" must be lowercase a-z, 0-9 + _, it is journal fact key" % [name, persistent_id])
+	if not id_pattern.search(group):
+		Log.error("%s: group \"%s\" must be lowercase a-z, 0-9 + _, it is part of journal fact key" % [name, group])
 	if text == "":
 		Log.error("%s: no text, panel shows empty box" % name)
 	# w/o shape/player layer player never enters + zone does ∅
@@ -48,7 +65,14 @@ func _ready() -> void:
 
 ## Fact this zone writes its [member text] into.
 func get_journal_fact_key() -> String:
-	return JOURNAL_FACT_PREFIX + persistent_id
+	return "%s%s.%s" % [JOURNAL_FACT_PREFIX, group, persistent_id]
+
+
+## Group part of journal [param fact_key], [constant UNGROUPED] for keys from before groups.
+static func get_group_from_fact_key(fact_key: String) -> String:
+	if fact_key.get_slice_count(".") < 3:
+		return UNGROUPED
+	return fact_key.get_slice(".", 1)
 
 
 ## First line of [param zone_text] w/o trailing ":", sign texts start w/ "WALL JUMP:" etc.
@@ -81,9 +105,11 @@ static func find_journal_entries(facts: Dictionary[String, Variant]) -> Dictiona
 func _on_body_entered(body: Node3D) -> void:
 	if not (body.get(&"api") is PlayerApi):
 		return
+	last_entered_fact_key = get_journal_fact_key()
 	# only on change ∵ set_fact writes save file every call
 	if GameState.has_game_state() and GameState.get_fact(get_journal_fact_key(), "") != text:
 		GameState.set_fact(get_journal_fact_key(), text)
+		journal_written.emit(self)
 	player_entered.emit(self)
 
 

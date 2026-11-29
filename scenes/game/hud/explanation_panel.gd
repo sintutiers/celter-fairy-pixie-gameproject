@@ -5,8 +5,8 @@
 ## Stays open after leaving zone, next zone replaces it. [constant TOGGLE_ACTION]/left
 ## click outside box closes it, again reopens last zone text.
 ## Journal: [constant JOURNAL_ACTION] opens every zone text read so far, page by page,
-## last page says [constant JOURNAL_END_TEXT]. Game pauses while it is open ∴ arrow keys
-## turn pages w/o walking.
+## last page says [constant JOURNAL_END_TEXT]. Game pauses + journal takes every key while
+## open: left/right (arrows, A/D) + accept turn pages, [constant JOURNAL_ACTION]/cancel close it.
 ## Both: click on box/next button turns page, < back, last page closes.
 ## Hidden during dialogue. HUD widget, works alone.
 ## Covers whole screen while open/player in zone ∴ click outside box reaches it,
@@ -78,17 +78,27 @@ func _on_box_gui_input(event: InputEvent) -> void:
 		_box.accept_event()
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(JOURNAL_ACTION):
-		if _is_journal_open:
-			_close_journal()
-		elif not _is_dialogue_running:
-			_open_journal()
-	elif _is_journal_open and event.is_action_pressed(&"ui_right"):
+# _input, not _unhandled_input ∴ open journal gets keys before pause menu + GUI focus
+func _input(event: InputEvent) -> void:
+	if not _is_journal_open or event is InputEventMouse:
+		return
+	# console stays reachable for debugging
+	if event.is_action(&"limbo_console_toggle"):
+		return
+	if event.is_action_pressed(JOURNAL_ACTION) or event.is_action_pressed(&"ui_cancel"):
+		_close_journal()
+	elif event.is_action_pressed(&"ui_right") or event.is_action_pressed(&"move_right") or event.is_action_pressed(&"ui_accept"):
 		_continue()
-	elif _is_journal_open and event.is_action_pressed(&"ui_left"):
+	elif event.is_action_pressed(&"ui_left") or event.is_action_pressed(&"move_left"):
 		_show_page(_page_index - 1)
-	elif _zone and not _is_journal_open and event.is_action_pressed(TOGGLE_ACTION):
+	# every other key too, nothing else reacts while journal is open
+	get_viewport().set_input_as_handled()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(JOURNAL_ACTION) and not _is_dialogue_running:
+		_open_journal()
+	elif _zone and event.is_action_pressed(TOGGLE_ACTION):
 		_set_zone_open(not _is_zone_open)
 	else:
 		return
@@ -176,7 +186,7 @@ func _show_page(index: int) -> void:
 	else:
 		_next_button.text = "close" if _is_journal_open else "continue"
 	if _is_journal_open:
-		_hint_label.text = "arrows: turn page   %s: close" % _get_key_text(JOURNAL_ACTION)
+		_hint_label.text = "left / right / enter: turn page   %s / esc: close" % _get_key_text(JOURNAL_ACTION)
 	else:
 		_hint_label.text = "click: read on   %s / click outside: close" % _get_key_text(TOGGLE_ACTION)
 

@@ -57,6 +57,7 @@ collision_layer = 0
 collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "combat"
+group = "open_questions"
 text = "COMBAT (FDD blocker)
 A, left: no combat. threats = dialogue choices, fighting back costs sanity.
 C, right: real time. wisps chase, touch = -8 sanity.

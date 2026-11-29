@@ -88,6 +88,7 @@ collision_layer = 0
 collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "sanity_tuner"
+group = "sanity"
 text = "SANITY
 red circle: drains fast
 well: +25"
