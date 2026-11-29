@@ -61,6 +61,19 @@ func test_group_comes_from_fact_key() -> void:
 	assert_eq(ExplanationZone.get_group_from_fact_key("journal.test_a"), ExplanationZone.UNGROUPED, "saves from before groups")
 
 
+func test_index_links_every_entry_under_its_group() -> void:
+	var entries: Dictionary[String, String] = {"journal.movement.a": "JUMP:\nhop", "journal.sanity.b": "DRAIN\nslow"}
+	var index: String = JournalBook.build_index_bbcode(entries)
+	assert_string_contains(index, "[b]Movement[/b]")
+	assert_string_contains(index, "[url=journal.movement.a]JUMP[/url]")
+	assert_string_contains(index, "[url=journal.sanity.b]DRAIN[/url]")
+
+
+func test_empty_index_says_end_of_journal() -> void:
+	var no_entries: Dictionary[String, String] = {}
+	assert_string_contains(JournalBook.build_index_bbcode(no_entries), JournalBook.END_TEXT)
+
+
 func test_journal_skips_other_facts() -> void:
 	var facts: Dictionary[String, Variant] = {"choice.helped_teto": true, "journal.test_a": "A:\ntext"}
 	var entries: Dictionary[String, String] = ExplanationZone.find_journal_entries(facts)

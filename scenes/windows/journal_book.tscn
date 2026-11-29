@@ -1,0 +1,65 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/windows/journal_book.gd" id="1_book"]
+
+[node name="Journal" type="HBoxContainer"]
+theme_override_constants/separation = 24
+script = ExtResource("1_book")
+
+[node name="SidebarScroll" type="ScrollContainer" parent="."]
+custom_minimum_size = Vector2(280, 0)
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="Sidebar" type="VBoxContainer" parent="SidebarScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Page" type="VBoxContainer" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Page"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DialogueTitle"
+
+[node name="Rule" type="HSeparator" parent="Page"]
+modulate = Color(1, 1, 1, 0.3)
+layout_mode = 2
+
+[node name="Text" type="RichTextLabel" parent="Page"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"DialogueText"
+bbcode_enabled = true
+accessibility_name = "Journal page"
+
+[node name="Footer" type="HBoxContainer" parent="Page"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Previous" type="Button" parent="Page/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DialogueButton"
+accessibility_name = "Previous page"
+text = "<"
+
+[node name="Page" type="Label" parent="Page/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"DialogueHint"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Next" type="Button" parent="Page/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DialogueButton"
+accessibility_name = "Next page"
+text = ">"

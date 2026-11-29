@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/windows/game_menu_tabs.gd" id="1_tabs"]
+[ext_resource type="PackedScene" path="res://scenes/windows/journal_book.tscn" id="2_journal"]
+[ext_resource type="PackedScene" uid="uid://cmvwo4jx33yll" path="res://scenes/menus/options_menu/master_options_menu_with_tabs.tscn" id="3_settings"]
+
+[node name="GameMenuTabs" type="TabContainer"]
+custom_minimum_size = Vector2(1000, 400)
+script = ExtResource("1_tabs")
+
+[node name="Journal" parent="." instance=ExtResource("2_journal")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Settings" parent="." instance=ExtResource("3_settings")]
+unique_name_in_owner = true
+layout_mode = 2

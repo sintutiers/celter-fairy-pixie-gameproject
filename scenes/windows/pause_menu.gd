@@ -1,6 +1,9 @@
 @tool
 extends PopupWindowPanel
 
+## Closes menu again when open, see game_menu_controller.gd for opening.
+const JOURNAL_ACTION : StringName = &"journal"
+
 @export var options_menu_scene : PackedScene
 ## Path to a main menu scene.
 ## Will use ProjectSettings paths if left empty.
@@ -12,6 +15,8 @@ extends PopupWindowPanel
 @onready var options_button = %OptionsButton
 @onready var main_menu_button = %MainMenuButton
 @onready var exit_button = %ExitButton
+## Journal + settings tabs, see [GameMenuTabs].
+@onready var game_menu_tabs : GameMenuTabs = %GameMenuTabs
 ## If Maaack's Scene Loader is installed, then it will be used to change scenes.
 @onready var scene_loader_node = get_tree().root.get_node_or_null(^"SceneLoader")
 
@@ -48,6 +53,17 @@ func _load_and_show_menu(scene : PackedScene) -> void:
 	add_sibling.call_deferred(window_instance)
 	await _show_window(window_instance)
 	window_instance.queue_free()
+
+## Switches to journal tab on [param fact_key] before menu shows, "" = index.
+func show_journal(fact_key : String) -> void:
+	game_menu_tabs.show_journal(fact_key)
+
+func _unhandled_input(event : InputEvent) -> void:
+	if visible and open_window == null and event.is_action_pressed(JOURNAL_ACTION):
+		close()
+		get_viewport().set_input_as_handled()
+		return
+	super._unhandled_input(event)
 
 func _handle_cancel_input() -> void:
 	if open_window != null:
