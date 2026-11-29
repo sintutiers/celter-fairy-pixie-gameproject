@@ -37,6 +37,16 @@ func test_removing_last_one_drops_item() -> void:
 	_inventory.add_inventory_item(item)
 	assert_true(_inventory.remove_inventory_item(item))
 	assert_does_not_have(_inventory.items, item)
+
+
+# fail forward (sanity_zero_room.gd) takes last key as newest pickup
+func test_restacked_item_moves_to_end() -> void:
+	var first: ItemData = _make_item(5)
+	var second: ItemData = _make_item(5)
+	_inventory.add_inventory_item(first)
+	_inventory.add_inventory_item(second)
+	_inventory.add_inventory_item(first)
+	assert_eq(_inventory.items.keys(), [second, first])
 #endregion
 
 

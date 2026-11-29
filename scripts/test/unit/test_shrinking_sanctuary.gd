@@ -40,11 +40,21 @@ func test_regrow_is_saved_but_last_root_still_kills() -> void:
 	sanctuary.complete_task()
 	await wait_for_signal(sanctuary.died, 1.0)
 	assert_signal_emitted(sanctuary, "died")
+
+
+func test_task_wo_setup_errors_instead_of_crash() -> void:
+	var sanctuary: ShrinkingSanctuary = _add_sanctuary(false)
+	assert_push_error("needs CollisionShape3D w/ CylinderShape3D + disc")
+	sanctuary.complete_task()
+	assert_push_error("complete_task() ignored")
+	sanctuary.regrow()
+	assert_push_error("regrow() ignored")
 #endregion
 
 
 #region Helpers
-func _add_sanctuary() -> ShrinkingSanctuary:
+# [param has_disc] false = broken setup
+func _add_sanctuary(has_disc: bool = true) -> ShrinkingSanctuary:
 	var sanctuary: ShrinkingSanctuary = ShrinkingSanctuary.new()
 	sanctuary.collision_mask = SanityArea.PLAYER_LAYER
 	sanctuary.task_quest_id = QUEST_ID
@@ -56,7 +66,8 @@ func _add_sanctuary() -> ShrinkingSanctuary:
 	var disc: CSGCylinder3D = CSGCylinder3D.new()
 	disc.radius = START_RADIUS
 	sanctuary.add_child(disc)
-	sanctuary.disc = disc
+	if has_disc:
+		sanctuary.disc = disc
 	add_child_autofree(sanctuary)
 	return sanctuary
 #endregion

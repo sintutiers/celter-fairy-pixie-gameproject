@@ -89,7 +89,8 @@ static func save() -> void:
 	if not file:
 		Log.error("cannot open %s: %s" % [temporary_path, error_string(FileAccess.get_open_error())])
 		return
-	if not file.store_string(JSON.stringify(_current.to_dictionary(), "\t")):
+	# sort_keys off: facts + inventory keep insertion order (journal read order, newest item)
+	if not file.store_string(JSON.stringify(_current.to_dictionary(), "\t", false)):
 		Log.error("cannot write %s: %s" % [temporary_path, error_string(file.get_error())])
 		return
 	file.close()

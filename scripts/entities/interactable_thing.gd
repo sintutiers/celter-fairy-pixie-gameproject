@@ -79,7 +79,8 @@ var _is_running: bool = false
 
 ## Thing that owns [param zone]/null for any other area.
 static func get_interactable_from_zone(zone: Area3D) -> InteractableThing:
-	return zone.get_meta(_ZONE_OWNER_META, null)
+	# get_meta w/ null default logs error when key is missing
+	return zone.get_meta(_ZONE_OWNER_META) if zone.has_meta(_ZONE_OWNER_META) else null
 
 
 func _ready() -> void:

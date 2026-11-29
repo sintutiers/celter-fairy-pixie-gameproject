@@ -24,6 +24,7 @@ var sanity_component: SanityComponent
 ## Passed to item use dialogues as extra game state.
 var api: PlayerApi
 ## Item to count. Read only, change it through [method add_inventory_item] + [method remove_inventory_item].
+## Order = last added last, kept in save.
 var items: Dictionary[ItemData, int] = { }
 
 # item use dialogues are skipped while another dialogue is open
@@ -63,7 +64,10 @@ func add_inventory_item(item: ItemData, count: int = 1) -> bool:
 		GameLog.write(&"inventory", "no room for %s" % item.get_item_id())
 		add_failed.emit(item)
 		return false
-	items[item] = items.get(item, 0) + count
+	var carried: int = items.get(item, 0)
+	# erase first ∴ key moves to end: order = last added last, also for restacked item
+	items.erase(item)
+	items[item] = carried + count
 	_save_inventory()
 	changed.emit()
 	GameLog.write(&"inventory", "+%d %s" % [count, item.get_item_id()])

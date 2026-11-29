@@ -53,6 +53,22 @@ func test_never_mirrored_sanity_is_left_out() -> void:
 	GameState.unload()
 	assert_eq(GameState.get_saved_sanity(100.0), 100.0)
 	assert_does_not_have(_read_test_save(), "sanity")
+
+
+# journal lists facts in read order + fail forward takes last inventory key
+func test_fact_and_inventory_order_survives_restart() -> void:
+	GameState.start_game()
+	GameState.set_fact("journal.basics.zebra", "first")
+	GameState.set_fact("journal.basics.apple", "second")
+	GameState.get_or_create_state().inventory["zebra"] = 1
+	GameState.get_or_create_state().inventory["apple"] = 1
+	GameState.save()
+	GameState.unload()
+	var journal_keys: Array = GameState.get_all_facts().keys().filter(
+		func(key: String) -> bool: return key.begins_with("journal."),
+	)
+	assert_eq(journal_keys, ["journal.basics.zebra", "journal.basics.apple"])
+	assert_eq(GameState.get_or_create_state().inventory.keys(), ["zebra", "apple"])
 #endregion
 
 

@@ -29,6 +29,8 @@ var _start_radius: float
 var _tasks_done: int = 0
 # room won back by regrow, never more than tasks done
 var _regrown: int = 0
+# killed by next shrink/regrow ∴ 2 tweens never fight over radius
+var _radius_tween: Tween
 
 
 func _ready() -> void:
@@ -47,6 +49,9 @@ func _ready() -> void:
 
 ## Shrinks by 1 task, dies at [member tasks]. Connect [signal InteractableThing.finished] w/ unbinds 1.
 func complete_task() -> void:
+	if not _shape:
+		Log.error("%s: complete_task() ignored, not set up (see error on load)" % name)
+		return
 	if _tasks_done >= tasks:
 		return
 	_tasks_done += 1
@@ -60,6 +65,9 @@ func complete_task() -> void:
 ## Wins back room of 1 done task. ∅ before first task + after death ∵ death is scripted end.
 ## Connect [signal InteractableThing.finished] w/ unbinds 1.
 func regrow() -> void:
+	if not _shape:
+		Log.error("%s: regrow() ignored, not set up (see error on load)" % name)
+		return
 	if _tasks_done - _regrown <= 0 or _tasks_done >= tasks:
 		return
 	_regrown += 1
@@ -94,9 +102,11 @@ func _get_task_radius() -> float:
 
 
 func _tween_to_task_radius() -> Tween:
-	var tween: Tween = create_tween()
-	tween.tween_method(_set_radius, _shape.radius, _get_task_radius(), shrink_time)
-	return tween
+	if _radius_tween:
+		_radius_tween.kill()
+	_radius_tween = create_tween()
+	_radius_tween.tween_method(_set_radius, _shape.radius, _get_task_radius(), shrink_time)
+	return _radius_tween
 
 
 func _set_radius(radius: float) -> void:
