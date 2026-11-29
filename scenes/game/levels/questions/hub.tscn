@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://scenes/game/entities/tree.tscn" id="6_tree"]
 
 [ext_resource type="PackedScene" path="res://scenes/game/levels/questions/safe_point.tscn" id="50_safe"]
+[ext_resource type="Script" path="res://scripts/entities/explanation_zone.gd" id="400_explanation"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_bowl"]
 albedo_color = Color(0.2, 0.14, 0.1, 1)
@@ -52,11 +53,17 @@ height = 1.6
 radial_segments = 8
 rings = 1
 
+[sub_resource type="BoxShape3D" id="Shape_explain_hub"]
+size = Vector3(30, 7, 16)
+
 [node name="Hub" instance=ExtResource("1_room")]
 
-[node name="Sign" type="Label3D" parent="World"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, -6)
-pixel_size = 0.01
+[node name="Explanation" type="Area3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -2)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("400_explanation")
+persistent_id = "hub"
 text = "HUB STRUCTURE (GDD world/hub) + TREE TASKS
 C: tree = hub. 3 dry roots in corners = 3 tasks. each one done, green circle shrinks.
 after last one tree dies, circle gone. only scripted way safe becomes unsafe.
@@ -64,8 +71,9 @@ B: small safe points (small green circles) never shrink.
 A: central hub w/ zones off it = showcase + these doors already.
 UPGRADE: bowl at tree, give aspect of hate = circle grows back 1 task. not after tree died.
 candle in left safe point = +10 once (FDD sanctuary objects)."
-font_size = 32
-outline_size = 12
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/Explanation"]
+shape = SubResource("Shape_explain_hub")
 
 [node name="Tree" parent="World" instance=ExtResource("6_tree")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -22)

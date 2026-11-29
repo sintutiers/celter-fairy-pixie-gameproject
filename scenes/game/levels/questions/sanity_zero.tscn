@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://scenes/game/levels/questions/safe_point.tscn" id="50_safe"]
 [ext_resource type="PackedScene" path="res://scenes/game/levels/questions/bread_pickup.tscn" id="50_bread"]
 [ext_resource type="PackedScene" path="res://scenes/game/levels/questions/hate_pickup.tscn" id="50_hate"]
+[ext_resource type="Script" path="res://scripts/entities/explanation_zone.gd" id="400_explanation"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_stone"]
 albedo_color = Color(0.3, 0.33, 0.36, 1)
@@ -20,6 +21,9 @@ height = 1.0
 radial_segments = 12
 rings = 6
 
+[sub_resource type="BoxShape3D" id="Shape_explain_sanity_zero"]
+size = Vector3(30, 7, 16)
+
 [node name="SanityZero" node_paths=PackedStringArray("sanctuaries", "rule_label", "reverse_stone") instance=ExtResource("1_room")]
 script = ExtResource("2_room_script")
 sanctuaries = [NodePath("World/SanctuaryNear"), NodePath("World/SanctuaryFar")]
@@ -28,9 +32,12 @@ reverse_stone = NodePath("World/ReverseStone")
 dialogue = ExtResource("3_dialogue")
 loses_on_sanity_zero = false
 
-[node name="Sign" type="Label3D" parent="World"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, -6)
-pixel_size = 0.01
+[node name="Explanation" type="Area3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -2)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("400_explanation")
+persistent_id = "sanity_zero"
 text = "SANITY 0 (FDD: big open one)
 pick what happens at a stone, then drain to 0 in red circle.
 fail forward: wake in last green circle you stood in, newest item gone, counted.
@@ -38,8 +45,9 @@ reload: room restarts w/ 25 sanity.
 ending: sanity 0 ends game.
 ignore everything: 20s w/o talking/reading = drain grows every second, no cap. any talk resets.
 below zero: game goes on at 0. stone face in back: same options, opposite outcome, until sanity goes up."
-font_size = 32
-outline_size = 12
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/Explanation"]
+shape = SubResource("Shape_explain_sanity_zero")
 
 [node name="RuleLabel" type="Label3D" parent="World"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, -12)

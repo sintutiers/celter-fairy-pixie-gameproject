@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://cetrmxtdyhdgt" path="res://scripts/entities/sanity_area.gd" id="1_area"]
 [ext_resource type="Script" uid="uid://dq5r7n4mxqqoa" path="res://scripts/entities/interactable_thing.gd" id="2_thing"]
 [ext_resource type="Resource" path="res://content/dialogue/questions.dialogue" id="3_dialogue"]
+[ext_resource type="Script" path="res://scripts/entities/explanation_zone.gd" id="400_explanation"]
 
 [sub_resource type="CylinderShape3D" id="Shape_pool"]
 height = 3.0
@@ -43,6 +44,9 @@ height = 0.02
 radial_segments = 12
 rings = 1
 
+[sub_resource type="BoxShape3D" id="Shape_explain_sanity_tuner"]
+size = Vector3(7, 4, 6)
+
 [node name="SanityTuner" type="Node3D"]
 
 [node name="Pool" type="Area3D" parent="."]
@@ -78,11 +82,15 @@ mesh = SubResource("Mesh_basin")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.61, 0)
 mesh = SubResource("Mesh_water")
 
-[node name="Sign" type="Label3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.75, 2.6, 0)
-pixel_size = 0.01
+[node name="Explanation" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.75, 2, 0)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("400_explanation")
+persistent_id = "sanity_tuner"
 text = "SANITY
 red circle: drains fast
 well: +25"
-font_size = 32
-outline_size = 12
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Explanation"]
+shape = SubResource("Shape_explain_sanity_tuner")

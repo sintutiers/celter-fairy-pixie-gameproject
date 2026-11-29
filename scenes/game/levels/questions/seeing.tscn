@@ -14,6 +14,7 @@
 [ext_resource type="AudioStream" uid="uid://bwbl7jm2nl64c" path="res://The Amazing Art and Sound Folder/archive/npcTalkBit1.mp3" id="4_whisper1"]
 [ext_resource type="AudioStream" uid="uid://5blfv8nthmpl" path="res://The Amazing Art and Sound Folder/archive/npcTalkBit2.mp3" id="5_whisper2"]
 [ext_resource type="AudioStream" uid="uid://3e5i1ijsqm" path="res://The Amazing Art and Sound Folder/archive/npcTalkBit3.mp3" id="6_whisper3"]
+[ext_resource type="Script" path="res://scripts/entities/explanation_zone.gd" id="400_explanation"]
 
 [sub_resource type="BoxShape3D" id="Shape_camera_zone"]
 size = Vector3(7, 4, 8)
@@ -81,21 +82,31 @@ metallic = 0.8
 material = SubResource("Mat_key")
 size = Vector3(0.35, 0.05, 0.1)
 
+[sub_resource type="BoxShape3D" id="Shape_explain_seeing"]
+size = Vector3(30, 7, 16)
+
+[sub_resource type="BoxShape3D" id="Shape_explain_seeing_sound"]
+size = Vector3(30, 7, 8)
+
 [node name="Seeing" node_paths=PackedStringArray("sanity_meter") instance=ExtResource("1_room")]
 script = ExtResource("2_room_script")
 sanity_meter = NodePath("HUD/Margin/Player/SanityMeter")
 
-[node name="Sign" type="Label3D" parent="World"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, -6)
-pixel_size = 0.01
+[node name="Explanation" type="Area3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -2)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("400_explanation")
+persistent_id = "seeing"
 text = "WHAT YOU SEE (GDD HUD + FDD map/journal/fake items)
 pads, left: walk on one = sanity bar always / only when low / never.
 map, right: red dot = you. at low sanity it lies + shows exit that isnt there.
 journal, back left: changes at low sanity. objective only inside it.
 low sanity: items show up in back. they are not real.
 CAMERA, back right corner: camera goes high + looks down while you stand there (FDD camera per zone)."
-font_size = 32
-outline_size = 12
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/Explanation"]
+shape = SubResource("Shape_explain_seeing")
 
 [node name="PadAlways" type="Node3D" parent="World"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.0, 0.5, -11)
@@ -281,16 +292,20 @@ follow_damping_value = Vector3(0.3, 0.3, 0.3)
 follow_distance = 10.0
 spring_length = 10.0
 
-[node name="SignSound" type="Label3D" parent="World"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, -37.9)
-pixel_size = 0.01
+[node name="ExplanationSound" type="Area3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -34)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("400_explanation")
+persistent_id = "seeing_sound"
 text = "SOUND (GDD: sanity changes audio + music per zone?)
 drain sanity at red circle, listen.
 lower sanity = everything muffled + music detuned, 1 warped theme, not 1 /zone.
 at low sanity voices play from random spots around you.
 subtitles say where (options, Game tab). sanity effects + drain sliders there too."
-font_size = 32
-outline_size = 12
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/ExplanationSound"]
+shape = SubResource("Shape_explain_seeing_sound")
 
 [node name="Music" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("3_music")

@@ -1,0 +1,81 @@
+# SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
+# SPDX-License-Identifier: EUPL-1.2
+## [ExplanationZone] tells panel when player enters/leaves, splits text in title + pages
+## + writes it into journal, [JournalList] reads it back. Player is driven through
+## body_entered + body_exited ∴ no physics overlap needed. Entry is saved ∴ [SaveIsolatedTest].
+extends SaveIsolatedTest
+
+const TEXT: String = "WALL JUMP:\nHold into wall to slide."
+
+var _body: PlayerBody
+
+
+#region Setup/Teardown
+# body not in tree ∴ it wires ∅, only carries api zone looks for
+func before_each() -> void:
+	super()
+	_body = autofree(PlayerBody.new())
+	_body.api = PlayerApi.new(null, null)
+#endregion
+
+
+#region Tests
+func test_player_entering_and_leaving_is_signalled() -> void:
+	var zone: ExplanationZone = _add_zone("test_wall_jump")
+	watch_signals(zone)
+	zone.body_entered.emit(_body)
+	zone.body_exited.emit(_body)
+	assert_signal_emitted_with_parameters(zone, "player_entered", [zone])
+	assert_signal_emitted_with_parameters(zone, "player_exited", [zone])
+
+
+func test_body_without_api_is_ignored() -> void:
+	var zone: ExplanationZone = _add_zone("test_wall_jump")
+	watch_signals(zone)
+	zone.body_entered.emit(autofree(Node3D.new()))
+	assert_signal_not_emitted(zone, "player_entered")
+
+
+func test_entering_writes_journal_entry() -> void:
+	GameState.start_game()
+	var zone: ExplanationZone = _add_zone("test_wall_jump")
+	zone.body_entered.emit(_body)
+	var entries: Dictionary[String, String] = JournalList.find_journal_entries(GameState.get_all_facts())
+	assert_eq(entries.size(), 1)
+	assert_eq(entries.get("journal.test_wall_jump"), TEXT)
+
+
+func test_journal_skips_other_facts() -> void:
+	var facts: Dictionary[String, Variant] = {"choice.helped_teto": true, "journal.test_a": "A:\ntext"}
+	var entries: Dictionary[String, String] = JournalList.find_journal_entries(facts)
+	assert_eq(entries.size(), 1)
+	assert_true(entries.has("journal.test_a"))
+
+
+func test_title_is_first_line_without_colon() -> void:
+	assert_eq(ExplanationZone.get_title(TEXT), "WALL JUMP")
+	assert_eq(ExplanationZone.get_title("SANCTUARY\nSanity does not drain."), "SANCTUARY")
+
+
+func test_pages_split_at_page_break_line() -> void:
+	var pages: PackedStringArray = ExplanationZone.get_pages("ITEMS\nLeft: bread.\n---\nRight: pile.")
+	assert_eq(Array(pages), ["Left: bread.", "Right: pile."])
+
+
+func test_text_without_page_break_is_one_page() -> void:
+	assert_eq(Array(ExplanationZone.get_pages(TEXT)), ["Hold into wall to slide."])
+	assert_eq(ExplanationZone.get_pages("CROUCH").size(), 1, "title only")
+#endregion
+
+
+#region Helpers
+# shape + player layer ∴ zone passes its own load check
+func _add_zone(persistent_id: String) -> ExplanationZone:
+	var zone: ExplanationZone = ExplanationZone.new()
+	zone.collision_mask = SanityArea.PLAYER_LAYER
+	zone.persistent_id = persistent_id
+	zone.text = TEXT
+	zone.add_child(CollisionShape3D.new())
+	add_child_autofree(zone)
+	return zone
+#endregion

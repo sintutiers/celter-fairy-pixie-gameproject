@@ -6,15 +6,23 @@
 [ext_resource type="Script" path="res://scenes/game/levels/questions/sanity_zone_presence.gd" id="5_presence"]
 [ext_resource type="PackedScene" path="res://scenes/game/levels/questions/wren.tscn" id="50_wren"]
 [ext_resource type="PackedScene" path="res://scenes/game/levels/questions/bread_pickup.tscn" id="50_bread"]
+[ext_resource type="Script" path="res://scripts/entities/explanation_zone.gd" id="400_explanation"]
+
+[sub_resource type="BoxShape3D" id="Shape_explain_npc"]
+size = Vector3(30, 7, 16)
 
 [node name="Npc" instance=ExtResource("1_room")]
 
-[node name="Sign" type="Label3D" parent="World"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, -6)
-pixel_size = 0.01
+[node name="Explanation" type="Area3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -2)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("400_explanation")
+persistent_id = "npc"
 text = "NPC (FDD NPC + dialogue questions)\nWren shows opinion by what she does, never a number: likes you = follows, dislikes = keeps away + turns her back.\nshe remembers what you did in other rooms (facts, forever). some lines change at low sanity, not all.\nat low sanity another Wren shows up. only you see her (hallucination = just dialogue conditions).\nlow sanity: she asks you a question. right = favor or calm, wrong = -15 (GDD higher risk question).\nhidden fun value 1-100 /save, about 1 in 16 saves she says smth rare."
-font_size = 32
-outline_size = 12
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/Explanation"]
+shape = SubResource("Shape_explain_npc")
 
 [node name="Wren" parent="World" instance=ExtResource("50_wren")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -16)

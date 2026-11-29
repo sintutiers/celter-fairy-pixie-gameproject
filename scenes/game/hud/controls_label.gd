@@ -13,6 +13,8 @@ extends Label
 	"crouch": "crouch",
 	"dash": "dash",
 	"interact": "interact",
+	"explanation_toggle": "hide text",
+	"journal": "journal",
 	"ui_cancel": "pause",
 }
 
