@@ -14,7 +14,7 @@ extends Label
 	"dash": "dash",
 	"interact": "interact",
 	"explanation_toggle": "hide text",
-	"journal": "journal",
+	"journal": "memories",
 	"ui_cancel": "pause",
 }
 

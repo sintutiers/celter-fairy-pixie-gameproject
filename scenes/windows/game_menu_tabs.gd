@@ -5,7 +5,8 @@
 class_name GameMenuTabs
 extends TabContainer
 
-@onready var _journal: JournalBook = %Journal
+# tab title = node name ∴ journal tab is called Memories, see journal_book.gd
+@onready var _journal: JournalBook = %Memories
 @onready var _settings: Control = %Settings
 
 

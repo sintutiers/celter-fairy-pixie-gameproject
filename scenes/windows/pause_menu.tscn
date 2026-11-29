@@ -90,6 +90,7 @@ parent_scene = SubResource("PackedScene_tuq0i")
 
 [node name="TitleLabel" parent="ContentContainer/BoxContainer/TitleMargin/BoxContainer" parent_id_path=PackedInt32Array(1788474031) index="0" unique_id=1049966061]
 text = "Paused"
+theme_type_variation = &"DialogueTitle"
 
 [node name="BodyMargin" parent="ContentContainer/BoxContainer" parent_id_path=PackedInt32Array(394030069) index="1" unique_id=590613964]
 size_flags_vertical = 3

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: EUPL-1.2
 ## Shows "you picked up Bread", "no room for Bread"/"you used Bread" briefly > fades.
 ## Listens to [signal InventoryComponent.item_added], [signal InventoryComponent.add_failed]
-## + [signal InventoryComponent.item_used]. Also "journal updated" on
+## + [signal InventoryComponent.item_used]. Also "memories updated" on
 ## [signal ExplanationZone.journal_written].
 ## @experimental: Placeholder until there is inventory UI.
 class_name PickupToast
@@ -29,7 +29,7 @@ func _ready() -> void:
 
 
 func _on_journal_written(zone: ExplanationZone) -> void:
-	_show_toast_message("journal updated: %s" % ExplanationZone.get_title(zone.text))
+	_show_toast_message("memories updated: %s" % ExplanationZone.get_title(zone.text))
 
 
 func _on_item_added(item: ItemData, count: int) -> void:

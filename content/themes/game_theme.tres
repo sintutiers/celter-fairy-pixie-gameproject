@@ -181,7 +181,7 @@ content_margin_left = 33.0
 content_margin_top = 17.0
 content_margin_right = 33.0
 content_margin_bottom = 17.0
-bg_color = Color(0.02, 0.035, 0.035, 0.6)
+bg_color = Color(0.01, 0.05, 0.08, 0.6)
 border_width_left = 5
 border_color = Color(0.12, 0.16, 0.15, 1)
 
@@ -190,7 +190,7 @@ content_margin_left = 33.0
 content_margin_top = 17.0
 content_margin_right = 33.0
 content_margin_bottom = 17.0
-bg_color = Color(0.06, 0.11, 0.1, 0.95)
+bg_color = Color(0.05, 0.11, 0.15, 0.95)
 border_width_left = 5
 border_color = Color(0.55, 0.85, 0.65, 1)
 
@@ -199,17 +199,17 @@ content_margin_left = 33.0
 content_margin_top = 17.0
 content_margin_right = 33.0
 content_margin_bottom = 17.0
-bg_color = Color(0.02, 0.035, 0.035, 0.85)
+bg_color = Color(0.01, 0.05, 0.08, 0.85)
 border_width_left = 5
 border_color = Color(0.2, 0.3, 0.28, 1)
 
 [sub_resource type="StyleBoxFlat" id="Style_dialogue_panel"]
-bg_color = Color(0.015, 0.03, 0.03, 0.9)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.45, 0.6, 0.55, 0.5)
+bg_color = Color(0.01, 0.05, 0.08, 0.9)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.55, 0.68, 0.75, 0.5)
 
 [resource]
 default_font = ExtResource("1_font_text")
@@ -282,14 +282,14 @@ DialogueMargin/constants/margin_top = 25
 DialoguePanel/base_type = &"PanelContainer"
 DialoguePanel/styles/panel = SubResource("Style_dialogue_panel")
 DialogueText/base_type = &"RichTextLabel"
-DialogueText/colors/default_color = Color(0.86, 0.85, 0.78, 1)
+DialogueText/colors/default_color = Color(0.85, 0.88, 0.88, 1)
 DialogueText/constants/outline_size = 0
 DialogueText/font_sizes/bold_font_size = 37
 DialogueText/font_sizes/italics_font_size = 37
 DialogueText/font_sizes/normal_font_size = 37
 DialogueText/fonts/italics_font = ExtResource("2_font_italic")
 DialogueBody/base_type = &"Label"
-DialogueBody/colors/font_color = Color(0.86, 0.85, 0.78, 1)
+DialogueBody/colors/font_color = Color(0.85, 0.88, 0.88, 1)
 DialogueBody/constants/outline_size = 0
 DialogueBody/font_sizes/font_size = 37
 DialogueTitle/base_type = &"DialogueBody"

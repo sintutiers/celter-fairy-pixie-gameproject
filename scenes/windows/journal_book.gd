@@ -1,12 +1,14 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Journal tab of pause menu: every [ExplanationZone] text player read, by group.
+## Journal tab of pause menu, shown to player as Memories: every [ExplanationZone] text player read, by group.
+## Memories ≠ journal book in world (dialogue journal_book): memories are flakey, not to be trusted.
 ## Sidebar: index + groups w/ their entries. Index page lists same as links, click opens entry.
 ## Entry: title + pages. < >, left/right keys turn pages, past last page = next entry,
 ## last page of journal says [constant END_TEXT].
 ## Text is plain for now ∴ [code][[/code] is escaped. Later entries move to
 ## content/journal/<group>/<id>.md: markdown is turned into bbcode for same RichTextLabel
 ## + links between entries use same [code][url][/code] meta as index.
+## ⚠ Functionality must still change to fit Memories (lies/fades at low sanity?), now it only got new name.
 ## @experimental: Placeholder look, FDD journal questions (lies at low sanity) still open.
 class_name JournalBook
 extends HBoxContainer
@@ -14,7 +16,7 @@ extends HBoxContainer
 ## Title of index page.
 const INDEX_TITLE: String = "Index"
 ## Shown on last page of journal.
-const END_TEXT: String = "end of journal"
+const END_TEXT: String = "end of memories"
 
 # fact key > text, read order
 var _entries: Dictionary[String, String] = {}
@@ -117,7 +119,6 @@ func _reload_entries() -> void:
 	for group: String in groups:
 		var heading: Label = Label.new()
 		heading.text = group.capitalize()
-		heading.theme_type_variation = &"DialogueHint"
 		_sidebar.add_child(heading)
 		for fact_key: String in groups[group]:
 			_add_sidebar_button(ExplanationZone.get_title(_entries[fact_key]), _show_entry.bind(keys.find(fact_key), 0))
@@ -126,7 +127,6 @@ func _reload_entries() -> void:
 func _add_sidebar_button(label: String, on_pressed: Callable) -> void:
 	var button: Button = Button.new()
 	button.text = label
-	button.flat = true
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.pressed.connect(on_pressed)
 	_sidebar.add_child(button)

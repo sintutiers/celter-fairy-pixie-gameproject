@@ -59,7 +59,7 @@ func _ready() -> void:
 	for action: StringName in [TOGGLE_ACTION, JOURNAL_ACTION]:
 		if not InputMap.has_action(action):
 			Log.error("%s: no input action '%s'" % [name, action])
-	_hint_label.text = "left / right / enter: turn page   %s / esc: close   %s: journal" % [
+	_hint_label.text = "left / right / enter: turn page   %s / esc: close   %s: memories" % [
 		_get_key_text(TOGGLE_ACTION),
 		_get_key_text(JOURNAL_ACTION),
 	]
