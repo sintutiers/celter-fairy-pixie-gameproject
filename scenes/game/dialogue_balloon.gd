@@ -96,6 +96,7 @@ func _play_jumpscare() -> void:
 	overlay.modulate = Color(1.0, 0.25, 0.25)
 	if jumpscare_sound:
 		SoundManager.play_sound(jumpscare_sound)
+		GameLog.write(&"audio", "play", jumpscare_sound.resource_path.get_file())
 	var tween: Tween = overlay.create_tween()
 	tween.tween_property(overlay, ^"scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.parallel().tween_property(overlay, ^"modulate", Color.WHITE, 0.25)

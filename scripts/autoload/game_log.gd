@@ -11,7 +11,7 @@ extends Node
 signal wrote(channel: StringName, text: String)
 
 ## Channel to on. Value here is state at every start, console changes not saved.
-var channels: Dictionary[StringName, bool] = { &"movement": false, &"sanity": true, &"inventory": true, &"interact": true, &"dialogue": true, &"ledger": true }
+var channels: Dictionary[StringName, bool] = { &"movement": false, &"sanity": true, &"inventory": true, &"interact": true, &"dialogue": true, &"ledger": true, &"audio": true }
 
 
 func _ready() -> void:

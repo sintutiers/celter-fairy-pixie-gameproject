@@ -27,7 +27,8 @@ channels = Dictionary[StringName, bool]({
 &"inventory": true,
 &"ledger": true,
 &"movement": false,
-&"sanity": true
+&"sanity": true,
+&"audio": true
 })
 
 [node name="GameTimer" type="Node" parent="." unique_id=116840261]

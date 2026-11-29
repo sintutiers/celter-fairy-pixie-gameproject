@@ -30,6 +30,9 @@ var _beat_phase: float = 0.0
 # tweened by damage, 0 at rest
 var _flash: float = 0.0
 var _damage_shake: float = 0.0
+# killed on next hit ∴ 2 fades never fight over same value
+var _flash_tween: Tween
+var _damage_shake_tween: Tween
 var _effects_scale: float = 1.0
 var _camera_scale: float = 1.0
 var _material: ShaderMaterial = ShaderMaterial.new()
@@ -116,6 +119,7 @@ func _on_heartbeat() -> void:
 	if profile.heartbeat_enabled and profile.heartbeat_sound:
 		_heartbeat_player.volume_db = lerpf(profile.heartbeat_volume_db.x, profile.heartbeat_volume_db.y, _nearness)
 		_heartbeat_player.play()
+		GameLog.write(&"audio", "play", _heartbeat_player.stream.resource_path.get_file(), "%.1f dB" % _heartbeat_player.volume_db)
 	if profile.rumble_enabled and _camera_scale > 0.0:
 		var strength: Vector2 = profile.rumble_strength * _nearness * _camera_scale
 		# output only, not input reading, see test_code_conventions
@@ -147,10 +151,17 @@ func _update_camera() -> void:
 func _on_sanity_damaged(amount: float) -> void:
 	var strength: float = profile.get_damage_strength(amount)
 	if profile.flash_enabled:
+		if _flash_tween:
+			_flash_tween.kill()
 		_flash = profile.flash_strength * strength
-		create_tween().tween_property(self, ^"_flash", 0.0, profile.flash_time)
+		_flash_tween = create_tween()
+		_flash_tween.tween_property(self, ^"_flash", 0.0, profile.flash_time)
 	if profile.damage_shake_enabled:
+		if _damage_shake_tween:
+			_damage_shake_tween.kill()
 		_damage_shake = profile.damage_shake_distance * strength
-		create_tween().tween_property(self, ^"_damage_shake", 0.0, profile.damage_shake_time)
+		_damage_shake_tween = create_tween()
+		_damage_shake_tween.tween_property(self, ^"_damage_shake", 0.0, profile.damage_shake_time)
 	if profile.hit_sound_enabled and profile.hit_sound:
 		_hit_player.play()
+		GameLog.write(&"audio", "play", _hit_player.stream.resource_path.get_file())

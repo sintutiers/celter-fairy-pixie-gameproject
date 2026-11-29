@@ -89,6 +89,7 @@ func _play_whisper() -> void:
 	_whisper_player.global_position = _player.global_position + direction * whisper_distance
 	_whisper_player.stream = whispers.pick_random()
 	_whisper_player.play()
+	GameLog.write(&"audio", "play", _whisper_player.stream.resource_path.get_file(), "from", _get_direction_name(direction))
 	if subtitle and GameSettings.has_subtitles():
 		subtitle.text = "[whispering, %s]" % _get_direction_name(direction)
 		subtitle.show()
