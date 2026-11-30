@@ -68,8 +68,9 @@ Godot 4.8, GDScript. Godot compatibility renderer(openGL), if more advanced feat
 - [Plugin Updater 0.5.1](https://github.com/Maaack/Godot-Plugin-Updater/releases/tag/v0.5.1) - tool (no autoload)
 - [Project Time Tracker 3.0.1](https://github.com/Fifut/project-time-tracker/releases/tag/v3.0.1) - tool (no autoload)
 - [GUT 9.7.1](https://github.com/bitwes/Gut/releases/tag/v9.7.1) - unit tests (no autoload)
+- [MarkdownLabel 1.4.0](https://github.com/daenvil/MarkdownLabel/releases/tag/v1.4.0) - journal + explanation text as markdown, `RichTextLabel` that turns md into bbcode (no autoload)
 
-only `GameLog`, `DebugCommands` + `Net` autoloads are ours.
+only `GameLog`, `DebugCommands`, `UIScale` + `Net` autoloads are ours.
 
 > Server: [see Multiplayer.](<#multiplayer>)
 
@@ -85,6 +86,9 @@ mindmap
       items/
       quests/
       dialogue/
+      journal/ group/id.md
+      themes/
+      feedback/
     📁 scripts/
       autoload/
       save/
@@ -111,8 +115,14 @@ start here. most new stuff = file in `content/` or small scene, not new code.
 - **remembering choice** = no code: `$> set_fact("choice.<what>")` / `set_level_flag("<level>.<what>")`. key starts with who wrote it. -> [Game State and Level Management](<#Game State and Level Management>)
 - **something dialogue cant do** = 1 narrow method on `PlayerApi`, no new global (rule 9).
 - **place that heals / eats sanity** = `SanityArea`. -> [Game State and Level Management](<#Game State and Level Management>)
+- **explanation / journal text** = `ExplanationZone` + `content/journal/<group>/<persistent_id>.md`. first line `# title`, line `---` = new page, `[title](group/id)` = link to other entry. edit in zone inspector or any editor. renaming `group`/`persistent_id` breaks saves. -> [Other](<#Other>)
+- **area player walks into** = extend `PlayerZone`, override `_on_player_entered` / `_on_player_exited`.
+- **world thing that reacts to player** (follows, watches, comes to you) = extend `ThingBehavior`, child of thing.
+- **thing only some sanity stages see** (fake enemy/item, false wall) = `Presence` child.
+- **enemy** = joins group `enemies` ∴ threat feedback reacts.
+- **option** = key in `GameSettings` + control in `game_options_menu.tscn`, key = option name in pascal case.
 - **player ability** = component extending `Component` in body scene, wired by body, talks through signals. -> [Components](<#Components (Extend Component, Wired by Body, Not Looked up Themselves)>)
-- **HUD widget** = small scene in `scenes/game/hud/`, finds player itself, add to `hud.tscn`. -> [Other](<#Other>)
+- **HUD widget** = small scene in `scenes/game/hud/`, finds player itself (`Component.find_local_player_component`), add to `hud.tscn`. -> [Other](<#Other>)
 - **level** = scene in `scenes/game/levels/` + path in `SceneLister` `files` (`game.tscn`), also what console `level` lists.
 - **saved field** -> "new saved field" in [Game State and Level Management](<#Game State and Level Management>).
 - **console command** = `LimboConsole.register_command` in `DebugCommands._ready`, through `PlayerApi`. -> [Debug](<#Debug>)
@@ -136,7 +146,7 @@ GAME DEV CORE PROGRAMMING AND CODING PRINCIPLES
 3. Fail loudly.
 	- A bad item ID should call `Log.error` (prints file + line, then calls `push_error`). warnings use `Log.warn`.
 	- Never continue silently.
-	- check early: at load/setup, not when player gets there. code checks own assumptions (`_require_dependencies`, `SanityComponent` thresholds order, state chart events, dialogue ids + cues, item + quest `.tres`, ETC) ∴ broken scene/content errors on first run.
+	- check early: at load/setup, not when player gets there. code checks own assumptions (`_require_dependencies`, `SanityComponent` thresholds order, state chart events, dialogue ids + cues, item + quest `.tres`, journal `.md`, ETC) ∴ broken scene/content errors on first run.
 4. Clear, descriptive names over shortened or abbreviated names.
 	- [mostly relevant for functions, but not only.](<#function naming>)
 5. Signals up, methods down.
@@ -147,7 +157,7 @@ GAME DEV CORE PROGRAMMING AND CODING PRINCIPLES
 	- Thats what makes the code hackable, not cleverness.
 	- `PlatformerMovementBase`, with its abstract 2D and 3D functions, is example.
 9. Use narrow interfaces where change is expected.
-	- `PlayerApi` (`give_item`, `has_item`, `set_level_flag`, `set_fact`, etc.) hides components, so you can rewrite them without touching dialogue files.
+	- `PlayerApi` (`add_item`, `has_item`, `set_level_flag`, `set_fact`, etc.) hides components, so you can rewrite them without touching dialogue files.
 10. Make code easy to grep.
 	- Use one class per file, name file after class, and use stable IDs (item ID is the file name).
 	- Names shared between code and scenes/addons are `StringName` constants (`Animations`, `StateEvents`), never typed-out strings in code
@@ -348,6 +358,11 @@ context; (what player actually does, see [FDD](<./FDD.md>))
 - Sanity: `SanityComponent` keeps value + zone. (code `zone` = sanity **stage** in GDD/FDD, not world zone) 
 	- `SanityVisualsComponent` listens to `zone_changed`, so the meter itself knows nothing about visuals.
 	- per zone it greys, darkens + warps the screen (shader) and shakes the 3D camera. shake goes through `Camera3D.h_offset` / `v_offset`, bc phantom camera owns the transform. at full sanity it stops processing, zone change wakes it.
+		- fov narrows through `PhantomCamera3D.set_fov` of active pcam ∴ addon blends it on camera switch. every pcam needs `Camera3DResource`.
+		- screen rects = nodes in `ScreenEffects` (`CanvasLayer` 0) of player scene, exports on component, not built in code.
+		- all of it scaled by Sanity Effects option (`GameSettings`).
+	- `SanityAudio` (in level): low pass on Master + pitch shift on Music /zone, whispers at random spots. effects sit off in `default_bus_layout.tres`, only toggled.
+- Threat: `ThreatFeedbackComponent` plays `ThreatFeedbackProfile` (`.tres` in `content/feedback/`, swap /level like `MovementProfile`): heartbeat + vignette w/ nearness of closest node in group `enemies`, hit sound + flash + sanity meter jolt on `SanityComponent.damaged`. camera goes through `SanityVisualsComponent` extra shake/fov ∴ camera has 1 writer.
 
 ### Component Wiring
 
@@ -433,9 +448,17 @@ Quest stage, NPC opinion, favors and debts are "just": `quest.<id>` + `opinion.<
 		- `[#sanity_glitch]`: text trembles + flickers.
 		- `[#jumpscare]`: `jumpscare_texture` (+ optional sound) slams over screen for a moment.
 - Items and Quests: `ItemData` + `QuestData` resources. quest itself holds no progress, that is fact `quest.<id>`.
-- HUD: `scenes/game/hud/hud.tscn`, made of small widget scenes (`SanityMeter`, `InventoryList`, `ControlsLabel`, `PickupToast`, `DebugStateLabel`, `ExplainFeed`). each finds the player itself + listens to its signals, so a level can use only some of them.
+- HUD: `scenes/game/hud/hud.tscn`, made of small widget scenes (`SanityMeter`, `InventoryList`, `ControlsLabel`, `PickupToast`, `InteractPrompt`, `ExplanationPanel`, `DebugStateLabel`, `ExplainFeed`). each finds the player itself (`Component.find_local_player_component`) + listens to its signals, so a level can use only some of them.
 	- `ControlsLabel` reads keys from the input map -> remapped keys show (after level reload).
-	- `DebugStateLabel` shows every fact, off by default (`show_debug_state` on the HUD), polls bc facts have no signal.
+	- `DebugStateLabel` shows every fact, off by default (`shows_debug_state` on the HUD), rewritten on `fact_changed` + sanity/inventory `changed`, only while shown.
+- World things: `ThingBehavior` = base for node that drives its parent from player state (`OpinionBehavior`, `WatchPlayer`, `DebtCollector`). not `Component` ∵ not on player body, finds player itself like HUD widgets.
+- Explanations + journal:
+	- `ExplanationZone` (`PlayerZone`) = text from `content/journal/<group>/<persistent_id>.md`. walk in > `ExplanationPanel` popup, zone decides if it opens by itself (first `auto_open_limit` walk ins, count saved), panel only shows. first read writes fact `journal.<group>.<id>` = read, any value counts (old saves hold text).
+	- zone = `@tool` ∴ its `text` in inspector reads + writes `.md`, never saved in `.tscn`. setter skips empty/same text ∵ editor sets it on script reload too.
+	- pause menu = `GameMenuTabs` (settings + Memories tab = `JournalBook`), `game_menu_controller.gd` in `game.tscn`: Esc = last tab, J = memories on last zone walked into.
+	- popup + journal text = `MarkdownLabel`, set `markdown_text`. `assume_https_links` off ∴ `[title](group/id)` comes in as `unhandled_link_clicked`. pages split on `---` before label ∴ md horizontal rule cant be used.
+	- `.md` = not a resource ∴ exported through `include_filter` `content/journal/*` in `export_presets.cfg`.
+- UI: 1 `content/themes/game_theme.tres` w/ variation /area (`Dialogue*`, `Hud*`), `dev_theme.tres` (plain font) for console + debug UI. `UIScale` autoload: UI scale (auto from window size or slider) on `content_scale_factor` + text size multiplies font sizes of dialogue variations. base size 1920x1080, `canvas_items` + expand.
 
 ### Game State + Level Management
 
@@ -462,8 +485,11 @@ graph LR
 	- getters dont hand out live data: `get_all_facts` = copy, `get_level_state` only reads + null for level never reached.
 	- `get_or_create_level_state` creates + saves, that counts level as reached (`level.gd` calls it). returned `LevelState` is live: change field > `GameState.save()`.
 - when running scene straight from editor theres no game state -> default values + nothing saved.
-- facts are global and their keys start with what wrote them: `choice.`, `opinion.`, `quest.`, `favor.`, `debt.`. level flags are per level: `thing.<persistent_id>`, `sanctuary.<persistent_id>`.
+- facts are global and their keys start with what wrote them: `choice.`, `opinion.`, `quest.`, `favor.`, `debt.`, `journal.`, `explanation.`. level flags are per level: `thing.<persistent_id>`, `sanctuary.<persistent_id>`.
 	- fact value = bool, int, float or String. anything else errors + isnt saved.
+	- every fact write sends `GameState.events.fact_changed` (`GameStateEvents`, ∵ static class cant have signals) ∴ things reread on it, never poll.
+	- facts + inventory keep insertion order in save (journal read order, newest item for fail forward).
+	- things w/ `persistent_id` use `get_placed_level_flag` / `set_placed_level_flag` (level found from node).
 - save = JSON in `user://save.json`, written by `GameState.save()`.  (.tres could run foreign code)
 	- written to `save.json.tmp` first, then moved over the real file -> crash mid write keeps old save.
 	- file that = not valid JSON get renamed to `save.json.broken` + game starts fresh.
@@ -545,7 +571,8 @@ graph LR
     click DC href "https://github.com/sintutiers/celter-fairy-pixie-gameproject/blob/master/scripts/autoload/debug_commands.gd" _blank
 ```
 
-- every time you run from the editor, `DebugCommands` checks all `.dialogue` files and gives error for item + quest ids that dont exist (rule 3). it only sees ids that are typed. `test_content` runs same checks in CI.
+- every time you run from the editor, `DebugCommands` runs `ContentChecks` (static class): all `.dialogue` files give error for item + quest ids that dont exist (rule 3). it only sees ids that are typed. `test_content` runs same checks in CI.
+	- journal `.md`: first line `# title`, every `[title](group/id)` link has file.
 	- `InteractableThing` checks on load that its `dialogue_cue` + `blocked_cue` exist in its `.dialogue`.
 	- same check gives error for option conditions that dont end in ` /]`: with plain `]` the condition is shown as option text + never checked.
 	- facts have no list ∴ only shape is checked: key = `<who>.<what>`, lowercase.
@@ -564,7 +591,8 @@ graph LR
 	- `Log.pr(thing)` prints `thing.to_pretty()` when it has one -> `GameState` + `InputFrame` print as dictionary, not object id.
 - console `explain` turns on `ExplainFeed` (HUD). it shows every `sanity`, `inventory` + `ledger` line from `GameLog.wrote`, `##` notes of current line, + condition of every locked option. -> `.dialogue` files never say what a line did, game already knows.
 	- `GameLog.wrote` fires for channels that are off too, only formats when something listens.
-- cheats: `drain` stops sanity drain of current player, `fact <key> <value>` sets a fact, `level <number>` loads level (no number = list), `timescale <value>` for slow motion, `savefile` shows the save in the file manager.
+- cheats: `drain` stops sanity drain of current player, `fact <key> <value>` sets a fact, `level <number>` loads level (no number = list), `timescale <value>` for slow motion, `savefile` shows the save in the file manager, `freelook` = mouse turns camera around.
+- visible collision shapes colored by purpose: explanation zone, sanctuary ≠ drain area, rest project color.
 - state charts:
 	- F3 (`DebugMenu`) triggers state chart debugger for local player, active states + event history. 
 	- player charts have `track_in_editor` on -> run from editor, Debugger panel > State Charts tab shows live chart.
@@ -602,7 +630,7 @@ graph LR
 		- static movement math (`#region Pure math`, uses `MovementProfile` defaults ∴ tuning player profile changes ∅ there).
 		- behaviour of `PlayerApi`, inventory, sanity, `InteractableThing`, `SanityArea`, `InputReplay` round trip. nodes made in code.
 		- `test_fail_loudly` = rule 3 error paths. `test_content` = `DebugCommands` content checks.
-		- `test_code_conventions` = rules grep can check on our scripts (SPDX header, Maaack templates have ∅ ∴ skipped): SPDX, 1 class /file named after it, components wired by body + extend `Component`, only `PlayerInputComponent` reads `Input`, no typed-out names, `##` on public members, typing (rule 14), `_private` stays in own class, `GameLog` channels exist, no `@warning_ignore`. judgment rules stay review work.
+		- `test_code_conventions` = rules grep can check on our scripts (SPDX header, Maaack templates have ∅ ∴ skipped): SPDX, 1 class /file named after it, components wired by body + extend `Component`, only `PlayerInputComponent` reads `Input`, no typed-out names, `##` on public members, typing (rule 14), `_private` stays in own class, `GameLog` channels exist, no `@warning_ignore`, no em dashes/apostrophes (code, `README.md` + `.dialogue`, design docs not), same audio file never plays twice at once (Music bus may) + audio players restart by default. judgment rules stay review work.
 	- `integration/` = loads levels:
 		- `test_movement_replay` = showcase + scripted moves (jump height, walk/run speed, facing) + every recorded replay.
 		- `test_levels_load` = every level in `SceneLister` (`game.tscn`) runs w/o error + has player, every `requires_flag` is set somewhere.

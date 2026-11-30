@@ -1,7 +1,7 @@
 ---
 uid: 134b9c00zq0trvkm851xf
 title: Game Design Document
-modified: Friday, November 20th 2026, 10:58 pm
+modified: Monday, November 30th 2026, 8:34 pm
 description: vision/function design document
 created: Monday, October 19th 2026, 7:34 pm
 author:
@@ -118,7 +118,7 @@ see inspirations in: [deans moodboard for huge breakthough project](<./deans moo
 ### What Game = NOT
 deciding what its not collapses future choices + makes thing in the future be less work + more efficient:
 
-- not combat focused game. combat = blocker, see [FDD](<./FDD.md>)
+- not combat focused game. combat = small, real time, branch vs wisps, see [FDD](<./FDD.md>)
 - not RPG with stats. no player levels
 - not economy game. no shops, no currency, favors = money
 - not open world. closed world, zones.
@@ -195,6 +195,21 @@ references:
 
 really minimal, but lore should not be focus now bc im mainly 1 guy
 
+world rules:
+- fae cant lie
+- 2 courts:
+	- bright (seelie): says it straight
+	- dim (unseelie): says true things that lead you wrong
+- grey one = not fae. changeling, lies, but to keep you safe
+- fairy food: +25 sanity, but THE WAY OUT never opens for you again
+- iron hurts fae (iron nail kills wisp in 1 swing)
+
+endings:
+- THE WAY OUT = fake ending. good side if more is owed to you than you owe, else bad side
+- true ending needs your name back. the Keeper has it, behind wall that is only there while you are sane ∴ drain to see the gap. favors you collected count here
+- THE OTHER WAY = only there when you owe 3+ in total or everyone hates you (bankruptcy, when your a dick)
+- sanity 0 = ending by default, see sanity 0 in [FDD](<./FDD.md>) smingle the binglebigle
+
 #### Story Questions
 - [ ] Fairies stole your name, trade favors to get it back (maybe steal theirs). core loop "whole game" line depends on this
 - [ ] isekai vs celtic: set it in the Celtic world directly instead of isekai-ing the main character (current draft: Celtic world does exist, but main character is not from it) (owner: Dean + Erin, due: before story bible)
@@ -206,12 +221,12 @@ really minimal, but lore should not be focus now bc im mainly 1 guy
 		- depression, maybe psychotic
 		- escapes into books/games, maybe thats how he ends up in the realm
 - [ ] **name**: what it does in this world, why fairies want it, what if never recovered
-- [ ] **fairies**: one court or several? who is nice, who lies, who lies but nice
+- [x] **fairies**: one court or several? who is nice, who lies, who lies but nice
 - [ ] **dying tree**: why dying, killed by what, returns later?
-- [ ] **world rules** (fae cant lie? iron? food? usual celtic stuff, which to keep, which to drop)
+- [x] **world rules** (fae cant lie? iron? food? usual celtic stuff, which to keep, which to drop)
 	- weakness fairies?: iron? big in story, way to "defeat" fairies (Setante idea)
 - [ ] **themes**: what it is about under the horror/psychological
-- [ ] **ending structure**:
+- [x] **ending structure**:
 	- fake ending (good/bad side)
 	- true ending (hidden)
 		- true ending gating: hidden NPC / other (owner: Dean + Erin, due: before dialogue writing)
@@ -223,7 +238,7 @@ really minimal, but lore should not be focus now bc im mainly 1 guy
 - Closed world, split into zones (idk, like some interconnected weave like yume 2kki ? <https://explorer.yume.wiki/>)
 - handcrafted only, no procedural generation
 - shortcuts unlock while exploring
-- hub structure: not picked yet.
+- hub structure: C, shrinking hub. tree circle = hub, each tree task done shrinks it, last one kills tree + circle. offering bowl at tree: aspect of hate grows it back 1 task (= hub upgrade), not after tree died. small safe points never shrink.
 
 #### Zone Table
 
@@ -240,7 +255,7 @@ really minimal, but lore should not be focus now bc im mainly 1 guy
 
 #### Questions world/hub
 - [ ] Eventually find someone for map design + level structuring
-- [ ] hub structure, pick one (owner: Dean, due: before zone 1 design):
+- [x] hub structure, pick one (owner: Dean, due: before zone 1 design):
 	- A) Central hub where you dive deeper into fairy realm, each zone with own requirements (one where you dodge, one where you fight, etc)
 		- from [Gameplay moodboard thingie](<./Gameplay moodboard thingie.canvas>) (Hollow Knight): 1 central forest, 3 areas branch off, each area has 1 access requirement
 	- B) instead of hub world, multiple small safe points.
@@ -248,7 +263,7 @@ really minimal, but lore should not be focus now bc im mainly 1 guy
 		- (like BOTW/TOTK great deku tree forst mist, + you can unlock more of mist, but your safe zone also shrinks + such. also like a favor system? idk tho)
 		- both?
 	- upgrade your hub world????
-- [ ] tutorial: how many tasks for tree
+- [x] tutorial: how many tasks for tree. bread, then water its 3 dry roots, last root opens gate
 
 A sketch:
 
@@ -330,9 +345,11 @@ failure states? :
 - when low on sanity, some NPC will give you higher risk question for extra favor or just extra sanity
 
 ### loop/progresion Questions
-- [ ] "skill" part? movement = all in code (dash, wall jump), where is it used. dodge zones? platforming between NPCs? decide with zone table
+- [x] "skill" part? movement = all in code (dash, wall jump), where is it used. dodge zones? platforming between NPCs? decide with zone table
+	- zones give/take abilities (quicksand), not upgrades, see movement in [FDD](<./FDD.md>)
 - [ ] zone length
-- [ ] easy mode / lower sanity drain? probb, see accessibility
+- [x] easy mode / lower sanity drain? probb, see accessibility
+	- sanity drain option, 0 = only events drain
 - [ ] pacing: first real scare, first "oh no" moment
 
 ---
@@ -349,6 +366,13 @@ failure states? :
 - environment, player style + art style: not decided, see [Open Questions](<#Open Questions>). Owner: Erin.
 
 - immersive music + sounds, part of atmosphere
+- sanity changes sound: lower = everything muffled + music detuned. 1 warped theme, not 1 /zone. stage 2+: whispers from random spots around you, subtitles say where
+- HUD sanity bar: option, always (default) / when low / never
+- font, IM Fell DW Pica + Uncial Antiqua (both SIL OFL ∴ free to ship):
+	- whole game: IM Fell DW Pica, old book print = cursed storybook, sturdier than IM Fell English at small size <https://fonts.google.com/specimen/IM+Fell+DW+Pica>
+	- character names: Uncial Antiqua, celtic letters ∴ fits celtic elements <https://fonts.google.com/specimen/Uncial+Antiqua>
+	- titles + zone names: same as dialogue, ∅ extra font
+	- dev UI (console, debug): plain font ∴ readable
 - menus, journal, controls: see [FDD](<./FDD.md>)
 
 ### Presentation Questions
@@ -364,11 +388,12 @@ failure states? :
 	- Owner: Erin. Due: before level art. Options: watercolor / acrylic / pixel player
 - [ ] Separate moodboards/example canvases for gameplay + artstyle
 	- Owner: Dean.
-- [ ] sanity changes audio too (muffled, wrong sounds, detuned music).
-- [ ] music theme per zone or 1 warped theme that gets more garbled as progression + choices?
+- [x] sanity changes audio too (muffled, wrong sounds, detuned music).
+- [x] music theme per zone or 1 warped theme that gets more garbled as progression + choices?
 - [ ] sound source (own recordings, free libraries) + licence
-- [ ] HUD: sanity meter always visible, only when low, or never (world only)?
+- [x] HUD: sanity meter always visible, only when low, or never (world only)?
 - [ ] dialogue box style, must match art style, wait for Erin
+- [ ] font: ask Erin bc must match art style too
 
 ---
 ## Scope
@@ -414,8 +439,8 @@ can use: <https://github.com/Nokorpo/gato-godot-accessibility-toolkit>
 
 #### Accessibility Questions
 - [ ] photosensitivity: carefull with fast flashing. test sanity distortion
-- [ ] toggle for screen distortion / camera shake strength
-- [ ] subtitles for important sounds
+- [x] toggle for screen distortion / camera shake strength
+- [x] subtitles for important sounds
 - [ ] colorblind check, esp if real vs fake enemies differ by color only
 
 ---

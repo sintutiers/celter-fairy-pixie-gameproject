@@ -1,7 +1,7 @@
 ---
 uid: o1pk0ngezrjc2a372yc9w
 title: Functional Design Document
-modified: Friday, November 20th 2026, 11:19 pm
+modified: Monday, November 30th 2026, 8:22 pm
 created: Monday, October 19th 2026, 7:34 pm
 author:
   - "[Dean](https://deanlemans.github.io/)"
@@ -67,31 +67,37 @@ core pillar, so concrete, not just "you lose sanity" with no consequenses.
 	- proximity to certain objects
 - pauses: during locking interactions + inside sanctuaries
 - restore:
-	- items (books, food etc), amount = per item
+	- items (books, food etc), amount = per item. bread +15
 	- first time entering sanctuary, +10 (see below)
-	- completing quest steps/objectives
-	- NPC favors
+	- completing quest steps/objectives, +10 /step
+	- NPC favors, favor spent on sanity = +15
+	- fairy food +25, but THE WAY OUT never opens again (see world rules [GDD](<./GDD.md>))
 - encounters, random + set: gain or lose sanity depending on choices
+- enemies: wisp touch = -8. hitting things that dont fight back (stag) costs sanity
 - lower stage = more world change:
 	- stage 0 (75-100): baseline
 	- stage 1 (50-75): minor unease. visuals
 	- stage 2 (25-50): stronger distortion, some NPC lines change, fake enemies may show up
 	- stage 3 (0-25): heavy distortion, more fake enemies, some real threats
 	- fake enemies: you dont know which are fake
-- sanity 0: not decided
+- sanity 0: ending (default). rule = per level, other ones built + switchable:
+	- fail forward: wake in last sanctuary you entered at 30 sanity, newest item gone, world counts how often
+	- reload: level restarts w/ 25 sanity
+	- below zero: game goes on at 0, options read same but do opposite until sanity goes up again
 
-drain: flat per second, how much
+drain: flat 1 /second
 drain: wrong dialogue choices/story events, variable per event/choice
+drain: near certain objects, +5 /second (idol: feed 3 hate + push over = gone)
 
 must not be minor annoyance, must not make game unplayable
 
 sanctuaries (from [Gameplay moodboard thingie](<./Gameplay moodboard thingie.canvas>), Darkwood):
 
-> status: half done (drain pause works)
+> status: done
 > priority: must
 
 - first entry: +10 sanity, once per sanctuary
-- some objects inside restore extra sanity
+- some objects inside restore extra sanity, +10 once each (spring, candle)
 - each sanctuary = 1 NPC or interesting interaction
 - fixed locations, handcrafted
 - never randomly become unsafe. only scripted (dying tree in tutorial)
@@ -108,18 +114,18 @@ flowchart TD
 ```
 
 #### Sanity Questions
-- [ ] drain: interacting with enemies? (running, fighting back etc)
-- [ ] restore: quest steps/objectives, how much
-- [ ] restore: NPC favors, which, how much
-- [ ] sanctuary objects, how much extra sanity
+- [x] drain: interacting with enemies? (running, fighting back etc)
+- [x] restore: quest steps/objectives, how much
+- [x] restore: NPC favors, which, how much
+- [x] sanctuary objects, how much extra sanity
 - [ ] numbers: how many fake enemies in stage 2+3, how many real threats in stage 3
-- [ ] sanity 0: this = big open one. pick: fail forward / reload / ending (owner: Dean, due: before first playable). things:
+- [x] sanity 0: this = big open one. pick: fail forward / reload / ending (owner: Dean, due: before first playable). things:
 	- fail forward: teleport to last sanctuary, lose progress (how much, not save), world remembers. no game over screen. fits hopeless vibe
 	- checkpoint reload at reduced sanity (how much). standard, boring
 	- sanity 0 = one of endings. aggressive, needs fake-ending system first
 	- unlocking whole different world when your a dick? 
 - [ ] (or maybe must make it inplayable if player ignores everything?)
-- [ ] sanity affects combat?
+- [x] sanity affects combat? yes, see [Combat](<#Combat>)
 
 ---
 ### Dialogue + Choices
@@ -133,15 +139,17 @@ sanity in dialogue (from [Gameplay moodboard thingie](<./Gameplay moodboard thin
 - example, NPC asks where you came from:
 	- high sanity: "I dont remember."
 	- low sanity: "You know where. You sent me here."
+- hallucinations = just dialogue conditions, no AI (2nd Wren only at low sanity, only you see her)
+- fun value: hidden roll 1-100 /save, rare lines for some ranges (≈1 in 16 saves). player never sees it. ≠ opinion
 
 #### Dialogue + Choices Questions
-- [ ] (hidden fairy meter? like FUN value) opinion. keep as fairy meter or rename, same thing
-- [ ] sanity goes in minus? if thats to be added then extra / reverse options??
+- [x] (hidden fairy meter? like FUN value) opinion. keep as fairy meter or rename, same thing
+- [x] sanity goes in minus? if thats to be added then extra / reverse options?? see sanity 0 below zero in [Sanity](<#Sanity>)
 - [ ] everything = consequence, nothing = fake choice
 	- minimum consequence per choice: every player-facing choice writes at least 1 of fact, opinion delta, quest stage, item grant/removal, level flag, sanity delta. if it writes nothing, its fake choice, cut it or make it write something
 		- decicded not to, there must be some flavor text, most choices will have consequenses
-- [ ] endings + true ending gating: see ending structure + true ending gating
-- [ ] hallucination AI + just dialogue conditions ?
+- [x] endings + true ending gating: see ending structure + true ending gating in [GDD](<./GDD.md>)
+- [x] hallucination AI + just dialogue conditions ?
 
 ---
 ### NPC
@@ -150,18 +158,24 @@ sanity in dialogue (from [Gameplay moodboard thingie](<./Gameplay moodboard thin
 > priority: must
 
 - talk, pick dialogue choices
-- NPCs remember player actions ("world remembers")
+- NPCs remember player actions ("world remembers"): every action they care about = fact, kept forever, also from other places
+- opinion shows by what NPC does, never number:
+	- likes you: follows
+	- dislikes you: keeps away + turns back on you
+	- between: stands + watches
+	- stays near own spot (≈8 m)
+- low sanity (stage 2+): some lines change, not all. some NPCs ask higher risk question: right = favor or calm, wrong = -15
 
 #### NPC Questions
-- [ ] NPCs move, or stand still?
-- [ ] NPCs remember player actions: which ones, how long?
-- [ ] how NPCs show opinion
-- [ ] low sanity changes some lines (stage 2+). alt lines for every NPC or some?
+- [x] NPCs move, or stand still?
+- [x] NPCs remember player actions: which ones, how long?
+- [x] how NPCs show opinion
+- [x] low sanity changes some lines (stage 2+). alt lines for every NPC or some?
 
 ---
 ### Quests + Favors
 
-> status: designed (rules decided, tracking open)
+> status: done
 > priority: must
 
 - favors = economy/currency.
@@ -177,25 +191,42 @@ sanity in dialogue (from [Gameplay moodboard thingie](<./Gameplay moodboard thin
 - low sanity: some NPCs give higher-risk question for extra favor or extra sanity.
 - quests have stages; game remembers current stage.
 - rewards: item/info/sanity/new location access
+- tracking: quest log board lists every started quest + what to do next, from save. journal book also says next step, see [Map + Journal](<#Map + Journal>)
+- favors only show in ledger book. at low sanity it lies
+- paying back: fairies pay so rules are met, not task (magpie)
+- unpaid debt gets called in: creditor (hedge) shows up next to you at stage 2+ + talks
+- lying that you paid: works while sane, at low sanity you get caught
+- one NPC can pay your debt to other one: then you owe that one instead
+- fairy: eats hate, 1 favor each or 1 debt gone. credit max 3 debts, collects at gate. -25 sanity /debt
+- bankruptcy: owe 3+ in total = nobody deals w/ you, THE OTHER WAY opens (see endings [GDD](<./GDD.md>))
 - done when: 
 	- favor can be granted, tracked, spent, and changes NPC dialogue/relationship; quest stage persists after reload.
 
 #### Quest + Favor Questions
-- [ ] NPCs give favors/quests
+- [x] NPCs give favors/quests
 	- define structure + tracking (quests have stages, game remembers current stage. journal UI ?)
-- [ ] rewards: item/info/sanity/new location access
-- [ ] how to show the favors? should we even
+- [x] rewards: item/info/sanity/new location access
+- [x] how to show the favors? should we even
 
 ---
 ### Combat
 
-> [!failure] Blocker
-> Decision open: no combat / turn-based / real-time (owner: Dean, due: before zone 1 design), options below. (create moodboard for that, combatboard?)
+> status: done (C real time, A encounters stay)
+> priority: must
+
+- enemies (wisps) chase you, touch = -8 sanity + knockback
+- interact near one = swing branch, 3 swings kill it
+- low sanity = more wisps + faster. fakes look same, gone on first swing/touch, no damage. you only know by hitting
+- equipment = carried items, not stats:
+	- iron nail: 1 swing kills. fairy wants it too ∴ keep or give = choice
+	- cracked mirror: fakes lose their eyes, real ones notice you from further (9 > 16 m)
+- not everything = fight: stag can be passed w/o fighting, hitting it costs sanity (option A)
+- threat feedback: heartbeat + red screen edges get stronger near enemies, sanity bar jolts on hit. every effect toggles + tunes per level
 
 #### Combat Questions
-- [ ] pick: no combat / turn-based / real-time (owner: Dean, due: before zone 1 design)
+- [x] pick: no combat / turn-based / real-time (owner: Dean, due: before zone 1 design)
 
-options:
+options (picked C, A for encounters):
 - A) no combat. 
 - threats = dialogue/choice encounters. 
 - fighting back = dialogue option, costs sanity. 
@@ -226,11 +257,15 @@ walk, run, jump (double, variable height on release), wall slide, wall jump, das
 
 keyboard for now, gamepad + touchscreen later
 
+abilities per zone: zones give/take abilities (quicksand = slow legs, short jumps), not upgrades ∴ level design decides.
+
+actions: move, run, jump, crouch, dash, interact (E/left click), hide text, memories (J), pause (Esc). WASD also moves focus in menus.
+
 #### Movement + Control Questions
-- [ ] which abilities stay per zone 
-	- [ ] tie to level design?
+- [x] which abilities stay per zone 
+	- [x] tie to level design?
 - [ ] web: keyboard only ok?
-- [ ] list all actions (move, run, jump, crouch, interact, pause, journal?)
+- [x] list all actions (move, run, jump, crouch, interact, pause, journal?)
 
 ---
 ### Camera
@@ -243,9 +278,11 @@ keyboard for now, gamepad + touchscreen later
 - a level can leave camera unassigned for fixed camera
 - no free look, no player orbit
 - slight mouse lean, see [GDD](<./GDD.md>)
+- camera zones: inside, own angle + distance (dark floor = high, looks down), level camera back on exit
+- low sanity: view narrows (fov), shakes + tilts w/ sanity stage
 
 #### Camera Questions
-- [ ] camera changes per zone or low sanity (tilt, zoom)?
+- [x] camera changes per zone or low sanity (tilt, zoom)?
 
 ---
 
@@ -257,10 +294,11 @@ keyboard for now, gamepad + touchscreen later
 - press interact near something, closest one reacts
 - things can be gated by item/flag, blocked until present
 - picked up things stay gone after reload
+- interact prompt: key over thing interact would run. stage 3: lies now + then (shows over empty air, hides over real thing)
 - done when: gate opens with right item, stays open after reload
 
 #### Interaction Questions
-- [ ] interact prompt: look, shown at low sanity or lies?
+- [x] interact prompt: look, shown at low sanity or lies?
 - [x] two things equally close?
 - [x] interact while dashing/in air?
 
@@ -279,15 +317,19 @@ keyboard for now, gamepad + touchscreen later
 	- item shows in inventory
 	- use: "you used *item*"
 	- one time use: "*item* has been destroyed"
+- 8 slots, stackable items take 1 slot. full = "no room for *item*"
+- pickup: interact or walking over, set per item
+- fake items: stage 2+ some items show up that arent real (bread by tree, key at gate)
+- equipment = items that do something while carried (iron nail, cracked mirror), see [Combat](<#Combat>)
 - done when: pick up book, see it, use it, sanity up
 
 #### Inventory + Items Questions
-- [ ] inventory size limit?
+- [x] inventory size limit?
 - [ ] inventory UI. see [inventory ideas](<./inventory ideas.canvas>). like minecraft hotbar or point n click HUD
-- [ ] pick up by interact or walking over it, which one, or both per item
+- [x] pick up by interact or walking over it, which one, or both per item
 - [ ] drop items?
-- [ ] fake items at low sanity?
-- [ ] "shit equipment": what = equipment, does it do anything
+- [x] fake items at low sanity?
+- [x] "shit equipment": what = equipment, does it do anything
 
 ---
 ### Tutorial + Onboarding
@@ -306,14 +348,20 @@ keyboard for now, gamepad + touchscreen later
 ---
 ### Map + Journal
 
-> status: open
+> status: done (memories functionality still changes)
 > priority: could (map) / should (journal)
 
+- map = board in world, not menu. red dot = you. stage 2+: lies, dot mirrored + shows exit that isnt there
+- journal book = in world, your handwriting. can be trusted, gets shakier + says more at low sanity. only place next step is written
+- memories = journal tab in pause menu (J, or Esc > tab). every explanation you read, grouped, index + links between entries. not to be trusted
+- explanations: walk into zone > popup w/ pages. opens by itself first 2 times (first one pauses game), after that key. option to turn auto open off. first read > entry in memories + "memories updated" toast
+
 #### Map + Journal Questions
-- [ ] map? no map = more lost, but people get stuck
-- [ ] if yes, lies at low sanity?
-- [ ] journal UI, exists at all? helps, but fits badly with lost/hopeless vibe. maybe diary unreliable at low sanity
-- [ ] next objective shown or nothing
+- [x] map? no map = more lost, but people get stuck
+- [x] if yes, lies at low sanity?
+- [x] journal UI, exists at all? helps, but fits badly with lost/hopeless vibe. maybe diary unreliable at low sanity
+- [x] next objective shown or nothing
+- [ ] memories: how unreliable? lies/fades at low sanity?
 
 ---
 
@@ -330,11 +378,16 @@ keyboard for now, gamepad + touchscreen later
 
 **Menus + Settings:**
 - main menu, pause, options
+- pause menu = settings + memories tabs in 1 menu. Esc = last tab, J = memories
+- settings:
+	- game: sanity effects (0 = off), sanity drain (0 = only events drain, easy mode), subtitles, auto explanations, sanity bar (always / when low / never), export + import save
+	- video: UI scale (auto or slider), text size, camera shake
+	- audio, controls (key rebind)
 
 #### Save + Menus Questions
 - [ ] old saves after updates add/change items/quests
-- [ ] web saves: browser storage, can get wiped. warn player? print warning that player should clear cache? perhaps player can export json file with save?
-- [ ] settings: volume, fullscreen + accessibility toggles (list in [GDD](<./GDD.md>))
+- [x] web saves: browser storage, can get wiped. warn player? print warning that player should clear cache? perhaps player can export json file with save?
+- [x] settings: volume, fullscreen + accessibility toggles (list in [GDD](<./GDD.md>))
 - [ ] art style, wait for Erin
 
 ---
@@ -361,6 +414,10 @@ see accessibility list in [GDD](<./GDD.md>). every thing gets line
 - vsync
 - console
 - performance meter
+- UI scale + text size
+- sanity effects, sanity drain + camera shake sliders
+- subtitles for important sounds
+- screen reader names for controls w/o readable text
 
 ### Multiplayer
 - other players show in same level, works offline (done)
