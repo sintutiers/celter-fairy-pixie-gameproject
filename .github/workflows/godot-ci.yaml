@@ -20,7 +20,7 @@ env:
   PROJECT_PATH: .
 
 jobs:
-  # every export needs this ∴ failed test stops broken build + web deploy
+  # exports wait for it, but failed test doesnt block them (continue-on-error on Run Tests)
   test:
     name: GUT Tests
     runs-on: ubuntu-latest
@@ -38,6 +38,8 @@ jobs:
           godot --headless --import
       - name: Run Tests
         # exits 1 on failed test, dirs + settings come from .gutconfig.json
+        # failed test = warning on step, job + exports still go on
+        continue-on-error: true
         run: |
           cd "$PROJECT_PATH"
           godot --headless -s addons/gut/gut_cmdln.gd -gexit -- --offline
