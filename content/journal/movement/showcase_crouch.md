@@ -1,0 +1,2 @@
+# CROUCH: 
+hold Ctrl

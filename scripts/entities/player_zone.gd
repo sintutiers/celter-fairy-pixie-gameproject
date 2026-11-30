@@ -4,6 +4,9 @@
 ## player never enters. Hands only player bodies (body w/ [PlayerApi] [code]api[/code]) to
 ## [method _on_player_entered] + [method _on_player_exited], other bodies are ignored.
 ## Subclass overrides those 2 + calls [code]super()[/code] first in its [method Node._ready].
+## Tool script only ∵ tool subclass ([ExplanationZone]) needs tool base (Godot docs "Running code in the editor"),
+## subclass w/o @tool stays game only.
+@tool
 class_name PlayerZone
 extends Area3D
 

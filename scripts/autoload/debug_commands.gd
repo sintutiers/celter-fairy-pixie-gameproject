@@ -67,6 +67,7 @@ func _ready() -> void:
 	if OS.has_feature("editor"):
 		ContentChecks.check_dialogue_files()
 		ContentChecks.check_content_files()
+		ContentChecks.check_journal_files()
 
 
 #region Commands

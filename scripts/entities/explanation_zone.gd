@@ -1,11 +1,14 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Opens [member text] in [ExplanationPanel] (HUD) when player walks in + writes it
-## into journal as fact [code]journal.<group>.<persistent_id>[/code], see [JournalBook].
+## Opens [member text] in [ExplanationPanel] (HUD) when player walks in + marks it read in
+## journal as fact [code]journal.<group>.<persistent_id>[/code], see [JournalBook].
 ## Replaces [Label3D] explanation signs ∵ screen text reads better than text seen at angle.
 ## Needs [CollisionShape3D] child + mask on physics layer 2 ("player"), see [PlayerZone].
-## Text lives here for now. Later: content/journal/<group>/<id>.md (markdown), zone
-## only names entry + fact only marks it read, see [JournalBook].
+## Text is markdown in [code]content/journal/<group>/<persistent_id>.md[/code] ([constant JOURNAL_DIR]),
+## shown by MarkdownLabel addon. Fact only marks it read, any value counts (old saves hold text).
+## Tool script ∴ inspector [member text] reads + writes that file, ∅ else runs in editor.
+## Link to other entry: [code][title](group/id)[/code], see [method get_journal_fact_key_from_link].
+@tool
 class_name ExplanationZone
 extends PlayerZone
 
@@ -13,7 +16,7 @@ extends PlayerZone
 signal player_entered(zone: ExplanationZone)
 ## Player left, panel stays open but click outside it no longer reopens it.
 signal player_exited(zone: ExplanationZone)
-## Journal fact got new/changed text, not on every entry. Toast says journal updated.
+## Entry read for first time, not on every entry. Toast says journal updated.
 signal journal_written(zone: ExplanationZone)
 
 ## How popup opens on walk in, see [method register_walk_in].
@@ -29,6 +32,8 @@ const PAGE_BREAK: String = "---"
 const UNGROUPED: String = "other"
 ## Fact ids + group ids: lowercase a-z, 0-9 + _.
 const ID_PATTERN: String = "^[a-z0-9_]+$"
+## Folder of journal entry files: <group>/<persistent_id>.md. Exported via include_filter in export_presets.cfg.
+const JOURNAL_DIR: String = "res://content/journal/"
 
 ## Journal fact key of last zone player walked into, "" before first. J opens journal on it.
 static var last_entered_fact_key: String = ""
@@ -40,10 +45,24 @@ static var last_entered_fact_key: String = ""
 ## Journal group: sidebar + index heading, e.g. movement, sanity. Same format as [member persistent_id].
 ## ⚠ Renaming it breaks saves that already hold entry.
 @export var group: String = "basics"
-## First line = title, rest = pages split by line [constant PAGE_BREAK].
-@export_multiline var text: String = ""
 ## Walk ins that open popup by itself (saved), later ones only w/ [constant ExplanationPanel.TOGGLE_ACTION].
 @export var auto_open_limit: int = 2
+## Markdown of journal file, not saved in scene. In editor inspector reads + writes file,
+## in game loaded in _ready. First line [code]# title[/code], rest = pages split by line [constant PAGE_BREAK].
+## ⚠ Changing [member group]/[member persistent_id] doesnt move file, inspector then shows new (empty) one.
+@export_multiline var text: String:
+	get:
+		# file every time ∴ zed/obsidian edits show up too
+		if Engine.is_editor_hint():
+			return FileAccess.get_file_as_string(get_journal_file_path(get_journal_fact_key()))
+		return _text
+	set(value):
+		if Engine.is_editor_hint():
+			_write_journal_file(value)
+		else:
+			_text = value
+
+var _text: String = ""
 
 
 func _enter_tree() -> void:
@@ -51,6 +70,8 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	if Engine.is_editor_hint():
+		return
 	super()
 	GameState.check_persistent_id_is_unique(self, persistent_id)
 	var id_pattern: RegEx = RegEx.create_from_string(ID_PATTERN)
@@ -58,11 +79,16 @@ func _ready() -> void:
 		Log.error("%s: persistent_id \"%s\" must be lowercase a-z, 0-9 + _, it is journal fact key" % [name, persistent_id])
 	if not id_pattern.search(group):
 		Log.error("%s: group \"%s\" must be lowercase a-z, 0-9 + _, it is part of journal fact key" % [name, group])
-	if text == "":
-		Log.error("%s: no text, panel shows empty box" % name)
+	text = load_journal_text(get_journal_fact_key())
 
 
-## Fact this zone writes its [member text] into.
+# text lives in journal file ∴ inspector only, not in .tscn
+func _validate_property(property: Dictionary) -> void:
+	if property.name == "text":
+		property.usage &= ~PROPERTY_USAGE_STORAGE
+
+
+## Fact that marks this zones entry read.
 func get_journal_fact_key() -> String:
 	return "%s%s.%s" % [JOURNAL_FACT_PREFIX, group, persistent_id]
 
@@ -101,9 +127,35 @@ static func get_group_from_fact_key(fact_key: String) -> String:
 	return fact_key.get_slice(".", 1)
 
 
-## First line of [param zone_text] w/o trailing ":", sign texts start w/ "WALL JUMP:" etc.
+## File of journal entry w/ [param fact_key], see [constant JOURNAL_DIR].
+static func get_journal_file_path(fact_key: String) -> String:
+	return "%s%s.md" % [JOURNAL_DIR, fact_key.trim_prefix(JOURNAL_FACT_PREFIX).replace(".", "/")]
+
+
+## Text of journal file of [param fact_key], "" + error when missing/empty.
+static func load_journal_text(fact_key: String) -> String:
+	var path: String = get_journal_file_path(fact_key)
+	var journal_text: String = FileAccess.get_file_as_string(path)
+	if journal_text == "":
+		Log.error("journal entry %s missing or empty (%s)" % [path, error_string(FileAccess.get_open_error())])
+	elif not journal_text.begins_with("# "):
+		Log.error("journal entry %s must start w/ \"# title\"" % path)
+	return journal_text
+
+
+## Link target in entry markdown [code][title](group/id)[/code] > fact key.
+static func get_journal_fact_key_from_link(link: String) -> String:
+	return JOURNAL_FACT_PREFIX + link.replace("/", ".")
+
+
+## Fact key > link target, see [method get_journal_fact_key_from_link].
+static func get_journal_link(fact_key: String) -> String:
+	return fact_key.trim_prefix(JOURNAL_FACT_PREFIX).replace(".", "/")
+
+
+## First line of [param zone_text] w/o "# " + trailing ":", sign texts start w/ "WALL JUMP:" etc.
 static func get_title(zone_text: String) -> String:
-	return zone_text.get_slice("\n", 0).strip_edges().trim_suffix(":")
+	return zone_text.get_slice("\n", 0).trim_prefix("#").strip_edges().trim_suffix(":")
 
 
 ## Text after title, split at every line [constant PAGE_BREAK]. Always >= 1 page.
@@ -115,24 +167,41 @@ static func get_pages(zone_text: String) -> PackedStringArray:
 	return pages
 
 
-## Fact key > text of every journal entry in [param facts], in order they were read.
+## Fact key > file text of every journal entry read in [param facts], in order they were read.
+## Entry w/o file is left out (error from [method load_journal_text]).
 static func find_journal_entries(facts: Dictionary[String, Variant]) -> Dictionary[String, String]:
 	var entries: Dictionary[String, String] = {}
 	for key: String in facts:
 		if not key.begins_with(JOURNAL_FACT_PREFIX):
 			continue
-		if facts[key] is String:
-			entries[key] = facts[key]
-		else:
-			Log.error("fact %s is %s, journal entry must be text" % [key, type_string(typeof(facts[key]))])
+		var journal_text: String = load_journal_text(key)
+		if journal_text != "":
+			entries[key] = journal_text
 	return entries
+
+
+func _write_journal_file(journal_text: String) -> void:
+	# editor also sets it on script reload (back from parse error w/ "") ∴ "" never overwrites + same text ∅ write
+	if journal_text == "" or journal_text == text:
+		return
+	var id_pattern: RegEx = RegEx.create_from_string(ID_PATTERN)
+	if not id_pattern.search(persistent_id) or not id_pattern.search(group):
+		Log.error("%s: set valid group + persistent_id first, they name journal file" % name)
+		return
+	var path: String = get_journal_file_path(get_journal_fact_key())
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+	if not file:
+		Log.error("%s: cant write %s (%s)" % [name, path, error_string(FileAccess.get_open_error())])
+		return
+	file.store_string(journal_text)
 
 
 func _on_player_entered(_body: Node3D, _api: PlayerApi) -> void:
 	last_entered_fact_key = get_journal_fact_key()
-	# only on change ∵ set_fact writes save file every call
-	if GameState.has_game_state() and GameState.get_fact(get_journal_fact_key(), "") != text:
-		GameState.set_fact(get_journal_fact_key(), text)
+	# only first time ∵ set_fact writes save file every call
+	if GameState.has_game_state() and GameState.get_fact(get_journal_fact_key(), null) == null:
+		GameState.set_fact(get_journal_fact_key())
 		journal_written.emit(self)
 	player_entered.emit(self)
 

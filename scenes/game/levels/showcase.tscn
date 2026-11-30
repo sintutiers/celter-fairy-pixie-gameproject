@@ -578,17 +578,6 @@ collision_layer = 0
 collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_start"
-text = "shitty showcase level 
-made by the deanste dean that ever deant
----
-ONLINE;
-if other player is in same scene they show up.
-(a security nightmare but idc at this point)
----
-CONSOLE: 
-press `
-	type <help>
-F3: debug menu"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/0_Start/Explanation" unique_id=1039460911]
 shape = SubResource("Shape_explain_start")
@@ -633,7 +622,6 @@ collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_jump"
 group = "movement"
-text = "Space for small hop, hold for big jump."
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/1_Jump/Explanation" unique_id=541601367]
 shape = SubResource("Shape_explain_jump")
@@ -669,8 +657,6 @@ collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_wall_jump"
 group = "movement"
-text = "WALL JUMPING;
-Hold into wall to slide. Space to jump off."
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/3_WallJump/Explanation" unique_id=1157241836]
 shape = SubResource("Shape_explain_wall_jump")
@@ -701,9 +687,6 @@ collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_fairy"
 group = "entities"
-text = "FAIRY:
-Trades favors. Answer depend on sanity.
-Wants nail from stump ahead."
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/4_Fairy/ExplanationFairy" unique_id=432312240]
 shape = SubResource("Shape_explain_fairy")
@@ -752,8 +735,6 @@ collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_crouch"
 group = "movement"
-text = "CROUCH: 
-hold Ctrl"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/5_Crouch/Explanation" unique_id=1365972190]
 shape = SubResource("Shape_explain_crouch")
@@ -782,9 +763,6 @@ collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_interact"
 group = "interaction"
-text = "INTERACT: 
-E or left click
-Talk to ENTITY, read sign, open gate."
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/6_Interact/Explanation" unique_id=1438148558]
 shape = SubResource("Shape_explain_interact")
@@ -915,14 +893,6 @@ collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_drain"
 group = "sanity"
-text = "SANITY DRAIN
-Past red line sanity drains.
-At 0 level is lost. screen changes per zone.
----
-SOUND (GDD: sanity changes audio + music per zone?)
-lower sanity = everything muffled + music detuned, 1 warped theme, not 1 /zone.
-at low sanity voices play from random spots around you.
-subtitles say where (options, Game tab). sanity effects + drain sliders there too."
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/8_Sanctuary/ExplanationDrain" unique_id=480403588]
 shape = SubResource("Shape_explain_drain")
@@ -975,10 +945,6 @@ collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_items"
 group = "interaction"
-text = "ITEMS
-Left: bread, stacks. Console: use bread (+15 sanity).
----
-Right: take pile until the inventory is full."
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/9_Items/Explanation" unique_id=1168587704]
 shape = SubResource("Shape_explain_items")
@@ -1042,30 +1008,6 @@ collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_tree"
 group = "entities"
-text = "NPC, QUEST AND TRADE
-Talk to tree. takes bread, then wants its 3 dry roots watered. last root opens gate.
-Or start it on debt. Pay with bread, or...
----
-FAVOR:
-Fairy in hall BACK wants this nail.
-Stuck until she asks and you carry hate.
-Pulling uses 1 hate.
-Give it: 
-she owes you 2. Spend at FAIRY or SHAPE.
-Keep it: 
-she still takes later, for 1.
-FAIRY eats hate: 1 favor each, or 1 debt gone.
-Credit: max 3 debts. She collects at gate.
----
-SANCTUARY
-Sanity does not drain in green circle.
-First time: +10 sanity. Once.
-Spring: +10 more. Once.
----
-TREE = HUB
-Each watered root shrinks green circle. Last one kills tree + circle.
-Bowl at tree: give aspect of hate = circle grows back 1 root. not after tree died.
-Small green circles never shrink. Candle in left one: +10 once."
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/10_Tree/Explanation" unique_id=1976045791]
 shape = SubResource("Shape_explain_tree")
@@ -1202,9 +1144,6 @@ collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_encounter"
 group = "entities"
-text = "ENCOUNTER:
-Options depend on items and favors. 
-Touching depends on sanity."
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/13_Encounter/Explanation" unique_id=85638195]
 shape = SubResource("Shape_explain_encounter")
@@ -1223,10 +1162,6 @@ collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_proximity"
 group = "sanity"
-text = "PROXIMITY
-Sanity drains faster in red circle.
-5 per second extra. Walk away.
-Or feed IDOL 3 hate and push over."
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/14_Proximity/Explanation" unique_id=789669679]
 shape = SubResource("Shape_explain_proximity")
@@ -1245,21 +1180,6 @@ collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_combat"
 group = "combat"
-text = "COMBAT
-Wisps chase you. Touch = sanity hit, heartbeat gets louder when get close.
-Interact near one = swing branch. 3 swings kill it.
----
-FAKE OR REAL
-Low sanity = more wisps, and fakes look the same.
-Fake = gone on first swing or touch, no damage.
-Come back here when sanity is low.
----
-EQUIPMENT
-Iron nail from the stump past the red line: 1 swing kills. Fairy wants it too.
-Cracked mirror, right: fakes lose their eyes, real ones notice you from further.
----
-OR DONT FIGHT
-The antlered thing on the left can be passed w/o fighting. Hitting it costs sanity."
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/16_Combat/Explanation" unique_id=1095977160]
 shape = SubResource("Shape_explain_combat")
@@ -1418,13 +1338,6 @@ collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_seeing"
 group = "sanity"
-text = "WHAT YOU SEE
-map board: red dot = you, past red line. at low sanity it lies + shows exit that isnt there.
-journal book by tree: changes at low sanity. pause menu journal = memories, not to be trusted (later).
-low sanity: bread by tree + key at gate show up. they are not real.
----
-CAMERA, dark floor in corner: camera goes high + looks down while you stand there (FDD camera per zone).
-sanity bar: options, Game tab, always / when low / never."
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/18_Seeing/Explanation" unique_id=569175755]
 shape = SubResource("Shape_explain_seeing")
@@ -1558,12 +1471,6 @@ collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_npc"
 group = "open_questions"
-text = "NPC (FDD NPC + dialogue questions)
-Wren shows opinion by what she does, never a number: likes you = follows, dislikes = keeps away + turns her back.
-she remembers what you did in other rooms (facts, forever). some lines change at low sanity, not all.
-at low sanity another Wren shows up. only you see her (hallucination = just dialogue conditions).
-low sanity: she asks you a question. right = favor or calm, wrong = -15 (GDD higher risk question).
-hidden fun value 1-100 /save, about 1 in 16 saves she says smth rare."
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/19_Npc/Explanation" unique_id=164507760]
 shape = SubResource("Shape_explain_npc")
@@ -1594,12 +1501,6 @@ collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_sanity_zero"
 group = "open_questions"
-text = "SANITY 0 (FDD: big open one)
-pick what happens at a stone, then drain to 0. default: ending.
-ending: sanity 0 ends game.
-fail forward: wake in last small green circle you stood in, newest item gone, counted.
-reload: showcase restarts w/ 25 sanity.
-below zero: game goes on at 0. stone face behind gate, left: same options, opposite outcome, until sanity goes up."
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/20_SanityZero/Explanation" unique_id=206509622]
 shape = SubResource("Shape_explain_sanity_zero")
@@ -1680,11 +1581,6 @@ collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_rules"
 group = "open_questions"
-text = "WORLD RULES (GDD: fae cant lie? iron? food? + fairies: 1 court or several, who lies)
-fae cant lie. 2 courts: bright (seelie) says it straight, dim (unseelie) says true things that lead you wrong.
-grey one = not fae. changeling, lies, but to keep you safe. figure out which well is clean.
-fairy food, right: eat = +25 sanity, but THE WAY OUT (endings, right side) never opens for you again. saved.
-iron = showcase combat, past the key gate. names = endings, right side."
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/21_Rules/Explanation" unique_id=947757479]
 shape = SubResource("Shape_explain_rules")
@@ -1819,13 +1715,6 @@ collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_endings_ledger"
 group = "open_questions"
-text = "FAVORS + DEBTS (GDD ledger + FDD how to show favors?)
-hedge lends sanity now. borrow it, then let sanity drop low: it comes to you + calls it in at worst moment.
-magpie owes you after a gift. spend it + she pays the way favors get paid here: rules met, task not.
-ledger book = only place favors show. at low sanity it lies.
-magpie can pay your hedge debt: then she owes you + you owe her. favor for sanity = +15, quest step = +10.
-lie to hedge that you paid: works while sane, at low sanity you get caught. owe 3+ in total = nobody deals w/ you.
-board over book = quest log: every started quest + what to do next, from save."
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/22_Endings/ExplanationLedger" unique_id=1187062587]
 shape = SubResource("Shape_explain_endings_ledger")
@@ -1837,13 +1726,6 @@ collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_endings"
 group = "open_questions"
-text = "ENDINGS (GDD ending structure + true ending gating + your name)
-THE WAY OUT: fake ending, door = end credits. good side if more is owed to you than you owe, else bad side.
-true ending needs your name back. the Keeper has it, behind a wall on the right.
-that wall is only there while you are sane. drain to see the gap.
-favors from hedge + magpie (right, after run jump) + fairy count here.
-fairy food in showcase shuts THE WAY OUT.
-THE OTHER WAY, end credits too: only there when you owe 3+ in total or everyone hates you (GDD bankruptcy, FDD when your a dick)."
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/22_Endings/Explanation" unique_id=1482985293]
 shape = SubResource("Shape_explain_endings")
@@ -2020,8 +1902,6 @@ collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_quicksand"
 group = "open_questions"
-text = "QUICKSAND (GDD loop: where is movement used? + FDD abilities per zone)
-mud: slow legs, short jumps. zones decide abilities, not upgrades."
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/23_Quicksand/Explanation" unique_id=763016370]
 shape = SubResource("Shape_explain_quicksand")

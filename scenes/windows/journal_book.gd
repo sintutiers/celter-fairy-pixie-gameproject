@@ -5,9 +5,9 @@
 ## Sidebar: index + groups w/ their entries. Index page lists same as links, click opens entry.
 ## Entry: title + pages. < >, left/right keys turn pages, past last page = next entry,
 ## last page of journal says [constant END_TEXT].
-## Text is plain for now ∴ [code][[/code] is escaped. Later entries move to
-## content/journal/<group>/<id>.md: markdown is turned into bbcode for same RichTextLabel
-## + links between entries use same [code][url][/code] meta as index.
+## Entries are markdown files ([constant ExplanationZone.JOURNAL_DIR]), shown by MarkdownLabel addon.
+## Links between entries [code][title](group/id)[/code] = same as index links, see
+## [method ExplanationZone.get_journal_fact_key_from_link].
 ## ⚠ Functionality must still change to fit Memories (lies/fades at low sanity?), now it only got new name.
 ## @experimental: Placeholder look, FDD journal questions (lies at low sanity) still open.
 class_name JournalBook
@@ -27,14 +27,14 @@ var _page_index: int = 0
 
 @onready var _sidebar: VBoxContainer = %Sidebar
 @onready var _title_label: Label = %Title
-@onready var _text_label: RichTextLabel = %Text
+@onready var _text_label: MarkdownLabel = %Text
 @onready var _page_label: Label = %Page
 @onready var _previous_button: Button = %Previous
 @onready var _next_button: Button = %Next
 
 
 func _ready() -> void:
-	_text_label.meta_clicked.connect(_on_text_meta_clicked)
+	_text_label.unhandled_link_clicked.connect(_on_text_link_clicked)
 	_previous_button.pressed.connect(_turn_page.bind(-1))
 	_next_button.pressed.connect(_turn_page.bind(1))
 	visibility_changed.connect(_on_visibility_changed)
@@ -66,16 +66,16 @@ func open_entry(fact_key: String) -> void:
 		_show_entry(index, 0)
 
 
-## Index page as bbcode: per group a heading + one [code][url][/code] link /entry.
-static func build_index_bbcode(entries: Dictionary[String, String]) -> String:
+## Index page as markdown: per group a heading + one link /entry.
+static func build_index_markdown(entries: Dictionary[String, String]) -> String:
 	if entries.is_empty():
 		return "nothing written yet\n\n" + END_TEXT
 	var lines: PackedStringArray = PackedStringArray()
 	var groups: Dictionary[String, PackedStringArray] = _group_fact_keys(entries)
 	for group: String in groups:
-		lines.append("[b]%s[/b]" % group.capitalize())
+		lines.append("**%s**" % group.capitalize())
 		for fact_key: String in groups[group]:
-			lines.append("    [url=%s]%s[/url]" % [fact_key, _escape_bbcode(ExplanationZone.get_title(entries[fact_key]))])
+			lines.append("- [%s](%s)" % [ExplanationZone.get_title(entries[fact_key]), ExplanationZone.get_journal_link(fact_key)])
 		lines.append("")
 	return "\n".join(lines)
 
@@ -91,11 +91,6 @@ static func _group_fact_keys(entries: Dictionary[String, String]) -> Dictionary[
 	return groups
 
 
-# plain text in bbcode label, [ would start tag
-static func _escape_bbcode(plain: String) -> String:
-	return plain.replace("[", "[lb]")
-
-
 func _on_visibility_changed() -> void:
 	if not is_visible_in_tree():
 		return
@@ -105,8 +100,9 @@ func _on_visibility_changed() -> void:
 		_show_index()
 
 
-func _on_text_meta_clicked(meta: Variant) -> void:
-	open_entry(str(meta))
+# links MarkdownLabel doesnt open itself (no url/header anchor) = entry links
+func _on_text_link_clicked(meta: Variant) -> void:
+	open_entry(ExplanationZone.get_journal_fact_key_from_link(str(meta)))
 
 
 func _reload_entries() -> void:
@@ -134,7 +130,7 @@ func _add_sidebar_button(label: String, on_pressed: Callable) -> void:
 
 func _show_index() -> void:
 	_entry_index = -1
-	_pages = PackedStringArray([build_index_bbcode(_entries)])
+	_pages = PackedStringArray([build_index_markdown(_entries)])
 	_title_label.text = INDEX_TITLE
 	_show_page(0)
 
@@ -143,8 +139,6 @@ func _show_entry(entry_index: int, page_index: int) -> void:
 	var entry_text: String = _entries.values()[entry_index]
 	_entry_index = entry_index
 	_pages = ExplanationZone.get_pages(entry_text)
-	for index: int in _pages.size():
-		_pages[index] = _escape_bbcode(_pages[index])
 	_title_label.text = ExplanationZone.get_title(entry_text)
 	# -1 = last page, coming back from next entry
 	_show_page(_pages.size() - 1 if page_index < 0 else page_index)
@@ -165,7 +159,7 @@ func _turn_page(step: int) -> void:
 
 func _show_page(page_index: int) -> void:
 	_page_index = page_index
-	_text_label.text = _pages[page_index]
+	_text_label.markdown_text = _pages[page_index]
 	var is_journal_end: bool = _entry_index == _entries.size() - 1 and page_index == _pages.size() - 1
 	_page_label.text = "%d / %d" % [page_index + 1, _pages.size()]
 	if is_journal_end:

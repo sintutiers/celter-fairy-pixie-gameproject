@@ -43,7 +43,7 @@ var _player_input: PlayerInputComponent
 
 @onready var _box: Control = %Box
 @onready var _title_label: Label = %Title
-@onready var _text_label: Label = %Text
+@onready var _text_label: MarkdownLabel = %Text
 @onready var _page_label: Label = %Page
 @onready var _previous_button: Button = %Previous
 @onready var _next_button: Button = %Next
@@ -147,7 +147,7 @@ func _show_next_page_or_close() -> void:
 
 func _show_page(index: int) -> void:
 	_page_index = clampi(index, 0, _pages.size() - 1)
-	_text_label.text = _pages[_page_index]
+	_text_label.markdown_text = _pages[_page_index]
 	_page_label.text = "%d / %d" % [_page_index + 1, _pages.size()]
 	# 1 page = no page count, last button still closes
 	_previous_button.visible = _pages.size() > 1

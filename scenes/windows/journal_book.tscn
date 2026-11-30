@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/windows/journal_book.gd" id="1_book"]
+[ext_resource type="Script" uid="uid://dbap0gqox0ty1" path="res://addons/markdownlabel/markdownlabel.gd" id="2_markdown"]
 
 [node name="Journal" type="HBoxContainer"]
 theme_override_constants/separation = 40
@@ -33,8 +34,9 @@ layout_mode = 2
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
-bbcode_enabled = true
 accessibility_name = "Memories page"
+script = ExtResource("2_markdown")
+assume_https_links = false
 
 [node name="Footer" type="HBoxContainer" parent="Page"]
 layout_mode = 2

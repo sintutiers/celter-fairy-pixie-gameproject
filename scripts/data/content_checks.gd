@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: EUPL-1.2
 ## Checks content that only fails once player reaches it: every .dialogue file for unknown item + quest ids,
 ## unclosed option conditions, fact keys w/o prefix + unknown tags ([method check_dialogue_files]),
-## every item + quest .tres ([method check_content_files]). [code]DebugCommands[/code] runs both on
-## start from editor, test_content.gd runs both ∴ CI fails on them too.
+## every item + quest .tres ([method check_content_files]), every journal .md ([method check_journal_files]).
+## [code]DebugCommands[/code] runs them on start from editor, test_content.gd runs them ∴ CI fails on them too.
 class_name ContentChecks
 extends RefCounted
 
@@ -120,5 +120,33 @@ static func check_content_files() -> int:
 			# ∅ stages = first advance_quest finishes it
 			Log.error("%s needs title + at least 1 stage" % quest.resource_path)
 			problem_count += 1
+	return problem_count
+#endregion
+
+
+#region Journal check
+## Pushes error for every journal .md below [param directory] w/o [code]# title[/code] first line
+## + every entry link [code][title](group/id)[/code] w/o file. Returns problem count, 0 = all fine.
+static func check_journal_files(directory: String = ExplanationZone.JOURNAL_DIR) -> int:
+	var problem_count: int = 0
+	# url, mail + header anchor links MarkdownLabel opens itself
+	var entry_link: RegEx = RegEx.create_from_string("\\]\\(([^():#\\s]+)\\)")
+	for folder: String in DirAccess.get_directories_at(directory):
+		problem_count += check_journal_files(directory.path_join(folder))
+	for file: String in DirAccess.get_files_at(directory):
+		if file.get_extension() != "md":
+			continue
+		var path: String = directory.path_join(file)
+		var journal_text: String = FileAccess.get_file_as_string(path)
+		if not journal_text.begins_with("# "):
+			Log.error("%s must start w/ \"# title\"" % path)
+			problem_count += 1
+		for found: RegExMatch in entry_link.search_all(journal_text):
+			var target: String = ExplanationZone.get_journal_file_path(
+				ExplanationZone.get_journal_fact_key_from_link(found.get_string(1)),
+			)
+			if not FileAccess.file_exists(target):
+				Log.error("%s:%d: link to %s, no such entry" % [path, _get_line_number(journal_text, found), target])
+				problem_count += 1
 	return problem_count
 #endregion

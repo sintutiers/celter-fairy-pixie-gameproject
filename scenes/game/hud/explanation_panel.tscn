@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" uid="uid://v5rou7s4hy7v" path="res://scenes/game/hud/explanation_panel.gd" id="1_panel"]
+[ext_resource type="Script" uid="uid://dbap0gqox0ty1" path="res://addons/markdownlabel/markdownlabel.gd" id="2_markdown"]
 
 [node name="ExplanationPanel" type="Control"]
 process_mode = 3
@@ -47,12 +48,16 @@ layout_mode = 2
 modulate = Color(1, 1, 1, 0.3)
 layout_mode = 2
 
-[node name="Text" type="Label" parent="Box/Margin/Lines"]
-theme_type_variation = &"DialogueBody"
+[node name="Text" type="RichTextLabel" parent="Box/Margin/Lines"]
+theme_type_variation = &"DialogueText"
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/line_spacing = 7
-autowrap_mode = 3
+mouse_filter = 2
+theme_override_constants/line_separation = 7
+fit_content = true
+scroll_active = false
+script = ExtResource("2_markdown")
+assume_https_links = false
 
 [node name="Footer" type="HBoxContainer" parent="Box/Margin/Lines"]
 layout_mode = 2
