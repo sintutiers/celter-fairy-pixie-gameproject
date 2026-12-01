@@ -2,13 +2,15 @@
 # SPDX-License-Identifier: EUPL-1.2
 ## [SanityArea] pauses drain only while player is inside + gives first entry bonus once,
 ## also after reload w/ [member SanityArea.persistent_id]. Player is driven through
-## body_entered + body_exited ∴ no physics overlap needed. Entry is saved ∴ [SaveIsolatedTest].
-extends SaveIsolatedTest
+## body_entered + body_exited ∴ no physics overlap needed. Entry is saved ∴ [GameIsolatedTest].
+## Sanity is bare, not in tree ∴ drain only runs when stepped w/ [method GutTest.simulate].
+extends GameIsolatedTest
 
 # uid:// key is used as is ∴ needs no real level scene
 const LEVEL_PATH: String = "uid://test_level"
 const START_SANITY: float = 50.0
 const DRAIN_FRAMES: int = 5
+const DELTA: float = 1.0 / 60.0
 
 var _sanity: SanityComponent
 var _body: PlayerBody
@@ -18,8 +20,7 @@ var _body: PlayerBody
 # body not in tree ∴ it wires ∅, only carries api area looks up
 func before_each() -> void:
 	super()
-	_sanity = SanityComponent.new()
-	add_child_autofree(_sanity)
+	_sanity = autofree(SanityComponent.new())
 	_sanity.set_current_sanity_value(START_SANITY)
 	_body = autofree(PlayerBody.new())
 	_body.api = PlayerApi.new(null, _sanity)
@@ -54,11 +55,16 @@ func test_drain_is_paused_only_while_inside() -> void:
 	area.first_entry_sanity = 0.0
 	area.body_entered.emit(_body)
 	var inside_value: float = _sanity.value
-	await wait_physics_frames(DRAIN_FRAMES)
+	simulate(_sanity, DRAIN_FRAMES, DELTA)
 	assert_eq(_sanity.value, inside_value, "paused inside")
 	area.body_exited.emit(_body)
-	await wait_physics_frames(DRAIN_FRAMES)
+	simulate(_sanity, DRAIN_FRAMES, DELTA)
 	assert_lt(_sanity.value, inside_value, "drains again outside")
+
+func test_area_without_shape_or_player_layer_errors() -> void:
+	add_child_autofree(SanityArea.new())
+	assert_push_error("no CollisionShape3D child")
+	assert_push_error("misses player layer 2")
 #endregion
 
 

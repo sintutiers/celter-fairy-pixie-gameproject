@@ -1,4 +1,4 @@
-# NPC (FDD NPC + dialogue questions)
+# NPC
 Wren shows opinion by what she does, never a number: likes you = follows, dislikes = keeps away + turns her back.
 she remembers what you did in other rooms (facts, forever). some lines change at low sanity, not all.
 at low sanity another Wren shows up. only you see her (hallucination = just dialogue conditions).

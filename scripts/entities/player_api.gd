@@ -3,7 +3,7 @@
 ## Narrow interface to local player, same for 2D + 3D.
 ## Dialogue files + [InteractableThing] only call its methods ∴ inventory + sanity
 ## can change w/o touching them. Other code (HUD, [code]DebugCommands[/code], [SanityArea])
-## reads [member inventory] + [member sanity] directly.
+## reads inventory + sanity directly.
 ## Made by [PlayerBody] + [PlayerBody2D], passed to dialogues as extra game state:
 ## [codeblock]
 ## if has_item("showcase_key")
@@ -16,20 +16,24 @@
 class_name PlayerApi
 extends RefCounted
 
-## Group player body joins, see [method find_local_player_api].
+## Group player body joins, see find_local_player_api.
 const GROUP: StringName = &"player"
-## Fact key = prefix + quest id, see [method get_quest_stage]. ⚠ Changing prefix breaks saves.
-const QUEST_FACT_PREFIX: String = "quest."
-## Fact key = prefix + npc, see [method get_opinion]. ⚠ Changing prefix breaks saves.
-const OPINION_FACT_PREFIX: String = "opinion."
-## Fact key = prefix + npc, see [method get_favor_from]. ⚠ Changing prefix breaks saves.
-const FAVOR_FACT_PREFIX: String = "favor."
-## Fact key = prefix + npc, see [method get_debt_to]. ⚠ Changing prefix breaks saves.
-const DEBT_FACT_PREFIX: String = "debt."
+## Repeatable trades /npc before they stop dealing, see can_trade_with.
+## Bread loaf + hate pile never run out ∴ w/o cap borrow/pay back loops forever.
+const TRADE_LIMITS: Dictionary[String, int] = {
+	"teto": 3,
+	"cassie": 3,
+	"fairy": 3,
+	"hedge": 3,
+	"wren": 3,
+}
 
+## [PlayerBody]/[PlayerBody2D] this belongs to, set by [method PlayerBody.wire_player_components].
+## For world things that need player position. Null in tests that make api by hand.
+var body: Node
 ## Null when player has ∅. Item methods > push error.
 var inventory: InventoryComponent
-## Null when player has ∅. [method add_sanity] > pushes error.
+## Null when player has ∅. add_sanity > pushes error.
 var sanity: SanityComponent
 
 
@@ -38,23 +42,22 @@ func _init(inventory_: InventoryComponent, sanity_: SanityComponent) -> void:
 	sanity = sanity_
 
 
-## Local player interface/null when no player is in [param tree].
+## Local player interface/null when no player is in tree.
 static func find_local_player_api(tree: SceneTree) -> PlayerApi:
 	var player: Node = tree.get_first_node_in_group(GROUP)
 	return player.get(&"api") if player else null
 
 
-## Gives [param count] of item w/ [param id]. Returns false if there is no room.
+## Returns false if there is no room.
 func add_item(id: String, count: int = 1) -> bool:
 	return _require_inventory() and inventory.add_inventory_item(ItemData.load_item_by_id(id), count)
 
 
-## Removes [param count] of item. Returns false if fewer are carried.
+## Returns false if fewer are carried.
 func remove_item(id: String, count: int = 1) -> bool:
 	return _require_inventory() and inventory.remove_inventory_item(ItemData.load_item_by_id(id), count)
 
 
-## True if >= [param count] of item are carried.
 func has_item(id: String, count: int = 1) -> bool:
 	return _require_inventory() and inventory.has_inventory_item(ItemData.load_item_by_id(id), count)
 
@@ -64,7 +67,7 @@ func use_item(id: String) -> bool:
 	return _require_inventory() and inventory.use_inventory_item(ItemData.load_item_by_id(id))
 
 
-## Hit: loses [param amount] sanity + plays hit effects, see [method SanityComponent.take_sanity_damage].
+## Hit: loses amount sanity + plays hit effects, see [method SanityComponent.take_sanity_damage].
 func take_sanity_damage(amount: float) -> void:
 	if not sanity:
 		Log.error("player has no SanityComponent, take_sanity_damage(%s) ignored" % amount)
@@ -73,7 +76,7 @@ func take_sanity_damage(amount: float) -> void:
 	sanity.take_sanity_damage(amount)
 
 
-## Adds [param amount] to sanity, negative drains. See [method SanityComponent.add_sanity].
+## Adds amount to sanity, negative drains. See [method SanityComponent.add_sanity].
 func add_sanity(amount: float) -> void:
 	if not sanity:
 		Log.error("player has no SanityComponent, add_sanity(%s) ignored" % amount)
@@ -92,7 +95,7 @@ func get_sanity_stage() -> int:
 
 
 ## Returns flag in current level, false when unset.
-## For state that crosses levels use [method get_fact].
+## For state that crosses levels use get_fact.
 ## ⚠ Needs game state, see [GameState]. Scene run directly from
 ## editor has ∅ ∴ this always returns false.
 func get_level_flag(flag: String) -> bool:
@@ -106,69 +109,87 @@ func set_level_flag(flag: String, value: bool = true) -> void:
 	GameState.set_level_flag(GameState.get_current_level_path(), flag, value)
 
 
-## Returns global fact/[param default] when unset. See [method GameState.get_fact].
+## Returns global fact/default when unset. See [method GameState.get_fact].
 func get_fact(key: String, default: Variant = false) -> Variant:
 	return GameState.get_fact(key, default)
 
 
 ## Sets global fact + saves, see [method GameState.set_fact].
-## Every dialogue choice should end up here, in [method add_opinion], [method add_favor_from],
-## [method add_debt_to]/in [method advance_quest]: no fake choices.
+## Every dialogue choice should end up here, in add_opinion, add_favor_from,
+## add_debt_to/in advance_quest: no fake choices.
 func set_fact(key: String, value: Variant = true) -> void:
 	GameLog.write(&"ledger", key, "=", value)
 	GameState.set_fact(key, value)
 
 
-## How much [param npc] likes player, 0 when they never met. Hidden from player.
+## Hidden value answer (GDD cut list "fun value", FDD hidden meter): 1 to 100, rolled on first call
+## + saved ∴ same whole save. Dialogue checks ranges for rare lines, player never sees number.
+## W/o game state ∅ is saved ∴ 0.
+## @experimental: Prototype for FDD questions, see showcase 19_Npc.
+func get_fun_value() -> int:
+	if get_fact(SaveKeys.FUN_VALUE_FACT, null) == null:
+		set_fact(SaveKeys.FUN_VALUE_FACT, randi_range(1, 100))
+	return get_fact(SaveKeys.FUN_VALUE_FACT, 0)
+
+
+## How much npc likes player, 0 when they never met. Hidden from player.
 func get_opinion(npc: String) -> int:
-	return get_fact(OPINION_FACT_PREFIX + npc, 0)
+	return get_fact(SaveKeys.OPINION_FACT_PREFIX + npc, 0)
 
 
-## Adds [param amount] to [method get_opinion], negative lowers.
 func add_opinion(npc: String, amount: int) -> void:
-	set_fact(OPINION_FACT_PREFIX + npc, get_opinion(npc) + amount)
+	set_fact(SaveKeys.OPINION_FACT_PREFIX + npc, get_opinion(npc) + amount)
 
 
-## Size of what [param npc] owes player, 0 when ∅. Other direction is [method get_debt_to],
+## Size of what npc owes player, 0 when ∅. Other direction is get_debt_to,
 ## both can be open w/ same npc at once.
 func get_favor_from(npc: String) -> int:
-	return get_fact(FAVOR_FACT_PREFIX + npc, 0)
+	return get_fact(SaveKeys.FAVOR_FACT_PREFIX + npc, 0)
 
 
-## Adds [param amount] to [method get_favor_from], negative spends.
+## Adds amount to get_favor_from, negative spends.
 ## Returns false + spends ∅ when less is owed.
 func add_favor_from(npc: String, amount: int) -> bool:
-	return _add_to_ledger_fact(FAVOR_FACT_PREFIX + npc, amount)
+	return _add_to_ledger_fact(SaveKeys.FAVOR_FACT_PREFIX + npc, amount)
 
 
-## Size of what player owes [param npc], 0 when ∅. Other direction is [method get_favor_from].
+## Size of what player owes npc, 0 when ∅. Other direction is get_favor_from.
 func get_debt_to(npc: String) -> int:
-	return get_fact(DEBT_FACT_PREFIX + npc, 0)
+	return get_fact(SaveKeys.DEBT_FACT_PREFIX + npc, 0)
 
 
-## Adds [param amount] to [method get_debt_to], negative pays off.
+## Adds amount to get_debt_to, negative pays off.
 ## Returns false + pays ∅ when less is owed.
 func add_debt_to(npc: String, amount: int) -> bool:
-	return _add_to_ledger_fact(DEBT_FACT_PREFIX + npc, amount)
+	return _add_to_ledger_fact(SaveKeys.DEBT_FACT_PREFIX + npc, amount)
 
 
-## Stage of quest w/ [param id]: -1 = not started, see [member QuestData.stages].
+## True while npc still does repeatable trades (borrow, pay back, give bread...):
+## saved count < TRADE_LIMITS. Pushes error + false for npc ∅ in it.
+func can_trade_with(npc: String) -> bool:
+	if not TRADE_LIMITS.has(npc):
+		Log.error("'%s' has no trade limit, add it to PlayerApi.TRADE_LIMITS" % npc)
+		return false
+	return get_fact(SaveKeys.TRADES_FACT_PREFIX + npc, 0) < TRADE_LIMITS[npc]
+
+
+func add_trade_with(npc: String) -> void:
+	set_fact(SaveKeys.TRADES_FACT_PREFIX + npc, get_fact(SaveKeys.TRADES_FACT_PREFIX + npc, 0) + 1)
+
+
+## Stage of quest w/ id: -1 = not started, see [method QuestData.get_saved_stage].
 func get_quest_stage(id: String) -> int:
-	# loaded only to fail loudly on typo, bare fact lookup would return -1 forever
-	if not QuestData.load_quest_by_id(id):
-		return -1
-	return get_fact(QUEST_FACT_PREFIX + id, -1)
+	return QuestData.get_saved_stage(id)
 
 
-## True once quest got its first [method advance_quest].
 func is_quest_started(id: String) -> bool:
 	return get_quest_stage(id) >= 0
 
 
-## True once quest moved past its last stage.
 func is_quest_done(id: String) -> bool:
 	var quest: QuestData = QuestData.load_quest_by_id(id)
-	return quest != null and get_fact(QUEST_FACT_PREFIX + id, -1) >= quest.stages.size()
+	var stage: int = get_fact(SaveKeys.QUEST_FACT_PREFIX + id, -1)
+	return quest != null and quest.is_done(stage)
 
 
 ## Starts quest/moves it to its next stage. Pushes error when already done.
@@ -176,11 +197,11 @@ func advance_quest(id: String) -> void:
 	var quest: QuestData = QuestData.load_quest_by_id(id)
 	if not quest:
 		return
-	var stage: int = get_quest_stage(id) + 1
-	if stage > quest.stages.size():
+	var stage: int = get_quest_stage(id)
+	if quest.is_done(stage):
 		Log.error("quest '%s' is already done, advance_quest ignored" % id)
 		return
-	set_fact(QUEST_FACT_PREFIX + id, stage)
+	set_fact(SaveKeys.QUEST_FACT_PREFIX + id, stage + 1)
 
 
 # favors + debts never go below 0: owing other way is its own fact

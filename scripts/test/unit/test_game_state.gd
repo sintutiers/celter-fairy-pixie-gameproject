@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: EUPL-1.2
 ## Save round trip + migration of old saves, see [GameState].
 ## Old save layout gets fixture in res://scripts/test/fixtures/ when [constant GameState.SAVE_VERSION] is bumped.
-extends SaveIsolatedTest
+extends GameIsolatedTest
 
 const SAVE_V1_FIXTURE_PATH: String = "res://scripts/test/fixtures/save_v1.json"
 const SAVE_FIXTURE_PATH_FORMAT: String = "res://scripts/test/fixtures/save_v%d.json"
@@ -161,6 +161,22 @@ func test_import_v1_save_backs_up_current_one() -> void:
 	assert_eq(GameState.get_or_create_state().total_games_played, 3)
 	assert_eq(GameState.get_saved_sanity(100.0), 100.0)
 	assert_file_exists(TEST_SAVE_PATH + ".backup")
+#endregion
+
+
+#region Fail loudly
+# owner = level root, like nodes saved in level scene
+func test_duplicate_persistent_id_errors() -> void:
+	var level: Node3D = Node3D.new()
+	for thing_name: String in ["FirstJar", "SecondJar"]:
+		var thing: InteractableThing = InteractableThing.new()
+		thing.name = thing_name
+		thing.persistent_id = "jar"
+		thing.free_after = true
+		level.add_child(thing)
+		thing.owner = level
+	add_child_autofree(level)
+	assert_push_error("share persistent_id \"jar\"")
 #endregion
 
 

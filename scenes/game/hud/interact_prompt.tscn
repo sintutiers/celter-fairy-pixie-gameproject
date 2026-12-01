@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scenes/game/hud/interact_prompt.gd" id="1_prompt"]
+[ext_resource type="Script" path="res://scripts/ui/interact_prompt.gd" id="1_prompt"]
 
 [node name="InteractPrompt" type="Label"]
 accessibility_name = "Interact key"

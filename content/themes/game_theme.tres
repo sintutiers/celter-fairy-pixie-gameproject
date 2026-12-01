@@ -86,38 +86,34 @@ corner_radius_bottom_left = 7
 
 [sub_resource type="StyleBoxFlat" id="Style_dialogue_button_disabled"]
 content_margin_left = 33.0
-content_margin_top = 17.0
+content_margin_top = 13.0
 content_margin_right = 33.0
-content_margin_bottom = 17.0
-bg_color = Color(0.01, 0.05, 0.08, 0.6)
-border_width_left = 5
-border_color = Color(0.12, 0.16, 0.15, 1)
+content_margin_bottom = 13.0
+draw_center = false
 
 [sub_resource type="StyleBoxFlat" id="Style_dialogue_button_focus"]
 content_margin_left = 33.0
-content_margin_top = 17.0
+content_margin_top = 13.0
 content_margin_right = 33.0
-content_margin_bottom = 17.0
-bg_color = Color(0.05, 0.11, 0.15, 0.95)
-border_width_left = 5
-border_color = Color(0.55, 0.85, 0.65, 1)
+content_margin_bottom = 13.0
+draw_center = false
+border_width_bottom = 2
+border_color = Color(0.88, 0.85, 0.78, 1)
 
 [sub_resource type="StyleBoxFlat" id="Style_dialogue_button_normal"]
 content_margin_left = 33.0
-content_margin_top = 17.0
+content_margin_top = 13.0
 content_margin_right = 33.0
-content_margin_bottom = 17.0
-bg_color = Color(0.01, 0.05, 0.08, 0.85)
-border_width_left = 5
-border_color = Color(0.2, 0.3, 0.28, 1)
+content_margin_bottom = 13.0
+draw_center = false
 
 [sub_resource type="StyleBoxFlat" id="Style_dialogue_panel"]
-bg_color = Color(0.01, 0.05, 0.08, 0.9)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.55, 0.68, 0.75, 0.5)
+bg_color = Color(0.05, 0.045, 0.04, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.3, 0.26, 0.2, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pq3iw"]
 bg_color = Color(0.00392157, 0.0862745, 0.152941, 1)
@@ -240,14 +236,14 @@ Button/styles/pressed = SubResource("StyleBoxFlat_wnp2l")
 DelayProgressBar/base_type = &"ProgressBar"
 DelayProgressBar/styles/fill = SubResource("StyleBoxFlat_2ymfe")
 DialogueBody/base_type = &"Label"
-DialogueBody/colors/font_color = Color(0.85, 0.88, 0.88, 1)
+DialogueBody/colors/font_color = Color(0.88, 0.85, 0.78, 1)
 DialogueBody/constants/outline_size = 0
 DialogueBody/font_sizes/font_size = 37
 DialogueButton/base_type = &"Button"
-DialogueButton/colors/font_color = Color(0.72, 0.75, 0.7, 1)
-DialogueButton/colors/font_disabled_color = Color(0.35, 0.38, 0.36, 1)
-DialogueButton/colors/font_focus_color = Color(0.92, 0.95, 0.85, 1)
-DialogueButton/colors/font_hover_color = Color(0.92, 0.95, 0.85, 1)
+DialogueButton/colors/font_color = Color(0.7, 0.66, 0.58, 1)
+DialogueButton/colors/font_disabled_color = Color(0.4, 0.37, 0.32, 1)
+DialogueButton/colors/font_focus_color = Color(0.95, 0.92, 0.84, 1)
+DialogueButton/colors/font_hover_color = Color(0.95, 0.92, 0.84, 1)
 DialogueButton/font_sizes/font_size = 37
 DialogueButton/styles/disabled = SubResource("Style_dialogue_button_disabled")
 DialogueButton/styles/focus = SubResource("Style_dialogue_button_focus")
@@ -264,7 +260,7 @@ DialogueMargin/constants/margin_top = 25
 DialoguePanel/base_type = &"PanelContainer"
 DialoguePanel/styles/panel = SubResource("Style_dialogue_panel")
 DialogueText/base_type = &"RichTextLabel"
-DialogueText/colors/default_color = Color(0.85, 0.88, 0.88, 1)
+DialogueText/colors/default_color = Color(0.88, 0.85, 0.78, 1)
 DialogueText/constants/outline_size = 0
 DialogueText/font_sizes/bold_font_size = 37
 DialogueText/font_sizes/italics_font_size = 37

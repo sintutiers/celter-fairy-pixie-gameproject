@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Map answer (FDD Map + Journal): board shows where player is as [member marker],
-## [member room_rect] (world x/z) scaled onto [member board_size] (local x/y, board faces +z).
-## At/below [member lying_zone] marker sits mirrored ∴ map lies.
+## Map answer (FDD Map + Journal): board shows where player is as marker,
+## room_rect (world x/z) scaled onto board_size (local x/y, board faces +z).
+## At/below lying_zone marker sits mirrored ∴ map lies.
 ## @experimental: Prototype for FDD questions, in showcase 18_Seeing.
 class_name LyingMap
 extends Node3D
@@ -21,8 +21,8 @@ var _api: PlayerApi
 
 
 func _ready() -> void:
-	_player = get_tree().get_first_node_in_group(PlayerApi.GROUP) as Node3D
 	_api = PlayerApi.find_local_player_api(get_tree())
+	_player = _api.body as Node3D if _api else null
 	if not _player or not _api.sanity or not marker:
 		Log.error("%s: needs 3D player w/ SanityComponent + marker" % name)
 		set_process(false)

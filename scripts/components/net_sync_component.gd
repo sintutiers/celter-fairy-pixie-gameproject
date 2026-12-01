@@ -33,4 +33,4 @@ func _send_local_player_state() -> void:
 		position = Vector3(position_2d.x, position_2d.y, 0.0)
 	else:
 		position = (body as Node3D).global_position
-	Net.send_local_player_state(position, sprite.flip_h, sprite.animation, is_2d)
+	Net.send_local_player_state(position, AnimationComponent.is_sprite_flip_h(sprite), AnimationComponent.get_sprite_animation(sprite), is_2d)

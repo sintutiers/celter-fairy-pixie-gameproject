@@ -1,10 +1,10 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
 ## Saved game data, accessed through static helpers.
-## One save, held in memory + written as JSON to [member save_path] by [method save].
-## New field needs default here + line in [method to_dictionary] + [method from_dictionary].
+## One save, held in memory + written as JSON to save_path by save.
+## New field needs default here + line in to_dictionary + from_dictionary.
 ## Changing what saved data means (renamed fact key, reordered quest stages, new key format)
-## needs bump of [constant SAVE_VERSION] + step in [method _migrate_save_to_current_version], else old saves break.
+## needs bump of SAVE_VERSION + step in _migrate_save_to_current_version, else old saves break.
 class_name GameState
 extends RefCounted
 
@@ -14,7 +14,6 @@ const SAVE_VERSION: int = 2
 ## Extra instance for multiplayer testing passes [code]--save=<name>[/code] after
 ## [code]--[/code] + gets its own file ∵ all editor instances share user://.
 static var save_path: String = _get_save_path()
-## Signals of save data, see [GameStateEvents].
 static var events: GameStateEvents = GameStateEvents.new()
 
 static var _current: GameState
@@ -23,10 +22,10 @@ static var _current: GameState
 var level_states: Dictionary[String, LevelState] = { }
 ## Carried items, item id to count. Written by [InventoryComponent].
 var inventory: Dictionary[String, int] = { }
-## False until [SanityComponent] first mirrored [member sanity], see [method get_saved_sanity].
+## False until [SanityComponent] first mirrored sanity, see get_saved_sanity.
 var has_sanity: bool = false
 var sanity: float = 0.0
-## Story state that outlives level, see [method get_fact].
+## Story state that outlives level, see get_fact.
 var facts: Dictionary[String, Variant] = { }
 var current_level_path: String
 var checkpoint_level_path: String
@@ -36,16 +35,16 @@ var total_time: int
 
 
 ## Returns saved [LevelState] for level scene path/uid, null for level never reached/w/o game state.
-## Only reads, see [method get_or_create_level_state].
+## Only reads, see get_or_create_level_state.
 static func get_level_state(level_path: String) -> LevelState:
 	if not has_game_state():
 		return null
 	return get_or_create_state().level_states.get(_get_level_state_key(level_path), null)
 
 
-## Like [method get_level_state], but level seen for first time gets state created + saved.
-## That is what counts it in [method get_levels_reached]. Null w/o game state.
-## Returned state is live: field changed on it is written by next [method save].
+## Like get_level_state, but level seen for first time gets state created + saved.
+## That is what counts it in get_levels_reached. Null w/o game state.
+## Returned state is live: field changed on it is written by next save.
 static func get_or_create_level_state(level_path: String) -> LevelState:
 	var level_state_key: String = _get_level_state_key(level_path)
 	if not has_game_state() or level_state_key.is_empty():
@@ -75,13 +74,13 @@ static func get_or_create_state() -> GameState:
 	return _current
 
 
-## Drops state held in memory ∴ next access reads [member save_path] again, as on game start.
-## Changes since last [method save] are lost. For tests, game never needs it.
+## Drops state held in memory ∴ next access reads save_path again, as on game start.
+## Changes since last save are lost. For tests, game never needs it.
 static func unload() -> void:
 	_current = null
 
 
-## Writes whole state to [member save_path]. Does ∅ before [method get_or_create_state].
+## Writes whole state to save_path. Does ∅ before get_or_create_state.
 static func save() -> void:
 	if not _current:
 		return
@@ -101,13 +100,13 @@ static func save() -> void:
 		Log.error("cannot replace %s: %s" % [save_path, error_string(error)])
 
 
-## Copies save file to [param path], for backup/bug report.
+## Copies save file to path, for backup/bug report.
 static func export_save(path: String) -> Error:
 	save()
 	return DirAccess.copy_absolute(save_path, path)
 
 
-## Replaces save w/ file at [param path], which may be older version. Old save is kept as .backup.
+## Replaces save w/ file at path, which may be older version. Old save is kept as .backup.
 ## Returns false, warns + changes ∅ when file ≠ save.
 ## Nodes still hold old values ∴ caller must reload scene.
 static func import_save(path: String) -> bool:
@@ -136,7 +135,7 @@ static func get_current_level_path() -> String:
 	return game_state.current_level_path
 
 
-## Scene path of level [param node] was placed in. Topmost owner, not direct one:
+## Scene path of level node was placed in. Topmost owner, not direct one:
 ## inside instanced prefab direct owner is prefab root, which would share level flags
 ## across every level. Node added from code (no owner) gets current level.
 static func get_placed_level_path(node: Node) -> String:
@@ -145,11 +144,16 @@ static func get_placed_level_path(node: Node) -> String:
 	return _get_placed_level(node).scene_file_path
 
 
-## Pushes error when other node w/ same script in same level has same [param persistent_id].
-## Same id = same saved flag ∴ taking one pickup would remove other after reload too.
-static func check_persistent_id_is_unique(node: Node, persistent_id: String) -> void:
+## Pushes error when persistent_id is no [method SaveKeys.is_valid_id] or other node w/ same script
+## in same level has same one. Same id = same saved flag ∴ taking one pickup would remove other after reload too.
+## "" = not saved, ∅ checked.
+static func check_persistent_id(node: Node, persistent_id: String) -> void:
+	if persistent_id == "":
+		return
+	if not SaveKeys.is_valid_id(persistent_id):
+		Log.error("%s: persistent_id \"%s\" must be lowercase a-z, 0-9 + _, it is part of save key" % [node.name, persistent_id])
 	# added from code ∴ no level to compare against
-	if persistent_id == "" or not node.owner:
+	if not node.owner:
 		return
 	for other: Node in _get_placed_level(node).find_children("*", "", true, false):
 		# only later one of pair reports ∴ each duplicate is one error
@@ -166,7 +170,7 @@ static func _get_placed_level(node: Node) -> Node:
 	return level
 
 
-## Level that [method continue_game] goes back to, ∅ w/o game state.
+## Level that continue_game goes back to, ∅ w/o game state.
 static func get_checkpoint_level_path() -> String:
 	if not has_game_state():
 		return ""
@@ -197,7 +201,7 @@ static func set_current_level_path(level_path: String) -> void:
 	save()
 
 
-## Counts one more game in [member total_games_played]. Progress is kept, see [method reset].
+## Counts one more game in total_games_played. Progress is kept, see reset.
 static func start_game() -> void:
 	var game_state: GameState = get_or_create_state()
 	game_state.total_games_played += 1
@@ -211,7 +215,7 @@ static func continue_game() -> void:
 	save()
 
 
-## Saved sanity, [param default] when never saved/w/o game state.
+## Saved sanity, default when never saved/w/o game state.
 static func get_saved_sanity(default: float) -> float:
 	if not has_game_state():
 		return default
@@ -219,8 +223,8 @@ static func get_saved_sanity(default: float) -> float:
 	return game_state.sanity if game_state.has_sanity else default
 
 
-## Copies [param value] into save w/o writing file, ∅ w/o game state.
-## Sanity changes every physics frame ∴ file gets it on next [method save].
+## Copies value into save w/o writing file, ∅ w/o game state.
+## Sanity changes every physics frame ∴ file gets it on next save.
 static func mirror_sanity(value: float) -> void:
 	if not has_game_state():
 		return
@@ -230,7 +234,7 @@ static func mirror_sanity(value: float) -> void:
 
 
 ## Wipes level progress, facts, inventory, sanity + play time.
-## [member total_games_played] is kept.
+## total_games_played is kept.
 static func reset() -> void:
 	var game_state: GameState = get_or_create_state()
 	game_state.level_states.clear()
@@ -245,20 +249,20 @@ static func reset() -> void:
 	save()
 
 
-## True if [param flag] was set in that level. Unknown level/flag = false.
+## True if flag was set in that level. Unknown level/flag = false.
 ## Used for "this pickup is already taken" persistence, see [member InteractableThing.persistent_id].
 static func get_level_flag(level_path: String, flag: String) -> bool:
 	var level_state: LevelState = get_level_state(level_path)
 	return level_state != null and level_state.flags.get(flag, false)
 
 
-## [method get_level_flag] of level [param node] was placed in, see [method get_placed_level_path].
+## get_level_flag of level node was placed in, see get_placed_level_path.
 ## For things w/ [code]persistent_id[/code]: same key in 2 levels = 2 flags.
 static func get_placed_level_flag(node: Node, flag: String) -> bool:
 	return get_level_flag(get_placed_level_path(node), flag)
 
 
-## [method set_level_flag] in level [param node] was placed in, see [method get_placed_level_flag].
+## set_level_flag in level node was placed in, see get_placed_level_flag.
 static func set_placed_level_flag(node: Node, flag: String, value: bool = true) -> void:
 	set_level_flag(get_placed_level_path(node), flag, value)
 
@@ -273,9 +277,9 @@ static func set_level_flag(level_path: String, flag: String, value: bool = true)
 	save()
 
 
-## Returns fact, [param default] when unset/w/o game state.
+## Returns fact, default when unset/w/o game state.
 ## Facts are global, for state that crosses levels: choices, opinions, quest stages.
-## Per-level state (taken pickups) stays in [method get_level_flag].
+## Per-level state (taken pickups) stays in get_level_flag.
 ## Keys use prefix /writer: [code]"choice."[/code], [code]"opinion."[/code], [code]"quest."[/code].
 static func get_fact(key: String, default: Variant = false) -> Variant:
 	if not has_game_state():
@@ -283,7 +287,7 @@ static func get_fact(key: String, default: Variant = false) -> Variant:
 	return get_or_create_state().facts.get(key, default)
 
 
-## Copy of every fact, empty w/o game state. Changing it changes ∅, see [method set_fact].
+## Copy of every fact, empty w/o game state. Changing it changes ∅, see set_fact.
 static func get_all_facts() -> Dictionary[String, Variant]:
 	if not has_game_state():
 		return { }
@@ -291,7 +295,7 @@ static func get_all_facts() -> Dictionary[String, Variant]:
 
 
 ## Saves immediately + emits [signal GameStateEvents.fact_changed]. Warns + saves ∅ w/o game state.
-## [param value] must be bool, int, float/String: Array/Dictionary from [method get_fact]
+## value must be bool, int, float/String: Array/Dictionary from get_fact
 ## would be live + could change w/o save.
 ## ⚠ Renaming key breaks saves that already hold it.
 static func set_fact(key: String, value: Variant = true) -> void:
@@ -361,7 +365,7 @@ static func _convert_whole_number_to_int(value: Variant) -> Variant:
 	return value
 
 
-## Plain data for save file, read back by [method from_dictionary].
+## Plain data for save file, read back by from_dictionary.
 func to_dictionary() -> Dictionary:
 	var saved_levels: Dictionary[String, Dictionary] = { }
 	for key: String in level_states:
@@ -382,12 +386,12 @@ func to_dictionary() -> Dictionary:
 	return data
 
 
-## [code]Log.pr(this)[/code] prints [method to_dictionary] instead of object id.
+## [code]Log.pr(this)[/code] prints to_dictionary instead of object id.
 func to_pretty() -> Dictionary:
 	return to_dictionary()
 
 
-## Reads what [method to_dictionary] wrote, after [method _migrate_save_to_current_version].
+## Reads what to_dictionary wrote, after _migrate_save_to_current_version.
 ## Missing key keeps default ∴ new field needs no migration step.
 static func from_dictionary(data: Dictionary) -> GameState:
 	var game_state: GameState = GameState.new()

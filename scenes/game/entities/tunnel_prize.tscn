@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://dq5r7n4mxqqoa" path="res://scripts/entities/interactable_thing.gd" id="5_thing"]
+[ext_resource type="Resource" uid="uid://ds0jpb0tn23s0" path="res://content/items/aspect_of_hate.tres" id="6_hate"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_hate_orb"]
+albedo_color = Color(0.4, 0.02, 0.03, 1)
+emission_enabled = true
+emission = Color(0.8, 0.05, 0.05, 1)
+emission_energy_multiplier = 1.5
+
+[node name="TunnelPrize" type="Node3D" unique_id=369615468]
+script = ExtResource("5_thing")
+free_after = true
+item = ExtResource("6_hate")
+auto = true
+auto_radius = 1.2
+
+[node name="Orb" type="CSGSphere3D" parent="." unique_id=236603689]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+radius = 0.3
+material = SubResource("Mat_hate_orb")

@@ -2,11 +2,11 @@
 # SPDX-License-Identifier: EUPL-1.2
 ## Log of what player does, split in channels that console command
 ## [code]log[/code] turns on + off. Autoload.
-## Lines go to Godot output, [LimboConsole] + Godot log file ([code]user://logs/godot.log[/code]).
+## Lines go to Godot output, [code]LimboConsole[/code] + Godot log file ([code]user://logs/godot.log[/code]).
 ## Formatted by [Log] ∴ every line starts w/ file + line that wrote it.
 extends Node
 
-## Emitted on every [method write], also for channel that is off, as plain text
+## Emitted on every write, also for channel that is off, as plain text
 ## w/o file + line. Lets [ExplainFeed] show changes w/o each system knowing it.
 signal wrote(channel: StringName, text: String)
 
@@ -29,8 +29,8 @@ func _ready() -> void:
 	DialogueManager.got_dialogue.connect(_on_got_dialogue)
 
 
-## Writes [param values] as one line when [param channel] is on + Log.gd level ≤ INFO.
-## Channel missing from [member channels] is error.
+## Writes values as one line when channel is on + Log.gd level ≤ INFO.
+## Channel missing from channels is error.
 ## [codeblock]
 ## GameLog.write(&"sanity", "zone", zone, "at", "%.1f" % value)
 ## [/codeblock]
@@ -60,7 +60,7 @@ func _get_caller_prefix() -> String:
 	return Log.color_wrap(prefix, { type = "SRC", disable_colors = Log.get_disable_colors() })
 
 
-## Flips [param channel]/lists every channel when ∅.
+## Flips channel/lists every channel when ∅.
 func toggle_channel(channel: String = "") -> void:
 	if channel == "":
 		for listed: StringName in channels:

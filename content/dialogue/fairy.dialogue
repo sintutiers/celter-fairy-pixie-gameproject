@@ -101,8 +101,9 @@ Fairy: I keep my count somewhere warm, where you cannot see it. [ID:c3r7el8kj7cj
 		$> add_sanity(15)
 		Fairy: Calm, as agreed. Do not get used to it. [ID:c3r7el8kj7cjw_74fb37]
 ## up to 3 debts. she takes 25 sanity each at the gate.
-- Calm now. Pay later. [if get_debt_to("fairy") < 3 /] [ID:c3r7el8kj7cjw_0c4aa7]
+- Calm now. Pay later. [if get_debt_to("fairy") < 3 and can_trade_with("fairy") /] [ID:c3r7el8kj7cjw_0c4aa7]
 	$> add_debt_to("fairy", 1)
+	$> add_trade_with("fairy")
 	$> add_sanity(20)
 	Fairy: Calm, now. You will pay at the gate. [ID:c3r7el8kj7cjw_9507a5]
 	Fairy: I take it from the part of you that is still deciding whether to trust me. That part is smaller every time. [ID:c3r7el8kj7cjw_3bd50b]
@@ -112,8 +113,9 @@ Fairy: I keep my count somewhere warm, where you cannot see it. [ID:c3r7el8kj7cj
 	$> add_opinion("fairy", -1)
 	Fairy: One for one. How dull. I was looking forward to collecting. [ID:c3r7el8kj7cjw_c95246]
 ## pays a debt first, else she owes 1. red pile never runs out.
-- Take this hate. [if has_item("aspect_of_hate") /] [ID:c3r7el8kj7cjw_f5210e]
+- Take this hate. [if has_item("aspect_of_hate") and can_trade_with("fairy") /] [ID:c3r7el8kj7cjw_f5210e]
 	$> remove_item("aspect_of_hate")
+	$> add_trade_with("fairy")
 	if get_debt_to("fairy") > 0
 		$> add_debt_to("fairy", -1)
 		Fairy: Hate. I will eat it. One debt is gone. It tastes like you. [ID:c3r7el8kj7cjw_092cee]

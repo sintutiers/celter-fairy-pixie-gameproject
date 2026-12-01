@@ -30,13 +30,12 @@ extends Resource
 @export_group("Nearness Heartbeat")
 ## Heartbeat gets louder + faster w/ nearness.
 @export var heartbeat_enabled: bool = true
-## One beat. Needed while [member heartbeat_enabled] is on.
+## One beat. Needed while heartbeat_enabled is on.
 @export var heartbeat_sound: AudioStream
 ## Beats /minute at near distance (x) + full distance (y).
 @export var heartbeat_bpm: Vector2 = Vector2(60.0, 140.0)
 ## Volume at near distance (x) + full distance (y), in dB.
 @export var heartbeat_volume_db: Vector2 = Vector2(-24.0, -4.0)
-## Audio bus heartbeat plays on.
 @export var heartbeat_bus: StringName = &"SFX"
 
 @export_group("Nearness Camera")
@@ -70,7 +69,6 @@ extends Resource
 @export var meter_jolt_color: Color = Color(1.0, 0.4, 0.4, 1.0)
 
 @export_group("Damage Flash")
-## Screen flashes in [member flash_color].
 @export var flash_enabled: bool = false
 ## Flash color, alpha = how opaque.
 @export var flash_color: Color = Color(0.8, 0.05, 0.05, 1.0)
@@ -88,22 +86,20 @@ extends Resource
 @export var damage_shake_time: float = 0.3
 
 @export_group("Damage Sound")
-## Plays [member hit_sound] on hit.
 @export var hit_sound_enabled: bool = true
-## Needed while [member hit_sound_enabled] is on.
+## Needed while hit_sound_enabled is on.
 @export var hit_sound: AudioStream
-## Audio bus hit sound plays on.
 @export var hit_sound_bus: StringName = &"SFX"
 
 
-## Nearness 0 to 1 for enemy at [param distance]: 0 at/past [member near_distance],
-## 1 at/inside [member full_distance]. INF (∅ enemy) = 0.
+## Nearness 0 to 1 for enemy at distance: 0 at/past near_distance,
+## 1 at/inside full_distance. INF (∅ enemy) = 0.
 func get_nearness(distance: float) -> float:
 	if is_inf(distance):
 		return 0.0
 	return clampf(inverse_lerp(near_distance, full_distance, distance), 0.0, 1.0)
 
 
-## Damage effect strength 0 to 1 for [param amount] sanity lost in one hit.
+## Damage effect strength 0 to 1 for amount sanity lost in one hit.
 func get_damage_strength(amount: float) -> float:
 	return clampf(amount / full_damage, 0.0, 1.0)

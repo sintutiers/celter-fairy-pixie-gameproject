@@ -1,9 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
 ## Sound answer (GDD Presentation, sanity changes audio): lower sanity zone muffles all sound
-## (low pass on Master), detunes music (pitch shift on Music bus) + plays [member whispers] from
-## random spot near player at/below [member whisper_zone]. 1 warped theme, not 1 /zone.
-## W/ Subtitles option on, [member subtitle] says where each whisper came from (GDD: subtitles for important sounds).
+## (low pass on Master), detunes music (pitch shift on Music bus) + plays whispers from
+## random spot near player at/below whisper_zone. 1 warped theme, not 1 /zone.
+## W/ Subtitles option on, subtitle says where each whisper came from (GDD: subtitles for important sounds).
 ## Low pass + pitch shift sit off in default_bus_layout.tres, on only while this is in tree.
 ## Works alone, finds player itself.
 ## @experimental: Prototype for FDD questions, in showcase 18_Seeing.
@@ -36,13 +36,13 @@ var _api: PlayerApi
 var _player: Node3D
 var _low_pass: AudioEffectLowPassFilter
 var _pitch_shift: AudioEffectPitchShift
-var _whisper_player: AudioStreamPlayer3D = AudioStreamPlayer3D.new()
+var _whisper_player: AudioStreamPlayer3D
 var _tween: Tween
 
 
 func _ready() -> void:
-	_player = get_tree().get_first_node_in_group(PlayerApi.GROUP) as Node3D
 	_api = PlayerApi.find_local_player_api(get_tree())
+	_player = _api.body as Node3D if _api else null
 	if not _player or not _api.sanity:
 		Log.error("%s: needs 3D player w/ SanityComponent" % name)
 		return
@@ -58,6 +58,7 @@ func _ready() -> void:
 	_low_pass.cutoff_hz = cutoff_per_zone[_api.sanity.zone]
 	_pitch_shift.pitch_scale = pitch_per_zone[_api.sanity.zone]
 	_api.sanity.zone_changed.connect(_on_sanity_zone_changed)
+	_whisper_player = AudioStreamPlayer3D.new()
 	_whisper_player.bus = MASTER_BUS
 	add_child(_whisper_player)
 	var timer: Timer = Timer.new()

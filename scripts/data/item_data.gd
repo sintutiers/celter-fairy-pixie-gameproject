@@ -1,13 +1,13 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## One kind of item, saved as .tres in [constant DIR]. Id is file name,
+## One kind of item, saved as .tres in DIR. Id is file name,
 ## which is what .dialogue files use: [code]add_item("apple")[/code].
 class_name ItemData
 extends Resource
 
 const DIR: String = "res://content/items/"
 
-## Name shown to player, see [method get_display_label].
+## Name shown to player, see get_display_label.
 @export var display_name: String = ""
 ## Item text for future inventory UI, not shown yet.
 @export_multiline var description: String = ""
@@ -20,7 +20,7 @@ const DIR: String = "res://content/items/"
 @export_group("Use")
 ## Shown when item is used outside dialogue.
 @export var use_dialogue: DialogueResource
-## Cue in [member use_dialogue] that starts on use.
+## Cue in use_dialogue that starts on use.
 @export var use_dialogue_cue: String = "start"
 
 
@@ -33,7 +33,7 @@ static func load_item_by_id(id: String) -> ItemData:
 	return load(path) as ItemData
 
 
-## Name shown to player, [member display_name]/id when that is ∅.
+## Name shown to player, display_name/id when that is ∅.
 func get_display_label() -> String:
 	return display_name if display_name != "" else get_item_id()
 

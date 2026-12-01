@@ -1,22 +1,22 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Debug commands for [LimboConsole]. Autoload.
+## Debug commands for [code]LimboConsole[/code]. Autoload.
 ## Player commands go through [PlayerApi] ∴ they work for 2D + 3D player.
 ## Runs [ContentChecks] on startup from editor ∴ broken .dialogue + .tres error on first run.
 ##
-## [LimboConsole] silently fails to register bare callable, command name
+## [code]LimboConsole[/code] silently fails to register bare callable, command name
 ## must be passed as second argument even when function name matches.
 ##
 ## Adds [StateChartPanel] to [code]DebugMenu[/code] ∴ F3 shows player state chart too.
-## W/ Debug > Visible Collision Shapes on, colors area shapes by purpose, see [constant COLLISION_COLORS].
-## Gives [code]DebugMenu[/code] [constant DEV_THEME] ∴ dev UI keeps plain font, game uses dialogue font.
+## W/ Debug > Visible Collision Shapes on, colors area shapes by purpose, see COLLISION_COLORS.
+## Gives [code]DebugMenu[/code] DEV_THEME ∴ dev UI keeps plain font, game uses dialogue font.
 extends Node
 
 ## Added to [code]DebugMenu[/code] on start, see [StateChartPanel].
 const STATE_CHART_PANEL_SCENE: PackedScene = preload("res://scenes/game/hud/state_chart_panel.tscn")
 ## Plain font for dev facing UI, project theme gives everything else dialogue font.
 const DEV_THEME: Theme = preload("res://content/themes/dev_theme.tres")
-## Visible Collision Shapes color /purpose, see [method get_collision_purpose].
+## Visible Collision Shapes color /purpose, see get_collision_purpose.
 ## Other shapes keep project color (debug/shapes/collision/shape_color).
 const COLLISION_COLORS: Dictionary[StringName, Color] = {
 	&"dialogue": Color(1.0, 0.85, 0.1, 0.35),
@@ -68,10 +68,11 @@ func _ready() -> void:
 		ContentChecks.check_dialogue_files()
 		ContentChecks.check_content_files()
 		ContentChecks.check_journal_files()
+		ContentChecks.check_archive_use()
 
 
 #region Commands
-## Gives [param count] of item w/ [param id]. Id is .tres file name,
+## Gives count of item w/ id. Id is .tres file name,
 ## same as in .dialogue files, see [method ItemData.load_item_by_id].
 func give_item(id: String, count: int = 1) -> void:
 	var api: PlayerApi = _get_player_api()
@@ -83,7 +84,7 @@ func give_item(id: String, count: int = 1) -> void:
 		LimboConsole.error("could not give %d %s, see the errors above" % [count, id])
 
 
-## Uses carried item w/ [param id], see [method InventoryComponent.use_inventory_item].
+## Uses carried item w/ id, see [method InventoryComponent.use_inventory_item].
 ## Only way to use item until there is inventory UI.
 func use_item(id: String) -> void:
 	var api: PlayerApi = _get_player_api()
@@ -95,7 +96,7 @@ func use_item(id: String) -> void:
 		LimboConsole.error("could not use %s, is it carried?" % id)
 
 
-## Sets sanity meter to [param value], clamped to [member SanityComponent.max_sanity].
+## Sets sanity meter to value, clamped to [member SanityComponent.max_sanity].
 func set_player_sanity(value: float) -> void:
 	var api: PlayerApi = _get_player_api()
 	if not api:
@@ -107,13 +108,12 @@ func set_player_sanity(value: float) -> void:
 	LimboConsole.info("sanity %.0f/%.0f" % [api.sanity.value, api.sanity.max_sanity])
 
 
-## Flips [member is_explaining].
 func toggle_explain() -> void:
 	is_explaining = not is_explaining
 	LimboConsole.info("explain %s" % ("on" if is_explaining else "off"))
 
 
-## Flips [member is_free_looking]. Captures mouse while on ∴ it turns w/o hitting screen edge.
+## Captures mouse while on ∴ it turns w/o hitting screen edge.
 func toggle_free_look() -> void:
 	is_free_looking = not is_free_looking
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if is_free_looking else Input.MOUSE_MODE_VISIBLE
@@ -139,8 +139,8 @@ func toggle_sanity_drain() -> void:
 	LimboConsole.info("sanity drain off")
 
 
-## Sets fact [param key], see [method GameState.set_fact]. Lists every fact w/o key.
-## [param value] true, false/whole number is saved as that, anything else as text.
+## Sets fact key, see [method GameState.set_fact]. Lists every fact w/o key.
+## value true, false/whole number is saved as that, anything else as text.
 func set_fact(key: String = "", value: String = "true") -> void:
 	if not GameState.has_game_state():
 		LimboConsole.error("no save data, start from the main menu once")
@@ -159,7 +159,7 @@ func set_fact(key: String = "", value: String = "true") -> void:
 	LimboConsole.info("%s = %s" % [key, parsed])
 
 
-## Loads level [param number] from list of [LevelManager], 1 = first. Lists them w/o valid number.
+## Loads level number from list of [LevelManager], 1 = first. Lists them w/o valid number.
 ## Number + not name, level file names hold spaces.
 func load_level(number: int = 0) -> void:
 	var scene: Node = get_tree().current_scene
@@ -203,7 +203,7 @@ func _get_player_api() -> PlayerApi:
 
 
 #region Collision colors
-## Purpose of [param shape] for [constant COLLISION_COLORS] by area it belongs to,
+## Purpose of shape for COLLISION_COLORS by area it belongs to,
 ## &"" = not one of them, keeps project color.
 static func get_collision_purpose(shape: CollisionShape3D) -> StringName:
 	var area: Area3D = shape.get_parent() as Area3D
@@ -224,11 +224,13 @@ static func get_collision_purpose(shape: CollisionShape3D) -> StringName:
 func _on_node_added_color_collision_shape(node: Node) -> void:
 	# deferred ∵ thing marks its zone in own _ready, after shape entered tree
 	if node is CollisionShape3D:
-		_color_collision_shape.call_deferred(node)
+		# id ∵ shape freed before deferred call fails converting typed argument
+		_color_collision_shape.call_deferred(node.get_instance_id())
 
 
-func _color_collision_shape(shape: CollisionShape3D) -> void:
-	if not is_instance_valid(shape):
+func _color_collision_shape(shape_id: int) -> void:
+	var shape: CollisionShape3D = instance_from_id(shape_id) as CollisionShape3D
+	if not shape:
 		return
 	var purpose: StringName = get_collision_purpose(shape)
 	if purpose in COLLISION_COLORS:

@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/game/entities/stone.tscn" id="516_stone"]
+
+[node name="RuleStoneReload" unique_id=899001862 instance=ExtResource("516_stone")]
+dialogue_cue = "rule_reload"
+
+[node name="Label" type="Label3D" parent="." unique_id=1453658537]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+pixel_size = 0.01
+billboard = 1
+text = "reload"

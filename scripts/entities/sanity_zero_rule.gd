@@ -1,18 +1,16 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Sanity 0 answers (FDD Sanity): [member rule] decides what sanity 0 does, stones change it
-## while playing through [method pick_rule]. Level needs [code]loses_on_sanity_zero[/code] off.
-## [constant FAIL_FORWARD] = wake in last sanctuary entered, newest item gone, world counts
-## it in [constant TIMES_FACT]. [constant RELOAD] = level restarts w/ [member reload_sanity].
-## [constant ENDING] = sanity 0 is ending, dialogue > end credits.
-## [constant BELOW_ZERO] = game goes on past 0 (FDD: sanity goes in minus? reverse options):
-## [member reverse_stone] options read same but do opposite until sanity is above 0 again.
+## Sanity 0 answers (FDD Sanity): rule decides what sanity 0 does, stones change it
+## while playing through pick_rule. Level needs [code]loses_on_sanity_zero[/code] off.
+## FAIL_FORWARD = wake in last sanctuary entered, newest item gone, world counts
+## it in [constant SaveKeys.SANITY_ZERO_TIMES_FACT]. RELOAD = level restarts w/ reload_sanity.
+## ENDING = sanity 0 is ending, dialogue > end credits.
+## BELOW_ZERO = game goes on past 0 (FDD: sanity goes in minus? reverse options):
+## reverse_stone options read same but do opposite until sanity is above 0 again.
 ## @experimental: Prototype for FDD questions, see showcase 20_SanityZero.
 class_name SanityZeroRule
 extends Node
 
-## Fact w/ how often player woke up again through [constant FAIL_FORWARD].
-const TIMES_FACT: String = "sanity_zero.times"
 const FAIL_FORWARD: String = "fail_forward"
 const RELOAD: String = "reload"
 const ENDING: String = "ending"
@@ -28,11 +26,10 @@ const REVERSE_BELOW_ZERO_CUE: String = "reverse_stone_below_zero"
 @export var wake_sanity: float = 30.0
 ## Sanity level restarts w/.
 @export var reload_sanity: float = 25.0
-## Shows current rule.
 @export var rule_label: Label3D
 ## Has cues [code]sanity_zero_woke[/code] + [code]sanity_zero_ending[/code].
 @export var dialogue: DialogueResource
-## Gets [constant REVERSE_BELOW_ZERO_CUE] below 0, [constant REVERSE_CUE] otherwise.
+## Gets REVERSE_BELOW_ZERO_CUE below 0, REVERSE_CUE otherwise.
 @export var reverse_stone: InteractableThing
 
 # static ∴ stone pick survives reload rule restarting level, ∅ = use rule export
@@ -44,8 +41,8 @@ var _wake_sanctuary: SanityArea
 
 
 func _ready() -> void:
-	_player = get_tree().get_first_node_in_group(PlayerApi.GROUP) as Node3D
 	_api = PlayerApi.find_local_player_api(get_tree())
+	_player = _api.body as Node3D if _api else null
 	if not _player or not _api.sanity or not _api.inventory or sanctuaries.is_empty() or not reverse_stone or not rule_label or not dialogue:
 		Log.error("%s: needs 3D player w/ sanity + inventory, >= 1 sanctuary, reverse_stone, rule_label + dialogue" % name)
 		return
@@ -62,7 +59,7 @@ func _ready() -> void:
 	_update_rule_label()
 
 
-## Sets what sanity 0 does, [param picked] = 1 of rule constants. Stones call it w/ bind.
+## Sets what sanity 0 does, picked = 1 of rule constants. Stones call it w/ bind.
 func pick_rule(picked: String) -> void:
 	rule = picked
 	_picked_rule = picked
@@ -103,7 +100,7 @@ func _on_sanity_changed(value: float, _ratio: float) -> void:
 
 
 func _wake_in_last_sanctuary() -> void:
-	_api.set_fact(TIMES_FACT, _api.get_fact(TIMES_FACT, 0) + 1)
+	_api.set_fact(SaveKeys.SANITY_ZERO_TIMES_FACT, _api.get_fact(SaveKeys.SANITY_ZERO_TIMES_FACT, 0) + 1)
 	# insertion order ∴ last key = newest pickup
 	if not _api.inventory.items.is_empty():
 		var newest: ItemData = _api.inventory.items.keys().back()

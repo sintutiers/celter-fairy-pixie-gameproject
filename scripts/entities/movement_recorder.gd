@@ -1,9 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
 ## Records + replays player movement in level it is placed in, see [InputReplay].
-## Record: run level from editor (F6/through game scene), press R ([constant RECORD_KEY]) > level restarts + records,
+## Record: run level from editor (F6/through game scene), press R (RECORD_KEY) > level restarts + records,
 ## play, press R again > saved.
-## Replay lands in [constant REPLAY_DIRECTORY] as replay_<date>.json, rename it to what it tests.
+## Replay lands in REPLAY_DIRECTORY as replay_<date>.json, rename it to what it tests.
 ## test_movement_replay.gd plays every replay there on each test run.
 ## Leaving level/closing window while recording saves too. R is off in export + tests.
 ## ⚠ Moving player spawner/geometry player touches in level breaks replays that pass there.
@@ -37,7 +37,8 @@ func _ready() -> void:
 	# after movement (1) + PlayerInputComponent edge reset (100) ∴ position is after move
 	process_physics_priority = 200
 	# spawned in PlayerSpawner._enter_tree ∴ exists before any _ready
-	player = get_tree().get_first_node_in_group(PlayerApi.GROUP) as PlayerBody
+	var api: PlayerApi = PlayerApi.find_local_player_api(get_tree())
+	player = api.body as PlayerBody if api else null
 	if not player:
 		Log.error("%s: no PlayerBody in level, nothing to record" % name)
 		return
@@ -87,7 +88,7 @@ func _exit_tree() -> void:
 		_save_replay()
 
 
-## Plays [param frames] as player input from next physics frame on. Call right after level enters tree.
+## Plays frames as player input from next physics frame on. Call right after level enters tree.
 func use_replay_input(frames: Array[InputFrame]) -> void:
 	_is_replaying = true
 	_input.frames = frames

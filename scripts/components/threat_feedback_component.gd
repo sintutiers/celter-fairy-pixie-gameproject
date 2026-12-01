@@ -1,11 +1,11 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Plays [member profile]: effects that grow w/ nearness of closest enemy (nodes in
+## Plays profile: effects that grow w/ nearness of closest enemy (nodes in
 ## [member ThreatFeedbackProfile.enemy_group]) + effects on sanity hits ([signal SanityComponent.damaged]).
 ## Vignette + flash on own screen layer, camera through [member SanityVisualsComponent.extra_shake_distance]
-## + [member SanityVisualsComponent.extra_fov_scale] ∴ camera has 1 writer. Heartbeat + hit sound own players.
+## + [member SanityVisualsComponent.extra_fov_scale] ∴ camera has 1 writer.
 ## Sanity Effects option scales screen, Camera Shake option scales camera + rumble, see [GameSettings].
-## Sanity meter jolt is drawn by [SanityMeter], it reads [member profile] from here.
+## Sanity meter jolt is drawn by [SanityMeter], it reads profile from here.
 ## Dependencies (sanity_component, sanity_visuals, body) are injected by body.
 ## @experimental: Placeholder look + sound until art direction is decided.
 class_name ThreatFeedbackComponent
@@ -17,7 +17,6 @@ const ENEMY_GROUP_DEFAULT: StringName = &"enemies"
 ## Full screen rect w/ ShaderMaterial of threat_feedback.gdshader, in ScreenEffects (CanvasLayer 0)
 ## of player scene after sanity visuals rect ∴ drawn over it, under HUD (layer 1).
 @export var screen_rect: ColorRect
-## Every effect + its numbers, see [ThreatFeedbackProfile].
 @export var profile: ThreatFeedbackProfile
 
 var sanity_component: SanityComponent
@@ -37,27 +36,24 @@ var _flash_tween: Tween
 var _damage_shake_tween: Tween
 var _effects_scale: float = 1.0
 var _camera_scale: float = 1.0
-var _heartbeat_player: AudioStreamPlayer = AudioStreamPlayer.new()
-var _hit_player: AudioStreamPlayer = AudioStreamPlayer.new()
+# checked once in _on_setup, Master when missing
+var _heartbeat_bus: StringName
+var _hit_sound_bus: StringName
 var _material: ShaderMaterial
 
 
 func _on_ready() -> void:
 	_material = screen_rect.material as ShaderMaterial if screen_rect else null
-	add_child(_heartbeat_player)
-	add_child(_hit_player)
 
 
 func _on_setup() -> void:
 	if not _require_dependencies({ "profile": profile, "sanity_component": sanity_component, "body": body, "screen_rect w/ ShaderMaterial": _material }):
 		set_physics_process(false)
 		return
-	_heartbeat_player.stream = profile.heartbeat_sound
 	if profile.heartbeat_enabled and not profile.heartbeat_sound:
 		Log.error("%s: heartbeat_enabled but profile has no heartbeat_sound" % name)
-	_heartbeat_player.bus = _get_existing_audio_bus(profile.heartbeat_bus)
-	_hit_player.stream = profile.hit_sound
-	_hit_player.bus = _get_existing_audio_bus(profile.hit_sound_bus)
+	_heartbeat_bus = _get_existing_audio_bus(profile.heartbeat_bus)
+	_hit_sound_bus = _get_existing_audio_bus(profile.hit_sound_bus)
 	if profile.hit_sound_enabled and not profile.hit_sound:
 		Log.error("%s: hit_sound_enabled but profile has no hit_sound" % name)
 	_material.set_shader_parameter(&"vignette_color", profile.vignette_color)
@@ -110,9 +106,10 @@ func _play_heartbeat() -> void:
 	if _nearness < 0.01:
 		return
 	if profile.heartbeat_enabled and profile.heartbeat_sound:
-		_heartbeat_player.volume_db = lerpf(profile.heartbeat_volume_db.x, profile.heartbeat_volume_db.y, _nearness)
-		_heartbeat_player.play()
-		GameLog.write(&"audio", "play", _heartbeat_player.stream.resource_path.get_file(), "%.1f dB" % _heartbeat_player.volume_db)
+		SoundManager.stop_sound(profile.heartbeat_sound)
+		var player: AudioStreamPlayer = SoundManager.play_sound(profile.heartbeat_sound, _heartbeat_bus)
+		player.volume_db = lerpf(profile.heartbeat_volume_db.x, profile.heartbeat_volume_db.y, _nearness)
+		GameLog.write(&"audio", "play", profile.heartbeat_sound.resource_path.get_file(), "%.1f dB" % player.volume_db)
 	if profile.rumble_enabled and _camera_scale > 0.0:
 		var strength: Vector2 = profile.rumble_strength * _nearness * _camera_scale
 		# output only, not input reading, see test_code_conventions
@@ -156,5 +153,6 @@ func _on_sanity_damaged(amount: float) -> void:
 		_damage_shake_tween = create_tween()
 		_damage_shake_tween.tween_property(self, ^"_damage_shake", 0.0, profile.damage_shake_time)
 	if profile.hit_sound_enabled and profile.hit_sound:
-		_hit_player.play()
-		GameLog.write(&"audio", "play", _hit_player.stream.resource_path.get_file())
+		SoundManager.stop_sound(profile.hit_sound)
+		SoundManager.play_sound(profile.hit_sound, _hit_sound_bus)
+		GameLog.write(&"audio", "play", profile.hit_sound.resource_path.get_file())

@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
 ## Abilities per zone answer (FDD Movement: which abilities stay per zone, tie to level design?):
-## inside, player moves w/ copy of own [MovementProfile] w/ [member overrides] set, own one back on exit.
+## inside, player moves w/ copy of own [MovementProfile] w/ overrides set, own one back on exit.
 ## Grants (double jump, dash)/takes (speed, jump height) only here ∴ level design decides, not progression.
 ## Needs [CollisionShape3D] child + mask on physics layer 2 ("player"), see [PlayerZone].
 ## @experimental: Prototype for FDD questions, see showcase 23_Quicksand.

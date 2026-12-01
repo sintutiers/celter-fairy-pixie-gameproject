@@ -2,13 +2,13 @@
 # SPDX-License-Identifier: EUPL-1.2
 ## Platformer movement: walk, run, jump, wall slide, dash, crouch.
 ## State chart picks active state, this does physics for it + sends
-## events back through [method _send_state_chart_event]. Values come from [MovementProfile].
+## events back through _send_state_chart_event. Values come from [MovementProfile].
 ## Extend it + implement abstract functions for 2D/3D.
 ##
-## Also tracks which way character faces, see [member facing].
+## Also tracks which way character faces, see facing.
 ##
 ## Dependencies (profile, input, state chart, optional interaction) are injected
-## by body in [method Node._enter_tree] ∴ they are set in [method Component._on_ready]
+## by body in _enter_tree ∴ they are set in [method Component._on_ready]
 ## + [method Component._on_setup].
 @abstract
 class_name PlatformerMovementBase
@@ -16,26 +16,21 @@ extends Component
 
 ## Emitted when idle, walk, run, push/crouch motion changes on ground.
 signal ground_motion_changed(motion: StringName)
-## [param jump_count] is jumps used this airtime, 1 for first.
+## jump_count is jumps used this airtime, 1 for first.
 signal jumped(jump_count: int)
 ## Emitted, not [signal jumped] when jump pushes off wall.
 signal wall_jumped
-## [param motion] is ground motion at moment of landing.
+## motion is ground motion at moment of landing.
 signal landed(motion: StringName)
 ## Emitted once when vertical velocity turns downward.
 signal started_falling
-## Emitted once when wall slide starts.
 signal wall_slid
 ## Emitted when wall slide ends by losing wall, not by landing/wall jump.
 signal fell_from_wall
-## Emitted once when dash starts.
 signal dashed
-## Emitted when [member facing] changes.
 signal flipped(new_facing_x: float)
 
-## Ignore input during interactions (see [InteractionComponent]).
 @export var locks_during_interact: bool = true
-## Initial horizontal facing.
 @export var default_facing_right: bool = true
 
 var profile: MovementProfile
@@ -65,11 +60,12 @@ var _was_falling: bool = false
 # only for GameLog ∴ held direction is logged once
 var _logged_input_direction: Vector2i = Vector2i.ZERO
 
-@onready var _ground_state: StateChartState = %Ground
-@onready var _air_state: StateChartState = %Air
-@onready var _wall_slide_state: StateChartState = %WallSlide
-@onready var _dash_state: StateChartState = %Dash
-@onready var _crouch_state: StateChartState = %Crouch
+# found by name in injected state_chart, see _find_state_chart_state
+var _ground_state: StateChartState
+var _air_state: StateChartState
+var _wall_slide_state: StateChartState
+var _dash_state: StateChartState
+var _crouch_state: StateChartState
 
 
 #region Abstract
@@ -128,8 +124,8 @@ var _logged_input_direction: Vector2i = Vector2i.ZERO
 #region Pure math
 # static + only uses parameters ∴ tests can call these w/o body/scene
 
-## Horizontal velocity after accelerating toward [param world_direction] * [param target_speed]
-## for [param delta]. Turning against [param velocity] uses [member MovementProfile.turn_acceleration].
+## Horizontal velocity after accelerating toward world_direction * target_speed
+## for delta. Turning against velocity uses [member MovementProfile.turn_acceleration].
 static func get_accelerated_horizontal_velocity(
 	velocity: Vector2,
 	world_direction: Vector2,
@@ -143,7 +139,7 @@ static func get_accelerated_horizontal_velocity(
 
 
 ## Upward speed that reaches [member MovementProfile.jump_height], higher when running.
-## [param base_gravity] is rise gravity when [member MovementProfile.jump_gravity] is 0.
+## base_gravity is rise gravity when [member MovementProfile.jump_gravity] is 0.
 static func get_jump_velocity(movement_profile: MovementProfile, is_running: bool, base_gravity: float) -> float:
 	var height: float = movement_profile.jump_height * (
 		movement_profile.running_jump_height_multiplier if is_running else 1.0
@@ -160,7 +156,7 @@ static func get_momentum_jump_velocity(velocity: Vector2, movement_profile: Move
 	return velocity * lerpf(1.0, movement_profile.momentum_jump_distance_multiplier, speed_ratio)
 
 
-## Vertical velocity after [param delta] of air gravity, apex hang included.
+## Vertical velocity after delta of air gravity, apex hang included.
 ## Never below -[member MovementProfile.max_fall_speed].
 static func get_air_vertical_velocity(
 	vertical: float,
@@ -179,7 +175,7 @@ static func get_air_vertical_velocity(
 	return maxf(vertical - gravity * delta, -movement_profile.max_fall_speed)
 
 
-## Vertical velocity after [param delta] of wall slide. Never below -[member MovementProfile.wall_slide_speed].
+## Vertical velocity after delta of wall slide. Never below -[member MovementProfile.wall_slide_speed].
 static func get_wall_slide_vertical_velocity(
 	vertical: float,
 	movement_profile: MovementProfile,
@@ -190,7 +186,7 @@ static func get_wall_slide_vertical_velocity(
 	return maxf(vertical - gravity * delta, -movement_profile.wall_slide_speed)
 
 
-## True if wall w/ [param wall_normal] can be jumped off. [param last_wall_jump_normal] is ZERO
+## True if wall w/ wall_normal can be jumped off. last_wall_jump_normal is ZERO
 ## when ∅ was jumped off this airtime.
 static func can_wall_jump_off(
 	movement_profile: MovementProfile,
@@ -225,10 +221,17 @@ func _physics_process(delta: float) -> void:
 func _on_ready() -> void:
 	process_physics_priority = 1
 	facing = 1.0 if default_facing_right else -1.0
-	# _on_setup reports missing state chart
+	# _on_setup reports missing state chart + states
 	if not state_chart:
 		return
 	state_chart.process_physics_priority = 0
+	_ground_state = _find_state_chart_state(&"Ground")
+	_air_state = _find_state_chart_state(&"Air")
+	_wall_slide_state = _find_state_chart_state(&"WallSlide")
+	_dash_state = _find_state_chart_state(&"Dash")
+	_crouch_state = _find_state_chart_state(&"Crouch")
+	if not (_ground_state and _air_state and _wall_slide_state and _dash_state and _crouch_state):
+		return
 	_ground_state.state_physics_processing.connect(_on_ground_state_physics_processing)
 	_air_state.state_physics_processing.connect(_on_air_state_physics_processing)
 	_wall_slide_state.state_entered.connect(_on_wall_slide_state_entered)
@@ -245,6 +248,11 @@ func _on_setup() -> void:
 		"profile": profile,
 		"input_component": input_component,
 		"state_chart": state_chart,
+		"Ground state": _ground_state,
+		"Air state": _air_state,
+		"WallSlide state": _wall_slide_state,
+		"Dash state": _dash_state,
+		"Crouch state": _crouch_state,
 	}
 	if not _require_dependencies(dependencies):
 		_disable_movement()
@@ -258,6 +266,12 @@ func _on_setup() -> void:
 
 
 #region Helpers
+# by name ∵ all states share 1 addon type ∴ find_node_of_type cant tell them apart
+# searched in injected chart, not scene ∴ chart can live anywhere under body
+func _find_state_chart_state(state_name: StringName) -> StateChartState:
+	return state_chart.find_child(state_name, true, false) as StateChartState
+
+
 # stops state chart too ∴ no state handler runs on missing dependencies
 func _disable_movement() -> void:
 	set_physics_process(false)

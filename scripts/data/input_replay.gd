@@ -9,11 +9,11 @@ extends RefCounted
 const VERSION: int = 1
 
 var frames: Array[InputFrame] = []
-## Body global position after each frame, same index as [member frames].
+## Body global position after each frame, same index as frames.
 var positions: PackedVector3Array = PackedVector3Array()
 
 
-## Returns replay in [param path], null + error when file ≠ replay of this [constant VERSION].
+## Returns replay in path, null + error when file ≠ replay of this VERSION.
 static func load_file(path: String) -> InputReplay:
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if parsed is not Dictionary:
@@ -37,7 +37,6 @@ static func load_file(path: String) -> InputReplay:
 	return replay
 
 
-## Writes replay to [param path], see [method load_file].
 func save_file(path: String) -> Error:
 	var saved_frames: Array[Dictionary] = []
 	for frame: InputFrame in frames:

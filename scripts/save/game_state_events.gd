@@ -5,6 +5,6 @@
 class_name GameStateEvents
 extends RefCounted
 
-## Emitted after [method GameState.set_fact] saved [param value] under [param key]. Every fact
+## Emitted after [method GameState.set_fact] saved value under key. Every fact
 ## write passes there: dialogue + [PlayerApi] (opinion, favor, debt, quest), journal, console.
 signal fact_changed(key: String, value: Variant)

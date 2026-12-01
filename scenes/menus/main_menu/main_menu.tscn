@@ -1,15 +1,15 @@
 [gd_scene format=3 uid="uid://b5eynpvw6wpoq"]
 
 [ext_resource type="Script" uid="uid://c414x3eaykev5" path="res://scenes/menus/main_menu/main_menu.gd" id="2_x31ro"]
+[ext_resource type="PackedScene" uid="uid://bgrayig18s6qc" path="res://scenes/windows/main_menu_options_window.tscn" id="3_0jpatr"]
 [ext_resource type="Script" uid="uid://1nf36h0gms3q" path="res://addons/maaacks_game_template/base/nodes/utilities/capture_focus.gd" id="4_l1ebe"]
+[ext_resource type="PackedScene" uid="uid://l56g41gv8e1g" path="res://scenes/windows/main_menu_credits_window.tscn" id="4_m0ubdr"]
 [ext_resource type="PackedScene" uid="uid://cwt4p3bufkke5" path="res://addons/maaacks_game_template/base/nodes/windows/confirmation_popup_window_panel.tscn" id="5_627ab"]
 [ext_resource type="Script" uid="uid://dmkubt2nsnsbn" path="res://addons/maaacks_game_template/base/nodes/labels/config_version_label.gd" id="6_pdiij"]
 [ext_resource type="PackedScene" path="res://scenes/menus/main_menu/menu_background.tscn" id="8_bg"]
 [ext_resource type="PackedScene" path="res://scenes/menus/main_menu/pixie_dust.tscn" id="9_dust"]
-[ext_resource type="PackedScene" path="res://scenes/menus/main_menu/flicker_title.tscn" id="10_title"]
+[ext_resource type="PackedScene" uid="uid://dt08c8805dm6o" path="res://scenes/menus/main_menu/flicker_title.tscn" id="10_title"]
 [ext_resource type="AudioStream" uid="uid://j0qoue7dhu8q" path="res://content/audio/gameStart.mp3" id="13_music"]
-[ext_resource type="PackedScene" uid="uid://bgrayig18s6qc" path="res://scenes/windows/main_menu_options_window.tscn" id="3_0jpatr"]
-[ext_resource type="PackedScene" uid="uid://l56g41gv8e1g" path="res://scenes/windows/main_menu_credits_window.tscn" id="4_m0ubdr"]
 
 [node name="MainMenu" type="Control" unique_id=869232425]
 layout_mode = 3
@@ -55,9 +55,9 @@ alignment = 1
 layout_mode = 2
 
 [node name="SubTitleLabel" type="Label" parent="MenuContainer/Layout" unique_id=1037003361]
-theme_type_variation = &"MainMenuLabel"
 modulate = Color(0.839216, 0.933333, 1, 0.65)
 layout_mode = 2
+theme_type_variation = &"MainMenuLabel"
 text = "I LOVE PIXIE AND TRICKSTERS AND SUCH"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -78,47 +78,47 @@ vertical = true
 script = ExtResource("4_l1ebe")
 
 [node name="NewGameButton" type="Button" parent="MenuContainer/Layout/MenuButtonsBoxContainer" unique_id=2044537792]
-theme_type_variation = &"MainMenuButton"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 73)
 layout_mode = 2
+theme_type_variation = &"MainMenuButton"
 text = "new game"
 
 [node name="ContinueGameButton" type="Button" parent="MenuContainer/Layout/MenuButtonsBoxContainer" unique_id=1495566523]
-theme_type_variation = &"MainMenuButton"
 unique_name_in_owner = true
 visible = false
 custom_minimum_size = Vector2(0, 73)
 layout_mode = 2
+theme_type_variation = &"MainMenuButton"
 text = "continue"
 
 [node name="LevelSelectButton" type="Button" parent="MenuContainer/Layout/MenuButtonsBoxContainer" unique_id=1348895676]
-theme_type_variation = &"MainMenuButton"
 unique_name_in_owner = true
 visible = false
 custom_minimum_size = Vector2(0, 73)
 layout_mode = 2
+theme_type_variation = &"MainMenuButton"
 text = "level select"
 
 [node name="OptionsButton" type="Button" parent="MenuContainer/Layout/MenuButtonsBoxContainer" unique_id=1486236076]
-theme_type_variation = &"MainMenuButton"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 73)
 layout_mode = 2
+theme_type_variation = &"MainMenuButton"
 text = "options"
 
 [node name="CreditsButton" type="Button" parent="MenuContainer/Layout/MenuButtonsBoxContainer" unique_id=301223169]
-theme_type_variation = &"MainMenuButton"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 73)
 layout_mode = 2
+theme_type_variation = &"MainMenuButton"
 text = "credits"
 
 [node name="ExitButton" type="Button" parent="MenuContainer/Layout/MenuButtonsBoxContainer" unique_id=1750454379]
-theme_type_variation = &"MainMenuButton"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 73)
 layout_mode = 2
+theme_type_variation = &"MainMenuButton"
 text = "quit"
 
 [node name="FooterMargin" type="MarginContainer" parent="." unique_id=1732528471]
@@ -141,14 +141,14 @@ size_flags_vertical = 8
 mouse_filter = 2
 
 [node name="TeamLabel" type="Label" parent="FooterMargin/Footer" unique_id=1290573641]
-theme_type_variation = &"MainMenuFooter"
 layout_mode = 2
 size_flags_horizontal = 3
+theme_type_variation = &"MainMenuFooter"
 text = "dean, erin + mink"
 
 [node name="VersionLabel" type="Label" parent="FooterMargin/Footer" unique_id=793266470]
-theme_type_variation = &"MainMenuFooter"
 layout_mode = 2
+theme_type_variation = &"MainMenuFooter"
 text = "vversoin = not fucking done yet"
 horizontal_alignment = 2
 script = ExtResource("6_pdiij")

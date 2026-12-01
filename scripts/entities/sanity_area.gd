@@ -1,14 +1,13 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
 ## Area that changes sanity drain while player is inside. Defaults make sanctuary:
-## drain paused + first entry restores [member first_entry_sanity], once /area.
-## W/ [member pauses_drain] off + [member extra_drain_per_second] set it is
+## drain paused + first entry restores first_entry_sanity, once /area.
+## W/ pauses_drain off + extra_drain_per_second set it is
 ## thing that eats sanity when player is close.
 ## Needs [CollisionShape3D] child + mask on physics layer 2 ("player"), see [PlayerZone].
 class_name SanityArea
 extends PlayerZone
 
-## Stops sanity drain while inside, see [method SanityComponent.pause_sanity_drain].
 @export var pauses_drain: bool = true
 ## Added to [member SanityComponent.drain_per_second] while inside. Pauses w/ normal
 ## drain ∴ sanctuary + locking interactions stop it too.
@@ -25,7 +24,7 @@ var _has_been_entered: bool = false
 
 func _ready() -> void:
 	super()
-	GameState.check_persistent_id_is_unique(self, persistent_id)
+	GameState.check_persistent_id(self, persistent_id)
 
 
 func _on_player_entered(body: Node3D, api: PlayerApi) -> void:
@@ -61,10 +60,9 @@ func _restore_sanity_on_first_entry(sanity: SanityComponent) -> void:
 	sanity.add_sanity(first_entry_sanity)
 
 
-# old class name stays in key: changing it breaks saves
-## Level flag set on first entry, see [member persistent_id].
+## Level flag set on first entry, see persistent_id.
 func get_entered_flag_key() -> String:
-	return "sanctuary." + persistent_id
+	return SaveKeys.SANCTUARY_ENTERED_FLAG_PREFIX + persistent_id
 
 
 func _get_sanity_component_of_player(body: Node3D, api: PlayerApi) -> SanityComponent:

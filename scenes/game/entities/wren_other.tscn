@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://je4baysejwap" path="res://scripts/entities/presence.gd" id="501_presence"]
+[ext_resource type="PackedScene" path="res://scenes/game/entities/wren.tscn" id="513_wren"]
+
+[node name="WrenOther" unique_id=300692610 instance=ExtResource("513_wren")]
+dialogue_cue = "wren_other"
+
+[node name="Presence" type="Node" parent="." unique_id=409186930]
+script = ExtResource("501_presence")

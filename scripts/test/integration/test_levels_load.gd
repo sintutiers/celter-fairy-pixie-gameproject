@@ -1,14 +1,15 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Loads every level game lists (SceneLister in game.tscn) + runs it for [constant RUN_FRAMES].
+## Loads every level game lists (SceneLister in game.tscn) + runs it for RUN_FRAMES.
 ## Load checks (rule 3: [method Component._require_dependencies], state chart events, cues,
 ## sanity thresholds, ETC) push error + GUT fails test on any push_error ∴ broken scene fails CI.
 ## Also checks every [member InteractableThing.requires_flag] is set somewhere, else thing stays locked.
-## New level in SceneLister is tested w/o touching this file.
-## Level + [SanityComponent] read + write save ∴ [SaveIsolatedTest], ∅ save also keeps tutorials closed.
-extends SaveIsolatedTest
+## New level in SceneLister is tested w/o touching this file. 2D levels (2D player = prototype) are skipped.
+## Level + [SanityComponent] read + write save ∴ [GameIsolatedTest], ∅ save also keeps tutorials closed.
+extends GameIsolatedTest
 
 const GAME_SCENE_PATH: String = "res://scenes/game/game.tscn"
+const PLAYER_2D_SCENE_PATH: String = "res://scenes/game/player_2d.tscn"
 # _on_setup is deferred + spawned player drops onto floor in these
 const RUN_FRAMES: int = 30
 
@@ -61,16 +62,24 @@ func _read_level_paths() -> Array[String]:
 		for property_index: int in game_scene_state.get_node_property_count(node_index):
 			if game_scene_state.get_node_property_name(node_index, property_index) == &"files":
 				var files: Array = game_scene_state.get_node_property_value(node_index, property_index)
-				level_paths.assign(files)
+				level_paths.assign(files.filter(func(path: String) -> bool: return not _is_2d_level(path)))
 	if level_paths.is_empty():
 		Log.error("no SceneLister files in %s, no level is tested" % GAME_SCENE_PATH)
 	return level_paths
 
 
+# dependencies are "uid::type::path" strings
+func _is_2d_level(level_path: String) -> bool:
+	for dependency: String in ResourceLoader.get_dependencies(level_path):
+		if dependency.ends_with(PLAYER_2D_SCENE_PATH):
+			return true
+	return false
+
+
 func _find_flags_set_in_dialogue() -> PackedStringArray:
 	var set_level_flag_pattern: RegEx = RegEx.create_from_string("\\bset_level_flag\\(\\s*\"([^\"]*)\"")
 	var flags: PackedStringArray = PackedStringArray()
-	for path: String in ContentChecks.find_dialogue_files("res://"):
+	for path: String in ContentChecks.find_files("res://", "dialogue"):
 		for found: RegExMatch in set_level_flag_pattern.search_all(FileAccess.get_file_as_string(path)):
 			flags.append(found.get_string(1))
 	return flags

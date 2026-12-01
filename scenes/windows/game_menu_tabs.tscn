@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scenes/windows/game_menu_tabs.gd" id="1_tabs"]
+[ext_resource type="Script" path="res://scripts/ui/game_menu_tabs.gd" id="1_tabs"]
 [ext_resource type="PackedScene" path="res://scenes/windows/journal_book.tscn" id="2_journal"]
 [ext_resource type="PackedScene" uid="uid://cmvwo4jx33yll" path="res://scenes/menus/options_menu/master_options_menu_with_tabs.tscn" id="3_settings"]
 

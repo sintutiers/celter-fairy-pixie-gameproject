@@ -1,4 +1,4 @@
-# SANITY 0 (FDD: big open one)
+# SANITY 0
 pick what happens at a stone, then drain to 0. default: ending.
 ending: sanity 0 ends game.
 fail forward: wake in last small green circle you stood in, newest item gone, counted.

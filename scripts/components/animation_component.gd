@@ -29,7 +29,7 @@ func _on_setup() -> void:
 	if not _require_dependencies(dependencies):
 		return
 	_check_sprite_animations()
-	_base_scale_x = _get_sprite_scale_x()
+	_base_scale_x = get_sprite_scale_x(sprite)
 	sprite.connect(&"animation_finished", _on_sprite_animation_finished)
 	movement_component.ground_motion_changed.connect(_on_ground_motion_changed)
 	movement_component.jumped.connect(_on_jumped)
@@ -40,12 +40,12 @@ func _on_setup() -> void:
 	movement_component.dashed.connect(_on_dashed)
 	movement_component.started_falling.connect(_on_started_falling)
 	movement_component.flipped.connect(_on_facing_flipped)
-	_set_sprite_flip_h(not movement_component.default_facing_right)
+	set_sprite_flip_h(sprite, not movement_component.default_facing_right)
 
 
 # missing animation only shows once that move happens (wall slide) ∴ all checked on load
 func _check_sprite_animations() -> void:
-	var sprite_frames: SpriteFrames = sprite.get(&"sprite_frames")
+	var sprite_frames: SpriteFrames = get_sprite_frames(sprite)
 	if not sprite_frames:
 		Log.error("%s: sprite has no SpriteFrames, nothing animates" % name)
 		return
@@ -58,7 +58,7 @@ func _check_sprite_animations() -> void:
 func _play_airborne_animation(animation: StringName, tumbling: bool = false) -> void:
 	_is_airborne = true
 	_is_tumbling = tumbling
-	_play_sprite_animation(animation)
+	play_sprite_animation(sprite, animation)
 
 
 func _on_ground_motion_changed(motion: StringName) -> void:
@@ -66,13 +66,13 @@ func _on_ground_motion_changed(motion: StringName) -> void:
 		# moving cuts landing short, anything else waits for it
 		if motion == Animations.WALK or motion == Animations.RUN:
 			_is_landing = false
-			_play_sprite_animation(motion)
+			play_sprite_animation(sprite, motion)
 			return
 		_pending_ground_motion = motion
 		return
 	if _is_airborne:
 		return
-	_play_sprite_animation(motion)
+	play_sprite_animation(sprite, motion)
 
 
 func _on_jumped(jump_count: int) -> void:
@@ -102,24 +102,24 @@ func _on_landed(motion: StringName) -> void:
 	# already moving on touchdown: motion wont change during landing to cut it short ∴ skip it
 	if motion == Animations.WALK or motion == Animations.RUN:
 		_is_landing = false
-		_play_sprite_animation(motion)
+		play_sprite_animation(sprite, motion)
 		return
 	_is_landing = true
-	_play_sprite_animation(Animations.LAND)
+	play_sprite_animation(sprite, Animations.LAND)
 
 
 func _on_started_falling() -> void:
 	if _is_tumbling:
 		return
 	_is_airborne = true
-	_play_sprite_animation(Animations.FALLING)
+	play_sprite_animation(sprite, Animations.FALLING)
 
 
 func _on_sprite_animation_finished() -> void:
-	if _get_sprite_animation() != Animations.LAND:
+	if get_sprite_animation(sprite) != Animations.LAND:
 		return
 	_is_landing = false
-	_play_sprite_animation(_pending_ground_motion)
+	play_sprite_animation(sprite, _pending_ground_motion)
 
 
 func _on_facing_flipped(new_facing_x: float) -> void:
@@ -128,23 +128,36 @@ func _on_facing_flipped(new_facing_x: float) -> void:
 		_flip_tween.kill()
 	_flip_tween = create_tween()
 	_flip_tween.tween_property(sprite, "scale:x", 0.0, flip_duration * 0.5)
-	_flip_tween.tween_callback(_set_sprite_flip_h.bind(is_facing_left))
+	_flip_tween.tween_callback(func() -> void: set_sprite_flip_h(sprite, is_facing_left))
 	_flip_tween.tween_property(sprite, "scale:x", _base_scale_x, flip_duration * 0.5)
 
 
-# AnimatedSprite2D + 3D share no base class ∴ sprite is Node
-# these four accessors are only unsafe access, both types have these members
-func _play_sprite_animation(animation: StringName) -> void:
+#region Sprite access
+# AnimatedSprite2D + 3D share no base class ∴ sprite is Node. These are only unsafe access
+# to it in project, both types have these members. RemotePlayer + NetSyncComponent use them too
+
+## Plays animation on [AnimatedSprite3D]/[AnimatedSprite2D] sprite.
+static func play_sprite_animation(sprite: Node, animation: StringName) -> void:
 	sprite.play(animation)
 
 
-func _get_sprite_animation() -> StringName:
+static func get_sprite_animation(sprite: Node) -> StringName:
 	return sprite.animation
 
 
-func _set_sprite_flip_h(flipped: bool) -> void:
+static func set_sprite_flip_h(sprite: Node, flipped: bool) -> void:
 	sprite.flip_h = flipped
 
 
-func _get_sprite_scale_x() -> float:
+static func is_sprite_flip_h(sprite: Node) -> bool:
+	return sprite.flip_h
+
+
+## Null when sprite has ∅.
+static func get_sprite_frames(sprite: Node) -> SpriteFrames:
+	return sprite.sprite_frames
+
+
+static func get_sprite_scale_x(sprite: Node) -> float:
 	return sprite.scale.x
+#endregion

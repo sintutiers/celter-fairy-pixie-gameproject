@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://dq5r7n4mxqqoa" path="res://scripts/entities/interactable_thing.gd" id="5_thing"]
+[ext_resource type="Resource" uid="uid://xyndj6m2nwcq" path="res://content/dialogue/world.dialogue" id="8_dialogue"]
+[ext_resource type="Script" uid="uid://jewrrjejwhhr" path="res://scripts/entities/debt_collector.gd" id="522_collector"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_endings_hedge"]
+albedo_color = Color(0.05, 0.12, 0.06, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_endings_hedge"]
+material = SubResource("Mat_endings_hedge")
+size = Vector3(2.5, 1.8, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_endings_hand"]
+albedo_color = Color(0.8, 0.75, 0.68, 1)
+
+[sub_resource type="SphereMesh" id="Mesh_endings_hand"]
+material = SubResource("Mat_endings_hand")
+radius = 0.1
+height = 0.2
+radial_segments = 8
+rings = 4
+
+[node name="Hedge" type="Node3D" unique_id=1008373804]
+script = ExtResource("5_thing")
+dialogue = ExtResource("8_dialogue")
+dialogue_cue = "hedge"
+metadata/_custom_type_script = "uid://dq5r7n4mxqqoa"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=754787598]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+mesh = SubResource("Mesh_endings_hedge")
+
+[node name="Hand1" type="MeshInstance3D" parent="." unique_id=166386186]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 1.2, 0.52)
+mesh = SubResource("Mesh_endings_hand")
+
+[node name="Hand2" type="MeshInstance3D" parent="." unique_id=201221099]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 0.6, 0.52)
+mesh = SubResource("Mesh_endings_hand")
+
+[node name="Hand3" type="MeshInstance3D" parent="." unique_id=867879764]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 1.4, 0.52)
+mesh = SubResource("Mesh_endings_hand")
+
+[node name="Hand4" type="MeshInstance3D" parent="." unique_id=820166896]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0.9, 0.52)
+mesh = SubResource("Mesh_endings_hand")
+
+[node name="Hand5" type="MeshInstance3D" parent="." unique_id=821032762]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.4, 0.52)
+mesh = SubResource("Mesh_endings_hand")
+
+[node name="Hand6" type="MeshInstance3D" parent="." unique_id=705523143]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 1.6, 0.52)
+mesh = SubResource("Mesh_endings_hand")
+
+[node name="DebtCollector" type="Node" parent="." unique_id=1288863707]
+script = ExtResource("522_collector")
+creditor = "hedge"

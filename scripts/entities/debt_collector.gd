@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
 ## Ledger answer (GDD Debt Ledger: unpaid debt gets called in at bad time): while player owes
-## [member creditor] ([method PlayerApi.get_debt_to]) + sanity drops to/below [member call_zone],
+## creditor ([method PlayerApi.get_debt_to]) + sanity drops to/below call_zone,
 ## parent [InteractableThing] appears next to player + talks like interact press
 ## ([method InteractionComponent.execute_interaction_with_thing]). Its dialogue decides what calling in costs.
 ## Player busy/in dialogue = skipped, next drop tries again.

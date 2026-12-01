@@ -1011,7 +1011,6 @@ metadata/_custom_type_script = "uid://cf1nsco3w0mf6"
 
 [node name="Ground" type="Node" parent="StateChart/Movement/Grounded" unique_id=213890423]
 editor_description = "idle/walk/run. checks dash > crouch > jump in that order"
-unique_name_in_owner = true
 script = ExtResource("7_uyr7x")
 metadata/_custom_type_script = "uid://cytafq8i1y8qm"
 
@@ -1041,7 +1040,6 @@ metadata/_custom_type_script = "uid://cf1nsco3w0mf6"
 
 [node name="Crouch" type="Node" parent="StateChart/Movement/Grounded" unique_id=1664720778]
 editor_description = "crouched collision shape. no jump/dash from here"
-unique_name_in_owner = true
 script = ExtResource("7_uyr7x")
 metadata/_custom_type_script = "uid://cytafq8i1y8qm"
 
@@ -1069,7 +1067,6 @@ metadata/_custom_type_script = "uid://cf1nsco3w0mf6"
 
 [node name="Air" type="Node" parent="StateChart/Movement/Airborne" unique_id=935994396]
 editor_description = "jump/fall. coyote time + jump buffer are timers in code, not delays ∵ replays"
-unique_name_in_owner = true
 script = ExtResource("7_uyr7x")
 metadata/_custom_type_script = "uid://cytafq8i1y8qm"
 
@@ -1091,7 +1088,6 @@ metadata/_custom_type_script = "uid://cf1nsco3w0mf6"
 
 [node name="WallSlide" type="Node" parent="StateChart/Movement/Airborne" unique_id=1932638822]
 editor_description = "capped fall speed. no dash from here"
-unique_name_in_owner = true
 script = ExtResource("7_uyr7x")
 metadata/_custom_type_script = "uid://cytafq8i1y8qm"
 
@@ -1113,7 +1109,6 @@ metadata/_custom_type_script = "uid://cf1nsco3w0mf6"
 
 [node name="Dash" type="Node" parent="StateChart/Movement" unique_id=283119652]
 editor_description = "fixed speed, no gravity. ends in post-move check after dash_duration, not delay ∵ replays"
-unique_name_in_owner = true
 script = ExtResource("7_uyr7x")
 metadata/_custom_type_script = "uid://cytafq8i1y8qm"
 

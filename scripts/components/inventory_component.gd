@@ -1,29 +1,27 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
 ## Player inventory, [ItemData] to count. Stack of [member ItemData.max_stack]
-## takes one slot, [member max_slots] limits slots used in total.
+## takes one slot, max_slots limits slots used in total.
 ## Saved in [member GameState.inventory] on every change + loaded on ready,
 ## ∴ it survives level changes + restarts. W/o game state ∅ is saved.
 ## Dependencies (api, optional sanity_component) are injected by body.
 class_name InventoryComponent
 extends Component
 
-## Emitted after [member items] changed for any reason, also after saved inventory loaded.
+## Emitted after items changed for any reason, also after saved inventory loaded.
 signal changed
-## Emitted after item was added.
 signal item_added(item: ItemData, count: int)
-## Emitted when [method add_inventory_item] found no room.
+## Emitted when add_inventory_item found no room.
 signal add_failed(item: ItemData)
-## Emitted after item was used. [param consumed] = one was removed by that use.
+## Emitted after item was used. consumed = one was removed by that use.
 signal item_used(item: ItemData, consumed: bool)
 
-## Slots in total, see [method get_used_slot_count].
 @export var max_slots: int = 8
 
 var sanity_component: SanityComponent
 ## Passed to item use dialogues as extra game state.
 var api: PlayerApi
-## Item to count. Read only, change it through [method add_inventory_item] + [method remove_inventory_item].
+## Item to count. Read only, change it through add_inventory_item + remove_inventory_item.
 ## Order = last added last, kept in save.
 var items: Dictionary[ItemData, int] = { }
 
@@ -31,12 +29,10 @@ var items: Dictionary[ItemData, int] = { }
 var _is_in_dialogue: bool = false
 
 
-## True if >= [param count] of [param item] are carried.
 func has_inventory_item(item: ItemData, count: int = 1) -> bool:
 	return item != null and items.get(item, 0) >= count
 
 
-## Slots taken by all carried stacks together.
 func get_used_slot_count() -> int:
 	var used: int = 0
 	for item: ItemData in items:
@@ -44,7 +40,6 @@ func get_used_slot_count() -> int:
 	return used
 
 
-## True if [param count] more of [param item] fit in free slots.
 func can_carry_item(item: ItemData, count: int = 1) -> bool:
 	var have: int = items.get(item, 0)
 	var extra: int = _get_slots_needed(item, have + count) - _get_slots_needed(item, have)
@@ -52,7 +47,7 @@ func can_carry_item(item: ItemData, count: int = 1) -> bool:
 
 
 ## All/∅. Returns false when there is no room + ∅ was added.
-## Pushes error when [param item] is null/[param count] is below 1.
+## Pushes error when item is null/count is below 1.
 func add_inventory_item(item: ItemData, count: int = 1) -> bool:
 	if not item:
 		Log.error("%s: add_inventory_item got null item" % name)
@@ -75,8 +70,8 @@ func add_inventory_item(item: ItemData, count: int = 1) -> bool:
 	return true
 
 
-## Returns false when fewer than [param count] are carried + ∅ was removed.
-## Pushes error when [param item] is null/[param count] is below 1.
+## Returns false when fewer than count are carried + ∅ was removed.
+## Pushes error when item is null/count is below 1.
 func remove_inventory_item(item: ItemData, count: int = 1) -> bool:
 	if not item:
 		Log.error("%s: remove_inventory_item got null item" % name)

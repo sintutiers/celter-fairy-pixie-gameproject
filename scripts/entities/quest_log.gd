@@ -19,18 +19,17 @@ func refresh_quest_log() -> void:
 	var lines: PackedStringArray = PackedStringArray(["QUESTS"])
 	var facts: Dictionary[String, Variant] = GameState.get_all_facts()
 	for key: String in facts:
-		if not key.begins_with(PlayerApi.QUEST_FACT_PREFIX):
+		if not key.begins_with(SaveKeys.QUEST_FACT_PREFIX):
 			continue
-		var quest: QuestData = QuestData.load_quest_by_id(key.trim_prefix(PlayerApi.QUEST_FACT_PREFIX))
+		var quest: QuestData = QuestData.load_quest_by_id(key.trim_prefix(SaveKeys.QUEST_FACT_PREFIX))
 		if not quest:
 			continue
-		var stage: int = facts[key]
-		lines.append("%s: %s" % [quest.title, "done" if stage >= quest.stages.size() else quest.stages[stage]])
+		lines.append(quest.get_stage_line(facts[key] as int))
 	if lines.size() == 1:
 		lines.append("nothing yet")
 	text = "\n".join(lines)
 
 
 func _on_fact_changed(key: String, _value: Variant) -> void:
-	if key.begins_with(PlayerApi.QUEST_FACT_PREFIX):
+	if key.begins_with(SaveKeys.QUEST_FACT_PREFIX):
 		refresh_quest_log()

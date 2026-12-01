@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: EUPL-1.2
 ## Hub sanctuary (GDD hub structure C): shrinks /task done + dies after last ∴ safe zone
 ## gets smaller as player does more themselves. Dying tree = only scripted way safe becomes unsafe.
-## [method regrow] = hub upgrade (GDD: upgrade your hub world?), wins back room of 1 task.
+## regrow = hub upgrade (GDD: upgrade your hub world?), wins back room of 1 task.
 ## Death counts tasks, not room ∴ last task kills it even after regrow.
-## W/ [member task_quest_id] done tasks come from quest stage + regrows from fact ∴ size
+## W/ task_quest_id done tasks come from quest stage + regrows from fact ∴ size
 ## survives reload. Showcase tree uses it, see tree.dialogue.
 ## Needs [CylinderShape3D] in first [CollisionShape3D] child.
 class_name ShrinkingSanctuary
@@ -47,7 +47,7 @@ func _ready() -> void:
 		_load_saved_tasks()
 
 
-## Shrinks by 1 task, dies at [member tasks]. Connect [signal InteractableThing.finished] w/ unbinds 1.
+## Shrinks by 1 task, dies at tasks. Connect [signal InteractableThing.finished] w/ unbinds 1.
 func complete_task() -> void:
 	if not _shape:
 		Log.error("%s: complete_task() ignored, not set up (see error on load)" % name)
@@ -76,13 +76,13 @@ func regrow() -> void:
 	_tween_to_task_radius()
 
 
-## Fact holding regrow count, see [member task_quest_id].
+## Fact holding regrow count, see task_quest_id.
 func get_regrown_fact_key() -> String:
-	return "sanctuary.%s_regrown" % task_quest_id
+	return SaveKeys.SANCTUARY_REGROWN_FACT % task_quest_id
 
 
 func _load_saved_tasks() -> void:
-	var stage: int = GameState.get_fact(PlayerApi.QUEST_FACT_PREFIX + task_quest_id, -1)
+	var stage: int = QuestData.get_saved_stage(task_quest_id)
 	_tasks_done = clampi(stage - task_quest_first_stage, 0, tasks)
 	_regrown = mini(GameState.get_fact(get_regrown_fact_key(), 0), _tasks_done)
 	_set_sanctuary_radius(_get_task_radius())

@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="Resource" uid="uid://du4dj54nwpfrb" path="res://content/items/showcase_key.tres" id="7_key"]
+[ext_resource type="Resource" uid="uid://xyndj6m2nwcq" path="res://content/dialogue/world.dialogue" id="8_dialogue"]
+[ext_resource type="PackedScene" uid="uid://bpqkpemvpjrgm" path="res://scenes/game/interactable_thing_prefab.tscn" id="99_thing_prefab"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_block"]
+albedo_color = Color(0.3, 0.33, 0.36, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_door"]
+albedo_color = Color(0.45, 0.25, 0.1, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_d7as6"]
+size = Vector3(12, 3, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_prize"]
+albedo_color = Color(1, 0.8, 0.1, 1)
+emission_enabled = true
+emission = Color(1, 0.7, 0, 1)
+
+[node name="RoomGate" unique_id=857346968 instance=ExtResource("99_thing_prefab")]
+free_after = true
+requires_item = ExtResource("7_key")
+dialogue = ExtResource("8_dialogue")
+dialogue_cue = "door_open"
+blocked_cue = "door_locked"
+
+[node name="CollisionShape3D" parent="InteractionZone" index="0" unique_id=972610560]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0.5)
+shape = SubResource("BoxShape3D_d7as6")
+
+[node name="Label" type="Label3D" parent="." unique_id=572916327]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9355738, 0.45380402)
+pixel_size = 0.03
+text = "A GATE"
+font_size = 48
+
+[node name="Leaf" type="CSGBox3D" parent="." unique_id=572916400]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0.26)
+size = Vector3(11, 3.6, 0.06)
+material = SubResource("Mat_block")
+
+[node name="Knob" type="CSGSphere3D" parent="." unique_id=572916401]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0.7, 0.34)
+radius = 0.12
+material = SubResource("Mat_prize")
+
+[node name="PanelBack" type="CSGBox3D" parent="." unique_id=1340707187]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -7.540474)
+use_collision = true
+size = Vector3(12, 4, 0.5)
+material = SubResource("Mat_door")
+
+[node name="Panel" type="CSGBox3D" parent="." unique_id=237298963]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+use_collision = true
+size = Vector3(12, 4, 0.5)
+material = SubResource("Mat_door")

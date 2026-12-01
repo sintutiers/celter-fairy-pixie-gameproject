@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scenes/windows/journal_book.gd" id="1_book"]
-[ext_resource type="Script" uid="uid://dbap0gqox0ty1" path="res://addons/markdownlabel/markdownlabel.gd" id="2_markdown"]
+[ext_resource type="Script" path="res://scripts/ui/journal_book.gd" id="1_book"]
+[ext_resource type="PackedScene" path="res://scenes/game/hud/page_view.tscn" id="2_page_view"]
 
 [node name="Journal" type="HBoxContainer"]
 theme_override_constants/separation = 40
@@ -17,46 +17,7 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Page" type="VBoxContainer" parent="."]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 17
-
-[node name="Title" type="Label" parent="Page"]
-unique_name_in_owner = true
-layout_mode = 2
-
-[node name="Rule" type="HSeparator" parent="Page"]
-modulate = Color(1, 1, 1, 0.3)
-layout_mode = 2
-
-[node name="Text" type="RichTextLabel" parent="Page"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_vertical = 3
-accessibility_name = "Memories page"
-script = ExtResource("2_markdown")
-assume_https_links = false
-
-[node name="Footer" type="HBoxContainer" parent="Page"]
-layout_mode = 2
-theme_override_constants/separation = 20
-
-[node name="Previous" type="Button" parent="Page/Footer"]
-unique_name_in_owner = true
-layout_mode = 2
-accessibility_name = "Previous page"
-text = "<"
-
-[node name="Page" type="Label" parent="Page/Footer"]
+[node name="PageView" parent="." instance=ExtResource("2_page_view")]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Next" type="Button" parent="Page/Footer"]
-unique_name_in_owner = true
-layout_mode = 2
-accessibility_name = "Next page"
-text = ">"

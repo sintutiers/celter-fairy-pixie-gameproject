@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/game/entities/wisp.tscn" id="500_wisp"]
+[ext_resource type="Script" uid="uid://je4baysejwap" path="res://scripts/entities/presence.gd" id="501_presence"]
+
+[node name="WispFake" unique_id=766337474 instance=ExtResource("500_wisp")]
+is_fake = true
+
+[node name="Presence" type="Node" parent="." unique_id=1668575323]
+script = ExtResource("501_presence")

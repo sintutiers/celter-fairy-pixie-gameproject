@@ -2,23 +2,23 @@
 # SPDX-License-Identifier: EUPL-1.2
 @icon("res://scripts/entities/table2 duke.png")
 ## Anything player can interact w/: tree, box, person.
-## [method execute_interaction_for_actor] gives [member item] (if any), shows [member dialogue] (if any) +
+## execute_interaction_for_actor gives item (if any), shows dialogue (if any) +
 ## returns when it ends ∴ caller can hold interact lock for whole interaction.
-## When blocked (missing [member requires_item], missing [member requires_flag] or
+## When blocked (missing requires_item, missing requires_flag or
 ## no room) ∅ is given + thing stays.
-## Reach is [member interaction_zone], [Area3D] you shape in editor. W/o one it builds
-## sphere zone in [method Node._ready]. Zone sits on [constant ZONE_LAYER],
+## Reach is interaction_zone, [Area3D] you shape in editor. W/o one it builds
+## sphere zone in _ready. Zone sits on ZONE_LAYER,
 ## player [InteractionComponent] detects thing through it.
 class_name InteractableThing
 extends Node3D
 
-## Emitted when blocked. [param reason] is [constant REQUIRES_ITEM], [constant REQUIRES_FLAG]
-## / [constant FULL].
+## Emitted when blocked. reason is REQUIRES_ITEM, REQUIRES_FLAG
+## / FULL.
 signal blocked(actor: PlayerApi, reason: StringName)
 ## Emitted when interaction passed every gate + begins. Not emitted when blocked.
 ## Lets siblings react (NPC stops walking, turns to player) w/o this knowing them.
 signal started(actor: PlayerApi)
-## Emitted when that interaction ended, before [member free_after] frees node.
+## Emitted when that interaction ended, before free_after frees node.
 signal finished(actor: PlayerApi)
 
 ## Physics layer 5 ("interaction"). Only zones are on it + only player sensor scans it.
@@ -28,63 +28,61 @@ const REQUIRES_ITEM: StringName = &"requires_item"
 const REQUIRES_FLAG: StringName = &"requires_flag"
 const FULL: StringName = &"full"
 
-## Off = [method execute_interaction_for_actor] does ∅ + player sensor skips it.
+## Off = execute_interaction_for_actor does ∅ + player sensor skips it.
 @export var enabled: bool = true
-## Plays [member sprite] on interact, paused otherwise.
+## Plays sprite on interact, paused otherwise.
 @export var animate_on_interact: bool = false
-## Frees node after interaction ended (pickups).
 @export var free_after: bool = false
 ## Freezes player until interaction ended. Off = player keeps moving (signs, barks).
 @export var locks_player: bool = true
-## W/ [member free_after]: once freed it stays gone, saved /level in [LevelState].
+## W/ free_after: once freed it stays gone, saved /level in [LevelState].
 ## Must be unique within level.
 @export var persistent_id: String = ""
-## Defaults to single [AnimatedSprite3D] below this node when [member animate_on_interact] is set.
+## Defaults to single [AnimatedSprite3D] below this node when animate_on_interact is set.
 @export var sprite: AnimatedSprite3D
-## Reach: player inside this area can interact (or triggers it, for [member auto]).
+## Reach: player inside this area can interact (or triggers it, for auto).
 ## Found automatically when it is a direct [Area3D] child, assign here only to use another.
 ## Scene [code]scenes/game/interactable_thing_prefab.tscn[/code] already has one.
 ## Layer, mask + monitoring are set from code, only shape matters.
-## ∅ found = sphere built from [member interact_radius] ([member auto_radius] for [member auto]).
+## ∅ found = sphere built from interact_radius (auto_radius for auto).
 @export var interaction_zone: Area3D
 ## Reach for interact press, measured from this node origin. Only used when
-## [member interaction_zone] is ∅. Ignored for [member auto].
+## interaction_zone is ∅. Ignored for auto.
 @export var interact_radius: float = 2.0
 @export_group("Pickup")
-## Given on interaction, all/∅: w/ no room it blocks w/ [constant FULL].
+## Given on interaction, all/∅: w/ no room it blocks w/ FULL.
 @export var item: ItemData
-## How many of [member item] are given.
 @export var item_count: int = 1
 ## ∅ is given until player carries this. It is not taken away.
 @export var requires_item: ItemData
 ## ∅ runs until this flag is set, see [method PlayerApi.set_level_flag].
-## Checked before [member requires_item].
+## Checked before requires_item.
 @export var requires_flag: String = ""
 ## Runs when player walks into zone, not on interact press,
 ## again after leaving + re-entering. Never locks ∴ give it no dialogue.
 ## Entering while disabled/during locking interaction does not count, walk out + back in.
 @export var auto: bool = false
-## Radius of built zone for [member auto]. Only used when [member interaction_zone] is ∅.
+## Radius of built zone for auto. Only used when interaction_zone is ∅.
 @export var auto_radius: float = 1.0
 @export_group("Dialogue")
-## Shown on interaction, starting at [member dialogue_cue]. Gets actor as extra game state.
+## Shown on interaction, starting at dialogue_cue. Gets actor as extra game state.
 @export var dialogue: DialogueResource
-## Cue in [member dialogue] that starts on interaction, checked on load.
+## Cue in dialogue that starts on interaction, checked on load.
 @export var dialogue_cue: String = "start"
-## Cue shown when blocked. Needs [member dialogue], ignored for [member auto]. ∅ = silent.
+## Cue shown when blocked. Needs dialogue, ignored for auto. ∅ = silent.
 @export var blocked_cue: String = ""
 
 var _is_running: bool = false
 
 
-## Thing that owns [param zone]/null for any other area.
+## Thing that owns zone/null for any other area.
 static func get_interactable_from_zone(zone: Area3D) -> InteractableThing:
 	# get_meta w/ null default logs error when key is missing
 	return zone.get_meta(_ZONE_OWNER_META) if zone.has_meta(_ZONE_OWNER_META) else null
 
 
 func _ready() -> void:
-	GameState.check_persistent_id_is_unique(self, persistent_id)
+	GameState.check_persistent_id(self, persistent_id)
 	if auto and dialogue:
 		Log.error("%s: auto things must not have a dialogue" % name)
 	if persistent_id != "" and not free_after:
@@ -103,8 +101,8 @@ func _ready() -> void:
 		sprite.pause()
 
 
-## Runs interaction for [param actor] + returns when it ends.
-## [param actor] is also dialogue extra game state.
+## Runs interaction for actor + returns when it ends.
+## actor is also dialogue extra game state.
 func execute_interaction_for_actor(actor: PlayerApi) -> void:
 	if not enabled or _is_running:
 		return
@@ -184,6 +182,6 @@ func _block_interaction_for_actor(actor: PlayerApi, reason: StringName) -> void:
 	_is_running = false
 
 
-## Level flag set when this [member free_after] thing is used, see [member persistent_id].
+## Level flag set when this free_after thing is used, see persistent_id.
 func get_finished_flag_key() -> String:
-	return "thing." + persistent_id
+	return SaveKeys.THING_FINISHED_FLAG_PREFIX + persistent_id

@@ -2,7 +2,9 @@
 
 [ext_resource type="Script" uid="uid://dl2et8by13w5v" path="res://scripts/data/threat_feedback_profile.gd" id="1_profile"]
 [ext_resource type="AudioStream" uid="uid://bf83rou4binbl" path="res://The Amazing Art and Sound Folder/deathSound.mp3" id="2_hit"]
+[ext_resource type="AudioStream" uid="uid://0klqoouod712" path="res://The Amazing Art and Sound Folder/walkSound.mp3" id="3_heartbeat"]
 
 [resource]
 script = ExtResource("1_profile")
+heartbeat_sound = ExtResource("3_heartbeat")
 hit_sound = ExtResource("2_hit")

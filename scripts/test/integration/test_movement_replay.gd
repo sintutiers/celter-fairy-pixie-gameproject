@@ -1,21 +1,22 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Plays input into showcase level + checks where player goes, see [MovementRecorder].
+## Plays input into movement zoo + checks where player goes, see [MovementRecorder].
+## Zoo = fixed test scene, only tests own it ∴ editing showcase never breaks these.
 ## Scripted tests check profile values hold in real physics. Recorded replays in
 ## [constant MovementRecorder.REPLAY_DIRECTORY] must follow their recorded path.
-## Record: run showcase.tscn (F6) + press R.
+## Record: open zoo (ZOO_SCENE), run it (F6) + press R.
 ## ⚠ Intended movement change > delete failing replay + record it again.
-## Level + [SanityComponent] read + write save ∴ [SaveIsolatedTest], ∅ save also keeps tutorials closed.
-extends SaveIsolatedTest
+## Player [SanityComponent] reads + writes save ∴ [GameIsolatedTest].
+extends GameIsolatedTest
 
-const LEVEL_SCENE: PackedScene = preload("res://scenes/game/levels/showcase.tscn")
+const ZOO_SCENE: PackedScene = preload("res://scripts/test/zoos/movement_zoo.tscn")
 ## Meters player may drift from recorded path before replay counts as changed.
 ## Raise if same replay fails between editor + CI Godot version.
 const POSITION_TOLERANCE: float = 0.05
 # spawned player drops onto floor + lands in these
 const SETTLE_FRAMES: int = 30
 # long enough to reach run speed (accel 120 > 12.5 in ~7 frames), short enough to stay
-# clear of right wall: spawn at x 0, wall 16.5 away
+# clear of zoo wall: spawn at x 0, wall 20 away
 const MOVE_FRAMES: int = 40
 
 
@@ -72,7 +73,7 @@ func test_walking_left_flips_facing() -> void:
 func test_recorded_replays_follow_recorded_path() -> void:
 	var paths: PackedStringArray = _find_replay_paths()
 	if paths.is_empty():
-		pending("no replays yet, run showcase.tscn (F6) + press R to record one")
+		pending("no replays yet, run movement_zoo.tscn (F6) + press R to record one")
 		return
 	for path: String in paths:
 		var replay: InputReplay = InputReplay.load_file(path)
@@ -99,7 +100,7 @@ func _make_frames(count: int, frame: InputFrame) -> Array[InputFrame]:
 	return frames
 
 
-# idle until landed, then [param frame] for MOVE_FRAMES
+# idle until landed, then frame for MOVE_FRAMES
 func _settle_then(frame: InputFrame) -> Array[InputFrame]:
 	var frames: Array[InputFrame] = _make_frames(SETTLE_FRAMES, InputFrame.new())
 	frames.append_array(_make_frames(MOVE_FRAMES, frame))
@@ -115,7 +116,7 @@ func _play_in_level(frames: Array[InputFrame]) -> MovementRecorder:
 
 # level is in tree + ready, ∅ physics frame ran yet. Freed after test, freeing it sooner is fine
 func _start_level(frames: Array[InputFrame]) -> MovementRecorder:
-	var level: Node = LEVEL_SCENE.instantiate()
+	var level: Node = ZOO_SCENE.instantiate()
 	add_child_autofree(level)
 	var recorder: MovementRecorder = Component.find_descendant_of_type(level, MovementRecorder, true)
 	recorder.use_replay_input(frames)

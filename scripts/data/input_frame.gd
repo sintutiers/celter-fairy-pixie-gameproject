@@ -15,7 +15,7 @@ var dash_pressed: bool
 var interact_pressed: bool
 
 
-## Reads what [method to_dictionary] wrote. Missing key keeps default.
+## Reads what to_dictionary wrote. Missing key keeps default.
 static func from_dictionary(data: Dictionary) -> InputFrame:
 	var frame: InputFrame = InputFrame.new()
 	var saved_move: Array = data.get("move", [0.0, 0.0])
@@ -52,6 +52,6 @@ func to_dictionary() -> Dictionary:
 	return data
 
 
-## [code]Log.pr(this)[/code] prints [method to_dictionary] instead of object id.
+## [code]Log.pr(this)[/code] prints to_dictionary instead of object id.
 func to_pretty() -> Dictionary:
 	return to_dictionary()

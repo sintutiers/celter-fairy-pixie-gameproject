@@ -1,9 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Parent exists only from [member min_zone] to [member max_zone] ([member SanityComponent.zone])
-## + w/ [member needs_bad_standing] only while player is bankrupt (total debt >= [member bankrupt_at])
-## or a dick (total opinion <= [member dick_at]), summed over [member npcs].
-## Outside: hidden + [constant Node.PROCESS_MODE_DISABLED] ∴ its bodies + areas leave physics
+## Parent exists only from min_zone to max_zone ([member SanityComponent.zone])
+## + w/ needs_bad_standing only while player is bankrupt (total debt >= bankrupt_at)
+## or a dick (total opinion <= dick_at), summed over npcs.
+## Outside: hidden + PROCESS_MODE_DISABLED ∴ its bodies + areas leave physics
 ## ([member CollisionObject3D.disable_mode]): ∅ touch, ∅ interact, walls let player through.
 ## For things only low sanity sees (fake enemies + items), things it takes away (false wall)
 ## + paths for bad standing (GDD: debt bankruptcy = soft fail forward, FDD: different world when your a dick?).

@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
 ## [InventoryComponent] slots, stacking + use. Items are made in memory ∴ no content needed.
-## Inventory saves whenever save file exists ∴ [SaveIsolatedTest].
-extends SaveIsolatedTest
+## Inventory saves whenever save file exists ∴ [GameIsolatedTest].
+extends GameIsolatedTest
 
 var _inventory: InventoryComponent
 
@@ -73,6 +73,19 @@ func test_item_not_consumed_on_use_stays() -> void:
 
 func test_using_item_not_carried_does_nothing() -> void:
 	assert_false(_inventory.use_inventory_item(_make_item(1)))
+#endregion
+
+
+#region Fail loudly
+func test_adding_null_item_errors() -> void:
+	assert_false(_inventory.add_inventory_item(null))
+	assert_push_error("got null item")
+
+
+func test_adding_zero_items_errors() -> void:
+	assert_false(_inventory.add_inventory_item(ItemData.new(), 0))
+	assert_push_error("must be at least 1")
+	assert_true(_inventory.items.is_empty())
 #endregion
 
 

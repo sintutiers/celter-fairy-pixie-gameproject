@@ -17,4 +17,8 @@ func test_item_and_quest_files_are_valid() -> void:
 
 func test_journal_files_have_title_and_working_links() -> void:
 	assert_eq(ContentChecks.check_journal_files(), 0, "problems in journal .md, see errors")
+
+
+func test_nothing_used_is_in_archive() -> void:
+	assert_eq(ContentChecks.check_archive_use(), 0, "files used from archive folder, see errors")
 #endregion

@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[node name="Level" type="Node"]
+
+[node name="Clock" type="Timer" parent="."]
+
+[node name="Entity" parent="." groups=["placeholder_test"] instance_placeholder="res://scripts/test/fixtures/placeholder_entity.tscn"]
+wait_time = 5.0
+
+[node name="After" type="Node" parent="."]
+
+[connection signal="timeout" from="Clock" to="Entity" method="start"]

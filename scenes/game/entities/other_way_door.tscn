@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Resource" uid="uid://xyndj6m2nwcq" path="res://content/dialogue/world.dialogue" id="8_dialogue"]
+[ext_resource type="PackedScene" path="res://scenes/game/entities/door.tscn" id="300_door"]
+[ext_resource type="Script" uid="uid://je4baysejwap" path="res://scripts/entities/presence.gd" id="501_presence"]
+
+[node name="OtherWayDoor" unique_id=1562085713 instance=ExtResource("300_door")]
+dialogue = ExtResource("8_dialogue")
+dialogue_cue = "other_way"
+
+[node name="Label" type="Label3D" parent="." unique_id=159843312]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+pixel_size = 0.01
+billboard = 1
+text = "THE OTHER WAY"
+font_size = 28
+outline_size = 10
+
+[node name="Presence" type="Node" parent="." unique_id=1876149871]
+script = ExtResource("501_presence")
+max_zone = 3
+needs_bad_standing = true

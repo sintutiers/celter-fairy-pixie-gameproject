@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://qudek5nxuush"]
 
 [ext_resource type="Texture2D" uid="uid://1erjp2vl6wxu" path="res://The Amazing Art and Sound Folder/Player Running Aiming 48x48.png" id="1_80gxw"]
-[ext_resource type="Script" uid="uid://c4i0wjne886jq" path="res://scripts/entities/remote_player_2d.gd" id="1_remote2d"]
+[ext_resource type="Script" uid="uid://b70aha6t6i154" path="res://scripts/entities/remote_player.gd" id="1_remote2d"]
 [ext_resource type="Texture2D" uid="uid://muax2a0rttlp" path="res://The Amazing Art and Sound Folder/player air spin 48x48.png" id="2_ff7hd"]
 [ext_resource type="Texture2D" uid="uid://bl8f7ut08lwp6" path="res://The Amazing Art and Sound Folder/Player Crouch-Idle 48x48.png" id="3_0lqjd"]
 [ext_resource type="Texture2D" uid="uid://ccab0frfokb7q" path="res://The Amazing Art and Sound Folder/player crouch-walk 48x48.png" id="4_7hl3x"]

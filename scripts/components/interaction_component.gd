@@ -8,7 +8,7 @@
 ## W/ [member InteractableThing.locks_player] lock lasts until [method InteractableThing.execute_interaction_for_actor]
 ## returns. ∅ new starts while one is running.
 ## Lock lives here, not in state chart. Movement + sanity react to
-## [signal interact_started] + [signal interact_ended].
+## interact_started + interact_ended.
 ## Dependencies (input_component, body, api) are injected by body.
 class_name InteractionComponent
 extends Component
@@ -26,7 +26,6 @@ var body: Node3D
 ## Passed to [method InteractableThing.execute_interaction_for_actor].
 var api: PlayerApi
 
-## True during locking interaction.
 var is_locked: bool = false
 ## False = interact presses + auto things do ∅. [MovementRecorder] turns it off
 ## ∵ dialogue input is not in [InputFrame] ∴ replay would stand in open dialogue.
@@ -74,7 +73,7 @@ func _interact_with_nearest_interactable() -> void:
 		await execute_interaction_with_thing(target)
 
 
-## Runs [param target] for player like interact press, w/ lock when [member InteractableThing.locks_player].
+## Runs target for player like interact press, w/ lock when [member InteractableThing.locks_player].
 ## For things that come to player (debt called in). ∅ while disabled, locked/another interaction runs.
 func execute_interaction_with_thing(target: InteractableThing) -> void:
 	if not is_enabled or is_locked or _is_busy:
@@ -85,8 +84,11 @@ func execute_interaction_with_thing(target: InteractableThing) -> void:
 		_set_interaction_locked(true)
 	await target.execute_interaction_for_actor(api)
 	# press that closed dialogue can still be latched, wait it out ∴ it doesnt restart interaction
-	await get_tree().physics_frame
-	await get_tree().physics_frame
+	# out of tree = interaction changed level (door) ∴ ∅ to wait for + get_tree() is null
+	for _frame: int in 2:
+		if not is_inside_tree():
+			break
+		await get_tree().physics_frame
 	if locks:
 		_set_interaction_locked(false)
 	_is_busy = false

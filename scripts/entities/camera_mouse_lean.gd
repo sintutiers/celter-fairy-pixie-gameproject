@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
 ## Leans third person camera slightly toward mouse cursor. Camera keeps facing forward,
-## cursor at screen edge turns it by <= [member max_degrees].
+## cursor at screen edge turns it by <= max_degrees.
 ## Must be child of [PhantomCamera3D] in third person follow mode. Turns it through
 ## [method PhantomCamera3D.set_third_person_rotation_degrees], same as addon docs do for mouse look.
 ## While [member DebugCommands.is_free_looking] mouse turns it all the way around instead.

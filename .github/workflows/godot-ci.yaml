@@ -20,7 +20,7 @@ env:
   PROJECT_PATH: .
 
 jobs:
-  # exports wait for it, but failed test doesnt block them (continue-on-error on Run Tests)
+  # exports wait for it ∴ failed test = no export + no web deploy
   test:
     name: GUT Tests
     runs-on: ubuntu-latest
@@ -37,12 +37,17 @@ jobs:
           cd "$PROJECT_PATH"
           godot --headless --import
       - name: Run Tests
-        # exits 1 on failed test, dirs + settings come from .gutconfig.json
-        # failed test = warning on step, job + exports still go on
-        continue-on-error: true
+        # exits 1 on failed test, dirs, settings + pre-run hook come from .gutconfig.json
         run: |
           cd "$PROJECT_PATH"
-          godot --headless -s addons/gut/gut_cmdln.gd -gexit -- --offline
+          godot --headless -s addons/gut/gut_cmdln.gd -gexit -gjunit_xml_file="$PWD/test_results.xml"
+      - name: Upload Test Results
+        # JUnit XML, per test pass/fail w/o reading log
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results
+          path: test_results.xml
 
   # not needed by exports, style issue shouldnt block build
   lint:
@@ -118,10 +123,21 @@ jobs:
         with:
           name: linux
           path: build/linux
+      - name: Smoke Test Export
+        # runs exported build, not project ∴ catches export only breakage (export filters, missing
+        # .dialogue sources, scene format). Main menu + showcase, any ERROR fails job + blocks web deploy
+        run: |
+          GAME="build/linux/$EXPORT_NAME.x86_64"
+          # crash counts as error too, -e would stop step before log is printed
+          "$GAME" --headless --quit-after 300 -- --offline > smoke.log 2>&1 || echo "ERROR: main menu run exited $?" >> smoke.log
+          "$GAME" --headless --quit-after 300 res://scenes/game/levels/showcase.tscn -- --offline >> smoke.log 2>&1 || echo "ERROR: showcase run exited $?" >> smoke.log
+          cat smoke.log
+          ! grep -q "ERROR" smoke.log
 
   export-web:
     name: Web Export
-    needs: test
+    # linux smoke test runs exported game, web build shares its export filters ∴ waits for it
+    needs: [test, export-linux]
     runs-on: ubuntu-latest
     container:
       image: barichello/godot-ci:4.7.2

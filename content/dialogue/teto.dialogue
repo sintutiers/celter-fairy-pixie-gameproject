@@ -71,17 +71,19 @@ Teto: [b]Question three.[/b] The bonus round! [color=#777]after this one you can
 	else
 		Teto: Your hands are full. [color=#777]put something down. i will look after it, with the other things people put down back here.[/color] [ID:baupjsuxjq75l_b5b56e]
 	=> teto_choose_topic
-- Borrow bread. [if get_debt_to("teto") < 3 /] [ID:baupjsuxjq75l_1623a9]
+- Borrow bread. [if get_debt_to("teto") < 3 and can_trade_with("teto") /] [ID:baupjsuxjq75l_1623a9]
 	if add_item("bread")
 		$> add_debt_to("teto", 1)
+		$> add_trade_with("teto")
 		## she never collects.
 		Teto: Take it. You owe me {{get_debt_to("teto")}}. [color=#777]i will not ask for it back.[/color] [ID:baupjsuxjq75l_406426]
 	else
 		Teto: You cannot carry more. [ID:baupjsuxjq75l_9a824a]
 	=> teto_choose_topic
-- Pay her back with bread. [if get_debt_to("teto") >= 1 and has_item("bread") /] [ID:baupjsuxjq75l_aadfe7]
+- Pay her back with bread. [if get_debt_to("teto") >= 1 and has_item("bread") and can_trade_with("teto") /] [ID:baupjsuxjq75l_aadfe7]
 	$> remove_item("bread")
 	$> add_debt_to("teto", -1)
+	$> add_trade_with("teto")
 	$> add_opinion("teto", 1)
 	Teto: Returned. I will keep it next to her, so she knows you were here. [ID:baupjsuxjq75l_0cff51]
 	=> teto_choose_topic

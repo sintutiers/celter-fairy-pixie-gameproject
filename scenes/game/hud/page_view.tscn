@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/page_view.gd" id="1_view"]
+[ext_resource type="Script" uid="uid://dbap0gqox0ty1" path="res://addons/markdownlabel/markdownlabel.gd" id="2_markdown"]
+
+[node name="PageView" type="VBoxContainer"]
+theme_override_constants/separation = 17
+script = ExtResource("1_view")
+
+[node name="Title" type="Label" parent="."]
+theme_type_variation = &"DialogueTitle"
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Rule" type="HSeparator" parent="."]
+modulate = Color(1, 1, 1, 0.3)
+layout_mode = 2
+
+[node name="Text" type="RichTextLabel" parent="."]
+accessibility_name = "Page text"
+theme_type_variation = &"DialogueText"
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/line_separation = 7
+script = ExtResource("2_markdown")
+assume_https_links = false
+
+[node name="Footer" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Previous" type="Button" parent="Footer"]
+accessibility_name = "Previous page"
+theme_type_variation = &"DialogueButton"
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "<"
+
+[node name="Page" type="Label" parent="Footer"]
+accessibility_name = "Page"
+theme_type_variation = &"DialogueHint"
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0.6)
+layout_mode = 2
+size_flags_horizontal = 3
+vertical_alignment = 1
+
+[node name="Next" type="Button" parent="Footer"]
+accessibility_name = "Next page"
+theme_type_variation = &"DialogueButton"
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = ">"

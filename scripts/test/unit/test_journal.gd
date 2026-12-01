@@ -1,0 +1,92 @@
+# SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
+# SPDX-License-Identifier: EUPL-1.2
+## [Journal] views of 1 entry: true (w/ lore), written (popup) + memory (lies + shuffled letters),
+## title + pages, fact key/link/file mapping + [JournalBook] index.
+extends GutTest
+
+const TEXT: String = "# IRON\nIron {burns|soothes} them.\n> [!lore] old law\n> fairies cant cross it\nkeep it.\n---\n> [!lore]\n> only lore here"
+const WALL_JUMP_TEXT: String = "# WALL JUMP:\nHold into wall to slide."
+# real showcase entry ∵ text lives in content/journal/
+const FACT_KEY: String = "journal.movement.showcase_wall_jump"
+
+
+#region Tests
+func test_lore_only_in_true_text() -> void:
+	assert_string_contains(Journal.get_true_text(TEXT), "fairies cant cross it")
+	assert_false(Journal.get_written_text(TEXT).contains("fairies"), "written text has ∅ lore")
+	assert_false(Journal.get_memory_text(TEXT, "seed", true, 0.0).contains("fairies"), "memory has ∅ lore")
+
+
+func test_markers_show_true_side_unless_memory_lies() -> void:
+	assert_string_contains(Journal.get_written_text(TEXT), "Iron burns them.")
+	assert_string_contains(Journal.get_memory_text(TEXT, "seed", false, 0.0), "Iron burns them.")
+	assert_string_contains(Journal.get_memory_text(TEXT, "seed", true, 0.0), "Iron soothes them.")
+
+
+func test_lore_only_page_is_left_out() -> void:
+	assert_eq(Journal.get_pages(Journal.get_written_text(TEXT)).size(), 1)
+	assert_eq(Journal.get_pages(Journal.get_true_text(TEXT)).size(), 2)
+
+
+func test_distortion_is_same_for_same_seed() -> void:
+	var text: String = "# T\nremember every single word here"
+	assert_eq(Journal.get_memory_text(text, "a.0", false, 0.5), Journal.get_memory_text(text, "a.0", false, 0.5))
+
+
+func test_distortion_keeps_word_ends_and_links() -> void:
+	var memory: String = Journal.get_memory_text("# T\nremember [jump](movement/jump) this.", "a.0", false, 1.0)
+	var tokens: PackedStringArray = memory.get_slice("\n", 1).split(" ")
+	assert_eq(tokens[0].length(), "remember".length())
+	assert_string_starts_with(tokens[0], "r")
+	# GUT ends_with uses find ∴ fails when search also shows up earlier
+	assert_eq(tokens[0].right(1), "r")
+	assert_eq(tokens[1], "[jump](movement/jump)", "link untouched")
+	assert_string_ends_with(tokens[2], "s.", "punctuation stays after last letter")
+
+
+func test_title_is_first_line_without_hash_and_colon() -> void:
+	assert_eq(Journal.get_title(WALL_JUMP_TEXT), "WALL JUMP")
+	assert_eq(Journal.get_title("# SANCTUARY\nSanity does not drain."), "SANCTUARY")
+
+
+func test_pages_split_at_page_break_line() -> void:
+	var pages: PackedStringArray = Journal.get_pages("# ITEMS\nLeft: bread.\n---\nRight: pile.")
+	assert_eq(Array(pages), ["Left: bread.", "Right: pile."])
+
+
+func test_text_without_page_break_is_one_page() -> void:
+	assert_eq(Array(Journal.get_pages(WALL_JUMP_TEXT)), ["Hold into wall to slide."])
+	assert_eq(Journal.get_pages("# CROUCH").size(), 1, "title only")
+
+
+func test_group_comes_from_fact_key() -> void:
+	assert_eq(Journal.get_group_from_fact_key("journal.movement.test_a"), "movement")
+	assert_eq(Journal.get_group_from_fact_key("journal.test_a"), Journal.UNGROUPED, "saves from before groups")
+
+
+func test_link_and_fact_key_and_file_match() -> void:
+	assert_eq(Journal.get_journal_fact_key_from_link("movement/a"), "journal.movement.a")
+	assert_eq(Journal.get_journal_link("journal.movement.a"), "movement/a")
+	assert_eq(Journal.get_journal_file_path("journal.movement.a"), Journal.JOURNAL_DIR + "movement/a.md")
+
+
+func test_journal_skips_other_facts_and_any_value_counts_as_read() -> void:
+	# old saves hold entry text as value, new ones true
+	var facts: Dictionary[String, Variant] = {"choice.helped_teto": true, FACT_KEY: "old saved text"}
+	var entries: Dictionary[String, String] = Journal.find_journal_entries(facts)
+	assert_eq(entries.size(), 1)
+	assert_eq(entries.get(FACT_KEY), Journal.load_journal_text(FACT_KEY))
+
+
+func test_index_links_every_entry_under_its_group() -> void:
+	var entries: Dictionary[String, String] = {"journal.movement.a": "# JUMP:\nhop", "journal.sanity.b": "# DRAIN\nslow"}
+	var index: String = JournalBook.build_index_markdown(entries)
+	assert_string_contains(index, "**Movement**")
+	assert_string_contains(index, "- [JUMP](movement/a)")
+	assert_string_contains(index, "- [DRAIN](sanity/b)")
+
+
+func test_empty_index_says_end_of_journal() -> void:
+	var no_entries: Dictionary[String, String] = {}
+	assert_string_contains(JournalBook.build_index_markdown(no_entries), JournalBook.END_TEXT)
+#endregion

@@ -28,3 +28,6 @@ mono_crash.*.json
 
 # Rust build output
 server/target/
+
+# gd-plug clones
+.plugged/

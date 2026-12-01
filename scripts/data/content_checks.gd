@@ -1,11 +1,28 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
 ## Checks content that only fails once player reaches it: every .dialogue file for unknown item + quest ids,
-## unclosed option conditions, fact keys w/o prefix + unknown tags ([method check_dialogue_files]),
-## every item + quest .tres ([method check_content_files]), every journal .md ([method check_journal_files]).
+## unclosed option conditions, fact keys w/o prefix + unknown tags (check_dialogue_files),
+## every item + quest .tres (check_content_files), every journal .md (check_journal_files),
+## files still used from archive folders (check_archive_use).
 ## [code]DebugCommands[/code] runs them on start from editor, test_content.gd runs them ∴ CI fails on them too.
 class_name ContentChecks
 extends RefCounted
+
+## Never searched by find_files, same skips as .githooks/pre-commit: not our code/not valid GDScript.
+const EXCLUDED_DIRECTORIES: Array[String] = [
+	"res://addons",
+	"res://godot_state_charts_examples",
+	"res://spacetime_bindings",
+	"res://scripts/ARCHIVE SCRIPTS",
+	"res://scripts/templates",
+]
+## Old unused files. Exports skip sound archive ∴ anything still used from it is missing in builds.
+const ARCHIVE_DIRECTORIES: Array[String] = [
+	"res://The Amazing Art and Sound Folder/archive",
+	"res://scripts/ARCHIVE SCRIPTS",
+]
+## Files that can point at other files by path/uid.
+const REFERENCING_EXTENSIONS: Array[String] = ["tscn", "tres", "gd", "dialogue"]
 
 
 ## Id of every item .tres in [constant ItemData.DIR], also console autocomplete for give + use.
@@ -16,6 +33,21 @@ static func get_all_item_ids() -> Array[String]:
 		if file.get_extension() == "tres":
 			ids.append(file.get_basename())
 	return ids
+
+
+## Every file w/ extension below directory, EXCLUDED_DIRECTORIES skipped.
+## Source files only, in export use [method ResourceLoader.list_directory] like get_all_item_ids.
+static func find_files(directory: String, extension: String) -> PackedStringArray:
+	var paths: PackedStringArray = PackedStringArray()
+	if directory in EXCLUDED_DIRECTORIES:
+		return paths
+	# DirAccess skips hidden folders ∴ .godot + worktree copies are not read
+	for folder: String in DirAccess.get_directories_at(directory):
+		paths.append_array(find_files(directory.path_join(folder), extension))
+	for file: String in DirAccess.get_files_at(directory):
+		if file.get_extension() == extension:
+			paths.append(directory.path_join(file))
+	return paths
 
 
 
@@ -37,7 +69,7 @@ static func check_dialogue_files() -> int:
 	# unknown tag shows line w/o effect, nothing else notices
 	var tags_pattern: RegEx = RegEx.create_from_string("\\[#([^\\]]*)\\]")
 	var problem_count: int = 0
-	for path: String in find_dialogue_files("res://"):
+	for path: String in find_files("res://", "dialogue"):
 		var text: String = FileAccess.get_file_as_string(path)
 		for found: RegExMatch in unclosed_condition_pattern.search_all(text):
 			Log.error("%s:%d: option condition must end in \" /]\"" % [path, _get_line_number(text, found)])
@@ -76,19 +108,6 @@ static func check_dialogue_files() -> int:
 
 static func _get_line_number(text: String, found: RegExMatch) -> int:
 	return text.count("\n", 0, found.get_start()) + 1
-
-
-## Every .dialogue file below [param directory], addons skipped (only example dialogue there).
-static func find_dialogue_files(directory: String) -> PackedStringArray:
-	# DirAccess skips hidden folders ∴ .godot + worktree copies are not read
-	var files: PackedStringArray = PackedStringArray()
-	for folder: String in DirAccess.get_directories_at(directory):
-		if folder != "addons":
-			files.append_array(find_dialogue_files(directory.path_join(folder)))
-	for file: String in DirAccess.get_files_at(directory):
-		if file.get_extension() == "dialogue":
-			files.append(directory.path_join(file))
-	return files
 #endregion
 
 
@@ -125,28 +144,74 @@ static func check_content_files() -> int:
 
 
 #region Journal check
-## Pushes error for every journal .md below [param directory] w/o [code]# title[/code] first line
-## + every entry link [code][title](group/id)[/code] w/o file. Returns problem count, 0 = all fine.
-static func check_journal_files(directory: String = ExplanationZone.JOURNAL_DIR) -> int:
+## Pushes error for every journal .md below directory w/o [code]# title[/code] first line
+## + every entry link [code][title](group/id)[/code] w/o file + brace that is no
+## [code]{true|memory}[/code] marker. Returns problem count, 0 = all fine.
+static func check_journal_files(directory: String = Journal.JOURNAL_DIR) -> int:
 	var problem_count: int = 0
 	# url, mail + header anchor links MarkdownLabel opens itself
 	var entry_link: RegEx = RegEx.create_from_string("\\]\\(([^():#\\s]+)\\)")
-	for folder: String in DirAccess.get_directories_at(directory):
-		problem_count += check_journal_files(directory.path_join(folder))
-	for file: String in DirAccess.get_files_at(directory):
-		if file.get_extension() != "md":
-			continue
-		var path: String = directory.path_join(file)
+	var memory_marker: RegEx = RegEx.create_from_string(Journal.MEMORY_MARKER_PATTERN)
+	for path: String in find_files(directory, "md"):
 		var journal_text: String = FileAccess.get_file_as_string(path)
 		if not journal_text.begins_with("# "):
 			Log.error("%s must start w/ \"# title\"" % path)
 			problem_count += 1
+		# brace left after valid markers = typo, would show raw in game
+		var without_markers: String = memory_marker.sub(journal_text, "", true)
+		if "{" in without_markers or "}" in without_markers:
+			Log.error("%s: brace that is no {true|memory} marker" % path)
+			problem_count += 1
 		for found: RegExMatch in entry_link.search_all(journal_text):
-			var target: String = ExplanationZone.get_journal_file_path(
-				ExplanationZone.get_journal_fact_key_from_link(found.get_string(1)),
+			var target: String = Journal.get_journal_file_path(
+				Journal.get_journal_fact_key_from_link(found.get_string(1)),
 			)
 			if not FileAccess.file_exists(target):
 				Log.error("%s:%d: link to %s, no such entry" % [path, _get_line_number(journal_text, found), target])
 				problem_count += 1
 	return problem_count
+#endregion
+
+
+#region Archive check
+## Pushes error for every scene, resource, script + .dialogue outside ARCHIVE_DIRECTORIES
+## that points at file inside them, by path or uid. Returns problem count, 0 = all fine.
+static func check_archive_use() -> int:
+	# path/uid text > archived file
+	var archived: Dictionary[String, String] = {}
+	for directory: String in ARCHIVE_DIRECTORIES:
+		for path: String in _find_archived_files(directory):
+			archived[path] = path
+			var uid: int = ResourceLoader.get_resource_uid(path)
+			if uid != ResourceUID.INVALID_ID:
+				archived[ResourceUID.id_to_text(uid)] = path
+	var problem_count: int = 0
+	for extension: String in REFERENCING_EXTENSIONS:
+		for path: String in find_files("res://", extension):
+			if _is_archived(path):
+				continue
+			var text: String = FileAccess.get_file_as_string(path)
+			for reference: String in archived:
+				if reference in text:
+					Log.error("%s uses %s from archive, exports skip it ∴ move it out" % [path, archived[reference]])
+					problem_count += 1
+	return problem_count
+
+
+static func _is_archived(path: String) -> bool:
+	for directory: String in ARCHIVE_DIRECTORIES:
+		if path.begins_with(directory + "/"):
+			return true
+	return false
+
+
+# every file below directory w/o Godot sidecars (.import, .uid), those carry no content of own
+static func _find_archived_files(directory: String) -> PackedStringArray:
+	var paths: PackedStringArray = PackedStringArray()
+	for folder: String in DirAccess.get_directories_at(directory):
+		paths.append_array(_find_archived_files(directory.path_join(folder)))
+	for file: String in DirAccess.get_files_at(directory):
+		if file.get_extension() not in ["import", "uid"]:
+			paths.append(directory.path_join(file))
+	return paths
 #endregion

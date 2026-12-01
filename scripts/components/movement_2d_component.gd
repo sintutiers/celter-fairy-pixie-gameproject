@@ -111,8 +111,7 @@ func _set_collision_shape_crouched(crouched: bool) -> void:
 			_standing_height * profile.crouch_collision_scale,
 			_get_minimum_collision_shape_height(width),
 		)
-	_set_collision_shape_width(width)
-	_set_collision_shape_height(height)
+	_set_shape_size(_shape, width, height)
 	# 2D y points down ∴ move shape down by half lost height to keep bottom at feet
 	collision_shape.position.y = _standing_shape_position.y + (_standing_height - height) * 0.5
 
@@ -123,24 +122,19 @@ func _get_collision_shape_height() -> float:
 	return (_shape as RectangleShape2D).size.y
 
 
-func _set_collision_shape_height(height: float) -> void:
-	if _shape is CapsuleShape2D:
-		(_shape as CapsuleShape2D).height = height
-	else:
-		(_shape as RectangleShape2D).size.y = height
-
-
 func _get_collision_shape_width() -> float:
 	if _shape is CapsuleShape2D:
 		return (_shape as CapsuleShape2D).radius * 2.0
 	return (_shape as RectangleShape2D).size.x
 
 
-func _set_collision_shape_width(width: float) -> void:
-	if _shape is CapsuleShape2D:
-		(_shape as CapsuleShape2D).radius = width * 0.5
+# radius before height ∴ capsule height is set against new radius
+func _set_shape_size(shape: Shape2D, width: float, height: float) -> void:
+	if shape is CapsuleShape2D:
+		(shape as CapsuleShape2D).radius = width * 0.5
+		(shape as CapsuleShape2D).height = height
 	else:
-		(_shape as RectangleShape2D).size.x = width
+		(shape as RectangleShape2D).size = Vector2(width, height)
 
 
 # capsule cannot be shorter than its two caps
@@ -157,13 +151,7 @@ func _has_room_to_stand() -> bool:
 	# pixels, raise if standing up is refused next to walls, lower if low ceilings let you stand
 	const SKIN: float = 0.5
 	var standing: Shape2D = _shape.duplicate()
-	var height: float = _standing_height - SKIN * 2.0
-	var width: float = _standing_width - SKIN * 2.0
-	if standing is CapsuleShape2D:
-		(standing as CapsuleShape2D).radius = width * 0.5
-		(standing as CapsuleShape2D).height = height
-	else:
-		(standing as RectangleShape2D).size = Vector2(width, height)
+	_set_shape_size(standing, _standing_width - SKIN * 2.0, _standing_height - SKIN * 2.0)
 	var query: PhysicsShapeQueryParameters2D = PhysicsShapeQueryParameters2D.new()
 	query.shape = standing
 	query.transform = body.global_transform * Transform2D(0.0, _standing_shape_position)

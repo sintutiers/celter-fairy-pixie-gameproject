@@ -1,6 +1,5 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scenes/game/hud/hud.gd" id="1_hud"]
 [ext_resource type="PackedScene" path="res://scenes/game/hud/sanity_meter.tscn" id="2_meter"]
 [ext_resource type="PackedScene" path="res://scenes/game/hud/inventory_list.tscn" id="3_list"]
 [ext_resource type="PackedScene" path="res://scenes/game/hud/debug_state_label.tscn" id="4_debug"]
@@ -11,7 +10,6 @@
 [ext_resource type="PackedScene" path="res://scenes/game/hud/explanation_panel.tscn" id="9_explanation"]
 
 [node name="HUD" type="CanvasLayer"]
-script = ExtResource("1_hud")
 
 [node name="Margin" type="MarginContainer" parent="."]
 anchors_preset = 15

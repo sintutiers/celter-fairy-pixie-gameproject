@@ -2,13 +2,13 @@
 # SPDX-License-Identifier: EUPL-1.2
 ## Base class for input sources. Builds one [InputFrame] /physics frame + caches it,
 ## ∴ every caller in same frame gets same object.
-## Used as is, it plays [member frames] back (replay, see [InputReplay]).
-## Override [method _build_input_frame] for new source (player, AI, etc).
+## Used as is, it plays frames back (replay, see [InputReplay]).
+## Override _build_input_frame for new source (player, AI, etc).
 class_name InputComponent
 extends Component
 
 ## Played in order, one /physics frame. After last one/when empty, input is empty.
-## ⚠ Frame is only used up when someone calls [method get_frame] that physics frame,
+## ⚠ Frame is only used up when someone calls get_frame that physics frame,
 ## ∴ caller must ask every frame to stay in step, see [MovementRecorder].
 var frames: Array[InputFrame] = []
 
@@ -26,7 +26,7 @@ func get_frame() -> InputFrame:
 	return _frame
 
 
-## Override for new input source. Called <= once /physics frame, see [method get_frame].
+## Override for new input source. Called <= once /physics frame, see get_frame.
 func _build_input_frame() -> InputFrame:
 	if _next_frame_index >= frames.size():
 		return InputFrame.new()

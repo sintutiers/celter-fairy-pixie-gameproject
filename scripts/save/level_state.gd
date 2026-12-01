@@ -10,7 +10,7 @@ var tutorial_read: bool = false
 var flags: Dictionary[String, bool] = { }
 
 
-## Reads what [method to_dictionary] wrote. Missing key keeps default.
+## Reads what to_dictionary wrote. Missing key keeps default.
 static func from_dictionary(data: Dictionary) -> LevelState:
 	var level_state: LevelState = LevelState.new()
 	var saved_color: String = data.get("color", "")

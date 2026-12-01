@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scenes/game/hud/controls_label.gd" id="1_controls"]
+[ext_resource type="Script" path="res://scripts/ui/controls_label.gd" id="1_controls"]
 
 [node name="ControlsLabel" type="Label"]
 theme_type_variation = &"HudLabel"

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: EUPL-1.2
 ## [PlayerApi] contract .dialogue files rely on: items by id, quest stages, opinion + ledger facts, level flags.
 ## Inventory + sanity are bare components, not in tree.
-extends SaveIsolatedTest
+extends GameIsolatedTest
 
 # any quest works, stage count is read from it
 const QUEST_ID: String = "feed_tree"
@@ -57,7 +57,7 @@ func test_quest_goes_from_not_started_through_stages_to_done() -> void:
 func test_advancing_quest_tells_fact_listeners() -> void:
 	watch_signals(GameState.events)
 	_api.advance_quest(QUEST_ID)
-	assert_signal_emitted_with_parameters(GameState.events, "fact_changed", [PlayerApi.QUEST_FACT_PREFIX + QUEST_ID, 0])
+	assert_signal_emitted_with_parameters(GameState.events, "fact_changed", [SaveKeys.QUEST_FACT_PREFIX + QUEST_ID, 0])
 
 
 func test_advancing_done_quest_errors() -> void:
@@ -71,8 +71,10 @@ func test_advancing_done_quest_errors() -> void:
 
 
 #region Sanity
-# default thresholds 0.25, 0.5, 0.75 of 100, FDD stage 0 = full
+# FDD stage 0 = full
 func test_sanity_stage_counts_like_fdd() -> void:
+	_api.sanity.max_sanity = 100.0
+	_api.sanity.thresholds = PackedFloat32Array([0.25, 0.5, 0.75])
 	_api.sanity.set_current_sanity_value(80.0)
 	assert_eq(_api.get_sanity_stage(), 0)
 	_api.sanity.set_current_sanity_value(30.0)
@@ -108,6 +110,19 @@ func test_favor_and_debt_are_separate() -> void:
 	_api.add_debt_to("fairy", 1)
 	assert_eq(_api.get_favor_from("fairy"), 2)
 	assert_eq(_api.get_debt_to("fairy"), 1)
+
+
+func test_trades_stop_at_npc_limit() -> void:
+	for trade: int in PlayerApi.TRADE_LIMITS["teto"]:
+		assert_true(_api.can_trade_with("teto"))
+		_api.add_trade_with("teto")
+	assert_false(_api.can_trade_with("teto"))
+	assert_true(_api.can_trade_with("fairy"))
+
+
+func test_trade_with_npc_without_limit_errors() -> void:
+	assert_false(_api.can_trade_with("nobody"))
+	assert_push_error("no trade limit")
 
 
 func test_level_flag_belongs_to_current_level() -> void:

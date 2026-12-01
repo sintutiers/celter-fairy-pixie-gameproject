@@ -58,9 +58,10 @@ Cassie: I owe you {{get_favor_from("cassie")}}. I count it at night and during t
 	$> add_debt_to("fairy", -1)
 	$> add_opinion("fairy", -1)
 	Cassie: I talked to her and your debt is gone. She looked at me the whole time, and she is still looking. [ID:brdijciqw4uj4_490ce4]
-## repeatable, the loaf never runs out.
-- Take this bread. [if has_item("bread") /] [ID:brdijciqw4uj4_5002b1]
+## the loaf never runs out ∴ trade cap.
+- Take this bread. [if has_item("bread") and can_trade_with("cassie") /] [ID:brdijciqw4uj4_5002b1]
 	$> remove_item("bread")
+	$> add_trade_with("cassie")
 	$> add_favor_from("cassie", 1)
 	$> add_opinion("cassie", 1)
 	Cassie: For me? I forgot what food tastes like. I forgot a lot of things. [ID:brdijciqw4uj4_81c9f0]

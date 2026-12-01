@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://je4baysejwap" path="res://scripts/entities/presence.gd" id="501_presence"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_endings_wall"]
+albedo_color = Color(0.16, 0.2, 0.19, 1)
+
+[sub_resource type="BoxShape3D" id="Shape_endings_false_wall"]
+size = Vector3(0.5, 6, 7)
+
+[sub_resource type="BoxMesh" id="Mesh_endings_false_wall"]
+material = SubResource("Mat_endings_wall")
+size = Vector3(0.5, 6, 7)
+
+[node name="FalseWall" type="StaticBody3D" unique_id=423049740]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=684462746]
+shape = SubResource("Shape_endings_false_wall")
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=249908312]
+mesh = SubResource("Mesh_endings_false_wall")
+
+[node name="Presence" type="Node" parent="." unique_id=1915677164]
+script = ExtResource("501_presence")
+min_zone = 2
+max_zone = 3

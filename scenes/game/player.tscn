@@ -28,10 +28,10 @@
 [ext_resource type="Script" uid="uid://dujfd7ts273sj" path="res://scripts/components/sanity_component.gd" id="26_0lqjd"]
 [ext_resource type="Script" uid="uid://b1xsodjyi4dqh" path="res://scripts/components/sanity_visuals_component.gd" id="27_sanvis"]
 [ext_resource type="Script" uid="uid://ejkwp3ydv186" path="res://scripts/components/net_sync_component.gd" id="28_ejpuu"]
-[ext_resource type="Script" path="res://scripts/components/threat_feedback_component.gd" id="29_threat"]
-[ext_resource type="Resource" path="res://content/feedback/threat_feedback.tres" id="30_threat_profile"]
-[ext_resource type="Shader" path="res://scripts/components/sanity_visuals.gdshader" id="90_sanity_visuals_shader"]
-[ext_resource type="Shader" path="res://scripts/components/threat_feedback.gdshader" id="91_threat_feedback_shader"]
+[ext_resource type="Script" uid="uid://dev22y4fb61sn" path="res://scripts/components/threat_feedback_component.gd" id="29_threat"]
+[ext_resource type="Resource" uid="uid://c70fuu6nt77jl" path="res://content/feedback/threat_feedback.tres" id="30_threat_profile"]
+[ext_resource type="Shader" uid="uid://dy4njtl41moc6" path="res://scripts/components/sanity_visuals.gdshader" id="90_sanity_visuals_shader"]
+[ext_resource type="Shader" uid="uid://18rfim706w2h" path="res://scripts/components/threat_feedback.gdshader" id="91_threat_feedback_shader"]
 
 [sub_resource type="Resource" id="Resource_dis3n"]
 script = ExtResource("2_0lqjd")
@@ -694,9 +694,9 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_6ycxi")
 }],
-"loop": 0,
+"loop": 1,
 "name": &"idle",
-"speed": 5.0
+"speed": 3.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -919,9 +919,20 @@ height = 1.0378418
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_sanity_visuals"]
 shader = ExtResource("90_sanity_visuals_shader")
 shader_parameter/strength = 0.0
+shader_parameter/distortion = 0.003
+shader_parameter/grain = 0.03
+shader_parameter/base_vignette = 0.3
+shader_parameter/tilt_degrees = 1.5
+shader_parameter/aberration = 0.004
+shader_parameter/low_sanity_tint = Color(0.9, 0.7, 1, 1)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_threat_feedback"]
 shader = ExtResource("91_threat_feedback_shader")
+shader_parameter/vignette = 0.0
+shader_parameter/vignette_color = Color(0.35, 0, 0.04, 1)
+shader_parameter/vignette_start = 0.35
+shader_parameter/flash = 0.0
+shader_parameter/flash_color = Color(0.8, 0.05, 0.05, 1)
 
 [node name="CharacterBody3D" type="CharacterBody3D" unique_id=542873658]
 collision_layer = 3
@@ -934,8 +945,8 @@ transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0)
 offset = Vector2(0, -16.5)
 texture_filter = 2
 sprite_frames = SubResource("SpriteFrames_7pn2u")
-animation = &"aim"
-autoplay = "airspin"
+animation = &"idle"
+autoplay = "idle"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=944734473]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4810791, 0)
@@ -966,15 +977,15 @@ metadata/_custom_type_script = "uid://dujfd7ts273sj"
 script = ExtResource("27_sanvis")
 screen_rect = NodePath("../ScreenEffects/SanityVisualsRect")
 
-[node name="ThreatFeedbackComponent" type="Node" parent="." node_paths=PackedStringArray("screen_rect")]
+[node name="ThreatFeedbackComponent" type="Node" parent="." unique_id=1874583825 node_paths=PackedStringArray("screen_rect")]
 script = ExtResource("29_threat")
 screen_rect = NodePath("../ScreenEffects/ThreatFeedbackRect")
 profile = ExtResource("30_threat_profile")
 
-[node name="ScreenEffects" type="CanvasLayer" parent="."]
+[node name="ScreenEffects" type="CanvasLayer" parent="." unique_id=1535202436]
 layer = 0
 
-[node name="SanityVisualsRect" type="ColorRect" parent="ScreenEffects"]
+[node name="SanityVisualsRect" type="ColorRect" parent="ScreenEffects" unique_id=991711772]
 material = SubResource("ShaderMaterial_sanity_visuals")
 anchors_preset = 15
 anchor_right = 1.0
@@ -983,7 +994,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="ThreatFeedbackRect" type="ColorRect" parent="ScreenEffects"]
+[node name="ThreatFeedbackRect" type="ColorRect" parent="ScreenEffects" unique_id=1471459213]
 material = SubResource("ShaderMaterial_threat_feedback")
 anchors_preset = 15
 anchor_right = 1.0
@@ -1024,7 +1035,6 @@ delay_in_seconds = "0.0"
 metadata/_custom_type_script = "uid://cf1nsco3w0mf6"
 
 [node name="Ground" type="Node" parent="StateChart/Movement/Grounded" unique_id=1257944376]
-unique_name_in_owner = true
 script = ExtResource("7_uyr7x")
 metadata/_custom_type_script = "uid://cytafq8i1y8qm"
 
@@ -1050,7 +1060,6 @@ delay_in_seconds = "0.0"
 metadata/_custom_type_script = "uid://cf1nsco3w0mf6"
 
 [node name="Crouch" type="Node" parent="StateChart/Movement/Grounded" unique_id=1984465202]
-unique_name_in_owner = true
 script = ExtResource("7_uyr7x")
 metadata/_custom_type_script = "uid://cytafq8i1y8qm"
 
@@ -1074,7 +1083,6 @@ delay_in_seconds = "0.0"
 metadata/_custom_type_script = "uid://cf1nsco3w0mf6"
 
 [node name="Air" type="Node" parent="StateChart/Movement/Airborne" unique_id=533463624]
-unique_name_in_owner = true
 script = ExtResource("7_uyr7x")
 metadata/_custom_type_script = "uid://cytafq8i1y8qm"
 
@@ -1093,7 +1101,6 @@ delay_in_seconds = "0.0"
 metadata/_custom_type_script = "uid://cf1nsco3w0mf6"
 
 [node name="WallSlide" type="Node" parent="StateChart/Movement/Airborne" unique_id=905359621]
-unique_name_in_owner = true
 script = ExtResource("7_uyr7x")
 metadata/_custom_type_script = "uid://cytafq8i1y8qm"
 
@@ -1112,7 +1119,6 @@ delay_in_seconds = "0.0"
 metadata/_custom_type_script = "uid://cf1nsco3w0mf6"
 
 [node name="Dash" type="Node" parent="StateChart/Movement" unique_id=1731524055]
-unique_name_in_owner = true
 script = ExtResource("7_uyr7x")
 metadata/_custom_type_script = "uid://cytafq8i1y8qm"
 

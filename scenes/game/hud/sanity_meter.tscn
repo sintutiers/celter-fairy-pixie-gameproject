@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scenes/game/hud/sanity_meter.gd" id="1_meter"]
+[ext_resource type="Script" path="res://scripts/ui/sanity_meter.gd" id="1_meter"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fill"]
 resource_local_to_scene = true

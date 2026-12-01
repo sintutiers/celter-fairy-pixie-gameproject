@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Resource" uid="uid://xyndj6m2nwcq" path="res://content/dialogue/world.dialogue" id="8_dialogue"]
+[ext_resource type="PackedScene" uid="uid://bpqkpemvpjrgm" path="res://scenes/game/interactable_thing_prefab.tscn" id="99_thing_prefab"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_door"]
+albedo_color = Color(0.45, 0.25, 0.1, 1)
+
+[node name="SignPost" unique_id=116824816 instance=ExtResource("99_thing_prefab")]
+locks_player = false
+dialogue = ExtResource("8_dialogue")
+dialogue_cue = "sign"
+
+[node name="Post" type="CSGBox3D" parent="." unique_id=766951671]
+use_collision = true
+size = Vector3(0.3, 2, 0.3)
+material = SubResource("Mat_door")
+
+[node name="Board" type="CSGBox3D" parent="." unique_id=1445220159]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+size = Vector3(2, 1, 0.2)
+material = SubResource("Mat_door")
+
+[node name="Label" type="Label3D" parent="Board" unique_id=581145176]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.11)
+pixel_size = 0.01
+text = "67 OHIO RIZLER GRINDSET"
+font_size = 48

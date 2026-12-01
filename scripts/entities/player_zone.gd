@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: EUPL-1.2
 ## Area player walks into + out of. Checks on ready it has shape + player layer 2 in mask, else
 ## player never enters. Hands only player bodies (body w/ [PlayerApi] [code]api[/code]) to
-## [method _on_player_entered] + [method _on_player_exited], other bodies are ignored.
-## Subclass overrides those 2 + calls [code]super()[/code] first in its [method Node._ready].
+## _on_player_entered + _on_player_exited, other bodies are ignored.
+## Subclass overrides those 2 + calls [code]super()[/code] first in its _ready.
 ## Tool script only ∵ tool subclass ([ExplanationZone]) needs tool base (Godot docs "Running code in the editor"),
 ## subclass w/o @tool stays game only.
 @tool
@@ -24,12 +24,12 @@ func _ready() -> void:
 	body_exited.connect(_on_body_exited)
 
 
-## Player [param body] walked in, [param api] is its [PlayerApi]. Does ∅ here.
+## Player body walked in, api is its [PlayerApi]. Does ∅ here.
 func _on_player_entered(_body: Node3D, _api: PlayerApi) -> void:
 	pass
 
 
-## Player [param body] walked out, [param api] is its [PlayerApi]. Does ∅ here.
+## Player body walked out, api is its [PlayerApi]. Does ∅ here.
 func _on_player_exited(_body: Node3D, _api: PlayerApi) -> void:
 	pass
 

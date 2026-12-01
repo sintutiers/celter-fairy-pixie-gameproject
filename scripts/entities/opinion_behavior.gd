@@ -1,9 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
 ## NPC answer (FDD NPC: move or stand, how NPCs show opinion): parent [InteractableThing] shows
-## [method PlayerApi.get_opinion] of [member npc] by what it does, never as number.
-## >= [member likes_at]: follows player. <= [member dislikes_at]: keeps away + turns its back.
-## Between: stands + watches. Stays within [member home_radius] of where it started.
+## [method PlayerApi.get_opinion] of npc by what it does, never as number.
+## >= likes_at: follows player. <= dislikes_at: keeps away + turns its back.
+## Between: stands + watches. Stays within home_radius of where it started.
 ## Opinion reread on [signal GameStateEvents.fact_changed]. Parent must be [CharacterBody3D] ∴ walls stop it +
 ## gravity holds it on floor ([method CharacterBody3D.move_and_slide]).
 ## @experimental: Prototype for FDD questions, see showcase 19_Npc.
@@ -65,5 +65,5 @@ func _physics_process(delta: float) -> void:
 
 
 func _on_fact_changed(key: String, _value: Variant) -> void:
-	if key == PlayerApi.OPINION_FACT_PREFIX + npc:
+	if key == SaveKeys.OPINION_FACT_PREFIX + npc:
 		_opinion = _api.get_opinion(npc)

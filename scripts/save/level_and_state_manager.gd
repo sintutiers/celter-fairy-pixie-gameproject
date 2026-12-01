@@ -6,13 +6,13 @@ class_name LevelAndStateManager
 extends LevelManager
 
 
-## Also saves [param value] as current level in [GameState].
+## Also saves value as current level in [GameState].
 func set_current_level_path(value: String) -> void:
 	super.set_current_level_path(value)
 	GameState.set_current_level_path(value)
 
 
-## Also saves [param value] as checkpoint in [GameState].
+## Also saves value as checkpoint in [GameState].
 func set_checkpoint_level_path(value: String) -> void:
 	super.set_checkpoint_level_path(value)
 	GameState.set_checkpoint_level_path(value)

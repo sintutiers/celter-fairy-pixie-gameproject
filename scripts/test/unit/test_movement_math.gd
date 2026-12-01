@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Static movement math of [PlatformerMovementBase], w/o body/scene.
+## Static movement math of [PlatformerMovementBase], w/o body/scene + its chart load check.
 ## Uses [MovementProfile] defaults ∴ tuning player scene profile changes ∅ here.
 extends GutTest
 
@@ -122,8 +122,22 @@ func test_disabled_wall_jump_is_never_allowed() -> void:
 #endregion
 
 
+#region Fail loudly
+# states are found by name in injected chart ∴ renamed/missing state must error, not crash on connect
+func test_movement_chart_without_states_errors() -> void:
+	var movement: Movement3DComponent = Movement3DComponent.new()
+	movement.name = "Movement"
+	movement.state_chart = autofree(StateChart.new())
+	add_child_autofree(movement)
+	await wait_process_frames(2)
+	assert_push_error("Ground state")
+	# rest of wiring is missing too, body check runs after chart check
+	assert_push_error("missing required dependencies: body")
+#endregion
+
+
 #region Helpers
-# one frame from horizontal speed [param from_x] toward move_speed in [param direction]
+# one frame from horizontal speed from_x toward move_speed in direction
 func _accelerate_to_move_speed(from_x: float, direction: Vector2) -> Vector2:
 	var velocity: Vector2 = Vector2(from_x, 0.0)
 	return PlatformerMovementBase.get_accelerated_horizontal_velocity(velocity, direction, _profile.move_speed, _profile, DELTA)

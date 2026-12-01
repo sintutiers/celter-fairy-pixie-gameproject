@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" uid="uid://csjuqu7yifxa7" path="res://scenes/menus/main_menu/pixie_dust.gd" id="1_dust"]
+[ext_resource type="Script" uid="uid://csjuqu7yifxa7" path="res://scripts/ui/pixie_dust.gd" id="1_dust"]
 [ext_resource type="Texture2D" uid="uid://bp7t2exveuhmj" path="res://scripts/components/teto_kidnapp_miku.png" id="2_teto"]
 
 [sub_resource type="Gradient" id="Gradient_dust"]

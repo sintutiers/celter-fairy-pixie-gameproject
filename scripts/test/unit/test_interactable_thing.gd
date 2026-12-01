@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
 ## [InteractableThing] gates in order flag > item > room, + used pickup stays gone after reload.
-## Things have no dialogue ∴ interaction ends at once. Flags + pickups are saved ∴ [SaveIsolatedTest].
-extends SaveIsolatedTest
+## Things have no dialogue ∴ interaction ends at once. Flags + pickups are saved ∴ [GameIsolatedTest].
+extends GameIsolatedTest
 
 # uid:// key is used as is ∴ needs no real level scene
 const LEVEL_PATH: String = "uid://test_level"

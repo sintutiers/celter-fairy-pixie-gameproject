@@ -282,13 +282,14 @@ if get_fact("sanity_zero.times", 0) > 0
 	Wren: You slept on the stone bed. I sat on your chest. You did not wake up.
 if get_sanity_stage() > 1
 	Wren: Why do you keep looking behind me?
-## fun 61-66 = about 1 in 16 saves, see fun_value.gd.
-if get_fact("fun_value.roll", 0) >= 61 and get_fact("fun_value.roll", 0) <= 66
+## fun 61-66 = about 1 in 16 saves, see PlayerApi.get_fun_value.
+if get_fun_value() >= 61 and get_fun_value() <= 66
 	Wren: Your shadow waved at me before you came in.
 - Let her ask you something [if get_sanity_stage() >= 2 and not get_fact("choice.wren_question") /]
 	=> wren_question
-- Give her bread [if has_item("bread") /]
+- Give her bread [if has_item("bread") and can_trade_with("wren") /]
 	$> remove_item("bread")
+	$> add_trade_with("wren")
 	$> add_opinion("wren", 1)
 	Wren: For me? I will eat it slow. Do not go yet.
 - Ask about the other one [if get_sanity_stage() > 1 /]
@@ -488,9 +489,10 @@ if get_debt_to("hedge") > 0
 	=> END
 Hands stick out of the hedge. Palms up.
 Hedge: You look worn out. Take some of mine. Pay it back later.
-- Take what it offers
+- Take what it offers [if can_trade_with("hedge") /]
 	$> add_sanity(30)
 	$> add_debt_to("hedge", 1)
+	$> add_trade_with("hedge")
 	## called in when sanity drops low, see debt_collector.gd.
 	Hedge: Later. When it suits me.
 - Walk away
@@ -504,9 +506,10 @@ Hedge: [#sanity_glitch] Now. I want it back now.
 	$> add_sanity(-20)
 	$> add_debt_to("hedge", 0 - get_debt_to("hedge"))
 	Hedge: Good.
-- Pay with bread [if has_item("bread") /]
+- Pay with bread [if has_item("bread") and can_trade_with("hedge") /]
 	$> remove_item("bread")
 	$> add_debt_to("hedge", -1)
+	$> add_trade_with("hedge")
 	Hedge: Bread. Fine. Barely.
 - Refuse
 	$> add_debt_to("hedge", 1)

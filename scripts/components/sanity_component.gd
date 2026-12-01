@@ -1,22 +1,21 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Sanity meter. Changes through [method add_sanity]/flat [member drain_per_second].
+## Sanity meter. Changes through add_sanity/flat drain_per_second.
 ## Flat drain is scaled by Sanity Drain option, see [method GameSettings.get_sanity_drain_scale].
-## Drain stops through [method pause_sanity_drain]: locking interactions pause it
+## Drain stops through pause_sanity_drain: locking interactions pause it
 ## ([signal InteractionComponent.interact_started], wired by [PlayerBody]),
 ## [SanityArea] while player is inside.
 ## Value is kept in save, see [method GameState.mirror_sanity] ∴ it survives level changes + restarts.
-## W/o game state it starts at [member max_sanity] every time.
+## W/o game state it starts at max_sanity every time.
 class_name SanityComponent
 extends Component
 
 ## Emitted on every change, also after saved value loaded.
 signal changed(value: float, ratio: float)
-## Emitted when ratio crosses one of [member thresholds], up/down.
+## Emitted when ratio crosses one of thresholds, up/down.
 signal zone_changed(zone: int)
-## Emitted when value hits 0.
 signal depleted
-## Emitted on hit, see [method take_sanity_damage]. Not on slow drain ∴ effects react to hits only.
+## Emitted on hit, see take_sanity_damage. Not on slow drain ∴ effects react to hits only.
 signal damaged(amount: float)
 
 ## Top of meter, also start value when ∅ is saved.
@@ -26,9 +25,9 @@ signal damaged(amount: float)
 ## Ratios (0 to 1, ascending) that split meter into zones.
 @export var thresholds: PackedFloat32Array = PackedFloat32Array([0.25, 0.5, 0.75])
 
-## Current sanity. Read only, change it through [method add_sanity]/[method set_current_sanity_value].
+## Read only, change it through add_sanity/set_current_sanity_value.
 var value: float
-## Number of [member thresholds] ratio is at/above. 0 = lowest zone.
+## Number of thresholds ratio is at/above. 0 = lowest zone.
 var zone: int = 0
 
 var _pause_count: int = 0
@@ -41,13 +40,12 @@ func _physics_process(delta: float) -> void:
 	add_sanity(-drain_per_second * _drain_scale * delta)
 
 
-## Zones meter is split into, [member thresholds] size + 1.
 func get_zone_count() -> int:
 	return thresholds.size() + 1
 
 
-## True when [param value_count] = [method get_zone_count], else error naming [param user] +
-## [param values_name]. For exports w/ 1 value /zone, index = [member zone].
+## True when value_count = get_zone_count, else error naming user +
+## values_name. For exports w/ 1 value /zone, index = zone.
 func has_one_value_per_zone(value_count: int, user: Node, values_name: String) -> bool:
 	if value_count == get_zone_count():
 		return true
@@ -55,13 +53,12 @@ func has_one_value_per_zone(value_count: int, user: Node, values_name: String) -
 	return false
 
 
-## Returns value / max_sanity, from 0 to 1.
 func get_current_sanity_ratio() -> float:
 	return value / max_sanity
 
 
-## Loses [param amount] sanity in one hit (enemy touch etc.) + emits [signal damaged].
-## Drain + dialogue costs use [method add_sanity] ∴ they play ∅ hit effects.
+## Loses amount sanity in one hit (enemy touch etc.) + emits damaged.
+## Drain + dialogue costs use add_sanity ∴ they play ∅ hit effects.
 func take_sanity_damage(amount: float) -> void:
 	if amount <= 0.0:
 		Log.error("take_sanity_damage(%s): amount must be above 0, use add_sanity to restore" % amount)
@@ -70,18 +67,18 @@ func take_sanity_damage(amount: float) -> void:
 	damaged.emit(amount)
 
 
-## Adds [param amount] (negative drains), clamped to 0 + [member max_sanity].
+## Adds amount (negative drains), clamped to 0 + max_sanity.
 func add_sanity(amount: float) -> void:
 	set_current_sanity_value(value + amount)
 
 
-## Pauses drain. Balance w/ [method resume_sanity_drain], safe to nest.
+## Balance w/ resume_sanity_drain, safe to nest.
 func pause_sanity_drain() -> void:
 	_pause_count += 1
 
 
-## Resumes drain once every caller has called [method resume_sanity_drain].
-## Pushes error when called more often than [method pause_sanity_drain].
+## Resumes drain once every caller has called resume_sanity_drain.
+## Pushes error when called more often than pause_sanity_drain.
 func resume_sanity_drain() -> void:
 	if _pause_count == 0:
 		Log.error("%s: resume_sanity_drain without matching pause_sanity_drain" % name)
@@ -89,9 +86,9 @@ func resume_sanity_drain() -> void:
 	_pause_count -= 1
 
 
-## Sets meter to [param new_value], clamped to 0 + [member max_sanity].
-## Mirrors it into save + emits [signal changed] +
-## [signal zone_changed] + [signal depleted] when they apply. Same value does ∅.
+## Sets meter to new_value, clamped to 0 + max_sanity.
+## Mirrors it into save + emits changed +
+## zone_changed + depleted when they apply. Same value does ∅.
 func set_current_sanity_value(new_value: float) -> void:
 	new_value = clampf(new_value, 0.0, max_sanity)
 	# exact on purpose: is_equal_approx scales w/ value + swallows slow drain
