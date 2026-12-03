@@ -1,0 +1,88 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://dq5r7n4mxqqoa" path="res://scripts/entities/interactable_thing.gd" id="1_thing"]
+[ext_resource type="Resource" uid="uid://xyndj6m2nwcq" path="res://mods/core/base/dialogue/world.dialogue" id="8_dialogue"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_shape"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.01, 0.01, 0.02, 0.55)
+
+[sub_resource type="BoxMesh" id="Mesh_shape_body"]
+material = SubResource("Mat_shape")
+size = Vector3(0.36, 2.2, 0.16)
+
+[sub_resource type="SphereMesh" id="Mesh_shape_head"]
+material = SubResource("Mat_shape")
+radius = 0.2
+height = 0.4
+radial_segments = 10
+rings = 5
+
+[sub_resource type="BoxMesh" id="Mesh_shape_arm"]
+material = SubResource("Mat_shape")
+size = Vector3(0.07, 1.7, 0.07)
+
+[sub_resource type="SphereShape3D" id="Shape_zone"]
+radius = 2.0
+
+[sub_resource type="Animation" id="Animation_idle"]
+resource_name = "idle"
+length = 9.0
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Visual:rotation")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 4.5, 9),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, -0.02), Vector3(0, 0, 0.02), Vector3(0, 0, -0.02)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_idle"]
+_data = {
+&"idle": SubResource("Animation_idle")
+}
+
+[node name="Shape" type="Node3D" unique_id=795310972 node_paths=PackedStringArray("interaction_zone")]
+script = ExtResource("1_thing")
+interaction_zone = NodePath("InteractionZone")
+free_after = true
+dialogue = ExtResource("8_dialogue")
+dialogue_cue = "shape"
+metadata/_custom_type_script = "uid://dq5r7n4mxqqoa"
+
+[node name="InteractionZone" type="Area3D" parent="." unique_id=1219954598]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="InteractionZone" unique_id=972610560]
+shape = SubResource("Shape_zone")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Body" type="MeshInstance3D" parent="Visual" unique_id=1261527726]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.17, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_shape_body")
+
+[node name="Head" type="MeshInstance3D" parent="Visual" unique_id=1261527800]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0.03)
+cast_shadow = 0
+mesh = SubResource("Mesh_shape_head")
+
+[node name="ArmLeft" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(0.995, -0.1, 0, 0.1, 0.995, 0, 0, 0, 1, -0.27, -0.1, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_shape_arm")
+
+[node name="ArmRight" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(0.995, 0.1, 0, -0.1, 0.995, 0, 0, 0, 1, 0.27, -0.1, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_shape_arm")
+
+[node name="Idle" type="AnimationPlayer" parent="."]
+libraries/ = SubResource("AnimationLibrary_idle")
+autoplay = &"idle"

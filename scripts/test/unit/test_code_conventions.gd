@@ -18,6 +18,8 @@ const INPUT_OUTPUT_SCRIPTS: Array[String] = [
 const MUSIC_BUS: String = "Music"
 ## Docs w/ same writing voice as code comments. Design docs (GDD/FDD/TDD) are not checked.
 const DOC_FILES: Array[String] = ["res://README.md"]
+## Core + general mods live here, engine core may not point into it.
+const MODS_DIR: String = "res://mods/"
 
 # path > source of every script w/ SPDX header, read once
 var _sources: Dictionary[String, String] = {}
@@ -226,6 +228,40 @@ func test_child_nodes_made_in_ready() -> void:
 			if found and _is_node_type(found.get_string(2)):
 				violations.append("%s:%d: %s" % [path, index + 1, lines[index]])
 	_assert_no_violations(violations, "node made on member init, make it in _ready")
+
+
+# mods can be disabled/replaced ∴ code outside them reaches them only through ModLoader content ids.
+# loader finds mods ∴ may name folder, tests skipped ∵ they may load fixture mods
+func test_engine_core_never_points_at_mods() -> void:
+	var allowed_folders: Array[String] = [MODS_DIR, "res://scripts/mods/", "res://scripts/test/"]
+	var violations: PackedStringArray = _find_code_lines(
+		RegEx.create_from_string(MODS_DIR),
+		func(path: String) -> bool: return not allowed_folders.any(func(folder: String) -> bool: return path.begins_with(folder)),
+	)
+	_assert_no_violations(violations, "mod path outside mods, use ModApi capability/id")
+
+
+# profile saved inside scene ("New XProfile" in inspector) = own copy ∴ mod patches + tuning file miss it
+func test_scenes_never_embed_profiles() -> void:
+	var profile_scripts: PackedStringArray = _find_profile_script_paths()
+	var ext_pattern: RegEx = RegEx.create_from_string("^\\[ext_resource .*path=\"([^\"]+)\" id=\"([^\"]+)\"")
+	var script_pattern: RegEx = RegEx.create_from_string("^script = ExtResource\\(\"([^\"]+)\"\\)")
+	var violations: PackedStringArray = PackedStringArray()
+	for path: String in ContentChecks.find_files("res://", "tscn"):
+		var ext_paths: Dictionary[String, String] = {}
+		var is_in_sub_resource: bool = false
+		var lines: PackedStringArray = FileAccess.get_file_as_string(path).split("\n")
+		for index: int in lines.size():
+			if lines[index].begins_with("["):
+				is_in_sub_resource = lines[index].begins_with("[sub_resource")
+				var ext: RegExMatch = ext_pattern.search(lines[index])
+				if ext:
+					ext_paths[ext.get_string(2)] = ext.get_string(1)
+				continue
+			var script: RegExMatch = script_pattern.search(lines[index])
+			if is_in_sub_resource and script and ext_paths.get(script.get_string(1), "") in profile_scripts:
+				violations.append("%s:%d" % [path, index + 1])
+	_assert_no_violations(violations, "profile saved inside scene, use a profiles/ .tres or leave it ∅ (default id)")
 #endregion
 
 
@@ -359,6 +395,23 @@ func _is_node_type(type_name: String) -> bool:
 		if global_class["class"] == type_name:
 			return _is_node_type(global_class["base"])
 	return false
+
+
+# script paths of every global class that extends Profile
+func _find_profile_script_paths() -> PackedStringArray:
+	var base_by_class: Dictionary[String, String] = {}
+	var path_by_class: Dictionary[String, String] = {}
+	for info: Dictionary in ProjectSettings.get_global_class_list():
+		base_by_class[str(info["class"])] = str(info["base"])
+		path_by_class[str(info["class"])] = str(info["path"])
+	var paths: PackedStringArray = PackedStringArray()
+	for global_class: String in base_by_class:
+		var current: String = global_class
+		while current != "Profile" and base_by_class.has(current):
+			current = base_by_class[current]
+		if current == "Profile":
+			paths.append(path_by_class[global_class])
+	return paths
 
 
 func _assert_no_violations(violations: PackedStringArray, rule: String) -> void:

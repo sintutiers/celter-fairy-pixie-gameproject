@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://dq5r7n4mxqqoa" path="res://scripts/entities/interactable_thing.gd" id="5_thing"]
+[ext_resource type="Resource" uid="uid://xyndj6m2nwcq" path="res://mods/core/base/dialogue/world.dialogue" id="8_dialogue"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_block"]
+albedo_color = Color(0.3, 0.33, 0.36, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_water"]
+albedo_color = Color(0.03, 0.08, 0.08, 1)
+metallic = 1.0
+roughness = 0.05
+
+[sub_resource type="CylinderMesh" id="Mesh_rules_rim"]
+material = SubResource("Mat_block")
+top_radius = 0.7
+bottom_radius = 0.75
+height = 0.6
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_rules_water"]
+material = SubResource("Mat_water")
+top_radius = 0.6
+bottom_radius = 0.6
+height = 0.02
+radial_segments = 12
+rings = 1
+
+[node name="Well" type="Node3D" unique_id=1047190420]
+script = ExtResource("5_thing")
+interact_radius = 1.6
+dialogue = ExtResource("8_dialogue")
+metadata/_custom_type_script = "uid://dq5r7n4mxqqoa"
+
+[node name="Rim" type="MeshInstance3D" parent="." unique_id=400761258]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_rules_rim")
+
+[node name="Water" type="MeshInstance3D" parent="." unique_id=1426540705]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_rules_water")

@@ -8,5 +8,3 @@
 wait_time = 5.0
 
 [node name="After" type="Node" parent="."]
-
-[connection signal="timeout" from="Clock" to="Entity" method="start"]

@@ -3,7 +3,7 @@
 ## Loads every level game lists (SceneLister in game.tscn) + runs it for RUN_FRAMES.
 ## Load checks (rule 3: [method Component._require_dependencies], state chart events, cues,
 ## sanity thresholds, ETC) push error + GUT fails test on any push_error ∴ broken scene fails CI.
-## Also checks every [member InteractableThing.requires_flag] is set somewhere, else thing stays locked.
+## Also checks every [member InteractableThing.requires_flag] + every fact level listens for is set somewhere.
 ## New level in SceneLister is tested w/o touching this file. 2D levels (2D player = prototype) are skipped.
 ## Level + [SanityComponent] read + write save ∴ [GameIsolatedTest], ∅ save also keeps tutorials closed.
 extends GameIsolatedTest
@@ -48,6 +48,37 @@ func test_required_flags_are_set_somewhere(level_path: String = use_parameters(_
 		if thing and thing.requires_flag != "" and thing.requires_flag not in set_flags:
 			never_set.append("%s: %s" % [level.get_path_to(thing), thing.requires_flag])
 	assert_eq(never_set.size(), 0, "requires_flag nothing sets, thing stays locked:\n%s" % "\n".join(never_set))
+
+
+# facts are plain strings ∴ typo in win_fact/end_facts/regrow_fact = level never reacts, ∅ error.
+# set somewhere = finished_fact of thing in level/set_fact in .dialogue
+func test_listened_facts_are_set_somewhere(level_path: String = use_parameters(_level_paths)) -> void:
+	var level_scene: PackedScene = load(level_path) as PackedScene
+	assert_not_null(level_scene, "%s loads as scene" % level_path)
+	if not level_scene:
+		return
+	# not in tree ∴ ∅ runs. Resolved ∵ things are placeholders, their facts live in entity scenes
+	var level: Node = autofree(level_scene.instantiate())
+	PlaceholderResolver.resolve_placeholders(level)
+	var nodes: Array[Node] = level.find_children("*", "", true, false)
+	var set_facts: PackedStringArray = _find_facts_set_in_dialogue()
+	var listened: Dictionary[String, String] = {}
+	for node: Node in nodes:
+		if node is InteractableThing and (node as InteractableThing).finished_fact != "":
+			set_facts.append((node as InteractableThing).finished_fact)
+		elif node is ShrinkingSanctuary:
+			listened[(node as ShrinkingSanctuary).regrow_fact] = "%s regrow_fact" % level.get_path_to(node)
+	if "win_fact" in level:
+		listened[level.get("win_fact")] = "win_fact"
+		var end_facts: Dictionary = level.get("end_facts")
+		for fact: String in end_facts:
+			listened[fact] = "end_facts key"
+			listened[end_facts[fact]] = "end_facts blocking fact"
+	var never_set: PackedStringArray = PackedStringArray()
+	for fact: String in listened:
+		if fact != "" and fact not in set_facts:
+			never_set.append("%s: %s" % [listened[fact], fact])
+	assert_eq(never_set.size(), 0, "%s listens for facts nothing sets:\n%s" % [level_path, "\n".join(never_set)])
 #endregion
 
 
@@ -74,6 +105,15 @@ func _is_2d_level(level_path: String) -> bool:
 		if dependency.ends_with(PLAYER_2D_SCENE_PATH):
 			return true
 	return false
+
+
+func _find_facts_set_in_dialogue() -> PackedStringArray:
+	var set_fact_pattern: RegEx = RegEx.create_from_string("\\bset_fact\\(\\s*\"([^\"]*)\"")
+	var facts: PackedStringArray = PackedStringArray()
+	for path: String in ContentChecks.find_files("res://", "dialogue"):
+		for found: RegExMatch in set_fact_pattern.search_all(FileAccess.get_file_as_string(path)):
+			facts.append(found.get_string(1))
+	return facts
 
 
 func _find_flags_set_in_dialogue() -> PackedStringArray:

@@ -1,0 +1,246 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://dq5r7n4mxqqoa" path="res://scripts/entities/interactable_thing.gd" id="1_thing"]
+[ext_resource type="Resource" uid="uid://cjkrh3hqpi5wh" path="res://mods/core/base/dialogue/tree.dialogue" id="8_tree"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_bark"]
+albedo_color = Color(0.2, 0.17, 0.13, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_rot"]
+albedo_color = Color(0.08, 0.07, 0.06, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_leaves"]
+albedo_color = Color(0.24, 0.3, 0.17, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_leaves_dead"]
+albedo_color = Color(0.3, 0.24, 0.14, 1)
+
+[sub_resource type="SphereShape3D" id="Shape_tree_zone"]
+radius = 3.5
+
+[sub_resource type="StandardMaterial3D" id="Mat_hollow"]
+shading_mode = 0
+albedo_color = Color(0, 0, 0, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_glint"]
+shading_mode = 0
+albedo_color = Color(0.55, 0.85, 0.6, 1)
+
+[sub_resource type="CylinderMesh" id="Mesh_trunk"]
+material = SubResource("Mat_bark")
+top_radius = 0.75
+bottom_radius = 1.15
+height = 9.0
+radial_segments = 10
+rings = 3
+
+[sub_resource type="CylinderMesh" id="Mesh_rot"]
+material = SubResource("Mat_rot")
+top_radius = 1.08
+bottom_radius = 1.22
+height = 2.5
+radial_segments = 10
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_root"]
+material = SubResource("Mat_rot")
+top_radius = 0.04
+bottom_radius = 0.3
+height = 2.4
+radial_segments = 6
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_branch"]
+material = SubResource("Mat_bark")
+top_radius = 0.07
+bottom_radius = 0.22
+height = 3.2
+radial_segments = 6
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_finger"]
+material = SubResource("Mat_bark")
+top_radius = 0.015
+bottom_radius = 0.07
+height = 2.0
+radial_segments = 5
+rings = 2
+
+[sub_resource type="SphereMesh" id="Mesh_crown"]
+material = SubResource("Mat_leaves")
+radius = 1.7
+height = 3.4
+radial_segments = 7
+rings = 4
+
+[sub_resource type="SphereMesh" id="Mesh_tree_eye"]
+material = SubResource("Mat_hollow")
+radius = 0.16
+height = 0.22
+radial_segments = 8
+rings = 4
+
+[sub_resource type="SphereMesh" id="Mesh_tree_glint"]
+material = SubResource("Mat_glint")
+radius = 0.025
+height = 0.05
+radial_segments = 4
+rings = 2
+
+[sub_resource type="BoxMesh" id="Mesh_tree_mouth"]
+material = SubResource("Mat_hollow")
+size = Vector3(0.08, 0.9, 0.05)
+
+[sub_resource type="CylinderShape3D" id="Shape_trunk"]
+height = 9.0
+radius = 1.05
+
+[sub_resource type="Animation" id="Animation_idle"]
+resource_name = "idle"
+length = 7.0
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Visual:scale")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 2.6, 3.4, 7),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(1, 1, 1), Vector3(1.012, 1.02, 1.012), Vector3(1.012, 1.02, 1.012), Vector3(1, 1, 1)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_idle"]
+_data = {
+&"idle": SubResource("Animation_idle")
+}
+
+[node name="Tree" type="Node3D" unique_id=1977004175 node_paths=PackedStringArray("interaction_zone")]
+script = ExtResource("1_thing")
+interaction_zone = NodePath("InteractionZone")
+dialogue = ExtResource("8_tree")
+dialogue_cue = "tree"
+metadata/_custom_type_script = "uid://dq5r7n4mxqqoa"
+
+[node name="InteractionZone" type="Area3D" parent="." unique_id=1219954598]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="InteractionZone" unique_id=972610560]
+shape = SubResource("Shape_tree_zone")
+
+[node name="Glow" type="OmniLight3D" parent="." unique_id=2026181481]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 2)
+light_color = Color(0.65, 1, 0.5, 1)
+light_energy = 1.2
+omni_range = 10.0
+
+[node name="Visual" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.999, -0.052, 0, 0.052, 0.999, 0, -1.55, 0)
+
+[node name="Trunk" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, 0)
+mesh = SubResource("Mesh_trunk")
+
+[node name="Rot" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
+mesh = SubResource("Mesh_rot")
+
+[node name="Root1" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(-0.059, 0.337, -0.94, -0.985, -0.174, 0, -0.163, 0.925, 0.342, 0.729, 0.242, 2.003)
+mesh = SubResource("Mesh_root")
+
+[node name="Root2" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(-0.173, 0.981, 0.087, -0.985, -0.174, 0, 0.015, -0.086, 0.996, 2.124, 0.242, -0.186)
+mesh = SubResource("Mesh_root")
+
+[node name="Root3" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(-0.03, 0.171, 0.985, -0.985, -0.174, 0, 0.171, -0.97, 0.174, 0.37, 0.242, -2.099)
+mesh = SubResource("Mesh_root")
+
+[node name="Root4" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(0.163, -0.925, 0.342, -0.985, -0.174, 0, 0.059, -0.337, -0.94, -2.003, 0.242, -0.729)
+mesh = SubResource("Mesh_root")
+
+[node name="Root5" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(0.112, -0.633, -0.766, -0.985, -0.174, 0, -0.133, 0.754, -0.643, -1.37, 0.242, 1.633)
+mesh = SubResource("Mesh_root")
+
+[node name="EyeLeft" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.32, 2.8, 0.98)
+mesh = SubResource("Mesh_tree_eye")
+
+[node name="GlintLeft" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.29, 2.78, 1.15)
+mesh = SubResource("Mesh_tree_glint")
+
+[node name="EyeRight" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 2.7, 0.98)
+mesh = SubResource("Mesh_tree_eye")
+
+[node name="GlintRight" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.33, 2.68, 1.15)
+mesh = SubResource("Mesh_tree_glint")
+
+[node name="Mouth" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 1.08)
+mesh = SubResource("Mesh_tree_mouth")
+
+[node name="Branch1" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(0.109, 0.235, -0.966, -0.906, 0.423, 0, 0.408, 0.875, 0.259, 0.375, 8.276, 1.401)
+mesh = SubResource("Mesh_branch")
+
+[node name="Finger1" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(0.172, -0.024, -0.985, -0.139, -0.99, 0, -0.975, 0.137, -0.174, 0.726, 7.962, 2.938)
+mesh = SubResource("Mesh_finger")
+
+[node name="Finger2" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(-0.686, 0.128, -0.707, -0.242, -0.728, 0, -0.686, 0.128, 0.707, 0.879, 8.225, 2.93)
+mesh = SubResource("Mesh_finger")
+
+[node name="Branch2" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(0.272, 0.583, 0.766, -0.906, 0.423, 0, -0.324, -0.694, 0.643, 0.932, 8.876, -1.111)
+mesh = SubResource("Mesh_branch")
+
+[node name="Finger3" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(-0.897, 0.126, 0.423, -0.139, -0.99, 0, 0.419, -0.059, 0.906, 1.99, 8.562, -2.28)
+mesh = SubResource("Mesh_finger")
+
+[node name="Finger4" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(-0.168, 0.032, 0.985, -0.242, -0.728, 0, 0.956, -0.178, 0.174, 1.896, 8.825, -2.4)
+mesh = SubResource("Mesh_finger")
+
+[node name="Branch3" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(-0.397, -0.852, 0.342, -0.906, 0.423, 0, -0.145, -0.31, -0.94, -1.363, 8.576, -0.496)
+mesh = SubResource("Mesh_branch")
+
+[node name="Finger5" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(0.7, -0.098, 0.707, -0.139, -0.99, 0, 0.7, -0.098, -0.707, -2.824, 8.262, -1.09)
+mesh = SubResource("Mesh_finger")
+
+[node name="Finger6" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(0.956, -0.178, -0.174, -0.242, -0.728, 0, -0.168, 0.032, -0.985, -2.904, 8.525, -0.96)
+mesh = SubResource("Mesh_finger")
+
+[node name="Crown1" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 10.2, 0.6)
+mesh = SubResource("Mesh_crown")
+
+[node name="Crown2" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, -1.4, 9.6, -0.9)
+material_override = SubResource("Mat_leaves_dead")
+mesh = SubResource("Mesh_crown")
+
+[node name="Crown3" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 0.3, 11.2, -0.3)
+mesh = SubResource("Mesh_crown")
+
+[node name="TrunkCollision" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.95, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TrunkCollision"]
+shape = SubResource("Shape_trunk")
+
+[node name="Idle" type="AnimationPlayer" parent="."]
+libraries/ = SubResource("AnimationLibrary_idle")
+autoplay = &"idle"

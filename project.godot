@@ -23,6 +23,7 @@ buses/default_bus_layout="uid://c0f5bom4jj8gi"
 
 [autoload]
 
+ModBoot="*res://scripts/autoload/mod_boot.gd"
 DialogueManager="*uid://c3rodes2l3gxb"
 DebugMenu="*uid://cggqb75a8w8r"
 ProjectUISoundController="*res://scenes/autoloads/project_ui_sound_controller.tscn"
@@ -94,7 +95,7 @@ folder_colors={
 
 [gui]
 
-theme/custom="res://content/themes/game_theme.tres"
+theme/custom="res://mods/core/base/themes/game_theme.tres"
 
 [input]
 
@@ -878,7 +879,7 @@ limbo_console_search_history={
 [internationalization]
 
 locale/translations=PackedStringArray("res://addons/maaacks_game_template/base/translations/menus_translations.en.translation", "res://addons/maaacks_game_template/base/translations/menus_translations.fr.translation", "res://addons/maaacks_game_template/base/translations/menus_translations.zh_CN.translation", "res://addons/maaacks_game_template/base/translations/menus_translations.zh_TW.translation")
-locale/translations_pot_files=PackedStringArray("res://content/dialogue/test1.dialogue", "res://content/dialogue/cassie.dialogue", "res://content/dialogue/fairy.dialogue", "res://content/dialogue/tree.dialogue", "res://content/dialogue/world.dialogue", "res://content/dialogue/teto.dialogue")
+locale/translations_pot_files=PackedStringArray("res://mods/core/base/dialogue/test1.dialogue", "res://mods/core/base/dialogue/cassie.dialogue", "res://mods/core/base/dialogue/fairy.dialogue", "res://mods/core/base/dialogue/tree.dialogue", "res://mods/core/base/dialogue/world.dialogue", "res://mods/core/base/dialogue/teto.dialogue")
 
 [layer_names]
 

@@ -12,18 +12,13 @@ extends ThingBehavior
 
 ## Opinion key, same as in dialogue [code]add_opinion("<npc>", 1)[/code].
 @export var npc: String = ""
-## Opinion it starts following at.
-@export var likes_at: int = 1
-## Opinion it starts avoiding at.
-@export var dislikes_at: int = -1
-## Follow stops this close, in metres.
-@export var follow_distance: float = 2.5
-## Keeps at least this far when avoiding, in metres.
-@export var avoid_distance: float = 6.0
-## Metres /second.
-@export var speed: float = 2.0
-## Max metres from start position.
-@export var home_radius: float = 8.0
+const DEFAULT_PROFILE_ID: String = "base:opinion"
+## Numbers, shared by everything w/ same profile. ∅ = DEFAULT_PROFILE_ID.
+@export var profile: OpinionProfile:
+	get:
+		if not profile:
+			profile = Profile.load_by_id(DEFAULT_PROFILE_ID)
+		return profile
 
 var _thing: InteractableThing
 var _body: CharacterBody3D
@@ -50,18 +45,18 @@ func _physics_process(delta: float) -> void:
 	var to_player: Vector3 = _player.global_position - _body.global_position
 	to_player.y = 0.0
 	var direction: Vector3 = Vector3.ZERO
-	if _opinion >= likes_at and to_player.length() > follow_distance:
+	if _opinion >= profile.likes_at and to_player.length() > profile.follow_distance:
 		direction = to_player.normalized()
-	elif _opinion <= dislikes_at and to_player.length() < avoid_distance:
+	elif _opinion <= profile.dislikes_at and to_player.length() < profile.avoid_distance:
 		direction = -to_player.normalized()
-	if (_body.global_position + direction * speed * delta).distance_to(_home) > home_radius:
+	if (_body.global_position + direction * profile.speed * delta).distance_to(_home) > profile.home_radius:
 		direction = Vector3.ZERO
-	_body.velocity.x = direction.x * speed
-	_body.velocity.z = direction.z * speed
+	_body.velocity.x = direction.x * profile.speed
+	_body.velocity.z = direction.z * profile.speed
 	if not _body.is_on_floor():
 		_body.velocity += _body.get_gravity() * delta
 	_body.move_and_slide()
-	face_horizontally(_body, _player.global_position, _opinion <= dislikes_at)
+	face_horizontally(_body, _player.global_position, _opinion <= profile.dislikes_at)
 
 
 func _on_fact_changed(key: String, _value: Variant) -> void:

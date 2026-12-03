@@ -15,7 +15,7 @@ const ID_PATTERN: String = "^[a-z0-9_]+$"
 static var _id_regex: RegEx = RegEx.create_from_string(ID_PATTERN)
 
 #region Facts
-## + quest id, value = stage, see [method PlayerApi.get_quest_stage].
+## + full quest id, value = stage, see [method QuestData.get_stage_fact_key].
 const QUEST_FACT_PREFIX: String = "quest."
 ## + npc, see [method PlayerApi.get_opinion].
 const OPINION_FACT_PREFIX: String = "opinion."
@@ -25,7 +25,7 @@ const FAVOR_FACT_PREFIX: String = "favor."
 const DEBT_FACT_PREFIX: String = "debt."
 ## + npc, repeatable trades done, see [method PlayerApi.can_trade_with].
 const TRADES_FACT_PREFIX: String = "trades."
-## + group + "." + id, entry read, see [Journal].
+## + mod id + ":" + group + "." + id, entry read, see [Journal].
 const JOURNAL_FACT_PREFIX: String = "journal."
 ## % explanation zone persistent_id, popups that opened by itself, see [ExplanationZone].
 const AUTO_OPENS_FACT: String = "explanation.%s_auto_opens"
@@ -35,6 +35,8 @@ const SANCTUARY_REGROWN_FACT: String = "sanctuary.%s_regrown"
 const FUN_VALUE_FACT: String = "fun_value.roll"
 ## Times player woke up again, see [SanityZeroRule].
 const SANITY_ZERO_TIMES_FACT: String = "sanity_zero.times"
+## Rule name picked by a stone, see [SanityZeroRule].
+const SANITY_ZERO_RULE_FACT: String = "sanity_zero.rule"
 #endregion
 
 #region Level flags

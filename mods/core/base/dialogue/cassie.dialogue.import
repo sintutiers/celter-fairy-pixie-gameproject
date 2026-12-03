@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://brdijciqw4uj4"
+path="res://.godot/imported/cassie.dialogue-252ef7097c448bc76ddbd1fa36d5162f.tres"
+
+[deps]
+
+source_file="res://mods/core/base/dialogue/cassie.dialogue"
+dest_files=["res://.godot/imported/cassie.dialogue-252ef7097c448bc76ddbd1fa36d5162f.tres"]
+
+[params]
+
+defaults=true

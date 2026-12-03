@@ -9,7 +9,7 @@ class_name GameState
 extends RefCounted
 
 ## Version this game writes. Older saves are migrated on load.
-const SAVE_VERSION: int = 2
+const SAVE_VERSION: int = 4
 
 ## Extra instance for multiplayer testing passes [code]--save=<name>[/code] after
 ## [code]--[/code] + gets its own file ∵ all editor instances share user://.
@@ -354,6 +354,27 @@ static func _migrate_save_to_current_version(data: Dictionary) -> void:
 		var saved_sanity: float = data.get("sanity", 0.0)
 		if saved_sanity < 0.0:
 			data.erase("sanity")
+	if version < 3:
+		# v2 used bare item + quest ids, v3 namespaces content by mod: base game = "base:"
+		var inventory: Dictionary = data.get("inventory", { })
+		var namespaced_inventory: Dictionary = { }
+		for id: String in inventory:
+			namespaced_inventory[id if ":" in id else "base:" + id] = inventory[id]
+		data["inventory"] = namespaced_inventory
+		var facts: Dictionary = data.get("facts", { })
+		var namespaced_facts: Dictionary = { }
+		for key: String in facts:
+			var is_bare_quest: bool = key.begins_with("quest.") and not ":" in key
+			namespaced_facts["quest.base:" + key.trim_prefix("quest.") if is_bare_quest else key] = facts[key]
+		data["facts"] = namespaced_facts
+	if version < 4:
+		# v3 journal keys had no mod, v4 = journal.<mod>:<group>.<id>
+		var journal_facts: Dictionary = data.get("facts", { })
+		var namespaced_journal: Dictionary = { }
+		for key: String in journal_facts:
+			var is_bare_journal: bool = key.begins_with("journal.") and not ":" in key
+			namespaced_journal["journal.base:" + key.trim_prefix("journal.") if is_bare_journal else key] = journal_facts[key]
+		data["facts"] = namespaced_journal
 
 
 # JSON has one number type ∴ 3 reads back as 3.0, counts + quest stages must stay int

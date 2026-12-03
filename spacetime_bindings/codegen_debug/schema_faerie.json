@@ -2,6 +2,31 @@
 	"module": "Faerie",
 	"types": [
 		{
+			"name": "FaerieNetModList",
+			"godot_type_hint": "FaerieNetModList",
+			"struct": [
+				{
+					"name": "identity",
+					"type": "__identity__",
+					"godot_type_hint": "PackedByteArray"
+				},
+				{
+					"name": "mods",
+					"type": "String",
+					"godot_type_hint": "String"
+				}
+			],
+			"table_names": [
+				"net_mod_list"
+			],
+			"table_name": "net_mod_list",
+			"primary_key": 0,
+			"primary_key_name": "identity",
+			"is_public": [
+				true
+			]
+		},
+		{
 			"name": "FaerieNetPlayer",
 			"godot_type_hint": "FaerieNetPlayer",
 			"struct": [
@@ -54,6 +79,18 @@
 	],
 	"reducers": [
 		{
+			"name": "set_net_mods",
+			"source_name": "set_net_mods",
+			"params": [
+				{
+					"name": "mods",
+					"type": "String",
+					"godot_type_hint": "String"
+				}
+			],
+			"return_type": {}
+		},
+		{
 			"name": "update_net_player",
 			"source_name": "update_net_player",
 			"params": [
@@ -95,7 +132,7 @@
 	"tables": [
 		{
 			"name": "faerie_net_player",
-			"type_idx": 0,
+			"type_idx": 1,
 			"primary_key": 0,
 			"primary_key_name": "identity",
 			"unique_indexes": [
@@ -104,6 +141,22 @@
 					"type": "__identity__",
 					"godot_type_hint": "PackedByteArray",
 					"constraint_name": "net_player_identity_key"
+				}
+			],
+			"is_public": true,
+			"is_event": false
+		},
+		{
+			"name": "faerie_net_mod_list",
+			"type_idx": 0,
+			"primary_key": 0,
+			"primary_key_name": "identity",
+			"unique_indexes": [
+				{
+					"name": "identity",
+					"type": "__identity__",
+					"godot_type_hint": "PackedByteArray",
+					"constraint_name": "net_mod_list_identity_key"
 				}
 			],
 			"is_public": true,

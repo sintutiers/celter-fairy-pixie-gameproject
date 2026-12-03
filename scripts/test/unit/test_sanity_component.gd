@@ -24,8 +24,8 @@ func test_value_is_clamped_to_meter() -> void:
 
 func test_zone_follows_thresholds() -> void:
 	var sanity: SanityComponent = autofree(SanityComponent.new())
-	sanity.max_sanity = MAX_SANITY
-	sanity.thresholds = PackedFloat32Array(THRESHOLDS)
+	sanity.profile.max_sanity = MAX_SANITY
+	sanity.profile.thresholds = PackedFloat32Array(THRESHOLDS)
 	watch_signals(sanity)
 	sanity.set_current_sanity_value(80.0)
 	assert_eq(sanity.zone, 3)
@@ -99,7 +99,7 @@ func test_resume_without_pause_errors() -> void:
 
 func test_thresholds_out_of_order_error() -> void:
 	var sanity: SanityComponent = SanityComponent.new()
-	sanity.thresholds = PackedFloat32Array([0.5, 0.25])
+	sanity.profile.thresholds = PackedFloat32Array([0.5, 0.25])
 	add_child_autofree(sanity)
 	# check is in _on_setup, which is deferred, 1 frame can be flaky (GUT Awaiting docs)
 	await wait_process_frames(2)
@@ -108,7 +108,7 @@ func test_thresholds_out_of_order_error() -> void:
 
 func test_zero_max_sanity_errors() -> void:
 	var sanity: SanityComponent = SanityComponent.new()
-	sanity.max_sanity = 0.0
+	sanity.profile.max_sanity = 0.0
 	add_child_autofree(sanity)
 	assert_push_error("max_sanity must be above 0")
 #endregion
@@ -118,8 +118,8 @@ func test_zero_max_sanity_errors() -> void:
 # starts full, value is only set in _on_ready otherwise
 func _make_draining_sanity() -> SanityComponent:
 	var sanity: SanityComponent = autofree(SanityComponent.new())
-	sanity.max_sanity = MAX_SANITY
+	sanity.profile.max_sanity = MAX_SANITY
 	sanity.set_current_sanity_value(MAX_SANITY)
-	sanity.drain_per_second = DRAIN_PER_SECOND
+	sanity.profile.drain_per_second = DRAIN_PER_SECOND
 	return sanity
 #endregion

@@ -14,15 +14,13 @@ extends Component
 ## Full screen rect w/ ShaderMaterial of sanity_visuals.gdshader, in ScreenEffects (CanvasLayer 0)
 ## of player scene: over world, under HUD (layer 1) + dialogue balloon (layer 100).
 @export var screen_rect: ColorRect
-## Effect strength (0 to 1) /zone, index = [member SanityComponent.zone].
-## Needs [member SanityComponent.thresholds] size + 1 entries.
-@export var strength_per_zone: PackedFloat32Array = PackedFloat32Array([1.0, 0.6, 0.3, 0.0])
-## Seconds to fade from one zone strength to next.
-@export var fade_time: float = 1.5
-## How far camera sways at full strength, in metres. 0 = no shake.
-@export var shake_distance: float = 0.04
-## Higher = faster sway.
-@export var shake_speed: float = 5.0
+const DEFAULT_PROFILE_ID: String = "base:sanity_visuals"
+## Numbers, shared by everything w/ same profile. ∅ = DEFAULT_PROFILE_ID.
+@export var profile: SanityVisualsProfile:
+	get:
+		if not profile:
+			profile = Profile.load_by_id(DEFAULT_PROFILE_ID)
+		return profile
 ## Camera FOV multiplier at full strength. < 1 = view closes in. 1 = off.
 @export_range(0.5, 1.0, 0.01) var fov_scale: float = 0.9
 
@@ -42,6 +40,8 @@ var extra_fov_scale: float = 1.0:
 
 # fov of own resource copy before scaling, also holds pcams w/o resource ∴ they error once
 var _base_fov_per_pcam: Dictionary[PhantomCamera3D, float] = { }
+# last fov this wrote /pcam, other value there = [PlayerCameraTuning]/patch wrote new base
+var _written_fov_per_pcam: Dictionary[PhantomCamera3D, float] = { }
 
 var _material: ShaderMaterial
 var _tween: Tween
@@ -56,10 +56,10 @@ func _on_setup() -> void:
 	if not _require_dependencies({ "sanity_component": sanity_component, "screen_rect w/ ShaderMaterial": _material }):
 		set_process(false)
 		return
-	if not sanity_component.has_one_value_per_zone(strength_per_zone.size(), self, "strength_per_zone"):
+	if not sanity_component.has_one_value_per_zone(profile.strength_per_zone.size(), self, "strength_per_zone"):
 		return
 	_read_sanity_effects_scale()
-	_material.set_shader_parameter(&"strength", strength_per_zone[sanity_component.zone] * _effects_scale)
+	_material.set_shader_parameter(&"strength", profile.strength_per_zone[sanity_component.zone] * _effects_scale)
 	sanity_component.zone_changed.connect(_on_sanity_zone_changed)
 
 
@@ -85,8 +85,8 @@ func _process(_delta: float) -> void:
 	var strength: float = _material.get_shader_parameter(&"strength")
 	# before offsets: resource change makes addon write all camera fields, offsets included
 	_scale_active_pcam_fov(camera, lerpf(1.0, fov_scale, strength) * extra_fov_scale)
-	var reach: float = shake_distance * strength + extra_shake_distance
-	var time: float = Time.get_ticks_msec() / 1000.0 * shake_speed
+	var reach: float = profile.shake_distance * strength + extra_shake_distance
+	var time: float = Time.get_ticks_msec() / 1000.0 * profile.shake_speed
 	# two speeds that never line up ∴ sway doesnt visibly repeat
 	camera.h_offset = sin(time) * reach
 	camera.v_offset = sin(time * 1.3) * reach
@@ -109,7 +109,10 @@ func _scale_active_pcam_fov(camera: Camera3D, fov_multiplier: float) -> void:
 		else:
 			Log.error("%s: %s has no Camera3DResource, sanity fov does nothing there" % [name, pcam.name])
 	if pcam.camera_3d_resource:
-		pcam.set_fov(_base_fov_per_pcam[pcam] * fov_multiplier)
+		if pcam in _written_fov_per_pcam and not is_equal_approx(pcam.get_fov(), _written_fov_per_pcam[pcam]):
+			_base_fov_per_pcam[pcam] = pcam.get_fov()
+		_written_fov_per_pcam[pcam] = _base_fov_per_pcam[pcam] * fov_multiplier
+		pcam.set_fov(_written_fov_per_pcam[pcam])
 
 
 # ∅ when camera has no PhantomCameraHost
@@ -127,7 +130,7 @@ func _on_sanity_zone_changed(zone: int) -> void:
 	_tween.tween_property(
 		_material,
 		"shader_parameter/strength",
-		strength_per_zone[zone] * _effects_scale,
-		fade_time,
+		profile.strength_per_zone[zone] * _effects_scale,
+		profile.fade_time,
 	)
 	set_process(true)

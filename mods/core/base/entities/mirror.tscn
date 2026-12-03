@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://dq5r7n4mxqqoa" path="res://scripts/entities/interactable_thing.gd" id="5_thing"]
+[ext_resource type="Resource" path="res://mods/core/base/items/cracked_mirror.tres" id="502_mirror"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_mirror"]
+albedo_color = Color(0.7, 0.75, 0.8, 1)
+metallic = 1.0
+roughness = 0.1
+
+[sub_resource type="BoxMesh" id="Mesh_mirror"]
+material = SubResource("Mat_mirror")
+size = Vector3(0.3, 0.4, 0.03)
+
+[node name="Mirror" type="Node3D" unique_id=2023281527]
+script = ExtResource("5_thing")
+free_after = true
+locks_player = false
+item = ExtResource("502_mirror")
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1409724498]
+mesh = SubResource("Mesh_mirror")

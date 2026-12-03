@@ -5,16 +5,13 @@
 [ext_resource type="Script" uid="uid://bx6g1m5t34uod" path="res://scenes/game/scripts/input_display_label.gd" id="3_wy6y4"]
 [ext_resource type="Script" uid="uid://dcfts64u1gjqa" path="res://scenes/game/scripts/tutorial_manager.gd" id="4_lvotd"]
 [ext_resource type="PackedScene" uid="uid://donqi00tgqoon" path="res://scenes/game/tutorials/tutorial_3.tscn" id="5_3m57r"]
-[ext_resource type="PackedScene" uid="uid://c0hf8edi2q1ui" path="res://scenes/game/player.tscn" id="6_8dmei"]
-[ext_resource type="Script" uid="uid://bd046eokvcnu2" path="res://addons/phantom_camera/scripts/phantom_camera_host/phantom_camera_host.gd" id="7_1hqg1"]
-[ext_resource type="Script" uid="uid://csjccrhj5wnx7" path="res://addons/phantom_camera/scripts/phantom_camera/phantom_camera_3d.gd" id="8_ofoqe"]
-[ext_resource type="Script" uid="uid://8umksf8e80fw" path="res://addons/phantom_camera/scripts/resources/tween_resource.gd" id="9_owpk6"]
-[ext_resource type="Script" uid="uid://b8hhnqsugykly" path="res://addons/phantom_camera/scripts/resources/camera_3d_resource.gd" id="15_cam_res"]
 [ext_resource type="Script" uid="uid://dq5r7n4mxqqoa" path="res://scripts/entities/interactable_thing.gd" id="10_0cpib"]
-[ext_resource type="Resource" uid="uid://ds0jpb0tn23s0" path="res://content/items/aspect_of_hate.tres" id="11_wn7qk"]
-[ext_resource type="Resource" uid="uid://cetgg5fl75fb4" path="res://content/dialogue/test1.dialogue" id="12_rexl1"]
+[ext_resource type="Resource" uid="uid://ds0jpb0tn23s0" path="res://mods/core/base/items/aspect_of_hate.tres" id="11_wn7qk"]
+[ext_resource type="Resource" uid="uid://cetgg5fl75fb4" path="res://mods/core/base/dialogue/test1.dialogue" id="12_rexl1"]
 [ext_resource type="Texture2D" uid="uid://cgdoexuttam65" path="res://The Amazing Art and Sound Folder/cassie_red1.png" id="13_emytf"]
 [ext_resource type="Texture2D" uid="uid://6yeroqsmvbna" path="res://The Amazing Art and Sound Folder/cassie_red2.png" id="14_k2bq4"]
+[ext_resource type="PackedScene" path="res://scenes/game/level_rig.tscn" id="1_rig"]
+[ext_resource type="Script" uid="uid://bgri46ky0x7il" path="res://scripts/entities/player_spawner.gd" id="1_spawner"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_qaipj"]
 
@@ -30,13 +27,6 @@ data = PackedVector3Array(-1.4142137, 0.5, 6.585787, -31.499998, 0.5, -31.499998
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_0gu67"]
 size = Vector3(32, 8, 16)
-
-[sub_resource type="Resource" id="Resource_tqokf"]
-script = ExtResource("9_owpk6")
-
-[sub_resource type="Resource" id="Resource_cam_res"]
-script = ExtResource("15_cam_res")
-metadata/_custom_type_script = "uid://b8hhnqsugykly"
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_q1sf4"]
 animations = [{
@@ -173,31 +163,13 @@ pixel_size = 0.1
 text = "Enter
 To Lose"
 
-[node name="CharacterBody3D" parent="World" unique_id=542873658 instance=ExtResource("6_8dmei")]
+[node name="PlayerSpawner" type="Marker3D" parent="World" unique_id=1182407446]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+script = ExtResource("1_spawner")
 
-[node name="Camera3D" type="Camera3D" parent="." unique_id=272565510]
-physics_interpolation_mode = 1
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 3)
-top_level = true
+[node name="Player" parent="World/PlayerSpawner" unique_id=769411068 instance_placeholder="res://mods/core/base/entities/player.tscn"]
 
-[node name="PhantomCameraHost" type="Node" parent="Camera3D" unique_id=1195100836]
-process_priority = 300
-process_physics_priority = 300
-script = ExtResource("7_1hqg1")
-
-[node name="PhantomCamera3D" type="Node3D" parent="." unique_id=257748013 node_paths=PackedStringArray("follow_target")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 3)
-script = ExtResource("8_ofoqe")
-follow_mode = 6
-follow_target = NodePath("../World/CharacterBody3D")
-tween_resource = SubResource("Resource_tqokf")
-camera_3d_resource = SubResource("Resource_cam_res")
-follow_distance = 3.0
-spring_length = 3.0
-align_transform_with_view = Callable()
-align_position_with_view = Callable()
-align_rotation_with_view = Callable()
+[node name="LevelRig" parent="." unique_id=673566108 instance=ExtResource("1_rig")]
 
 [node name="InteractableThing" type="Node3D" parent="." unique_id=1601618768 node_paths=PackedStringArray("sprite")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.038578, 2.8417342, 0)

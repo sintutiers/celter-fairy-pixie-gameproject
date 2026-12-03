@@ -16,7 +16,13 @@ signal add_failed(item: ItemData)
 ## Emitted after item was used. consumed = one was removed by that use.
 signal item_used(item: ItemData, consumed: bool)
 
-@export var max_slots: int = 8
+const DEFAULT_PROFILE_ID: String = "base:inventory"
+## Numbers, shared by everything w/ same profile. ∅ = DEFAULT_PROFILE_ID.
+@export var profile: InventoryProfile:
+	get:
+		if not profile:
+			profile = Profile.load_by_id(DEFAULT_PROFILE_ID)
+		return profile
 
 var sanity_component: SanityComponent
 ## Passed to item use dialogues as extra game state.
@@ -27,6 +33,8 @@ var items: Dictionary[ItemData, int] = { }
 
 # item use dialogues are skipped while another dialogue is open
 var _is_in_dialogue: bool = false
+# saved items of mod not loaded now (turned off/removed), written back unchanged ∴ turning mod on again returns them
+var _unloaded_mod_items: Dictionary[String, int] = { }
 
 
 func has_inventory_item(item: ItemData, count: int = 1) -> bool:
@@ -43,7 +51,7 @@ func get_used_slot_count() -> int:
 func can_carry_item(item: ItemData, count: int = 1) -> bool:
 	var have: int = items.get(item, 0)
 	var extra: int = _get_slots_needed(item, have + count) - _get_slots_needed(item, have)
-	return get_used_slot_count() + extra <= max_slots
+	return get_used_slot_count() + extra <= profile.max_slots
 
 
 ## All/∅. Returns false when there is no room + ∅ was added.
@@ -128,12 +136,17 @@ func _on_setup() -> void:
 
 
 # only changed: ∅ was picked up, pickup toast must stay quiet
-# item whose .tres is gone is reported by load_item_by_id + dropped on next save
+# item of core mod that is gone = error + dropped on next save, of players mod = kept aside + warning
 func _load_saved_inventory() -> void:
 	if not GameState.has_game_state():
 		return
 	var saved: Dictionary[String, int] = GameState.get_or_create_state().inventory
 	for id: String in saved:
+		var mod_id: String = ModLoader.get_full_content_id(id).get_slice(":", 0)
+		if ModLoader.get_content_path(ItemData.CONTENT_KIND, id) == "" and not ModLoader.is_core_mod(mod_id):
+			Log.warn("save holds %s x%d of mod %s that is not loaded, kept for when it is" % [id, saved[id], mod_id])
+			_unloaded_mod_items[id] = saved[id]
+			continue
 		var item: ItemData = ItemData.load_item_by_id(id)
 		if item:
 			items[item] = saved[id]
@@ -145,6 +158,7 @@ func _save_inventory() -> void:
 	if not GameState.has_game_state():
 		return
 	var saved: Dictionary[String, int] = { }
+	saved.assign(_unloaded_mod_items)
 	for item: ItemData in items:
 		saved[item.get_item_id()] = items[item]
 	GameState.get_or_create_state().inventory = saved

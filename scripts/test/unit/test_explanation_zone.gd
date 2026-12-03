@@ -2,12 +2,12 @@
 # SPDX-License-Identifier: EUPL-1.2
 ## [ExplanationZone] tells panel when player enters/leaves, loads its text
 ## + marks it read in journal, [method Journal.find_journal_entries] reads it back.
-## Uses real showcase entry FACT_KEY ∵ text lives in content/journal/.
+## Uses real showcase entry FACT_KEY ∵ text lives in journal/ of base mod.
 ## Player is driven through body_entered + body_exited ∴ no physics overlap needed.
 ## Entry is saved ∴ [GameIsolatedTest].
 extends GameIsolatedTest
 
-const FACT_KEY: String = "journal.movement.showcase_wall_jump"
+const FACT_KEY: String = "journal.base:movement.showcase_wall_jump"
 
 var _body: PlayerBody
 

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="SanityAudioProfile" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/sanity_audio_profile.gd" id="1_profile"]
+[ext_resource type="AudioStream" uid="uid://bwbl7jm2nl64c" path="res://The Amazing Art and Sound Folder/npcTalkBit1.mp3" id="2_whisper1"]
+[ext_resource type="AudioStream" uid="uid://5blfv8nthmpl" path="res://The Amazing Art and Sound Folder/npcTalkBit2.mp3" id="3_whisper2"]
+[ext_resource type="AudioStream" uid="uid://3e5i1ijsqm" path="res://The Amazing Art and Sound Folder/npcTalkBit3.mp3" id="4_whisper3"]
+
+[resource]
+script = ExtResource("1_profile")
+whispers = Array[AudioStream]([ExtResource("2_whisper1"), ExtResource("3_whisper2"), ExtResource("4_whisper3")])

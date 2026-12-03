@@ -5,6 +5,7 @@ class_name FaerieModuleClient extends SpacetimeDBClient
 
 const Types = preload('res://spacetime_bindings/schema/module_faerie_types.gd')
 
+const NetModList = Types.NetModList
 const NetPlayer = Types.NetPlayer
 
 

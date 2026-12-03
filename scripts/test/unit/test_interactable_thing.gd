@@ -47,7 +47,9 @@ func test_missing_item_blocks_once_flag_is_set() -> void:
 
 
 func test_full_inventory_blocks_pickup() -> void:
-	_inventory.max_slots = 0
+	# own profile ∵ base:inventory is shared w/ every other test
+	_inventory.profile = InventoryProfile.new()
+	_inventory.profile.max_slots = 0
 	var thing: InteractableThing = InteractableThing.new()
 	thing.item = ItemData.load_item_by_id(ITEM_ID)
 	add_child_autofree(thing)
@@ -70,6 +72,17 @@ func test_pickup_gives_items_and_stays_gone_after_reload() -> void:
 	var reloaded: InteractableThing = _make_pickup()
 	add_child_autofree(reloaded)
 	assert_true(reloaded.is_queued_for_deletion())
+#endregion
+
+
+#region Finish
+func test_finished_fact_is_set_when_interaction_ends() -> void:
+	var thing: InteractableThing = InteractableThing.new()
+	thing.finished_fact = "test.rule"
+	thing.finished_fact_value = "reload"
+	add_child_autofree(thing)
+	await thing.execute_interaction_for_actor(_api)
+	assert_eq(GameState.get_fact("test.rule", ""), "reload")
 #endregion
 
 

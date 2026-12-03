@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://erbtc2xhu87b" path="res://scenes/game/scripts/game_timer.gd" id="1_4j704"]
 [ext_resource type="Script" path="res://scripts/ui/game_menu_controller.gd" id="2_kp23o"]
 [ext_resource type="PackedScene" uid="uid://q8uhrmx63x7h" path="res://scenes/windows/pause_menu.tscn" id="3_5jirj"]
-[ext_resource type="Script" uid="uid://bbymrin0cm704" path="res://addons/maaacks_game_template/extras/scripts/level_loader.gd" id="4_vaxfo"]
+[ext_resource type="Script" path="res://scripts/save/preloading_level_loader.gd" id="4_vaxfo"]
 [ext_resource type="Script" uid="uid://jor2v2lqvkkk" path="res://scripts/save/level_and_state_manager.gd" id="5_ftsea"]
 [ext_resource type="PackedScene" uid="uid://cwrfa77jm12hp" path="res://scenes/windows/game_won_window.tscn" id="6_otnwt"]
 [ext_resource type="PackedScene" uid="uid://ys7syuex10bm" path="res://scenes/windows/level_lost_window.tscn" id="7_3xj4h"]
@@ -54,7 +54,7 @@ level_won_scene = ExtResource("8_5v6r0")
 
 [node name="SceneLister" type="Node" parent="LevelManager" unique_id=673614733]
 script = ExtResource("9_uyinl")
-files = Array[String](["res://scenes/game/levels/showcase.tscn", "res://scenes/game/levels/2.5 test level.tscn", "res://scenes/game/levels/2dtest.tscn"])
+files = Array[String](["res://mods/core/base/levels/showcase.tscn", "res://mods/core/base/levels/test_level_2_5.tscn", "res://mods/core/base/levels/2dtest.tscn"])
 
 [node name="LevelContainer" type="Node" parent="." unique_id=437554331]
 

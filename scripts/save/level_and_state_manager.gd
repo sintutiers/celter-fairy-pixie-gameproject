@@ -2,8 +2,29 @@
 # SPDX-License-Identifier: EUPL-1.2
 ## [LevelManager] that mirrors level paths into [GameState] ∴ they are saved.
 ## Saved checkpoint wins over one in manager when set.
+## Level list + start come from CAMPAIGN_ID ([CampaignProfile]), loading goes through
+## [method ModLoader.get_level_path] ∴ mods add/replace levels.
 class_name LevelAndStateManager
 extends LevelManager
+
+const CAMPAIGN_ID: String = "base:campaign"
+
+
+func _ready() -> void:
+	var campaign: CampaignProfile = Profile.load_by_id(CAMPAIGN_ID) as CampaignProfile
+	if campaign and scene_lister:
+		var level_paths: Array[String] = []
+		for level_id: String in campaign.levels:
+			level_paths.append(ModLoader.get_content_path(ModLoader.LEVEL_KIND, level_id))
+		scene_lister.files = level_paths
+		var start_id: String = campaign.start_level if campaign.start_level != "" else campaign.levels.front()
+		starting_level_path = ModLoader.get_content_path(ModLoader.LEVEL_KIND, start_id)
+	super._ready()
+
+
+## Loads level a mod replaced it w/, see [method ModLoader.get_level_path].
+func load_level(level_path: String) -> void:
+	super.load_level(ModLoader.get_level_path(level_path))
 
 
 ## Also saves value as current level in [GameState].

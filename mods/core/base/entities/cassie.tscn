@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://dq5r7n4mxqqoa" path="res://scripts/entities/interactable_thing.gd" id="1_thing"]
+[ext_resource type="Resource" uid="uid://brdijciqw4uj4" path="res://mods/core/base/dialogue/cassie.dialogue" id="8_cassie"]
+[ext_resource type="Texture2D" uid="uid://cgdoexuttam65" path="res://The Amazing Art and Sound Folder/cassie_red1.png" id="9_cassie1"]
+[ext_resource type="Texture2D" uid="uid://6yeroqsmvbna" path="res://The Amazing Art and Sound Folder/cassie_red2.png" id="10_cassie2"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_5m4lm"]
+radius = 2.0
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_cassie"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("9_cassie1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_cassie2")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 2.0
+}]
+
+[node name="Cassie" type="Node3D" unique_id=584531233 node_paths=PackedStringArray("interaction_zone", "sprite")]
+script = ExtResource("1_thing")
+interaction_zone = NodePath("InteractionZone")
+sprite = NodePath("Visual/Sprite")
+dialogue = ExtResource("8_cassie")
+dialogue_cue = "cassie"
+metadata/_custom_type_script = "uid://dq5r7n4mxqqoa"
+
+[node name="InteractionZone" type="Area3D" parent="." unique_id=1219954598]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="InteractionZone" unique_id=972610560]
+shape = SubResource("SphereShape3D_5m4lm")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Sprite" type="AnimatedSprite3D" parent="Visual" unique_id=1598477697]
+pixel_size = 0.1
+sprite_frames = SubResource("SpriteFrames_cassie")
+autoplay = "default"
+
+[node name="Glow" type="OmniLight3D" parent="." unique_id=307361004]
+light_color = Color(1, 0.25, 0.3, 1)
+light_energy = 0.8
+omni_range = 4.0

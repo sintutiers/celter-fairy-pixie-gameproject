@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
+# SPDX-License-Identifier: EUPL-1.2
+uses ModContract
+
+var api: GameApi
+
+
+func mod_init(granted: GameApi) -> void:
+	api = granted
+
+
+func patch() -> void:
+	api.patch("item", "sandboxed:sand", {"display_name": "Patched in sandbox"})
+	api.write_log("patched sand")

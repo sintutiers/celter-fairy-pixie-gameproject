@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Journal entries: 1 markdown file /entry in [code]content/journal/<group>/<id>.md[/code] (JOURNAL_DIR),
+## Journal entries: 1 markdown file /entry in [code]journal/<group>/<id>.md[/code] of base mod (get_journal_directory),
 ## read = fact [code]journal.<group>.<id>[/code], any value counts (old saves hold text).
 ## [ExplanationZone] marks entries read, [ExplanationPanel] + [JournalBook] show them.
 ## First line [code]# title[/code], rest = pages split by line PAGE_BREAK.
@@ -23,8 +23,8 @@ extends RefCounted
 const PAGE_BREAK: String = "---"
 ## Group of journal facts w/o group (saves from before groups).
 const UNGROUPED: String = "other"
-## Folder of journal entry files: <group>/<id>.md. Exported via include_filter in export_presets.cfg.
-const JOURNAL_DIR: String = "res://content/journal/"
+## Folder in base mod w/ journal entry files <group>/<id>.md. Exported via include_filter in export_presets.cfg.
+const JOURNAL_FOLDER: String = "journal/"
 ## Line that starts lore block, block = it + following lines that start w/ ">". Lowercase.
 const LORE_CALLOUT: String = "> [!lore]"
 ## [code]{true|memory}[/code], group 1 = true side, 2 = memory side.
@@ -55,13 +55,21 @@ static func get_memory_text(journal_text: String, seed_key: String, is_lying: bo
 
 ## Group part of journal fact_key, UNGROUPED for keys from before groups.
 static func get_group_from_fact_key(fact_key: String) -> String:
-	if fact_key.get_slice_count(".") < 3:
+	var group_and_id: String = _get_full_entry_id(fact_key).get_slice(":", 1)
+	if group_and_id.get_slice_count(".") < 2:
 		return UNGROUPED
-	return fact_key.get_slice(".", 1)
+	return group_and_id.get_slice(".", 0)
 
 
+## Journal folder of mod (base game by default), ends w/ "/".
+static func get_journal_directory(mod_id: String = ModLoader.DEFAULT_NAMESPACE) -> String:
+	return ModLoader.get_mod_folder(mod_id) + JOURNAL_FOLDER
+
+
+## File of entry: journal/<group>/<id>.md in mod of fact_key ([code]journal.<mod>:<group>.<id>[/code], ∅ mod = base).
 static func get_journal_file_path(fact_key: String) -> String:
-	return "%s%s.md" % [JOURNAL_DIR, fact_key.trim_prefix(SaveKeys.JOURNAL_FACT_PREFIX).replace(".", "/")]
+	var full_id: String = _get_full_entry_id(fact_key)
+	return "%s%s.md" % [get_journal_directory(full_id.get_slice(":", 0)), full_id.get_slice(":", 1).replace(".", "/")]
 
 
 ## Text of journal file of fact_key, "" + error when missing/empty.
@@ -75,14 +83,22 @@ static func load_journal_text(fact_key: String) -> String:
 	return journal_text
 
 
-## Link target in entry markdown [code][title](group/id)[/code] > fact key.
+## Link target in entry markdown [code][title](group/id)[/code] (base game) or
+## [code](mod:group/id)[/code] > fact key [code]journal.<mod>:<group>.<id>[/code].
 static func get_journal_fact_key_from_link(link: String) -> String:
-	return SaveKeys.JOURNAL_FACT_PREFIX + link.replace("/", ".")
+	return SaveKeys.JOURNAL_FACT_PREFIX + ModLoader.get_full_content_id(link).replace("/", ".")
 
 
-## Fact key > link target, see get_journal_fact_key_from_link.
+## Fact key > link target, see get_journal_fact_key_from_link. Base game entries stay bare.
 static func get_journal_link(fact_key: String) -> String:
-	return fact_key.trim_prefix(SaveKeys.JOURNAL_FACT_PREFIX).replace(".", "/")
+	var full_id: String = _get_full_entry_id(fact_key)
+	var link: String = full_id.get_slice(":", 1).replace(".", "/")
+	return link if full_id.begins_with(ModLoader.DEFAULT_NAMESPACE + ":") else "%s:%s" % [full_id.get_slice(":", 0), link]
+
+
+# "<mod>:<group>.<id>" of fact key, base: added to old/bare keys
+static func _get_full_entry_id(fact_key: String) -> String:
+	return ModLoader.get_full_content_id(fact_key.trim_prefix(SaveKeys.JOURNAL_FACT_PREFIX))
 
 
 ## First line of journal_text w/o "# " + trailing ":", sign texts start w/ "WALL JUMP:" etc.

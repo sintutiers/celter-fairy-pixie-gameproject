@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Resource" uid="uid://xyndj6m2nwcq" path="res://mods/core/base/dialogue/world.dialogue" id="8_dialogue"]
+[ext_resource type="PackedScene" uid="uid://bpqkpemvpjrgm" path="res://scenes/game/interactable_thing_prefab.tscn" id="99_thing_prefab"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_prize"]
+albedo_color = Color(1, 0.8, 0.1, 1)
+emission_enabled = true
+emission = Color(1, 0.7, 0, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_iron"]
+albedo_color = Color(0.45, 0.45, 0.5, 1)
+metallic = 0.8
+
+[node name="FinalChest" unique_id=1233773707 instance=ExtResource("99_thing_prefab")]
+dialogue = ExtResource("8_dialogue")
+dialogue_cue = "final_chest"
+finished_fact = "showcase.final_chest_opened"
+
+[node name="Glow" type="OmniLight3D" parent="." unique_id=548556138]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+light_color = Color(1, 0.75, 0.3, 1)
+light_energy = 0.8
+omni_range = 3.0
+
+[node name="Box" type="CSGBox3D" parent="." unique_id=887643307]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15, 0)
+use_collision = true
+size = Vector3(1.2, 0.7, 0.8)
+material = SubResource("Mat_prize")
+
+[node name="Lid" type="CSGCylinder3D" parent="." unique_id=887643400]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0.2, 0)
+use_collision = true
+radius = 0.4
+height = 1.2
+material = SubResource("Mat_prize")
+
+[node name="Lock" type="CSGBox3D" parent="." unique_id=887643401]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0.41)
+size = Vector3(0.15, 0.2, 0.05)
+material = SubResource("Mat_iron")

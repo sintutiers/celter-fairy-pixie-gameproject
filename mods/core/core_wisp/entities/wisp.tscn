@@ -1,0 +1,102 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://mods/core/core_wisp/wisp.gd" id="1_wisp"]
+[ext_resource type="Resource" path="res://mods/core/core_wisp/profiles/wisp.tres" id="4_profile"]
+[ext_resource type="Resource" path="res://mods/core/base/items/iron_nail.tres" id="2_iron"]
+[ext_resource type="Resource" path="res://mods/core/base/items/cracked_mirror.tres" id="3_mirror"]
+
+[sub_resource type="SphereShape3D" id="Shape_zone"]
+radius = 1.8
+
+[sub_resource type="SphereShape3D" id="Shape_touch"]
+radius = 0.5
+
+[sub_resource type="StandardMaterial3D" id="Mat_wisp"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.75, 0.85, 1, 0.55)
+
+[sub_resource type="SphereMesh" id="Mesh_wisp"]
+material = SubResource("Mat_wisp")
+radius = 0.35
+height = 0.7
+radial_segments = 12
+rings = 6
+
+[sub_resource type="StandardMaterial3D" id="Mat_eye"]
+shading_mode = 0
+albedo_color = Color(0, 0, 0, 1)
+
+[sub_resource type="SphereMesh" id="Mesh_eye"]
+material = SubResource("Mat_eye")
+radius = 0.05
+height = 0.1
+radial_segments = 6
+rings = 3
+
+[sub_resource type="Animation" id="Animation_idle"]
+resource_name = "idle"
+length = 1.6
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Visual:position")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.8, 1.6),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0.2, 0), Vector3(0, 0, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_idle"]
+_data = {
+&"idle": SubResource("Animation_idle")
+}
+
+[node name="Wisp" type="Node3D" node_paths=PackedStringArray("interaction_zone", "touch_area", "eyes")]
+script = ExtResource("1_wisp")
+profile = ExtResource("4_profile")
+touch_area = NodePath("TouchArea")
+eyes = NodePath("Visual/Eyes")
+weakness_item = ExtResource("2_iron")
+reveal_item = ExtResource("3_mirror")
+locks_player = false
+interaction_zone = NodePath("InteractionZone")
+
+[node name="InteractionZone" type="Area3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="InteractionZone"]
+shape = SubResource("Shape_zone")
+
+[node name="TouchArea" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TouchArea"]
+shape = SubResource("Shape_touch")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Body" type="MeshInstance3D" parent="Visual"]
+cast_shadow = 0
+mesh = SubResource("Mesh_wisp")
+
+[node name="Eyes" type="Node3D" parent="Visual"]
+
+[node name="EyeLeft" type="MeshInstance3D" parent="Visual/Eyes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0.06, 0.31)
+cast_shadow = 0
+mesh = SubResource("Mesh_eye")
+
+[node name="EyeRight" type="MeshInstance3D" parent="Visual/Eyes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 0.02, 0.31)
+cast_shadow = 0
+mesh = SubResource("Mesh_eye")
+
+[node name="Idle" type="AnimationPlayer" parent="."]
+libraries/ = SubResource("AnimationLibrary_idle")
+autoplay = &"idle"

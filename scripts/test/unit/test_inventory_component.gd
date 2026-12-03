@@ -24,7 +24,9 @@ func test_full_stack_takes_one_slot() -> void:
 
 
 func test_add_without_room_adds_nothing() -> void:
-	_inventory.max_slots = 2
+	# own profile ∵ base:inventory is shared w/ every other test
+	_inventory.profile = InventoryProfile.new()
+	_inventory.profile.max_slots = 2
 	var item: ItemData = _make_item(1)
 	watch_signals(_inventory)
 	assert_false(_inventory.add_inventory_item(item, 3))
@@ -86,6 +88,18 @@ func test_adding_zero_items_errors() -> void:
 	assert_false(_inventory.add_inventory_item(ItemData.new(), 0))
 	assert_push_error("must be at least 1")
 	assert_true(_inventory.items.is_empty())
+#endregion
+
+
+#region Mods
+func test_saved_item_of_unloaded_mod_survives_next_save() -> void:
+	GameState.start_game()
+	GameState.get_or_create_state().inventory["gone_mod:thing"] = 2
+	_inventory.api = PlayerApi.new(_inventory, null)
+	add_child_autofree(_inventory)
+	assert_true(_inventory.items.is_empty(), "unknown item is not carried")
+	_inventory.add_inventory_item(ItemData.load_item_by_id("bread"))
+	assert_eq(GameState.get_or_create_state().inventory.get("gone_mod:thing"), 2, "written back for when mod is on again")
 #endregion
 
 

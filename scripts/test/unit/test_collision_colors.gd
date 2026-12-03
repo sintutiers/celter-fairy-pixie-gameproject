@@ -13,7 +13,8 @@ func test_explanation_zone_shape() -> void:
 func test_sanctuary_vs_drain_area() -> void:
 	assert_eq(DebugCommands.get_collision_purpose(_add_shape_to(SanityArea.new())), &"sanctuary")
 	var drain: SanityArea = SanityArea.new()
-	drain.extra_drain_per_second = 5.0
+	drain.profile = SanityAreaProfile.new()
+	drain.profile.extra_drain_per_second = 5.0
 	assert_eq(DebugCommands.get_collision_purpose(_add_shape_to(drain)), &"sanity_drain")
 
 

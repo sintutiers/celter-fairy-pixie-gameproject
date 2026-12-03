@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## [PlaceholderResolver] swaps placeholder for its scene w/ level edits, groups + connections kept.
+## [PlaceholderResolver] swaps placeholder for its scene w/ level edits + groups kept.
 extends GutTest
 
 const LEVEL: PackedScene = preload("res://scripts/test/fixtures/placeholder_level.tscn")
@@ -25,8 +25,3 @@ func test_level_edits_and_groups_are_kept() -> void:
 	assert_eq(entity.wait_time, 5.0)
 	assert_true(entity.is_in_group("placeholder_test"))
 
-
-func test_connection_to_placeholder_moves_to_instance() -> void:
-	var clock: Timer = _level.get_node("Clock")
-	var entity: Timer = _level.get_node("Entity")
-	assert_true(clock.timeout.is_connected(entity.start))

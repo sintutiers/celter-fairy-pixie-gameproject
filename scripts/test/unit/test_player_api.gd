@@ -30,7 +30,8 @@ func test_given_item_is_carried() -> void:
 
 func test_given_item_is_saved_by_id() -> void:
 	_api.add_item(ITEM_ID, 2)
-	assert_eq(GameState.get_or_create_state().inventory.get(ITEM_ID), 2)
+	# save holds full id ∴ bare dialogue id + base: id are same item
+	assert_eq(GameState.get_or_create_state().inventory.get(ModLoader.get_full_content_id(ITEM_ID)), 2)
 
 
 func test_removing_more_than_carried_removes_nothing() -> void:
@@ -57,7 +58,7 @@ func test_quest_goes_from_not_started_through_stages_to_done() -> void:
 func test_advancing_quest_tells_fact_listeners() -> void:
 	watch_signals(GameState.events)
 	_api.advance_quest(QUEST_ID)
-	assert_signal_emitted_with_parameters(GameState.events, "fact_changed", [SaveKeys.QUEST_FACT_PREFIX + QUEST_ID, 0])
+	assert_signal_emitted_with_parameters(GameState.events, "fact_changed", [QuestData.get_stage_fact_key(QUEST_ID), 0])
 
 
 func test_advancing_done_quest_errors() -> void:
@@ -73,8 +74,8 @@ func test_advancing_done_quest_errors() -> void:
 #region Sanity
 # FDD stage 0 = full
 func test_sanity_stage_counts_like_fdd() -> void:
-	_api.sanity.max_sanity = 100.0
-	_api.sanity.thresholds = PackedFloat32Array([0.25, 0.5, 0.75])
+	_api.sanity.profile.max_sanity = 100.0
+	_api.sanity.profile.thresholds = PackedFloat32Array([0.25, 0.5, 0.75])
 	_api.sanity.set_current_sanity_value(80.0)
 	assert_eq(_api.get_sanity_stage(), 0)
 	_api.sanity.set_current_sanity_value(30.0)

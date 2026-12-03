@@ -18,12 +18,21 @@ signal depleted
 ## Emitted on hit, see take_sanity_damage. Not on slow drain ∴ effects react to hits only.
 signal damaged(amount: float)
 
-## Top of meter, also start value when ∅ is saved.
-@export var max_sanity: float = 100.0
-## 0 = no drain.
-@export var drain_per_second: float = 0.0
-## Ratios (0 to 1, ascending) that split meter into zones.
-@export var thresholds: PackedFloat32Array = PackedFloat32Array([0.25, 0.5, 0.75])
+## Numbers, shared by every player w/ same profile. Player scene uses base:sanity.
+@export var profile: SanityProfile = SanityProfile.new()
+
+## Read only from profile, see [member SanityProfile.max_sanity].
+var max_sanity: float:
+	get:
+		return profile.max_sanity
+## Drain now: [member SanityProfile.drain_per_second] + what areas added (add_extra_drain). Read only.
+var drain_per_second: float:
+	get:
+		return profile.drain_per_second + _extra_drain_per_second
+## Read only from profile, see [member SanityProfile.thresholds].
+var thresholds: PackedFloat32Array:
+	get:
+		return profile.thresholds
 
 ## Read only, change it through add_sanity/set_current_sanity_value.
 var value: float
@@ -32,6 +41,8 @@ var zone: int = 0
 
 var _pause_count: int = 0
 var _drain_scale: float = 1.0
+# from drain areas player stands in, own ∵ profile is shared by every player
+var _extra_drain_per_second: float = 0.0
 
 
 func _physics_process(delta: float) -> void:
@@ -70,6 +81,11 @@ func take_sanity_damage(amount: float) -> void:
 ## Adds amount (negative drains), clamped to 0 + max_sanity.
 func add_sanity(amount: float) -> void:
 	set_current_sanity_value(value + amount)
+
+
+## Drain on top of profile while player stands in area, negative = less. Undo w/ -amount on leaving.
+func add_extra_drain(amount: float) -> void:
+	_extra_drain_per_second += amount
 
 
 ## Balance w/ resume_sanity_drain, safe to nest.
@@ -112,8 +128,7 @@ func set_current_sanity_value(new_value: float) -> void:
 
 func _on_ready() -> void:
 	# here, not _on_setup: ratio below divides by it
-	if max_sanity <= 0.0:
-		Log.error("%s: max_sanity must be above 0, is %s" % [name, max_sanity])
+	profile.check_values()
 	value = max_sanity
 	var saved: float = GameState.get_saved_sanity(max_sanity)
 	# placeholder until FDD decides what sanity 0 does: level lost, restart refills
@@ -132,10 +147,6 @@ func _notification(what: int) -> void:
 
 func _on_setup() -> void:
 	_drain_scale = GameSettings.get_sanity_drain_scale()
-	var ascending: PackedFloat32Array = thresholds.duplicate()
-	ascending.sort()
-	if ascending != thresholds:
-		Log.error("%s: thresholds must be ascending, zones are wrong" % name)
 
 
 # level change, restart + quit all free player ∴ this covers them

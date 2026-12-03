@@ -33,7 +33,7 @@ func test_first_entry_bonus_is_given_once() -> void:
 	area.body_entered.emit(_body)
 	area.body_exited.emit(_body)
 	area.body_entered.emit(_body)
-	assert_eq(_sanity.value, START_SANITY + area.first_entry_sanity)
+	assert_eq(_sanity.value, START_SANITY + area.profile.first_entry_sanity)
 
 
 func test_bonus_stays_used_after_reload_with_persistent_id() -> void:
@@ -46,13 +46,15 @@ func test_bonus_stays_used_after_reload_with_persistent_id() -> void:
 	GameState.unload()
 	var reloaded: SanityArea = _add_area("test_spring")
 	reloaded.body_entered.emit(_body)
-	assert_eq(_sanity.value, START_SANITY + area.first_entry_sanity)
+	assert_eq(_sanity.value, START_SANITY + area.profile.first_entry_sanity)
 
 
 func test_drain_is_paused_only_while_inside() -> void:
-	_sanity.drain_per_second = 60.0
+	_sanity.profile.drain_per_second = 60.0
 	var area: SanityArea = _add_area("")
-	area.first_entry_sanity = 0.0
+	# own profile ∵ base:sanity_area is shared w/ every other test
+	area.profile = SanityAreaProfile.new()
+	area.profile.first_entry_sanity = 0.0
 	area.body_entered.emit(_body)
 	var inside_value: float = _sanity.value
 	simulate(_sanity, DRAIN_FRAMES, DELTA)

@@ -2,9 +2,11 @@
 # FILE WILL NOT BE SAVED. MODIFY TABLES IN YOUR MODULE SOURCE CODE INSTEAD.
 class_name FaerieModuleDb extends RefCounted
 
-const table_names : Array[String] = ["net_player"]
+const table_names : Array[String] = ["net_player", "net_mod_list"]
 
 var net_player: FaerieNetPlayerTable
+var net_mod_list: FaerieNetModListTable
 
 func _init(p_local_db: LocalDatabase) -> void:
 	net_player = preload('res://spacetime_bindings/schema/tables/faerie_net_player_table.gd').create(p_local_db)
+	net_mod_list = preload('res://spacetime_bindings/schema/tables/faerie_net_mod_list_table.gd').create(p_local_db)

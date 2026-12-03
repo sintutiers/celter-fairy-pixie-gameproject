@@ -5,7 +5,7 @@
 ## Screen effects are scaled by Sanity Effects option, camera by Camera Shake option, see [GameSettings].
 ## Each effect has own enabled toggle ∴ look can be tried w/o losing its numbers.
 class_name ThreatFeedbackProfile
-extends Resource
+extends Profile
 
 @export_group("Nearness")
 ## Nodes in this group count as enemies, they join it themselves (e.g. [Wisp]).

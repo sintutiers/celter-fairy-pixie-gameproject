@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="SanityProfile" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/sanity_profile.gd" id="1_profile"]
+
+[resource]
+script = ExtResource("1_profile")
+max_sanity = 80.0
+drain_per_second = 0.5

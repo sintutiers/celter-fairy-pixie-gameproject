@@ -5,7 +5,7 @@
 ## Sidebar: index + groups w/ their entries. Index page lists same as links, click opens entry.
 ## Entry: title + pages. < >, left/right keys turn pages, past last page = next entry,
 ## last page of journal says END_TEXT.
-## Entries are markdown files ([constant Journal.JOURNAL_DIR]), shown by MarkdownLabel addon.
+## Entries are markdown files ([method Journal.get_journal_directory]), shown by MarkdownLabel addon.
 ## Links between entries [code][title](group/id)[/code] = same as index links, see
 ## [method Journal.get_journal_fact_key_from_link].
 ## Shows what player remembers ([method Journal.get_memory_text]) at current sanity zone: ∅ lore,

@@ -6,6 +6,8 @@ extends MainMenu
 @export var level_select_packed_scene: PackedScene
 ## If true, have the player confirm before starting a new game if a game is in progress.
 @export var confirm_new_game : bool = true
+## [ModsWindow] scene, opened on start when new mods were found.
+@export var mods_packed_scene: PackedScene
 
 @onready var continue_game_button = %ContinueGameButton
 @onready var level_select_button = %LevelSelectButton
@@ -35,6 +37,8 @@ func _ready() -> void:
 	super._ready()
 	_add_level_select_if_set()
 	_show_continue_if_set()
+	if not GeneralMods.find_new_mods().is_empty():
+		_open_sub_menu(mods_packed_scene)
 
 func _on_continue_game_button_pressed() -> void:
 	GameState.continue_game()

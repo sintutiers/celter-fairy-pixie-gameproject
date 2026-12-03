@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://bd046eokvcnu2" path="res://addons/phantom_camera/scripts/phantom_camera_host/phantom_camera_host.gd" id="2_pcam_host"]
+[ext_resource type="Script" uid="uid://csjccrhj5wnx7" path="res://addons/phantom_camera/scripts/phantom_camera/phantom_camera_3d.gd" id="3_pcam"]
+[ext_resource type="Script" uid="uid://8umksf8e80fw" path="res://addons/phantom_camera/scripts/resources/tween_resource.gd" id="4_tween"]
+[ext_resource type="PackedScene" path="res://scenes/game/hud/hud.tscn" id="11_hud"]
+[ext_resource type="Script" uid="uid://6lbbgvb3al3y" path="res://scripts/entities/camera_mouse_lean.gd" id="18_lean"]
+[ext_resource type="Script" uid="uid://b8hhnqsugykly" path="res://addons/phantom_camera/scripts/resources/camera_3d_resource.gd" id="20_kk0hi"]
+[ext_resource type="Script" uid="uid://xgapb7hrsejk" path="res://scripts/entities/sanity_audio.gd" id="507_audio"]
+[ext_resource type="Script" path="res://scripts/entities/player_camera_tuning.gd" id="508_tuning"]
+
+[sub_resource type="Resource" id="Tween_sc"]
+script = ExtResource("4_tween")
+
+[sub_resource type="Resource" id="Resource_5m4lm"]
+script = ExtResource("20_kk0hi")
+metadata/_custom_type_script = "uid://b8hhnqsugykly"
+
+[node name="LevelRig" type="Node" unique_id=795425564]
+
+[node name="HUD" parent="." unique_id=1752342019 instance=ExtResource("11_hud")]
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=62485440]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5004057, 0)
+top_level = true
+
+[node name="PhantomCameraHost" type="Node" parent="Camera3D" unique_id=1437681289]
+process_priority = 300
+process_physics_priority = 300
+script = ExtResource("2_pcam_host")
+
+[node name="PhantomCamera3D" type="Node3D" parent="." groups=["player_camera"] unique_id=1288266566]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5004057, 0)
+script = ExtResource("3_pcam")
+priority = 1
+follow_mode = 6
+tween_resource = SubResource("Tween_sc")
+camera_3d_resource = SubResource("Resource_5m4lm")
+
+[node name="CameraMouseLean" type="Node" parent="PhantomCamera3D" unique_id=1418823305]
+script = ExtResource("18_lean")
+
+[node name="CameraTuning" type="Node" parent="PhantomCamera3D" unique_id=1418823306]
+script = ExtResource("508_tuning")
+
+[node name="SanityAudio" type="Node" parent="." unique_id=1244392443 node_paths=PackedStringArray("subtitle")]
+script = ExtResource("507_audio")
+subtitle = NodePath("../HUD/Margin/Bottom/Subtitle")

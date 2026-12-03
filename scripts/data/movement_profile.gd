@@ -3,7 +3,7 @@
 ## Tuning values for [PlatformerMovementBase].
 ## Speeds are units /second, accelerations units /second squared, times seconds.
 class_name MovementProfile
-extends Resource
+extends Profile
 
 @export_group("Movement")
 @export var move_speed: float = 7.5

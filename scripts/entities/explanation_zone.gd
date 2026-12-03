@@ -4,7 +4,7 @@
 ## journal as fact [code]journal.<group>.<persistent_id>[/code], see [JournalBook].
 ## Replaces [Label3D] explanation signs ∵ screen text reads better than text seen at angle.
 ## Needs [CollisionShape3D] child + mask on physics layer 2 ("player"), see [PlayerZone].
-## Text is markdown in [code]content/journal/<group>/<persistent_id>.md[/code] ([constant Journal.JOURNAL_DIR]),
+## Text is markdown in [code]journal/<group>/<persistent_id>.md[/code] of base mod ([method Journal.get_journal_directory]),
 ## shown by MarkdownLabel addon. Fact only marks it read, any value counts (old saves hold text).
 ## Tool script ∴ inspector text reads + writes that file, ∅ else runs in editor.
 ## Link to other entry: [code][title](group/id)[/code], see [Journal].
@@ -35,6 +35,8 @@ static var last_entered_fact_key: String = ""
 ## Journal group: sidebar + index heading, e.g. movement, sanity. Same format as persistent_id.
 ## ⚠ Renaming it breaks saves that already hold entry.
 @export var group: String = "basics"
+## Mod whose journal/ folder holds entry, base game by default.
+@export var journal_mod: String = ModLoader.DEFAULT_NAMESPACE
 ## Walk ins that open popup by itself (saved), later ones only w/ [constant ExplanationPanel.TOGGLE_ACTION].
 @export var auto_open_limit: int = 1
 ## Markdown of journal file, not saved in scene. In editor inspector reads + writes file,
@@ -77,9 +79,9 @@ func _validate_property(property: Dictionary) -> void:
 		property.usage &= ~PROPERTY_USAGE_STORAGE
 
 
-## Fact that marks this zones entry read.
+## Fact that marks this zones entry read: [code]journal.<journal_mod>:<group>.<persistent_id>[/code].
 func get_journal_fact_key() -> String:
-	return "%s%s.%s" % [SaveKeys.JOURNAL_FACT_PREFIX, group, persistent_id]
+	return "%s%s:%s.%s" % [SaveKeys.JOURNAL_FACT_PREFIX, journal_mod, group, persistent_id]
 
 
 ## Fact counting walk ins that opened popup by itself, see auto_open_limit.

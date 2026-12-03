@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://mods/core/core_wisp/entities/wisp.tscn" id="500_wisp"]
+[ext_resource type="Script" uid="uid://je4baysejwap" path="res://scripts/entities/presence.gd" id="501_presence"]
+[ext_resource type="Resource" path="res://mods/core/core_wisp/profiles/presence_lowest_sanity.tres" id="90_profile"]
+
+[node name="WispLowSanity" unique_id=475507089 instance=ExtResource("500_wisp")]
+
+[node name="Presence" type="Node" parent="." unique_id=1223969154]
+script = ExtResource("501_presence")
+profile = ExtResource("90_profile")

@@ -1,12 +1,13 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
 ## Sanity 0 answers (FDD Sanity): rule decides what sanity 0 does, stones change it
-## while playing through pick_rule. Level needs [code]loses_on_sanity_zero[/code] off.
-## FAIL_FORWARD = wake in last sanctuary entered, newest item gone, world counts
+## while playing through [constant SaveKeys.SANITY_ZERO_RULE_FACT] (stone finished_fact). Level needs [code]loses_on_sanity_zero[/code] off.
+## FAIL_FORWARD = wake in last [SanityArea] of WAKE_GROUP entered, newest item gone, world counts
 ## it in [constant SaveKeys.SANITY_ZERO_TIMES_FACT]. RELOAD = level restarts w/ reload_sanity.
 ## ENDING = sanity 0 is ending, dialogue > end credits.
 ## BELOW_ZERO = game goes on past 0 (FDD: sanity goes in minus? reverse options):
-## reverse_stone options read same but do opposite until sanity is above 0 again.
+## reverse_stone dialogue options read same but do opposite while sanity <= 0 (dialogue checks it).
+## Finds things through group + dialogue, not node references ∴ they can be placeholders/swapped by mods.
 ## @experimental: Prototype for FDD questions, see showcase 20_SanityZero.
 class_name SanityZeroRule
 extends Node
@@ -15,13 +16,12 @@ const FAIL_FORWARD: String = "fail_forward"
 const RELOAD: String = "reload"
 const ENDING: String = "ending"
 const BELOW_ZERO: String = "below_zero"
-const REVERSE_CUE: String = "reverse_stone"
-const REVERSE_BELOW_ZERO_CUE: String = "reverse_stone_below_zero"
+## Group of sanctuaries fail forward wakes player in, set on them in level. Only own level counts.
+## First in tree when ∅ entered yet.
+const WAKE_GROUP: StringName = &"sanity_zero_wake"
 
-## What sanity 0 does until a stone picks another rule.
+## What sanity 0 does until a stone picks another rule. Saved pick wins over it.
 @export_enum("ending", "fail_forward", "reload", "below_zero") var rule: String = ENDING
-## Where fail forward wakes player, last entered wins, first when ∅ entered yet. Origin on floor.
-@export var sanctuaries: Array[SanityArea]
 ## Sanity after waking up in sanctuary.
 @export var wake_sanity: float = 30.0
 ## Sanity level restarts w/.
@@ -29,11 +29,6 @@ const REVERSE_BELOW_ZERO_CUE: String = "reverse_stone_below_zero"
 @export var rule_label: Label3D
 ## Has cues [code]sanity_zero_woke[/code] + [code]sanity_zero_ending[/code].
 @export var dialogue: DialogueResource
-## Gets REVERSE_BELOW_ZERO_CUE below 0, REVERSE_CUE otherwise.
-@export var reverse_stone: InteractableThing
-
-# static ∴ stone pick survives reload rule restarting level, ∅ = use rule export
-static var _picked_rule: String = ""
 
 var _player: Node3D
 var _api: PlayerApi
@@ -43,27 +38,35 @@ var _wake_sanctuary: SanityArea
 func _ready() -> void:
 	_api = PlayerApi.find_local_player_api(get_tree())
 	_player = _api.body as Node3D if _api else null
-	if not _player or not _api.sanity or not _api.inventory or sanctuaries.is_empty() or not reverse_stone or not rule_label or not dialogue:
-		Log.error("%s: needs 3D player w/ sanity + inventory, >= 1 sanctuary, reverse_stone, rule_label + dialogue" % name)
+	var sanctuaries: Array[SanityArea] = []
+	sanctuaries.assign(get_tree().get_nodes_in_group(WAKE_GROUP).filter(
+		func(node: Node) -> bool: return node is SanityArea and (not owner or owner.is_ancestor_of(node))
+	))
+	if not _player or not _api.sanity or not _api.inventory or sanctuaries.is_empty() or not rule_label or not dialogue:
+		Log.error("%s: needs 3D player w/ sanity + inventory, >= 1 SanityArea in group %s, rule_label + dialogue" % [name, WAKE_GROUP])
 		return
 	if not owner or not owner.has_method(&"change_level_to"):
 		Log.error("%s: owner must be level (change_level_to) for reload rule" % name)
 		return
-	if _picked_rule != "":
-		rule = _picked_rule
+	# fact ∴ pick survives reload rule restarting level
+	rule = GameState.get_fact(SaveKeys.SANITY_ZERO_RULE_FACT, rule)
+	GameState.events.fact_changed.connect(_on_fact_changed)
 	_api.sanity.depleted.connect(_on_sanity_depleted)
-	_api.sanity.changed.connect(_on_sanity_changed)
 	_wake_sanctuary = sanctuaries[0]
 	for sanctuary: SanityArea in sanctuaries:
 		sanctuary.body_entered.connect(_on_sanctuary_entered.bind(sanctuary))
 	_update_rule_label()
 
 
-## Sets what sanity 0 does, picked = 1 of rule constants. Stones call it w/ bind.
+## Sets what sanity 0 does, picked = 1 of rule constants.
 func pick_rule(picked: String) -> void:
 	rule = picked
-	_picked_rule = picked
 	_update_rule_label()
+
+
+func _on_fact_changed(key: String, value: Variant) -> void:
+	if key == SaveKeys.SANITY_ZERO_RULE_FACT:
+		pick_rule(str(value))
 
 
 func _update_rule_label() -> void:
@@ -84,19 +87,14 @@ func _on_sanity_depleted() -> void:
 			_api.add_sanity(reload_sanity - _api.sanity.value)
 			owner.change_level_to(owner.scene_file_path)
 		BELOW_ZERO:
-			reverse_stone.dialogue_cue = REVERSE_BELOW_ZERO_CUE
+			# game goes on, reverse_stone dialogue flips itself
+			pass
 		ENDING:
 			DialogueManager.show_dialogue_balloon(dialogue, "sanity_zero_ending", [_api])
 			await DialogueManager.dialogue_ended
 			SceneLoader.load_scene(MaaacksGameTemplate.get_ending_scene_path())
 		_:
 			Log.error("%s: unknown rule \"%s\"" % [name, rule])
-
-
-# any gain lifts player back above 0
-func _on_sanity_changed(value: float, _ratio: float) -> void:
-	if value > 0.0:
-		reverse_stone.dialogue_cue = REVERSE_CUE
 
 
 func _wake_in_last_sanctuary() -> void:

@@ -32,6 +32,39 @@
 								},
 								{
 									"name": {
+										"some": "mods"
+									},
+									"algebraic_type": {
+										"String": []
+									}
+								}
+							]
+						}
+					},
+					{
+						"Product": {
+							"elements": [
+								{
+									"name": {
+										"some": "identity"
+									},
+									"algebraic_type": {
+										"Product": {
+											"elements": [
+												{
+													"name": {
+														"some": "__identity__"
+													},
+													"algebraic_type": {
+														"U256": []
+													}
+												}
+											]
+										}
+									}
+								},
+								{
+									"name": {
 										"some": "x"
 									},
 									"algebraic_type": {
@@ -89,9 +122,17 @@
 				{
 					"source_name": {
 						"scope": [],
-						"source_name": "NetPlayer"
+						"source_name": "NetModList"
 					},
 					"ty": 0.0,
+					"custom_ordering": true
+				},
+				{
+					"source_name": {
+						"scope": [],
+						"source_name": "NetPlayer"
+					},
+					"ty": 1.0,
 					"custom_ordering": true
 				}
 			]
@@ -100,7 +141,7 @@
 			"Tables": [
 				{
 					"source_name": "net_player",
-					"product_type_ref": 0.0,
+					"product_type_ref": 1.0,
 					"primary_key": [
 						0.0
 					],
@@ -142,6 +183,51 @@
 					},
 					"default_values": [],
 					"is_event": false
+				},
+				{
+					"source_name": "net_mod_list",
+					"product_type_ref": 0.0,
+					"primary_key": [
+						0.0
+					],
+					"indexes": [
+						{
+							"source_name": {
+								"some": "net_mod_list_identity_idx_btree"
+							},
+							"accessor_name": {
+								"some": "identity"
+							},
+							"algorithm": {
+								"BTree": [
+									0.0
+								]
+							}
+						}
+					],
+					"constraints": [
+						{
+							"source_name": {
+								"some": "net_mod_list_identity_key"
+							},
+							"data": {
+								"Unique": {
+									"columns": [
+										0.0
+									]
+								}
+							}
+						}
+					],
+					"sequences": [],
+					"table_type": {
+						"User": []
+					},
+					"table_access": {
+						"Public": []
+					},
+					"default_values": [],
+					"is_event": false
 				}
 			]
 		},
@@ -154,6 +240,32 @@
 					},
 					"visibility": {
 						"Private": []
+					},
+					"ok_return_type": {
+						"Product": {
+							"elements": []
+						}
+					},
+					"err_return_type": {
+						"String": []
+					}
+				},
+				{
+					"source_name": "set_net_mods",
+					"params": {
+						"elements": [
+							{
+								"name": {
+									"some": "mods"
+								},
+								"algebraic_type": {
+									"String": []
+								}
+							}
+						]
+					},
+					"visibility": {
+						"ClientCallable": []
 					},
 					"ok_return_type": {
 						"Product": {
@@ -252,9 +364,21 @@
 						}
 					},
 					{
+						"Table": {
+							"source_name": "net_mod_list",
+							"canonical_name": "net_mod_list"
+						}
+					},
+					{
 						"Function": {
 							"source_name": "on_disconnect",
 							"canonical_name": "on_disconnect"
+						}
+					},
+					{
+						"Function": {
+							"source_name": "set_net_mods",
+							"canonical_name": "set_net_mods"
 						}
 					},
 					{

@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://c3r7el8kj7cjw"
+path="res://.godot/imported/fairy.dialogue-0a1ecf7e769d15581908bce1e46ea716.tres"
+
+[deps]
+
+source_file="res://mods/core/base/dialogue/fairy.dialogue"
+dest_files=["res://.godot/imported/fairy.dialogue-0a1ecf7e769d15581908bce1e46ea716.tres"]
+
+[params]
+
+defaults=true

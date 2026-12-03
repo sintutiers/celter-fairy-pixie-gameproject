@@ -1,0 +1,642 @@
+~ sign
+Sign: This one lets you keep walking while it talks. Most things here do not. [ID:xyndj6m2nwcq_a6c3f9]
+Sign: Cassie will not let you move. She needs you to stay. [ID:xyndj6m2nwcq_8eb642]
+=> END
+
+
+~ jar
+$> advance_quest("jar")
+## fairy, tree and shape each take it.
+JAR. Something small inside scratches at the glass. It has been scratching for a long time. [ID:xyndj6m2nwcq_449063]
+=> END
+
+
+~ door_locked
+Locked. Cassie has the key. She will not let go of it easily. [ID:xyndj6m2nwcq_7683cd]
+=> END
+
+
+~ door_open
+$> advance_quest("help_cassie")
+$> add_favor_from("cassie", 1)
+## spend what cassie owes you by talking to her.
+The door opens. Behind you, Cassie whispers a number. [ID:xyndj6m2nwcq_6cd491]
+=> END
+
+
+~ chest
+ASPECT OF HATE. It is warm, like something just let go of it. [ID:xyndj6m2nwcq_ccc43c]
+=> END
+
+
+~ loaf
+BREAD. Stale. Someone left it here for you. Stacks to 5. [ID:xyndj6m2nwcq_3c7df1]
+=> END
+
+
+~ pile
+3 ASPECT OF HATE. They do not stack. The pile is always full again when you look back. [ID:xyndj6m2nwcq_e03a19]
+=> END
+
+
+~ pile_small
+3 ASPECT OF HATE. This pile does not grow back. Something already ate the rest. [ID:xyndj6m2nwcq_66684b]
+=> END
+
+
+~ full
+Your hands are full. They are shaking. [ID:xyndj6m2nwcq_cd81a0]
+=> END
+
+
+~ bread_used
+Stale bread. It tastes like a kitchen you cannot picture anymore. You feel calmer. [ID:xyndj6m2nwcq_c3608e]
+=> END
+
+
+~ gate_locked
+A locked gate. Roots hold it shut. They tighten when you touch them. Ask the tree. [ID:xyndj6m2nwcq_d0d94f]
+=> END
+
+
+~ gate_open
+$> advance_quest("feed_tree")
+The roots pull back. Slowly. Like they do not want to. [ID:xyndj6m2nwcq_64623f]
+if get_debt_to("fairy") > 0
+	$> add_sanity(-25 * get_debt_to("fairy"))
+	$> set_fact("debt.fairy", 0)
+	$> add_opinion("fairy", -1)
+	## 25 sanity per fairy debt.
+	Fairy: [#sanity_glitch] There you are. [ID:xyndj6m2nwcq_459e3d]
+	Fairy: [#sanity_glitch] You owe me. I took it while you were looking at the roots. [ID:xyndj6m2nwcq_c5665f]
+	Fairy: Check your hands. One of them is lighter than it was. [ID:xyndj6m2nwcq_25d976]
+=> END
+
+
+~ spring
+$> add_sanity(10)
+## once.
+Water. Cold and clean. Your reflection moves a moment too late. You feel calmer anyway. [ID:xyndj6m2nwcq_57878a]
+=> END
+
+
+~ final_chest
+End of the showcase. [ID:xyndj6m2nwcq_9a43c6]
+if get_debt_to("tree") > 0
+	$> add_sanity(-20 * get_debt_to("tree"))
+	$> set_fact("debt.tree", 0)
+	$> add_opinion("tree", -1)
+	## 20 sanity per tree debt.
+	Roots under the chest. The tree collects. It does not say sorry anymore. [ID:xyndj6m2nwcq_73a71e]
+if get_favor_from("fairy") + get_favor_from("cassie") > 0
+	Still owed to you. Fairy {{get_favor_from("fairy")}}. Cassie {{get_favor_from("cassie")}}. Spend it, before they decide you were never here. [ID:xyndj6m2nwcq_dc1743]
+=> END
+
+
+~ nail
+if has_item("iron_nail") or is_quest_done("iron_nail")
+	You already took the iron nail. The hole in the stump is still bleeding sap. [ID:xyndj6m2nwcq_d61d73]
+	=> END
+$> remove_item("aspect_of_hate")
+$> add_item("iron_nail")
+$> advance_quest("iron_nail")
+IRON NAIL. The hate drains out of your hand into the wood. The wood lets go. Your hand stays cold. [ID:xyndj6m2nwcq_a2fadd]
+=> END
+
+
+~ nail_stuck
+if not get_level_flag("showcase.nail_wanted")
+	An iron nail in a stump. Nobody asked for it. Yet. [ID:xyndj6m2nwcq_22e413]
+else
+	It will not move without hate. The red pile has plenty. [ID:xyndj6m2nwcq_80ed8b]
+=> END
+
+
+~ shape
+Something stands here. It has your face. It looks more like you than you remember looking. [ID:xyndj6m2nwcq_2470bf]
+- Back away [ID:xyndj6m2nwcq_dcc612]
+	$> add_sanity(-10)
+	$> set_fact("choice.shape", "ran")
+	You run. It does not follow. [ID:xyndj6m2nwcq_1c3991]
+	% You hear it exhale. You do not have breath to spare. [ID:xyndj6m2nwcq_fb5096]
+	% Behind you, something with your walk goes the other way. [ID:xyndj6m2nwcq_b1930c]
+	% It is still standing where it was. It is also in front of you. [ID:xyndj6m2nwcq_34abe3]
+## fake under sanity 50, bites at 50 or more.
+- Touch it [ID:xyndj6m2nwcq_eb3647]
+	$> set_fact("choice.shape", "touched")
+	if get_sanity_stage() > 1
+		Your hand goes through. [ID:xyndj6m2nwcq_b83cc3]
+		% Nothing there. You are not sure there ever was. [ID:xyndj6m2nwcq_fbe98e]
+		% It was cold. The cold of a hand that has been waiting. [ID:xyndj6m2nwcq_2234f9]
+	else
+		$> add_sanity(-15)
+		It bites. It has your teeth. [ID:xyndj6m2nwcq_5fefb7]
+		[#sanity_glitch] It chews. It is thinking. [ID:xyndj6m2nwcq_4f3952]
+- Feed it bread [if has_item("bread") /] [ID:xyndj6m2nwcq_1ebd55]
+	$> remove_item("bread")
+	$> set_fact("choice.shape", "fed")
+	It eats the way you eat. It watches you the whole time. Then it leaves. [ID:xyndj6m2nwcq_63f300]
+- Open the jar at it [if has_item("jar") /] [ID:xyndj6m2nwcq_fe2a79]
+	$> remove_item("jar")
+	$> advance_quest("jar")
+	$> set_fact("choice.jar", "shape")
+	$> set_fact("choice.shape", "jar")
+	$> add_opinion("fairy", -1)
+	It takes what was inside. It leaves, and what it took screams the whole way. Somewhere, the fairy saw that. [ID:xyndj6m2nwcq_622cd3]
+- Call in the fairy. Two favors. [if get_favor_from("fairy") >= 2 /] [ID:xyndj6m2nwcq_2617c8]
+	$> add_favor_from("fairy", -2)
+	$> set_fact("choice.shape", "favor")
+	Fairy: [#sanity_glitch] Mine now. [ID:xyndj6m2nwcq_1c6041]
+	Fairy: [#sanity_glitch] Do not ask what I do with it. We are settled. [ID:xyndj6m2nwcq_2ab065]
+	You are not sure which of you left. [ID:xyndj6m2nwcq_9cbe73]
+- Show it the nail [if has_item("iron_nail") /] [ID:xyndj6m2nwcq_aa66d7]
+	$> add_opinion("fairy", -1)
+	$> set_fact("choice.shape", "iron")
+	Iron. It flinches the way you would. It leaves. The fairy saw that. [ID:xyndj6m2nwcq_923e87]
+=> END
+
+
+~ idol_hungry
+if not is_quest_started("idol")
+	$> advance_quest("idol")
+	## it eats 5 sanity per second near it.
+	Idol: Hungry. You will do. [ID:xyndj6m2nwcq_d75f35]
+Idol: Three hate. Or stand here, and I take it out of you instead. [ID:xyndj6m2nwcq_748214]
+- Feed it three hate [if has_item("aspect_of_hate", 3) /] [ID:xyndj6m2nwcq_126bb4]
+	$> remove_item("aspect_of_hate", 3)
+	$> set_level_flag("showcase.idol_fed")
+	$> advance_quest("idol")
+	## interact again to push it over.
+	Idol: Full. The stone cracks. [ID:xyndj6m2nwcq_22a4a3]
+	Idol: There was something else in the hate. Did you notice? It is gone now. You can stop trying to remember it. [ID:xyndj6m2nwcq_2b64c7]
+- Leave [ID:xyndj6m2nwcq_bec261]
+	Idol: Stay a little longer. I am patient. [ID:xyndj6m2nwcq_fad609]
+=> END
+
+
+~ idol
+$> advance_quest("idol")
+$> add_sanity(15)
+It falls. The red drains out of the floor. You feel lighter, and you do not know what you lost. [ID:xyndj6m2nwcq_01cb69]
+=> END
+
+
+~ stag
+## showcase 16_Combat: FDD combat option A, threat passed w/o real fight.
+Something with antlers blocks the path. Its eyes are too low on its face.
+- Run
+	$> add_sanity(-10)
+	$> set_fact("choice.stag", "ran")
+	You run. You hear it breathing behind you for a long time.
+- Hit it with the branch
+	$> add_sanity(-20)
+	$> set_fact("choice.stag", "hit")
+	The branch goes in too easy.
+	It does not bleed. It steps aside and watches you go.
+- Stand still
+	$> set_fact("choice.stag", "still")
+	if get_sanity_stage() > 1
+		It leans in and smells your hair. Then it walks off.
+	else
+		$> add_sanity(-5)
+		It stares at you. You look away first. It lets you pass.
+- Give it bread [if has_item("bread") /]
+	$> remove_item("bread")
+	$> set_fact("choice.stag", "fed")
+	It eats from your hand. Crumbs stick to its lip.
+=> END
+
+
+~ dry_root
+## tree quest stage 1 to 3. each root shrinks green circle around tree, last one kills it.
+$> advance_quest("feed_tree")
+if get_quest_stage("feed_tree") == 4
+	$> set_level_flag("showcase.gate_open")
+	The root takes all of it. Behind you something big goes quiet.
+	Far off, roots pull back from a gate.
+else
+	% A dry root. You pour. It drinks too fast.
+	% The root drinks. Behind you the grass goes grey.
+=> END
+
+
+~ dry_root_wait
+A dry root, cracked open. Nobody asked you to touch it.
+=> END
+
+
+~ tree_offering
+## hub upgrade: green circle grows back by 1 root. not after tree died.
+$> remove_item("aspect_of_hate")
+You put it in the bowl. The roots pull it under.
+The green grass spreads back out a little.
+=> END
+
+
+~ tree_offering_empty
+A bowl in the roots. A red stain at the bottom.
+=> END
+
+
+~ candle
+$> add_sanity(10)
+A candle someone left burning. You warm your hands on it until it goes out.
+=> END
+
+
+~ journal_book
+if get_sanity_stage() <= 1
+	A journal. Your handwriting.
+	"Day 3. Tree is kind. Bread first, then the roots. Then it lets you through the gate."
+else
+	A journal. Your handwriting, but shakier.
+	"Day 3. Tree is kind. Bread first, then the roots. Then it lets you through the gate."
+	[#sanity_glitch] "Day 4. It is smaller every time I come back. Do not feed the tree."
+	The last page is torn out.
+=> END
+
+
+~ fake_bread
+You grab the bread. Your hand closes on nothing.
+=> END
+
+
+~ fake_key
+You pocket the key. Your pocket is empty.
+=> END
+
+
+~ wren
+if get_opinion("wren") >= 1
+	Wren: You again. Good. Stand where I can see you.
+elif get_opinion("wren") <= -1
+	Wren: Not you. Stand over there. No. Further.
+else
+	Wren: Oh. A tall one. Mind your feet.
+## remembers other rooms through facts.
+if get_fact("choice.stag", "") == "hit"
+	Wren: You hit the antlered one. It is still standing there. Waiting for you to say sorry.
+elif get_fact("choice.stag", "") == "fed"
+	Wren: You fed the antlered one from your hand. It counted your fingers after.
+if get_fact("sanity_zero.times", 0) > 0
+	Wren: You slept on the stone bed. I sat on your chest. You did not wake up.
+if get_sanity_stage() > 1
+	Wren: Why do you keep looking behind me?
+## fun 61-66 = about 1 in 16 saves, see PlayerApi.get_fun_value.
+if get_fun_value() >= 61 and get_fun_value() <= 66
+	Wren: Your shadow waved at me before you came in.
+- Let her ask you something [if get_sanity_stage() >= 2 and not get_fact("choice.wren_question") /]
+	=> wren_question
+- Give her bread [if has_item("bread") and can_trade_with("wren") /]
+	$> remove_item("bread")
+	$> add_trade_with("wren")
+	$> add_opinion("wren", 1)
+	Wren: For me? I will eat it slow. Do not go yet.
+- Ask about the other one [if get_sanity_stage() > 1 /]
+	$> set_fact("choice.wren_other", "asked")
+	Wren: What other one? There is one of me.
+	Wren: [#sanity_glitch] Who are you talking to?
+- Shoo her away
+	$> add_opinion("wren", -1)
+	Wren: Fine. I know where you sleep.
+- Leave
+	Wren: Bye then.
+=> END
+
+
+~ wren_question
+## low sanity, higher risk: right = favor or calm, wrong = sanity.
+$> set_fact("choice.wren_question", "asked")
+Wren: What did you have before you came here?
+- A home
+	$> add_sanity(-15)
+	Wren: Everyone says that. No.
+- A name
+	Wren: Yes. Say it for me.
+	Wren: Hm. Shorter than I thought.
+	Wren: You can have something for it.
+	- She owes you one
+		$> add_favor_from("wren", 1)
+		Wren: One. Do not waste it.
+	- Some quiet
+		$> add_sanity(20)
+		Wren: Shh.
+- Nothing
+	$> add_sanity(-15)
+	Wren: [#sanity_glitch] Then why are you so heavy?
+=> END
+
+
+~ wren_other
+## only at low sanity.
+The other Wren: The one over there is not real, you know.
+The other Wren: Do not tell her. She cries.
+- Agree
+	$> add_sanity(-5)
+	$> set_fact("choice.wren_other", "agreed")
+	The other Wren: Good. Then you can stay when she goes.
+- Say nothing
+	The other Wren: [#sanity_glitch] She said you would do that.
+=> END
+
+
+~ rule_fail_forward
+## wake in last sanctuary, lose newest item.
+A stone with a bed carved in it. Too short for you.
+=> END
+
+
+~ rule_reload
+## room restarts at low sanity.
+A stone with a door carved in it. The door is open a crack.
+=> END
+
+
+~ rule_ending
+## sanity 0 = game over, end credits.
+A stone with nothing carved in it. Worn smooth on top.
+=> END
+
+
+~ sanity_zero_woke
+if get_fact("sanity_zero.times", 0) == 1
+	You wake up on the stone. Your pockets are lighter.
+elif get_fact("sanity_zero.times", 0) < 4
+	You wake up on the stone again. Your neck hurts.
+else
+	You wake up on the stone.
+	[#sanity_glitch] Someone scratched {{get_fact("sanity_zero.times", 0)}} lines into it. The newest one is still wet.
+=> END
+
+
+~ sanity_zero_ending
+You sit down. Standing up again seems like a lot of work.
+Moss grows over your shoes. Then your knees.
+[#sanity_glitch] Nobody comes looking.
+=> END
+
+
+~ rule_below_zero
+## sanity goes on below 0.
+A stone with steps carved in it, going down.
+=> END
+
+
+~ reverse_stone
+if get_sanity() <= 0
+	=> reverse_stone_below_zero
+A stone face in the ground, half buried. It looks tired.
+- Help it up
+	$> add_sanity(5)
+	It is heavy. You feel a bit better after.
+- Kick it
+	$> add_sanity(-5)
+	Your foot hurts.
+=> END
+
+
+~ reverse_stone_below_zero
+## below zero: same options, opposite outcome.
+The stone face is smiling now.
+- Help it up
+	$> add_sanity(-5)
+	Your hands come back wet. You feel worse.
+- Kick it
+	$> add_sanity(5)
+	It cracks. You feel better.
+=> END
+
+
+~ fae_bright
+## seelie. cant lie, tells you straight.
+Bright fairy: Good evening. Do not drink from the middle well.
+Bright fairy: We do not lie. You may trust that much.
+=> END
+
+
+~ fae_dim
+## unseelie. cant lie either, says true things that lead you wrong.
+Dim fairy: The middle well is the deepest one here.
+- Is it safe?
+	Dim fairy: Nobody who drank from it ever complained to me.
+- Who are you?
+	Dim fairy: Fae. Like her. We keep different company.
+=> END
+
+
+~ fae_grey
+## not fae, a changeling. lies, but to keep you safe.
+if get_sanity_stage() >= 2
+	Grey one: I came from where you came from. I ate at that table.
+Grey one: All three wells are poisoned. Go back.
+- Are you fae?
+	Grey one: Yes. Same as them.
+	Grey one: Please just go back.
+=> END
+
+
+~ well_clean
+$> add_sanity(20)
+Cold, clean water.
+=> END
+
+
+~ well_deep
+$> add_sanity(-20)
+The water is cold. It stays cold after you swallow.
+=> END
+
+
+~ well_dry
+Dry. Leaves at the bottom.
+=> END
+
+
+~ fairy_food
+## eat = +25 now, way out stays shut forever (showcase 22_Endings).
+if get_fact("choice.ate_fairy_food")
+	The plates are full again.
+	=> END
+A table set for one. Bread, honey, something like plums.
+- Eat
+	$> add_sanity(25)
+	$> set_fact("choice.ate_fairy_food")
+	It is the best thing you have eaten in your life. You are not hungry anymore.
+- Leave it
+	Your stomach hurts the whole way back.
+=> END
+
+
+~ hedge
+if get_debt_to("hedge") > 0 and get_sanity_stage() >= 2
+	=> hedge_collect
+if get_debt_to("hedge") + get_debt_to("magpie") + get_debt_to("fairy") >= 3
+	## bankrupt: nobody deals, other path opens (showcase 22_Endings).
+	Hedge: No. You owe everyone. Nobody here deals with you now.
+	=> END
+if get_debt_to("hedge") > 0
+	Hedge: You owe me. I will come for it.
+	- Say you paid it already
+		## player twists it too. works while sane, at low sanity you mix up your own story.
+		if get_sanity_stage() <= 1
+			$> add_debt_to("hedge", -1)
+			$> set_fact("choice.hedge_lie", "worked")
+			Hedge: Did you? I lose count with so many hands.
+		else
+			$> add_debt_to("hedge", 1)
+			$> set_fact("choice.hedge_lie", "caught")
+			Hedge: [#sanity_glitch] You told me something else a minute ago. One more.
+	- Leave
+		Hedge: Soon.
+	=> END
+Hands stick out of the hedge. Palms up.
+Hedge: You look worn out. Take some of mine. Pay it back later.
+- Take what it offers [if can_trade_with("hedge") /]
+	$> add_sanity(30)
+	$> add_debt_to("hedge", 1)
+	$> add_trade_with("hedge")
+	## called in when sanity drops low, see debt_collector.gd.
+	Hedge: Later. When it suits me.
+- Walk away
+	Hedge: Your loss.
+=> END
+
+
+~ hedge_collect
+Hedge: [#sanity_glitch] Now. I want it back now.
+- Pay it back
+	$> add_sanity(-20)
+	$> add_debt_to("hedge", 0 - get_debt_to("hedge"))
+	Hedge: Good.
+- Pay with bread [if has_item("bread") and can_trade_with("hedge") /]
+	$> remove_item("bread")
+	$> add_debt_to("hedge", -1)
+	$> add_trade_with("hedge")
+	Hedge: Bread. Fine. Barely.
+- Refuse
+	$> add_debt_to("hedge", 1)
+	$> add_opinion("hedge", -1)
+	Hedge: Then you owe me more.
+=> END
+
+
+~ magpie
+if get_debt_to("hedge") + get_debt_to("magpie") + get_debt_to("fairy") >= 3
+	Magpie: You owe the whole forest. I do not trade with holes.
+	=> END
+if get_favor_from("magpie") > 0
+	Magpie: I owe you. Ask, quick.
+	- Show me the way out
+		$> add_favor_from("magpie", -1)
+		$> advance_quest("magpie")
+		$> add_sanity(10)
+		## favor twisted: rules met, task not.
+		Magpie: There.
+		The magpie points at the door you came in through.
+		Magpie: A way out. You did not say which one. We are even.
+	- Make it stop for a bit
+		## favor spent on sanity: +15.
+		$> add_favor_from("magpie", -1)
+		$> advance_quest("magpie")
+		$> add_sanity(15)
+		She taps your forehead with her beak. Everything goes quiet for a while.
+		Magpie: That counts. We are even.
+	- Pay the hedge for me [if get_debt_to("hedge") > 0 /]
+		=> magpie_carry
+	- Not yet
+		Magpie: Hurry up.
+	=> END
+if not is_quest_started("magpie")
+	$> advance_quest("magpie")
+Magpie: Shiny. You have shiny.
+- Give her the aspect of hate [if has_item("aspect_of_hate") and not is_quest_done("magpie") /]
+	$> remove_item("aspect_of_hate")
+	$> add_favor_from("magpie", 1)
+	$> advance_quest("magpie")
+	## quest step done = +10 sanity.
+	$> add_sanity(10)
+	Magpie: Mine. Fine, I owe you one. A small one.
+- Pay the hedge for me [if get_debt_to("hedge") > 0 /]
+	=> magpie_carry
+- Keep it
+	Magpie: Stingy.
+=> END
+
+
+~ magpie_carry
+## owe + owed by same npc: her favor stays, you owe her now too.
+$> add_debt_to("hedge", -1)
+$> add_debt_to("magpie", 1)
+Magpie: Done. Now you owe me instead. I am worse than the hedge.
+=> END
+
+
+~ ledger
+Ledger. Who owes who, in your handwriting.
+if get_sanity_stage() <= 1
+	"I owe the hedge {{get_debt_to("hedge")}}."
+	"Magpie owes me {{get_favor_from("magpie")}}. I owe the magpie {{get_debt_to("magpie")}}."
+	"Fairy owes me {{get_favor_from("fairy")}}. I owe the fairy {{get_debt_to("fairy")}}."
+else
+	## lies at low sanity.
+	"I owe the hedge {{get_debt_to("hedge") + 2}}."
+	"Magpie owes me nothing."
+	[#sanity_glitch] "The fairy owns me."
+=> END
+
+
+~ way_out
+## true ending = name back from keeper. else fake ending, good side when owed more than owing.
+## fairy food (showcase 21_Rules) shuts it for good.
+if get_fact("choice.ate_fairy_food")
+	The door does not open. You ate here. You live here now.
+elif get_fact("ending.name_back")
+	You say your name at the door and it opens.
+	You walk out. You remember who you are.
+elif get_favor_from("fairy") + get_favor_from("magpie") > get_debt_to("fairy") + get_debt_to("hedge")
+	The door opens onto your street. It looks right.
+	Someone waves at you. You cannot remember their name, or yours.
+else
+	The door opens onto the forest again.
+	You owe too much. They keep you.
+=> END
+
+
+~ keeper
+## behind wall that is gone at low sanity.
+Keeper: Oh. Someone found the gap.
+if get_fact("ending.name_back")
+	Keeper: You have it already. Go away.
+	=> END
+Keeper: Your name is in one of these jars. I can find it. Not for free.
+- Trade a favor for it [if get_favor_from("fairy") + get_favor_from("magpie") > 0 /]
+	if get_favor_from("magpie") > 0
+		$> add_favor_from("magpie", -1)
+	else
+		$> add_favor_from("fairy", -1)
+	$> set_fact("ending.name_back")
+	Keeper: Fine.
+	The keeper opens a jar. You know your name again.
+- Trade some of you for it
+	$> add_sanity(-20)
+	$> set_fact("ending.name_back")
+	The keeper opens a jar and you feel sick. You know your name again.
+- Leave it
+	Keeper: It stays in the jar then.
+=> END
+
+
+~ other_way
+## only there when bankrupt or everyone hates you, see presence.gd (needs_bad_standing).
+if get_debt_to("hedge") + get_debt_to("magpie") + get_debt_to("fairy") >= 3
+	A narrow door nobody uses. Behind it a path goes down, under the roots.
+	Nobody down there has heard what you owe.
+else
+	A narrow door. Everyone you were cruel to stands on the other side.
+	They let you through without a word.
+=> END
+
+
+~ mirror_used
+You look into the mirror. The crack goes right through your face.
+=> END

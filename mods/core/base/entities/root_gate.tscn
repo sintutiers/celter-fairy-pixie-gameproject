@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Resource" uid="uid://xyndj6m2nwcq" path="res://mods/core/base/dialogue/world.dialogue" id="8_dialogue"]
+[ext_resource type="PackedScene" uid="uid://bpqkpemvpjrgm" path="res://scenes/game/interactable_thing_prefab.tscn" id="99_thing_prefab"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_door"]
+albedo_color = Color(0.45, 0.25, 0.1, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_iron"]
+albedo_color = Color(0.45, 0.45, 0.5, 1)
+metallic = 0.8
+
+[node name="RootGate" unique_id=314971856 instance=ExtResource("99_thing_prefab")]
+free_after = true
+requires_flag = "showcase.gate_open"
+dialogue = ExtResource("8_dialogue")
+dialogue_cue = "gate_open"
+blocked_cue = "gate_locked"
+
+[node name="Panel" type="CSGBox3D" parent="." unique_id=1907067917]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+use_collision = true
+size = Vector3(6, 4, 0.5)
+material = SubResource("Mat_iron")
+
+[node name="Label" type="Label3D" parent="Panel" unique_id=522361625]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.26)
+pixel_size = 0.01
+text = "GATE: needs flag"
+font_size = 48
+
+[node name="RootLeft" type="CSGCylinder3D" parent="Panel" unique_id=522361700]
+transform = Transform3D(0.94, -0.342, 0, 0.342, 0.94, 0, 0, 0, 1, -1.9, 0, 0.3)
+radius = 0.15
+height = 4.2
+material = SubResource("Mat_door")
+
+[node name="RootRight" type="CSGCylinder3D" parent="Panel" unique_id=522361701]
+transform = Transform3D(0.94, 0.342, 0, -0.342, 0.94, 0, 0, 0, 1, 1.9, 0, 0.3)
+radius = 0.15
+height = 4.2
+material = SubResource("Mat_door")

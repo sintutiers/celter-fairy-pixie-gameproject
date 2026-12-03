@@ -11,7 +11,7 @@ extends Node
 signal wrote(channel: StringName, text: String)
 
 ## Channel to on. Value here is state at every start, console changes not saved.
-var channels: Dictionary[StringName, bool] = { &"movement": false, &"sanity": true, &"inventory": true, &"interact": true, &"dialogue": true, &"ledger": true, &"audio": true }
+var channels: Dictionary[StringName, bool] = { &"movement": false, &"sanity": true, &"inventory": true, &"interact": true, &"dialogue": true, &"ledger": true, &"audio": true, &"mods": true }
 
 
 func _ready() -> void:
@@ -27,6 +27,10 @@ func _ready() -> void:
 	)
 	DialogueManager.passed_cue.connect(_on_passed_cue)
 	DialogueManager.got_dialogue.connect(_on_got_dialogue)
+	# mods load in ModBoot, before this autoload exists ∴ their channels + log line come here
+	for manifest: ModManifest in ModLoader.get_loaded_mods():
+		channels[ModLoader.get_log_channel(manifest.id)] = true
+		write(&"mods", "loaded", manifest.get_key(), manifest.version, "data" if manifest.is_data else "")
 
 
 ## Writes values as one line when channel is on + Log.gd level ≤ INFO.

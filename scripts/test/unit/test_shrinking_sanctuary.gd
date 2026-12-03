@@ -20,25 +20,25 @@ func before_each() -> void:
 
 #region Tests
 func test_radius_comes_from_quest_stage_on_load() -> void:
-	GameState.set_fact(SaveKeys.QUEST_FACT_PREFIX + QUEST_ID, FIRST_STAGE + 1)
+	GameState.set_fact(QuestData.get_stage_fact_key(QUEST_ID), FIRST_STAGE + 1)
 	var sanctuary: ShrinkingSanctuary = _add_sanctuary()
 	assert_almost_eq(sanctuary.disc.radius, START_RADIUS * (1.0 - 1.0 / TASKS), 0.001, "1 task done")
 	assert_true(sanctuary.disc.visible)
 
 
 func test_dead_on_load_when_all_roots_done() -> void:
-	GameState.set_fact(SaveKeys.QUEST_FACT_PREFIX + QUEST_ID, FIRST_STAGE + TASKS)
+	GameState.set_fact(QuestData.get_stage_fact_key(QUEST_ID), FIRST_STAGE + TASKS)
 	var sanctuary: ShrinkingSanctuary = _add_sanctuary()
 	assert_false(sanctuary.disc.visible)
 
 
 func test_regrow_is_saved_but_last_root_still_kills() -> void:
-	GameState.set_fact(SaveKeys.QUEST_FACT_PREFIX + QUEST_ID, FIRST_STAGE + TASKS - 1)
+	GameState.set_fact(QuestData.get_stage_fact_key(QUEST_ID), FIRST_STAGE + TASKS - 1)
 	var sanctuary: ShrinkingSanctuary = _add_sanctuary()
 	sanctuary.regrow()
 	assert_eq(GameState.get_fact(sanctuary.get_regrown_fact_key(), 0), 1)
 	watch_signals(sanctuary)
-	sanctuary.shrink_time = 0.01
+	sanctuary.shrink_profile.shrink_time = 0.01
 	sanctuary.complete_task()
 	await wait_for_signal(sanctuary.died, 1.0)
 	assert_signal_emitted(sanctuary, "died")
@@ -60,7 +60,9 @@ func _add_sanctuary(has_disc: bool = true) -> ShrinkingSanctuary:
 	var sanctuary: ShrinkingSanctuary = ShrinkingSanctuary.new()
 	sanctuary.collision_mask = PlayerZone.PLAYER_LAYER
 	sanctuary.task_quest_id = QUEST_ID
-	sanctuary.tasks = TASKS
+	# own profile ∵ base:shrinking_sanctuary is shared w/ every other test
+	sanctuary.shrink_profile = ShrinkingSanctuaryProfile.new()
+	sanctuary.shrink_profile.tasks = TASKS
 	sanctuary.task_quest_first_stage = FIRST_STAGE
 	var collision: CollisionShape3D = CollisionShape3D.new()
 	var shape: CylinderShape3D = CylinderShape3D.new()

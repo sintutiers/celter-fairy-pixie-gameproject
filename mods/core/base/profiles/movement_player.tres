@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="MovementProfile" format=3]
+
+[ext_resource type="Script" uid="uid://ceu4bej5ltbi5" path="res://scripts/data/movement_profile.gd" id="1_profile"]
+
+[resource]
+script = ExtResource("1_profile")

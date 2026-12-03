@@ -71,6 +71,12 @@ const FULL: StringName = &"full"
 @export var dialogue_cue: String = "start"
 ## Cue shown when blocked. Needs dialogue, ignored for auto. ∅ = silent.
 @export var blocked_cue: String = ""
+@export_group("Finish")
+## Global fact set when interaction ended, before finished. Level + rules react to fact
+## instead of wiring to this node ∴ thing can be placeholder/replaced by mod. ∅ = none.
+@export var finished_fact: String = ""
+## Value of finished_fact. ∅ = true.
+@export var finished_fact_value: String = ""
 
 var _is_running: bool = false
 
@@ -129,6 +135,11 @@ func execute_interaction_for_actor(actor: PlayerApi) -> void:
 		await DialogueManager.dialogue_ended
 	_is_running = false
 	GameLog.write(&"interact", "finished", str(name))
+	if finished_fact != "":
+		var value: Variant = true
+		if finished_fact_value != "":
+			value = finished_fact_value
+		actor.set_fact(finished_fact, value)
 	finished.emit(actor)
 	if free_after:
 		queue_free()

@@ -11,10 +11,13 @@ extends ThingBehavior
 
 ## Debt key, same as in dialogue [code]add_debt_to("<creditor>", 1)[/code].
 @export var creditor: String = ""
-## Highest sanity zone it comes in.
-@export var call_zone: int = 1
-## Appears this far from player, toward camera ∴ in view, in metres.
-@export var distance: float = 1.8
+const DEFAULT_PROFILE_ID: String = "base:debt_collector"
+## Numbers, shared by everything w/ same profile. ∅ = DEFAULT_PROFILE_ID.
+@export var profile: DebtCollectorProfile:
+	get:
+		if not profile:
+			profile = Profile.load_by_id(DEFAULT_PROFILE_ID)
+		return profile
 
 var _thing: InteractableThing
 var _interaction: InteractionComponent
@@ -30,11 +33,11 @@ func _on_behavior_ready() -> void:
 
 
 func _on_sanity_zone_changed(zone: int) -> void:
-	if zone > call_zone or _api.get_debt_to(creditor) <= 0:
+	if zone > profile.call_zone or _api.get_debt_to(creditor) <= 0:
 		return
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	var toward_camera: Vector3 = camera.global_position - _player.global_position if camera else Vector3.BACK
 	toward_camera.y = 0.0
-	var spot: Vector3 = _player.global_position + toward_camera.normalized() * distance
+	var spot: Vector3 = _player.global_position + toward_camera.normalized() * profile.distance
 	_thing.global_position = Vector3(spot.x, _thing.global_position.y, spot.z)
 	_interaction.execute_interaction_with_thing(_thing)

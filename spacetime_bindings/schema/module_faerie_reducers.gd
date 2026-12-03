@@ -6,6 +6,10 @@ var _client: SpacetimeDBClient
 
 func _init(p_client: SpacetimeDBClient) -> void:
 	_client = p_client
+## 0. mods: String [br]
+func set_net_mods(mods: String) -> SpacetimeDBReducerCall:
+	return _client.call_reducer('set_net_mods', [mods], [&'String'])
+
 ## 0. x: float [br]
 ## 1. y: float [br]
 ## 2. z: float [br]

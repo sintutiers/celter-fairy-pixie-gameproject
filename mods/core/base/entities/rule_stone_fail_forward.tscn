@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://mods/core/base/entities/stone.tscn" id="516_stone"]
+
+[node name="RuleStoneFailForward" unique_id=537458732 instance=ExtResource("516_stone")]
+finished_fact = "sanity_zero.rule"
+finished_fact_value = "fail_forward"
+
+[node name="Label" type="Label3D" parent="." unique_id=1129647569]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+pixel_size = 0.01
+billboard = 1
+text = "fail forward"

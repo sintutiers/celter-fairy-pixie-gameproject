@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
+# SPDX-License-Identifier: EUPL-1.2
+## What a sandboxed mod may call on the game, handed to it in mod_init. Game side = [SandboxModApi],
+## its methods must match these exactly ∵ SgdModLoader checks both on load.
+trait_name GameApi
+
+## Same as [patch <kind> <id>] in mod.cfg: property > value. False + error in log when a value cant go on.
+@abstract func patch(kind: String, id: String, values: Dictionary) -> bool
+## Placeholders of scene_id spawn with_scene_id instead, both scene content ids.
+@abstract func replace_scene(scene_id: String, with_scene_id: String) -> bool
+## Mod id that provides capability, "" when none does.
+@abstract func get_capability_provider(capability: String) -> String
+## Players value of setting key, default from [config] in mod.cfg.
+@abstract func get_config(key: String) -> Variant
+## Line on mods own log channel (console: log mod_<id>).
+@abstract func write_log(text: String) -> void

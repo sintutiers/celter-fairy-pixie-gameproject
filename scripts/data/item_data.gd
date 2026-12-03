@@ -1,11 +1,12 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## One kind of item, saved as .tres in DIR. Id is file name,
-## which is what .dialogue files use: [code]add_item("apple")[/code].
+## One kind of item, .tres in items/ of a mod. Id = [code]<mod id>:<file name>[/code], bare
+## file name = base game, which is what .dialogue files use: [code]add_item("apple")[/code].
+## See [ModLoader].
 class_name ItemData
-extends Resource
+extends Profile
 
-const DIR: String = "res://content/items/"
+const CONTENT_KIND: StringName = &"item"
 
 ## Name shown to player, see get_display_label.
 @export var display_name: String = ""
@@ -26,9 +27,9 @@ const DIR: String = "res://content/items/"
 
 ## Loads item w/ this id. Pushes error + returns null if it does not exist.
 static func load_item_by_id(id: String) -> ItemData:
-	var path: String = "%s%s.tres" % [DIR, id]
-	if not ResourceLoader.exists(path):
-		Log.error("no item '%s', expected %s" % [id, path])
+	var path: String = ModLoader.get_content_path(CONTENT_KIND, id)
+	if path == "":
+		Log.error("no item '%s' in any loaded mod" % id)
 		return null
 	return load(path) as ItemData
 
@@ -38,6 +39,6 @@ func get_display_label() -> String:
 	return display_name if display_name != "" else get_item_id()
 
 
-## Id .dialogue files + [method PlayerApi.add_item] use: file name w/o extension.
+## Full id ([code]base:bread[/code]), what save + [method PlayerApi.add_item] use.
 func get_item_id() -> String:
-	return resource_path.get_file().get_basename()
+	return ModLoader.get_content_id(resource_path)

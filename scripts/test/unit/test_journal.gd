@@ -6,8 +6,8 @@ extends GutTest
 
 const TEXT: String = "# IRON\nIron {burns|soothes} them.\n> [!lore] old law\n> fairies cant cross it\nkeep it.\n---\n> [!lore]\n> only lore here"
 const WALL_JUMP_TEXT: String = "# WALL JUMP:\nHold into wall to slide."
-# real showcase entry ∵ text lives in content/journal/
-const FACT_KEY: String = "journal.movement.showcase_wall_jump"
+# real showcase entry ∵ text lives in journal/ of base mod
+const FACT_KEY: String = "journal.base:movement.showcase_wall_jump"
 
 
 #region Tests
@@ -65,9 +65,10 @@ func test_group_comes_from_fact_key() -> void:
 
 
 func test_link_and_fact_key_and_file_match() -> void:
-	assert_eq(Journal.get_journal_fact_key_from_link("movement/a"), "journal.movement.a")
-	assert_eq(Journal.get_journal_link("journal.movement.a"), "movement/a")
-	assert_eq(Journal.get_journal_file_path("journal.movement.a"), Journal.JOURNAL_DIR + "movement/a.md")
+	assert_eq(Journal.get_journal_fact_key_from_link("movement/a"), "journal.base:movement.a")
+	assert_eq(Journal.get_journal_fact_key_from_link("other:movement/a"), "journal.other:movement.a")
+	assert_eq(Journal.get_journal_link("journal.base:movement.a"), "movement/a", "base game stays bare")
+	assert_eq(Journal.get_journal_file_path("journal.movement.a"), Journal.get_journal_directory() + "movement/a.md")
 
 
 func test_journal_skips_other_facts_and_any_value_counts_as_read() -> void:

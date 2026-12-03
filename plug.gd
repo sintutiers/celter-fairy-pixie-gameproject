@@ -37,6 +37,14 @@ func _plugging() -> void:
 	plug("Maran23/script-ide", {"tag": "2.2.5"})
 	# main 4 commits past v2.6.2, no newer tag
 	plug("nathanhoad/godot_sound_manager", {"commit": "1c041582db806a0d0edad77111d1fb7a009346ef"})
+	# git tree has ∅ linux/windows/web binaries + keeps addon under bin/ ∴ only LICENSE from git,
+	# addon itself comes from release zip of same tag, see _install_godot_sandbox_release
+	plug("libriscv/godot-sandbox", {
+		"tag": "v0.60",
+		"install_root": "addons/godot_sandbox",
+		"include": ["LICENSE"],
+		"on_updated": "_install_godot_sandbox_release",
+	})
 	# not managed: addon is in godot-client/addons/SpacetimeDB + gd-plug keeps repo paths ∴ would land in res://godot-client/
 	# flametime/Godot-SpacetimeDB-SDK v0.3.3
 
@@ -50,3 +58,30 @@ func _reapply_debug_menu_web_fix(_plugin: Dictionary) -> void:
 	var exit_code := OS.execute("git", ["-C", project_path, "apply", project_path.path_join("patches/debug_menu_web_fix.patch")], output, true)
 	if exit_code != OK:
 		logger.error("debug_menu web fix patch failed, upstream changed? %s" % output)
+
+
+# release zip = addons/godot_sandbox/ w/ binaries of every platform. Double precision ones skipped ∵ game is single precision.
+# Files written here are not in gd-plug index ∴ uninstall leaves them, delete addons/godot_sandbox/ by hand
+func _install_godot_sandbox_release(plugin: Dictionary) -> void:
+	if not OS.get_environment(ENV_TEST).is_empty():
+		return
+	var zip_path := ProjectSettings.globalize_path(DEFAULT_PLUG_DIR.path_join("godot-sandbox-%s.zip" % plugin["tag"]))
+	var url := "https://github.com/libriscv/godot-sandbox/releases/download/%s/godot-sandbox.zip" % plugin["tag"]
+	var output := []
+	if OS.execute("curl", ["-sSfL", "-o", zip_path, url], output, true) != OK:
+		logger.error("godot-sandbox release download failed: %s" % output)
+		return
+	var zip := ZIPReader.new()
+	if zip.open(zip_path) != OK:
+		logger.error("godot-sandbox release zip %s does not open" % zip_path)
+		return
+	for file in zip.get_files():
+		if not file.begins_with("addons/godot_sandbox/") or file.ends_with("/") or ".double." in file:
+			continue
+		DirAccess.make_dir_recursive_absolute(("res://" + file).get_base_dir())
+		var target := FileAccess.open("res://" + file, FileAccess.WRITE)
+		if not target:
+			logger.error("could not write res://%s" % file)
+			continue
+		target.store_buffer(zip.read_file(file))
+	zip.close()

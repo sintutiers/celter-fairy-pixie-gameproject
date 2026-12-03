@@ -130,7 +130,7 @@ jobs:
           GAME="build/linux/$EXPORT_NAME.x86_64"
           # crash counts as error too, -e would stop step before log is printed
           "$GAME" --headless --quit-after 300 -- --offline > smoke.log 2>&1 || echo "ERROR: main menu run exited $?" >> smoke.log
-          "$GAME" --headless --quit-after 300 res://scenes/game/levels/showcase.tscn -- --offline >> smoke.log 2>&1 || echo "ERROR: showcase run exited $?" >> smoke.log
+          "$GAME" --headless --quit-after 300 res://mods/core/base/levels/showcase.tscn -- --offline >> smoke.log 2>&1 || echo "ERROR: showcase run exited $?" >> smoke.log
           cat smoke.log
           ! grep -q "ERROR" smoke.log
 

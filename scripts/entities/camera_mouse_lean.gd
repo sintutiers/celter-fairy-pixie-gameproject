@@ -8,14 +8,13 @@
 class_name CameraMouseLean
 extends Node
 
-## Turn at screen edge: x = up + down, y = left + right.
-@export var max_degrees: Vector2 = Vector2(2.0, 4.0)
-## Higher = catches up w/ cursor faster.
-@export var smoothing: float = 4.0
-## Free look turn in degrees per mouse pixel.
-@export var free_look_sensitivity: float = 0.15
-## Free look pitch in degrees, x = lowest (looking down), y = highest.
-@export var free_look_pitch_range: Vector2 = Vector2(-80.0, 60.0)
+const DEFAULT_PROFILE_ID: String = "base:camera_lean"
+## Numbers, shared by everything w/ same profile. ∅ = DEFAULT_PROFILE_ID.
+@export var profile: CameraLeanProfile:
+	get:
+		if not profile:
+			profile = Profile.load_by_id(DEFAULT_PROFILE_ID)
+		return profile
 
 var _lean: Vector2 = Vector2.ZERO
 
@@ -38,11 +37,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var degrees: Vector3 = _camera.get_third_person_rotation_degrees()
 	degrees.x = clampf(
-		degrees.x - motion.relative.y * free_look_sensitivity,
-		free_look_pitch_range.x,
-		free_look_pitch_range.y,
+		degrees.x - motion.relative.y * profile.free_look_sensitivity,
+		profile.free_look_pitch_range.x,
+		profile.free_look_pitch_range.y,
 	)
-	degrees.y = wrapf(degrees.y - motion.relative.x * free_look_sensitivity, 0.0, 360.0)
+	degrees.y = wrapf(degrees.y - motion.relative.x * profile.free_look_sensitivity, 0.0, 360.0)
 	_camera.set_third_person_rotation_degrees(degrees)
 
 
@@ -53,6 +52,6 @@ func _process(delta: float) -> void:
 	var viewport: Viewport = get_viewport()
 	var half_size: Vector2 = viewport.get_visible_rect().size / 2.0
 	var offset: Vector2 = ((viewport.get_mouse_position() - half_size) / half_size).clampf(-1.0, 1.0)
-	var target: Vector2 = Vector2(-offset.y * max_degrees.x, -offset.x * max_degrees.y)
-	_lean = _lean.lerp(target, 1.0 - exp(-smoothing * delta))
+	var target: Vector2 = Vector2(-offset.y * profile.max_degrees.x, -offset.x * profile.max_degrees.y)
+	_lean = _lean.lerp(target, 1.0 - exp(-profile.smoothing * delta))
 	_camera.set_third_person_rotation_degrees(_base_degrees + Vector3(_lean.x, _lean.y, 0.0))

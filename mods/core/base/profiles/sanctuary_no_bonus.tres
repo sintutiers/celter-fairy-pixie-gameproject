@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="SanityAreaProfile" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/sanity_area_profile.gd" id="1_profile"]
+
+[resource]
+script = ExtResource("1_profile")
+based_on = "base:sanity_area"
+first_entry_sanity = 0.0

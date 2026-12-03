@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="CampaignProfile" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/campaign_profile.gd" id="1_profile"]
+
+[resource]
+script = ExtResource("1_profile")
+levels = Array[String](["base:showcase", "base:test_level_2_5", "base:2dtest"])
+start_level = "base:showcase"

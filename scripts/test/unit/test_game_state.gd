@@ -124,8 +124,23 @@ func test_v1_save_loads() -> void:
 	assert_eq(GameState.get_or_create_state().total_games_played, 3)
 	assert_eq(GameState.get_checkpoint_level_path(), LEVEL_PATH)
 	assert_true(GameState.get_level_flag(LEVEL_PATH, "thing.box_01"))
-	assert_eq(GameState.get_fact("quest.find_key"), 1)
-	assert_eq(GameState.get_or_create_state().inventory.get("key.rusty"), 2)
+	assert_eq(GameState.get_fact("quest.base:find_key"), 1)
+	assert_eq(GameState.get_or_create_state().inventory.get("base:key.rusty"), 2)
+
+
+func test_v2_ids_get_base_namespace() -> void:
+	assert_eq(DirAccess.copy_absolute(SAVE_FIXTURE_PATH_FORMAT % 2, TEST_SAVE_PATH), OK)
+	assert_eq(GameState.get_fact("quest.base:find_key"), 1)
+	assert_eq(GameState.get_fact("choice.helped_teto"), true, "non quest facts keep key")
+	assert_eq(GameState.get_or_create_state().inventory.get("base:bread"), 2)
+	assert_eq(GameState.get_or_create_state().inventory.get("other_mod:bread"), 1, "already namespaced stays")
+
+
+func test_v3_journal_keys_get_base_namespace() -> void:
+	assert_eq(DirAccess.copy_absolute(SAVE_FIXTURE_PATH_FORMAT % 3, TEST_SAVE_PATH), OK)
+	assert_eq(GameState.get_fact("journal.base:basics.zebra"), "read")
+	assert_eq(GameState.get_fact("journal.other_mod:basics.apple"), "read", "already namespaced stays")
+	assert_eq(GameState.get_fact("quest.base:find_key"), 1, "other facts untouched")
 
 
 func test_v1_never_saved_sanity_is_dropped() -> void:

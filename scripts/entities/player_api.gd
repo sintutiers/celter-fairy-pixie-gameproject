@@ -85,6 +85,14 @@ func add_sanity(amount: float) -> void:
 	sanity.add_sanity(amount)
 
 
+## Sanity value. Dialogue: [code]if get_sanity() <= 0[/code].
+func get_sanity() -> float:
+	if not sanity:
+		Log.error("player has no SanityComponent, get_sanity() returns 0")
+		return 0.0
+	return sanity.value
+
+
 ## Sanity stage as FDD counts it: 0 = full (75-100), 3 = lowest (0-25) w/ default thresholds.
 ## Reverse of [member SanityComponent.zone] (0 = lowest) ∴ dialogue reads like FDD.
 func get_sanity_stage() -> int:
@@ -188,7 +196,7 @@ func is_quest_started(id: String) -> bool:
 
 func is_quest_done(id: String) -> bool:
 	var quest: QuestData = QuestData.load_quest_by_id(id)
-	var stage: int = get_fact(SaveKeys.QUEST_FACT_PREFIX + id, -1)
+	var stage: int = get_fact(QuestData.get_stage_fact_key(id), -1)
 	return quest != null and quest.is_done(stage)
 
 
@@ -201,7 +209,7 @@ func advance_quest(id: String) -> void:
 	if quest.is_done(stage):
 		Log.error("quest '%s' is already done, advance_quest ignored" % id)
 		return
-	set_fact(SaveKeys.QUEST_FACT_PREFIX + id, stage + 1)
+	set_fact(QuestData.get_stage_fact_key(id), stage + 1)
 
 
 # favors + debts never go below 0: owing other way is its own fact

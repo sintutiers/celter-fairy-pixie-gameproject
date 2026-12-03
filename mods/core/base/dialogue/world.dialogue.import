@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://xyndj6m2nwcq"
+path="res://.godot/imported/world.dialogue-4c8516d6f3b85c7e8e5332ad4138802f.tres"
+
+[deps]
+
+source_file="res://mods/core/base/dialogue/world.dialogue"
+dest_files=["res://.godot/imported/world.dialogue-4c8516d6f3b85c7e8e5332ad4138802f.tres"]
+
+[params]
+
+defaults=true

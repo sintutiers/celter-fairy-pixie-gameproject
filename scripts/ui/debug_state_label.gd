@@ -37,7 +37,7 @@ func _refresh_debug_state() -> void:
 	if api.sanity:
 		lines.append("Sanity %.0f / %.0f (zone %d)" % [api.sanity.value, api.sanity.max_sanity, api.sanity.zone])
 	if api.inventory:
-		lines.append("Inventory %d / %d slots" % [api.inventory.get_used_slot_count(), api.inventory.max_slots])
+		lines.append("Inventory %d / %d slots" % [api.inventory.get_used_slot_count(), api.inventory.profile.max_slots])
 		for item: ItemData in api.inventory.items:
 			lines.append("  %s x%d" % [item.get_display_label(), api.inventory.items[item]])
 	if not GameState.has_game_state():

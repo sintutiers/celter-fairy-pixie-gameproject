@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
+# SPDX-License-Identifier: EUPL-1.2
+## What a sandboxed mod implements: entry file (entry in mod.cfg) starts w/ uses ModContract.
+## Same phases as code mods, every mod finishes a phase before next starts:
+## register = own setup, patch = change content of any mod through GameApi, final = last fixes,
+## started = game is running. ∅ gameplay hooks yet ∴ mod changes content, not behaviour.
+trait_name ModContract
+
+## Called once before register w/ the only object mod may reach, keep it for the phases.
+@abstract func mod_init(api: GameApi) -> void
+
+
+func register() -> void:
+	pass
+
+
+func patch() -> void:
+	pass
+
+
+func final() -> void:
+	pass
+
+
+func started() -> void:
+	pass

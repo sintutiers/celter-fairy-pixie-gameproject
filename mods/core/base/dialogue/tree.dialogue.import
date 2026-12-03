@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://cjkrh3hqpi5wh"
+path="res://.godot/imported/tree.dialogue-2015a7059af295cea23398aedb57b6e9.tres"
+
+[deps]
+
+source_file="res://mods/core/base/dialogue/tree.dialogue"
+dest_files=["res://.godot/imported/tree.dialogue-2015a7059af295cea23398aedb57b6e9.tres"]
+
+[params]
+
+defaults=true

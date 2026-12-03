@@ -16,6 +16,8 @@ extends Node
 const STATE_CHART_PANEL_SCENE: PackedScene = preload("res://scenes/game/hud/state_chart_panel.tscn")
 ## Plain font for dev facing UI, project theme gives everything else dialogue font.
 const DEV_THEME: Theme = preload("res://content/themes/dev_theme.tres")
+## Where modexport writes zips.
+const MOD_EXPORT_DIR: String = "user://mod_exports/"
 ## Visible Collision Shapes color /purpose, see get_collision_purpose.
 ## Other shapes keep project color (debug/shapes/collision/shape_color).
 const COLLISION_COLORS: Dictionary[StringName, Color] = {
@@ -35,6 +37,8 @@ var is_free_looking: bool = false
 
 # component toggle_sanity_drain paused ∴ same one gets resumed
 var _drain_paused_sanity: SanityComponent
+# "<profile id>" > field > value set w/ profile command this session, written by profile save
+var _tuned_profile_values: Dictionary[String, Dictionary] = {}
 
 
 func _ready() -> void:
@@ -52,6 +56,17 @@ func _ready() -> void:
 	LimboConsole.register_command(load_level, "level", "Loads a level, lists all without one. Usage: level <number>")
 	LimboConsole.register_command(set_time_scale, "timescale", "Sets game speed, 1 is normal. Usage: timescale <value>")
 	LimboConsole.register_command(show_save_file, "savefile", "Shows the save file in the file manager.")
+	LimboConsole.register_command(
+		tune_profile,
+		"profile",
+		"Lists profiles, shows/sets a value live, dump = all values to a file, save = keep tweaks. Usage: profile <id|dump|save> <field> <value>",
+	)
+	LimboConsole.add_argument_autocomplete_source("profile", 0, func() -> Array[String]: return ModLoader.get_content_ids(ModLoader.PROFILE_KIND))
+	LimboConsole.register_command(
+		export_mod,
+		"modexport",
+		"Zips a loaded mod for players + Thunderstore, code mods from a Godot Export PCK/ZIP. Usage: modexport <mod_id> <godot export zip>",
+	)
 	LimboConsole.add_argument_autocomplete_source("give", 0, ContentChecks.get_all_item_ids)
 	LimboConsole.add_argument_autocomplete_source("use", 0, ContentChecks.get_all_item_ids)
 	if get_tree().debug_collisions_hint:
@@ -191,10 +206,123 @@ func show_save_file() -> void:
 		LimboConsole.info(path)
 	else:
 		LimboConsole.error("could not show %s" % path)
+
+
+## Tuning by hand while playing ([Profile]): ∅ = list ids, id = its values, id field value = set live.
+## dump = every value commented out in [constant ModLoader.USER_TUNING_DEFAULTS_FILE],
+## save = this sessions tweaks into [constant ModLoader.USER_TUNING_FILE] ∴ they stay after restart.
+func tune_profile(id: String = "", field: String = "", value: String = "") -> void:
+	match id:
+		"":
+			LimboConsole.info(", ".join(PackedStringArray(ModLoader.get_content_ids(ModLoader.PROFILE_KIND))))
+			return
+		"dump":
+			if ModLoader.write_profile_values(ModLoader.USER_TUNING_DEFAULTS_FILE, true):
+				LimboConsole.info(ProjectSettings.globalize_path(ModLoader.USER_TUNING_DEFAULTS_FILE))
+			return
+		"save":
+			_save_tuned_profile_values()
+			return
+	var path: String = ModLoader.get_content_path(ModLoader.PROFILE_KIND, id)
+	if path == "":
+		LimboConsole.error("no profile %s, profile lists them" % id)
+		return
+	var profile: Profile = load(path) as Profile
+	if field == "":
+		for property: Dictionary in profile.get_property_list():
+			if property["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE:
+				LimboConsole.info("%s = %s" % [property["name"], profile.get(property["name"])])
+		return
+	var parsed: Variant = _parse_console_value_like(profile.get(field), value)
+	if parsed != null and ModLoader.set_profile_value(id, field, parsed):
+		if not _tuned_profile_values.has(id):
+			_tuned_profile_values[id] = {}
+		_tuned_profile_values[id][field] = parsed
+		LimboConsole.info("%s.%s = %s, profile save keeps it" % [id, field, parsed])
+
+
+## Zips loaded mod to MOD_EXPORT_DIR for players + Thunderstore: mod files + [code]manifest.json[/code],
+## README.md + icon.png (from mod folder) at root. Data mod = raw files of its folder. Code mod = every
+## file of godot_export_zip: Godot Export PCK/ZIP w/ only mod folder selected, *.cfg in include filter +
+## game folders (scripts/*, scenes/*, addons/*, mods/core/* ...) in exclude filter ∵ export adds
+## dependencies ∴ Godot puts imported textures/sounds/models in. Editor only ∵ needs mod sources.
+func export_mod(mod_id: String, godot_export_zip: String = "") -> void:
+	var manifest: ModManifest = ModLoader.get_manifest(mod_id)
+	if not manifest or manifest.zip_path != "":
+		LimboConsole.error("no loaded mod %s w/ folder" % mod_id)
+		return
+	if not OS.has_feature("editor"):
+		LimboConsole.error("modexport only works when run from editor")
+		return
+	for required: String in ["README.md", "icon.png"]:
+		if not FileAccess.file_exists(manifest.folder + required):
+			LimboConsole.error("%s needs %s for Thunderstore" % [manifest.folder, required])
+			return
+	var exported: ModManifest = GeneralMods.read_zip_mod(godot_export_zip) if not manifest.is_data else null
+	if not manifest.is_data and (not exported or exported.id != mod_id):
+		LimboConsole.error("code mod needs Godot export zip of %s, see error above" % mod_id)
+		return
+	DirAccess.make_dir_recursive_absolute(MOD_EXPORT_DIR)
+	var zip_path: String = "%s%s-%s-%s.zip" % [MOD_EXPORT_DIR, manifest.mod_namespace, manifest.id, manifest.version]
+	var zip: ZIPPacker = ZIPPacker.new()
+	if zip.open(zip_path) != OK:
+		LimboConsole.error("could not write %s" % zip_path)
+		return
+	_add_file_to_zip(zip, "manifest.json", JSON.stringify(manifest.to_thunderstore_manifest(), "\t").to_utf8_buffer())
+	for root_file: String in ["README.md", "icon.png"]:
+		_add_file_to_zip(zip, root_file, FileAccess.get_file_as_bytes(manifest.folder + root_file))
+	if manifest.is_data:
+		for path: String in GeneralMods.list_files(manifest.folder):
+			_add_file_to_zip(zip, GeneralMods.get_zip_prefix(manifest) + path.trim_prefix(manifest.folder), FileAccess.get_file_as_bytes(path))
+	else:
+		var godot_zip: ZIPReader = ZIPReader.new()
+		godot_zip.open(godot_export_zip)
+		for path: String in godot_zip.get_files():
+			if not path.ends_with("/"):
+				_add_file_to_zip(zip, path, godot_zip.read_file(path))
+		godot_zip.close()
+	zip.close()
+	LimboConsole.info(ProjectSettings.globalize_path(zip_path))
 #endregion
 
 
 # looked up /command, cached one goes stale on respawn/level change
+# typed like current value ∴ "2" on float field = 2.0. Strings raw ∵ str_to_var wants them quoted
+func _parse_console_value_like(current: Variant, text: String) -> Variant:
+	if typeof(current) in [TYPE_STRING, TYPE_STRING_NAME]:
+		return text
+	# str_to_var builds objects from Object(...)/Resource(...)
+	for forbidden: String in ModManifest.FORBIDDEN_GENERAL_TEXT:
+		if text.contains(forbidden):
+			LimboConsole.error("value cant hold %s" % forbidden)
+			return null
+	var parsed: Variant = str_to_var(text)
+	if parsed == null:
+		LimboConsole.error("\"%s\" is no value, write it like 2.5, true, Vector2(1, 2)" % text)
+		return null
+	return type_convert(parsed, typeof(current))
+
+
+func _save_tuned_profile_values() -> void:
+	var tuning: ConfigFile = ConfigFile.new()
+	if FileAccess.file_exists(ModLoader.USER_TUNING_FILE) and tuning.load(ModLoader.USER_TUNING_FILE) != OK:
+		LimboConsole.error("%s is broken, not overwritten" % ModLoader.USER_TUNING_FILE)
+		return
+	for id: String in _tuned_profile_values:
+		for field: String in _tuned_profile_values[id]:
+			tuning.set_value("%s%s %s" % [ModManifest.PATCH_SECTION_PREFIX, ModLoader.PROFILE_KIND, id], field, _tuned_profile_values[id][field])
+	if tuning.save(ModLoader.USER_TUNING_FILE) != OK:
+		LimboConsole.error("could not write %s" % ModLoader.USER_TUNING_FILE)
+		return
+	LimboConsole.info("saved to %s" % ProjectSettings.globalize_path(ModLoader.USER_TUNING_FILE))
+
+
+func _add_file_to_zip(zip: ZIPPacker, path: String, bytes: PackedByteArray) -> void:
+	zip.start_file(path)
+	zip.write_file(bytes)
+	zip.close_file()
+
+
 func _get_player_api() -> PlayerApi:
 	var api: PlayerApi = PlayerApi.find_local_player_api(get_tree())
 	if not api:
@@ -214,7 +342,7 @@ static func get_collision_purpose(shape: CollisionShape3D) -> StringName:
 	if area is CameraZone:
 		return &"camera"
 	if area is SanityArea:
-		return &"sanity_drain" if (area as SanityArea).extra_drain_per_second > 0.0 else &"sanctuary"
+		return &"sanity_drain" if (area as SanityArea).profile.extra_drain_per_second > 0.0 else &"sanctuary"
 	var thing: InteractableThing = InteractableThing.get_interactable_from_zone(area)
 	if thing:
 		return &"dialogue" if thing.dialogue else &"interaction"

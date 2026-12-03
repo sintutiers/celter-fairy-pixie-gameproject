@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Resource" uid="uid://xyndj6m2nwcq" path="res://mods/core/base/dialogue/world.dialogue" id="8_dialogue"]
+[ext_resource type="Script" uid="uid://je4baysejwap" path="res://scripts/entities/presence.gd" id="501_presence"]
+[ext_resource type="PackedScene" path="res://mods/core/base/entities/bread_pickup.tscn" id="508_bread"]
+
+[node name="FakeBread" unique_id=880969183 instance=ExtResource("508_bread")]
+locks_player = true
+item = null
+dialogue = ExtResource("8_dialogue")
+dialogue_cue = "fake_bread"
+
+[node name="Presence" type="Node" parent="." unique_id=1387400429]
+script = ExtResource("501_presence")

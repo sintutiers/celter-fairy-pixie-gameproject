@@ -1,11 +1,12 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
 ## Swaps every Load As Placeholder instance under a node for its scene, before any _ready.
-## Keeps stored root edits, groups, node references to it + signal connections of owner scene.
-## Not InstancePlaceholder.create_instance: in _enter_tree parent is busy adding children +
-## it drops connections + node references.
-## ⚠ Connection FROM a placeholder prints engine error on load (placeholder has no signals),
-## still works after resolve but wire those in entity scene/code instead.
+## Keeps stored root edits + groups. Not InstancePlaceholder.create_instance: it needs placeholder
+## inside tree (not yet in _enter_tree of root), drops groups + sets values before scripts are swapped.
+## ⚠ Nothing in level may point at a placeholder (connection, node export): it gets the placeholder,
+## not the thing. Things talk to level through facts + groups instead.
+## Scene that is mod content ([ModLoader] scene kind) spawns as scene mods replaced it w/
+## ([method ModLoader.get_active_scene_id]) + gets its mod scene patches after level edits ∴ mod wins over placement value.
 ## Unsupported (fails loudly): children under placeholder, edits that are node path arrays.
 class_name PlaceholderResolver
 extends RefCounted
@@ -14,32 +15,44 @@ extends RefCounted
 ## Call from _enter_tree of root. Returns placeholder > its new instance.
 static func resolve_placeholders(root: Node) -> Dictionary:
 	var instances: Dictionary = {}
-	for placeholder: InstancePlaceholder in _find_placeholders(root):
+	# owned off ∴ spawner + test zoos w/o level owner are found too
+	for placeholder: InstancePlaceholder in root.find_children("*", "InstancePlaceholder", true, false):
 		var instance: Node = _replace_placeholder(placeholder)
 		if instance:
 			instances[placeholder] = instance
 	if instances.is_empty():
 		return instances
-	var owners: Dictionary = {}
 	for placeholder: InstancePlaceholder in instances:
 		_apply_stored_node_paths(placeholder, instances[placeholder])
-		if instances[placeholder].owner:
-			owners[instances[placeholder].owner] = true
-	for scene_owner: Node in owners:
-		_rewire_owner_scene(scene_owner, instances)
 	for placeholder: InstancePlaceholder in instances:
 		placeholder.free()
 	return instances
 
 
-static func _find_placeholders(node: Node) -> Array[InstancePlaceholder]:
-	var placeholders: Array[InstancePlaceholder] = []
-	for child: Node in node.get_children():
-		if child is InstancePlaceholder:
-			placeholders.append(child)
-		else:
-			placeholders.append_array(_find_placeholders(child))
-	return placeholders
+## Scene paths placeholders of scene (+ scenes it instances) spawn, after mod swaps. Loader
+## loads them on threads before instancing level ∴ resolving finds them cached.
+static func get_placeholder_scene_paths(scene: PackedScene) -> PackedStringArray:
+	var paths: PackedStringArray = []
+	var state: SceneState = scene.get_state()
+	for index: int in state.get_node_count():
+		var found: PackedStringArray = []
+		if state.is_node_instance_placeholder(index):
+			found.append(_get_spawned_path(state.get_node_instance_placeholder(index)))
+		elif state.get_node_instance(index):
+			found = get_placeholder_scene_paths(state.get_node_instance(index))
+		for path: String in found:
+			if path != "" and path not in paths:
+				paths.append(path)
+	return paths
+
+
+# "" for scene outside mods (player) = path itself, else lookup goes through registry ∴ mods can swap it.
+# "" when its mod is off/replaced by one w/o this scene
+static func _get_spawned_path(path: String) -> String:
+	var scene_id: String = ModLoader.get_content_id(path)
+	if scene_id == "":
+		return path
+	return ModLoader.get_content_path(ModLoader.SCENE_KIND, ModLoader.get_active_scene_id(scene_id))
 
 
 # node paths are set later ∵ they can point into other placeholders not swapped yet
@@ -48,11 +61,22 @@ static func _replace_placeholder(placeholder: InstancePlaceholder) -> Node:
 	if placeholder.get_child_count() > 0:
 		Log.error("%s: children under placeholder not supported, put them in %s" % [placeholder.name, path])
 		return null
+	var scene_id: String = ModLoader.get_content_id(path)
+	if scene_id != "":
+		scene_id = ModLoader.get_active_scene_id(scene_id)
+	path = _get_spawned_path(path)
+	# its mod is off/replaced by one w/o this scene ∴ thing is gone from level, not broken
+	if path == "":
+		Log.info("%s: scene %s not loaded by any mod, not spawned" % [placeholder.name, scene_id])
+		return null
 	var scene: PackedScene = load(path) as PackedScene
 	if not scene:
 		Log.error("%s: placeholder scene %s does not load" % [placeholder.name, path])
 		return null
 	var instance: Node = scene.instantiate()
+	# before level edits ∵ swapping script resets fields
+	if scene_id != "":
+		ModLoader.apply_scene_scripts(scene_id, instance)
 	instance.name = placeholder.name
 	var values: Dictionary = placeholder.get_stored_values()
 	for property: StringName in values:
@@ -65,6 +89,8 @@ static func _replace_placeholder(placeholder: InstancePlaceholder) -> Node:
 			Log.error("%s: %s is node array, set it in %s instead" % [placeholder.name, property, path])
 		else:
 			instance.set(property, value)
+	if scene_id != "":
+		ModLoader.apply_scene_patches(scene_id, instance)
 	for group: StringName in placeholder.get_groups():
 		instance.add_to_group(group, true)
 	var parent: Node = placeholder.get_parent()
@@ -91,44 +117,3 @@ static func _apply_stored_node_paths(placeholder: InstancePlaceholder, instance:
 		if not target:
 			Log.error("%s: %s points at missing node %s" % [instance.name, property, value])
 		instance.set(property, target)
-
-
-# scene state still has the real connections + node paths, the live ones point at placeholders
-static func _rewire_owner_scene(scene_owner: Node, instances: Dictionary) -> void:
-	var scene: PackedScene = load(scene_owner.scene_file_path) as PackedScene if scene_owner.scene_file_path else null
-	if not scene:
-		Log.error("%s: owner w/o scene file, connections + node references to placeholders not fixed" % scene_owner.name)
-		return
-	var state: SceneState = scene.get_state()
-	for node_index: int in state.get_node_count():
-		if state.is_node_instance_placeholder(node_index):
-			continue
-		var node: Node = scene_owner.get_node_or_null(state.get_node_path(node_index))
-		if not node:
-			continue
-		for property_index: int in state.get_node_property_count(node_index):
-			var property: StringName = state.get_node_property_name(node_index, property_index)
-			var current: Variant = node.get(property)
-			if current is Object and current in instances:
-				node.set(property, instances[current])
-			elif current is Array:
-				var items: Array = current
-				for item_index: int in items.size():
-					if items[item_index] is Object and items[item_index] in instances:
-						items[item_index] = instances[items[item_index]]
-	var replaced: Array = instances.values()
-	for connection_index: int in state.get_connection_count():
-		var source: Node = scene_owner.get_node_or_null(state.get_connection_source(connection_index))
-		var target: Node = scene_owner.get_node_or_null(state.get_connection_target(connection_index))
-		if not source or not target or not (source in replaced or target in replaced):
-			continue
-		var callable: Callable = Callable(target, state.get_connection_method(connection_index))
-		var binds: Array = state.get_connection_binds(connection_index)
-		if not binds.is_empty():
-			callable = callable.bindv(binds)
-		var unbinds: int = state.get_connection_unbinds(connection_index)
-		if unbinds > 0:
-			callable = callable.unbind(unbinds)
-		var signal_name: StringName = state.get_connection_signal(connection_index)
-		if not source.is_connected(signal_name, callable):
-			source.connect(signal_name, callable, state.get_connection_flags(connection_index) | CONNECT_PERSIST)

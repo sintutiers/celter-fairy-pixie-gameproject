@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://dq5r7n4mxqqoa" path="res://scripts/entities/interactable_thing.gd" id="1_thing"]
+[ext_resource type="Resource" uid="uid://baupjsuxjq75l" path="res://mods/core/base/dialogue/teto.dialogue" id="101_teto_dialogue"]
+[ext_resource type="Texture2D" uid="uid://bp7t2exveuhmj" path="res://scripts/components/teto_kidnapp_miku.png" id="100_teto"]
+
+[sub_resource type="SphereShape3D" id="Shape_zone"]
+radius = 2.0
+
+[node name="Teto" type="Node3D" unique_id=1730492861 node_paths=PackedStringArray("interaction_zone")]
+script = ExtResource("1_thing")
+interaction_zone = NodePath("InteractionZone")
+dialogue = ExtResource("101_teto_dialogue")
+dialogue_cue = "teto"
+metadata/_custom_type_script = "uid://dq5r7n4mxqqoa"
+
+[node name="InteractionZone" type="Area3D" parent="." unique_id=1219954598]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="InteractionZone" unique_id=972610560]
+shape = SubResource("Shape_zone")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Sprite" type="Sprite3D" parent="Visual" unique_id=1730492862]
+pixel_size = 0.003
+billboard = 2
+texture = ExtResource("100_teto")

@@ -8,12 +8,13 @@
 class_name SanityArea
 extends PlayerZone
 
-@export var pauses_drain: bool = true
-## Added to [member SanityComponent.drain_per_second] while inside. Pauses w/ normal
-## drain ∴ sanctuary + locking interactions stop it too.
-@export var extra_drain_per_second: float = 0.0
-## Added to sanity on first entry. 0 = ∅.
-@export var first_entry_sanity: float = 10.0
+const DEFAULT_PROFILE_ID: String = "base:sanity_area"
+## Numbers, shared by everything w/ same profile. ∅ = DEFAULT_PROFILE_ID.
+@export var profile: SanityAreaProfile:
+	get:
+		if not profile:
+			profile = Profile.load_by_id(DEFAULT_PROFILE_ID)
+		return profile
 ## Saves first entry /level in [LevelState] ∴ it stays used after reload.
 ## Must be unique within level. ∅ = used again every time level loads.
 @export var persistent_id: String = ""
@@ -31,9 +32,9 @@ func _on_player_entered(body: Node3D, api: PlayerApi) -> void:
 	var sanity: SanityComponent = _get_sanity_component_of_player(body, api)
 	if not sanity:
 		return
-	if pauses_drain:
+	if profile.pauses_drain:
 		sanity.pause_sanity_drain()
-	sanity.drain_per_second += extra_drain_per_second
+	sanity.add_extra_drain(profile.extra_drain_per_second)
 	GameLog.write(&"sanity", "entered", str(name), "drain per second", sanity.drain_per_second)
 	_restore_sanity_on_first_entry(sanity)
 
@@ -42,22 +43,22 @@ func _on_player_exited(body: Node3D, api: PlayerApi) -> void:
 	var sanity: SanityComponent = _get_sanity_component_of_player(body, api)
 	if not sanity:
 		return
-	if pauses_drain:
+	if profile.pauses_drain:
 		sanity.resume_sanity_drain()
-	sanity.drain_per_second -= extra_drain_per_second
+	sanity.add_extra_drain(-profile.extra_drain_per_second)
 	GameLog.write(&"sanity", "left", str(name), "drain per second", sanity.drain_per_second)
 
 
 func _restore_sanity_on_first_entry(sanity: SanityComponent) -> void:
-	if _has_been_entered or first_entry_sanity == 0.0:
+	if _has_been_entered or profile.first_entry_sanity == 0.0:
 		return
 	_has_been_entered = true
 	if persistent_id != "" and GameState.has_game_state():
 		if GameState.get_placed_level_flag(self, get_entered_flag_key()):
 			return
 		GameState.set_placed_level_flag(self, get_entered_flag_key())
-	GameLog.write(&"sanity", "first entry of", str(name), first_entry_sanity)
-	sanity.add_sanity(first_entry_sanity)
+	GameLog.write(&"sanity", "first entry of", str(name), profile.first_entry_sanity)
+	sanity.add_sanity(profile.first_entry_sanity)
 
 
 ## Level flag set on first entry, see persistent_id.

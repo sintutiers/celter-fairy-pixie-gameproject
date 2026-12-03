@@ -1,0 +1,97 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/menus/options_menu/mods/mods_options_menu.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://1nf36h0gms3q" path="res://addons/maaacks_game_template/base/nodes/utilities/capture_focus.gd" id="2_focus"]
+
+[node name="Mods" type="MarginContainer" unique_id=1170352101]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_constants/margin_top = 40
+theme_override_constants/margin_bottom = 40
+script = ExtResource("1_script")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1170352102]
+custom_minimum_size = Vector2(800, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+script = ExtResource("2_focus")
+search_depth = 2
+
+[node name="Note" type="Label" parent="VBoxContainer" unique_id=1170352103]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Changes take effect after a restart."
+horizontal_alignment = 1
+
+[node name="ModTree" type="Tree" parent="VBoxContainer" unique_id=1170352104]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(800, 400)
+layout_mode = 2
+size_flags_vertical = 3
+columns = 2
+hide_root = true
+select_mode = 1
+
+[node name="ActionRow" type="HBoxContainer" parent="VBoxContainer" unique_id=1170352105]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="FolderButton" type="Button" parent="VBoxContainer/ActionRow" unique_id=1170352106]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Open mods folder"
+
+[node name="Spacer" type="Control" parent="VBoxContainer/ActionRow" unique_id=1170352107]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="VanillaBox" type="CheckBox" parent="VBoxContainer/ActionRow" unique_id=1170352108]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Only for this session, your choices stay saved."
+text = "Play without mods"
+
+[node name="SetBox" type="VBoxContainer" parent="VBoxContainer" unique_id=1170352109]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="SetSeparator" type="HSeparator" parent="VBoxContainer/SetBox" unique_id=1170352110]
+layout_mode = 2
+
+[node name="SetRow" type="HBoxContainer" parent="VBoxContainer/SetBox" unique_id=1170352111]
+layout_mode = 2
+
+[node name="SetLabel" type="Label" parent="VBoxContainer/SetBox/SetRow" unique_id=1170352112]
+layout_mode = 2
+text = "Mod sets"
+
+[node name="ModSets" type="OptionButton" parent="VBoxContainer/SetBox/SetRow" unique_id=1170352113]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+
+[node name="LoadSetButton" type="Button" parent="VBoxContainer/SetBox/SetRow" unique_id=1170352114]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Load"
+
+[node name="Spacer" type="Control" parent="VBoxContainer/SetBox/SetRow" unique_id=1170352115]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="SetName" type="LineEdit" parent="VBoxContainer/SetBox/SetRow" unique_id=1170352116]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+placeholder_text = "Name"
+
+[node name="SaveSetButton" type="Button" parent="VBoxContainer/SetBox/SetRow" unique_id=1170352117]
+layout_mode = 2
+text = "Save current"
+
+[connection signal="item_edited" from="VBoxContainer/ModTree" to="." method="_on_mod_tree_item_edited"]
+[connection signal="pressed" from="VBoxContainer/ActionRow/FolderButton" to="." method="_on_folder_button_pressed"]
+[connection signal="toggled" from="VBoxContainer/ActionRow/VanillaBox" to="." method="_on_vanilla_box_toggled"]
+[connection signal="pressed" from="VBoxContainer/SetBox/SetRow/LoadSetButton" to="." method="_on_load_set_button_pressed"]
+[connection signal="pressed" from="VBoxContainer/SetBox/SetRow/SaveSetButton" to="." method="_on_save_set_button_pressed"]
