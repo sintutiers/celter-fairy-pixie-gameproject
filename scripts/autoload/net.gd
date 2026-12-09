@@ -34,6 +34,8 @@ func _ready() -> void:
 	var options: SpacetimeDBConnectionOptions = SpacetimeDBConnectionOptions.new()
 	# fresh identity /run ∴ two clients on one machine dont share row
 	options.one_time_token = true
+	# web has ∅ threads, sdk would push_error + turn it off itself
+	options.threading = OS.has_feature("threads")
 	_module.connect_db(HOST, MODULE_NAME, options)
 
 
