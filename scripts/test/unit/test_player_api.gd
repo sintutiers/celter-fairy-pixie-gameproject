@@ -113,6 +113,25 @@ func test_favor_and_debt_are_separate() -> void:
 	assert_eq(_api.get_debt_to("fairy"), 1)
 
 
+func test_ledger_text_lists_open_favors_and_debts() -> void:
+	assert_eq(_api.get_ledger_text(), "")
+	_api.add_favor_from("fairy", 1)
+	_api.add_debt_to("fairy", 2)
+	_api.add_debt_to("hedge", 1)
+	_api.add_favor_from("cassie", 1)
+	_api.add_favor_from("cassie", -1)
+	assert_eq(_api.get_ledger_text(), "Fairy: owes you 1, you owe 2.\nHedge: you owe 1.", "paid off cassie is left out")
+
+
+# real entry ∵ file must exist
+func test_journal_entry_is_written_once() -> void:
+	watch_signals(GameState.events)
+	_api.add_journal_entry("movement/showcase_jump")
+	_api.add_journal_entry("movement/showcase_jump")
+	assert_true(_api.get_fact("journal.base:movement.showcase_jump"))
+	assert_signal_emit_count(GameState.events, "fact_changed", 1)
+
+
 func test_trades_stop_at_npc_limit() -> void:
 	for trade: int in PlayerApi.TRADE_LIMITS["teto"]:
 		assert_true(_api.can_trade_with("teto"))

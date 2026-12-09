@@ -2,11 +2,13 @@
 # SPDX-License-Identifier: EUPL-1.2
 ## Shows "you picked up Bread", "no room for Bread"/"you used Bread" briefly > fades.
 ## Listens to [signal InventoryComponent.item_added], [signal InventoryComponent.add_failed]
-## + [signal InventoryComponent.item_used]. Also "memories updated" on
-## [signal ExplanationZone.journal_written].
+## + [signal InventoryComponent.item_used]. Also "memories updated"/"new page" when journal
+## entry is written ([signal GameStateEvents.fact_changed]), from zone, dialogue/thing.
 ## @experimental: Placeholder until there is inventory UI.
 class_name PickupToast
 extends Label
+
+const JOURNAL_ACTION: StringName = &"journal"
 
 ## Seconds until message has faded out.
 @export var fade_time: float = 3.0
@@ -16,8 +18,7 @@ var _tween: Tween
 
 func _ready() -> void:
 	text = ""
-	for zone: ExplanationZone in get_tree().get_nodes_in_group(ExplanationZone.GROUP):
-		zone.journal_written.connect(_on_journal_written)
+	GameState.events.fact_changed.connect(_on_fact_changed)
 	# player made its api in _enter_tree, which runs before any _ready, see PlayerSpawner
 	var api: PlayerApi = PlayerApi.find_local_player_api(get_tree())
 	if not api or not api.inventory:
@@ -28,8 +29,15 @@ func _ready() -> void:
 	api.inventory.item_used.connect(_on_item_used)
 
 
-func _on_journal_written(zone: ExplanationZone) -> void:
-	_show_toast_message("memories updated: %s" % Journal.get_title(Journal.get_written_text(zone.text)))
+# entry facts are only set once, see PlayerApi.add_journal_entry + ExplanationZone
+func _on_fact_changed(key: String, _value: Variant) -> void:
+	if not key.begins_with(SaveKeys.JOURNAL_FACT_PREFIX):
+		return
+	var title: String = Journal.get_title(Journal.load_journal_text(key))
+	if Journal.is_page(key):
+		_show_toast_message("new page: %s" % title)
+	else:
+		_show_toast_message("memories updated: %s  (%s)" % [title, ControlsLabel.get_keyboard_key_text(JOURNAL_ACTION)])
 
 
 func _on_item_added(item: ItemData, count: int) -> void:

@@ -16,8 +16,6 @@ extends PlayerZone
 signal player_entered(zone: ExplanationZone)
 ## Player left, panel stays open but click outside it no longer reopens it.
 signal player_exited(zone: ExplanationZone)
-## Entry read for first time, not on every entry. Toast says journal updated.
-signal journal_written(zone: ExplanationZone)
 
 ## How popup opens on walk in, see register_walk_in.
 enum WalkInOpen { NONE, PAUSING, OPEN }
@@ -136,7 +134,6 @@ func _on_player_entered(_body: Node3D, _api: PlayerApi) -> void:
 	# only first time ∵ set_fact writes save file every call
 	if GameState.has_game_state() and GameState.get_fact(get_journal_fact_key(), null) == null:
 		GameState.set_fact(get_journal_fact_key())
-		journal_written.emit(self)
 	player_entered.emit(self)
 
 

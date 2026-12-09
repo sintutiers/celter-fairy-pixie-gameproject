@@ -64,6 +64,11 @@ func test_group_comes_from_fact_key() -> void:
 	assert_eq(Journal.get_group_from_fact_key("journal.test_a"), Journal.UNGROUPED, "saves from before groups")
 
 
+func test_only_pages_group_is_real_journal() -> void:
+	assert_true(Journal.is_page("journal.base:pages.a"))
+	assert_false(Journal.is_page("journal.base:movement.a"))
+
+
 func test_link_and_fact_key_and_file_match() -> void:
 	assert_eq(Journal.get_journal_fact_key_from_link("movement/a"), "journal.base:movement.a")
 	assert_eq(Journal.get_journal_fact_key_from_link("other:movement/a"), "journal.other:movement.a")

@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/key_hint.gd" id="1_hint"]
+
+[node name="KeyHint" type="Label"]
+accessibility_name = "Key hint"
+accessibility_description = "Keys for what is ahead."
+theme_type_variation = &"HudPrompt"
+mouse_filter = 2
+horizontal_alignment = 1
+script = ExtResource("1_hint")

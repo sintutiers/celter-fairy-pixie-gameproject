@@ -130,6 +130,17 @@ func set_fact(key: String, value: Variant = true) -> void:
 	GameState.set_fact(key, value)
 
 
+## Marks journal entry link ([code]group/id[/code], [code]mod:group/id[/code]) written, once ∴ toast shows once.
+## Group [constant Journal.PAGES_GROUP] = real journal, others = memories. Missing entry file = error + ∅.
+func add_journal_entry(link: String) -> void:
+	var fact_key: String = Journal.get_journal_fact_key_from_link(link)
+	if not FileAccess.file_exists(Journal.get_journal_file_path(fact_key)):
+		Log.error("journal entry '%s' has no file %s" % [link, Journal.get_journal_file_path(fact_key)])
+		return
+	if get_fact(fact_key, null) == null:
+		set_fact(fact_key)
+
+
 ## Hidden value answer (GDD cut list "fun value", FDD hidden meter): 1 to 100, rolled on first call
 ## + saved ∴ same whole save. Dialogue checks ranges for rare lines, player never sees number.
 ## W/o game state ∅ is saved ∴ 0.
@@ -164,6 +175,27 @@ func add_favor_from(npc: String, amount: int) -> bool:
 ## Size of what player owes npc, 0 when ∅. Other direction is get_favor_from.
 func get_debt_to(npc: String) -> int:
 	return get_fact(SaveKeys.DEBT_FACT_PREFIX + npc, 0)
+
+
+## Every open favor + debt, 1 line /npc sorted by name ("Fairy: owes you 1, you owe 2."),
+## "" when ∅ open. For npcs that read ledger out ([code]{{get_ledger_text()}}[/code]).
+func get_ledger_text() -> String:
+	var npcs: PackedStringArray = PackedStringArray()
+	for key: String in GameState.get_all_facts():
+		for prefix: String in [SaveKeys.FAVOR_FACT_PREFIX, SaveKeys.DEBT_FACT_PREFIX]:
+			if key.begins_with(prefix) and not key.trim_prefix(prefix) in npcs:
+				npcs.append(key.trim_prefix(prefix))
+	npcs.sort()
+	var lines: PackedStringArray = PackedStringArray()
+	for npc: String in npcs:
+		var parts: PackedStringArray = PackedStringArray()
+		if get_favor_from(npc) > 0:
+			parts.append("owes you %d" % get_favor_from(npc))
+		if get_debt_to(npc) > 0:
+			parts.append("you owe %d" % get_debt_to(npc))
+		if not parts.is_empty():
+			lines.append("%s: %s." % [npc.capitalize(), ", ".join(parts)])
+	return "\n".join(lines)
 
 
 ## Adds amount to get_debt_to, negative pays off.

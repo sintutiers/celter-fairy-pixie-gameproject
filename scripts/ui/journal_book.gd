@@ -11,6 +11,8 @@
 ## Shows what player remembers ([method Journal.get_memory_text]) at current sanity zone: ∅ lore,
 ## lies at/below lying_zone, shuffled letters /distortion_per_zone. Same zone = same text.
 ## While console [code]explain[/code] is on it shows true journal w/ lore instead ([method Journal.get_true_text]).
+## is_real_journal = real journal tab (hidden until found, see [GameMenuTabs]): only torn pages
+## ([constant Journal.PAGES_GROUP]), always true text. Memories tab = every other entry.
 ## @experimental: Placeholder look, FDD journal questions (lies at low sanity) still open.
 class_name JournalBook
 extends HBoxContainer
@@ -19,6 +21,10 @@ const INDEX_TITLE: String = "Index"
 ## Shown on last page of journal.
 const END_TEXT: String = "end of memories"
 
+## On = only torn pages, true text w/ lore at every sanity ([method Journal.get_true_text]). Off = every other entry.
+@export var is_real_journal: bool = false
+## Shown on last page.
+@export var end_text: String = END_TEXT
 ## Sanity zone ([member SanityComponent.zone]) at/below which [code]{true|memory}[/code] markers show memory side.
 @export var lying_zone: int = 2
 ## Chance /word that its letters get shuffled, index = zone, 0 = lowest.
@@ -121,9 +127,11 @@ func _on_text_link_clicked(meta: Variant) -> void:
 
 
 func _reload_entries() -> void:
-	_entries = Journal.find_journal_entries(GameState.get_all_facts())
-	for fact_key: String in _entries:
-		_entries[fact_key] = _get_shown_journal_text(fact_key, _entries[fact_key])
+	_entries = {}
+	var found: Dictionary[String, String] = Journal.find_journal_entries(GameState.get_all_facts())
+	for fact_key: String in found:
+		if Journal.is_page(fact_key) == is_real_journal:
+			_entries[fact_key] = _get_shown_journal_text(fact_key, found[fact_key])
 	for child: Node in _sidebar.get_children():
 		child.queue_free()
 	_add_sidebar_button(INDEX_TITLE, _show_index)
@@ -163,7 +171,7 @@ func _show_entry(entry_index: int, page_index: int) -> void:
 
 # memories at current sanity zone, explain (console) shows true journal w/ lore
 func _get_shown_journal_text(fact_key: String, journal_text: String) -> String:
-	if DebugCommands.is_explaining:
+	if is_real_journal or DebugCommands.is_explaining:
 		return Journal.get_true_text(journal_text)
 	if not _sanity:
 		return Journal.get_written_text(journal_text)
@@ -190,6 +198,6 @@ func _show_page(page_index: int) -> void:
 	var is_journal_end: bool = _entry_index == _entries.size() - 1 and page_index == _pages.size() - 1
 	_page_view.show_page(_pages[page_index], page_index, _pages.size())
 	if is_journal_end:
-		_page_view.page_label.text += "   " + END_TEXT
+		_page_view.page_label.text += "   " + end_text
 	_page_view.previous_button.disabled = _entry_index == -1 and page_index == 0
 	_page_view.next_button.disabled = is_journal_end or (_entry_index == -1 and _entries.is_empty())

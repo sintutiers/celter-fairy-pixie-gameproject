@@ -23,6 +23,8 @@ extends RefCounted
 const PAGE_BREAK: String = "---"
 ## Group of journal facts w/o group (saves from before groups).
 const UNGROUPED: String = "other"
+## Group of last humans torn pages: only in real journal, never in memories, see [JournalBook].
+const PAGES_GROUP: String = "pages"
 ## Folder in base mod w/ journal entry files <group>/<id>.md. Exported via include_filter in export_presets.cfg.
 const JOURNAL_FOLDER: String = "journal/"
 ## Line that starts lore block, block = it + following lines that start w/ ">". Lowercase.
@@ -64,6 +66,11 @@ static func get_group_from_fact_key(fact_key: String) -> String:
 ## Journal folder of mod (base game by default), ends w/ "/".
 static func get_journal_directory(mod_id: String = ModLoader.DEFAULT_NAMESPACE) -> String:
 	return ModLoader.get_mod_folder(mod_id) + JOURNAL_FOLDER
+
+
+## Entry of fact_key is torn page of real journal, see PAGES_GROUP.
+static func is_page(fact_key: String) -> bool:
+	return get_group_from_fact_key(fact_key) == PAGES_GROUP
 
 
 ## File of entry: journal/<group>/<id>.md in mod of fact_key ([code]journal.<mod>:<group>.<id>[/code], ∅ mod = base).

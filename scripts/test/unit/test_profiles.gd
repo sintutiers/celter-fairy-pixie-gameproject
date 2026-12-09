@@ -58,7 +58,7 @@ func test_dump_lists_every_profile_value() -> void:
 func test_base_campaign_points_at_loaded_levels() -> void:
 	var campaign: CampaignProfile = Profile.load_by_id("base:campaign") as CampaignProfile
 	assert_true(campaign.check_values())
-	assert_eq(campaign.start_level, "base:showcase")
+	assert_eq(campaign.start_level, "base:tutorial")
 
 
 

@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://scenes/game/hud/explain_feed.tscn" id="7_explain"]
 [ext_resource type="PackedScene" path="res://scenes/game/hud/interact_prompt.tscn" id="8_prompt"]
 [ext_resource type="PackedScene" path="res://scenes/game/hud/explanation_panel.tscn" id="9_explanation"]
+[ext_resource type="PackedScene" path="res://scenes/game/hud/key_hint.tscn" id="10_hint"]
 
 [node name="HUD" type="CanvasLayer"]
 
@@ -58,6 +59,9 @@ visible = false
 layout_mode = 2
 theme_type_variation = &"HudLabel"
 horizontal_alignment = 1
+
+[node name="KeyHint" parent="Margin/Bottom" instance=ExtResource("10_hint")]
+layout_mode = 2
 
 [node name="PickupToast" parent="Margin/Bottom" instance=ExtResource("6_toast")]
 layout_mode = 2

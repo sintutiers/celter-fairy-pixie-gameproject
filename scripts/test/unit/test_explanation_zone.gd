@@ -57,10 +57,10 @@ func test_entering_marks_journal_entry_read() -> void:
 func test_journal_written_only_on_first_read() -> void:
 	GameState.start_game()
 	var zone: ExplanationZone = _add_zone()
-	watch_signals(zone)
+	watch_signals(GameState.events)
 	zone.body_entered.emit(_body)
 	zone.body_entered.emit(_body)
-	assert_signal_emit_count(zone, "journal_written", 1)
+	assert_signal_emit_count(GameState.events, "fact_changed", 1)
 
 
 func test_auto_open_count_is_saved() -> void:

@@ -113,7 +113,7 @@ else
 
 
 ~ shape
-Something stands here. It has your face. It looks more like you than you remember looking. [ID:xyndj6m2nwcq_2470bf]
+Something stands here. It has your face. It got the nose wrong. [ID:xyndj6m2nwcq_2470bf]
 - Back away [ID:xyndj6m2nwcq_dcc612]
 	$> add_sanity(-10)
 	$> set_fact("choice.shape", "ran")
@@ -127,7 +127,7 @@ Something stands here. It has your face. It looks more like you than you remembe
 	if get_sanity_stage() > 1
 		Your hand goes through. [ID:xyndj6m2nwcq_b83cc3]
 		% Nothing there. You are not sure there ever was. [ID:xyndj6m2nwcq_fbe98e]
-		% It was cold. The cold of a hand that has been waiting. [ID:xyndj6m2nwcq_2234f9]
+		% It was cold. Your fingers smell like soil after. [ID:xyndj6m2nwcq_2234f9]
 	else
 		$> add_sanity(-15)
 		It bites. It has your teeth. [ID:xyndj6m2nwcq_5fefb7]
@@ -177,7 +177,7 @@ Idol: Three hate. Or stand here, and I take it out of you instead. [ID:xyndj6m2n
 ~ idol
 $> advance_quest("idol")
 $> add_sanity(15)
-It falls. The red drains out of the floor. You feel lighter, and you do not know what you lost. [ID:xyndj6m2nwcq_01cb69]
+It falls. The red drains out of the floor. You feel lighter. You check your pockets twice. [ID:xyndj6m2nwcq_01cb69]
 => END
 
 
@@ -210,6 +210,7 @@ Something with antlers blocks the path. Its eyes are too low on its face.
 ~ dry_root
 ## tree quest stage 1 to 3. each root shrinks green circle around tree, last one kills it.
 $> advance_quest("feed_tree")
+$> add_journal_entry("forest/roots")
 if get_quest_stage("feed_tree") == 4
 	$> set_level_flag("showcase.gate_open")
 	The root takes all of it. Behind you something big goes quiet.
@@ -253,6 +254,23 @@ else
 	"Day 3. Tree is kind. Bread first, then the roots. Then it lets you through the gate."
 	[#sanity_glitch] "Day 4. It is smaller every time I come back. Do not feed the tree."
 	The last page is torn out.
+=> END
+
+
+~ journal_page
+## torn page of last humans journal. text = thing journal_entry, shows in real journal tab once found.
+if get_fact("real_journal.found")
+	A torn page. It fits the journal from under the hedge.
+else
+	A torn page. Not your handwriting. You keep it.
+=> END
+
+
+~ real_journal
+## last humans journal. finding it shows Journal tab in pause menu w/ their torn pages, see GameMenuTabs + journal_page.
+A journal pushed under the roots. Not your handwriting.
+The name on the first page is scratched out until the paper tore.
+Every page is about places you have been. The margins are full.
 => END
 
 
@@ -411,6 +429,7 @@ The stone face is smiling now.
 
 ~ fae_bright
 ## seelie. cant lie, tells you straight.
+$> add_journal_entry("hedgerow/courts")
 Bright fairy: Good evening. Do not drink from the middle well.
 Bright fairy: We do not lie. You may trust that much.
 => END
@@ -418,16 +437,19 @@ Bright fairy: We do not lie. You may trust that much.
 
 ~ fae_dim
 ## unseelie. cant lie either, says true things that lead you wrong.
+$> add_journal_entry("hedgerow/courts")
 Dim fairy: The middle well is the deepest one here.
 - Is it safe?
 	Dim fairy: Nobody who drank from it ever complained to me.
 - Who are you?
 	Dim fairy: Fae. Like her. We keep different company.
+	Dim fairy: There used to be crowds of you. We kept all of them.
 => END
 
 
 ~ fae_grey
 ## not fae, a changeling. lies, but to keep you safe.
+$> add_journal_entry("hedgerow/courts")
 if get_sanity_stage() >= 2
 	Grey one: I came from where you came from. I ate at that table.
 Grey one: All three wells are poisoned. Go back.
@@ -457,6 +479,7 @@ Dry. Leaves at the bottom.
 
 ~ fairy_food
 ## eat = +25 now, way out stays shut forever (showcase 22_Endings).
+$> add_journal_entry("hollow/table")
 if get_fact("choice.ate_fairy_food")
 	The plates are full again.
 	=> END
@@ -524,9 +547,11 @@ Hedge: [#sanity_glitch] Now. I want it back now.
 
 
 ~ magpie
+$> add_journal_entry("hedgerow/magpie")
 if get_debt_to("hedge") + get_debt_to("magpie") + get_debt_to("fairy") >= 3
 	Magpie: You owe the whole forest. I do not trade with holes.
-	=> END
+	Magpie: I still count you, though.
+	=> magpie_ledger
 if get_favor_from("magpie") > 0
 	Magpie: I owe you. Ask, quick.
 	- Show me the way out
@@ -546,6 +571,8 @@ if get_favor_from("magpie") > 0
 		Magpie: That counts. We are even.
 	- Pay the hedge for me [if get_debt_to("hedge") > 0 /]
 		=> magpie_carry
+	- Who owes who?
+		=> magpie_ledger
 	- Not yet
 		Magpie: Hurry up.
 	=> END
@@ -561,8 +588,21 @@ Magpie: Shiny. You have shiny.
 	Magpie: Mine. Fine, I owe you one. A small one.
 - Pay the hedge for me [if get_debt_to("hedge") > 0 /]
 	=> magpie_carry
+- Who owes who?
+	=> magpie_ledger
 - Keep it
 	Magpie: Stingy.
+=> END
+
+
+~ magpie_ledger
+## every open favor + debt, see PlayerApi.get_ledger_text. she never lies about it, the ledger book does.
+if get_ledger_text() == ""
+	Magpie: Nobody has you. Nobody wants you either.
+else
+	Magpie: I count everyone. Nobody asks me to.
+	Magpie: {{get_ledger_text()}}
+	Magpie: One of you left. I counted twice.
 => END
 
 
@@ -575,6 +615,7 @@ Magpie: Done. Now you owe me instead. I am worse than the hedge.
 
 
 ~ ledger
+$> add_journal_entry("hollow/ledger")
 Ledger. Who owes who, in your handwriting.
 if get_sanity_stage() <= 1
 	"I owe the hedge {{get_debt_to("hedge")}}."
@@ -607,11 +648,13 @@ else
 
 ~ keeper
 ## behind wall that is gone at low sanity.
+$> add_journal_entry("hollow/keeper")
 Keeper: Oh. Someone found the gap.
 if get_fact("ending.name_back")
 	Keeper: You have it already. Go away.
 	=> END
 Keeper: Your name is in one of these jars. I can find it. Not for free.
+Keeper: The others did not want theirs back.
 - Trade a favor for it [if get_favor_from("fairy") + get_favor_from("magpie") > 0 /]
 	if get_favor_from("magpie") > 0
 		$> add_favor_from("magpie", -1)

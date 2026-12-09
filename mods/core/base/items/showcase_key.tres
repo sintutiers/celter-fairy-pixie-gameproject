@@ -5,5 +5,5 @@
 [resource]
 script = ExtResource("1_item")
 display_name = "Showcase Key"
-description = "Cassie's key. Opens the door in the showcase level."
+description = "Cassie's key. Opens the door behind her."
 consumed_on_use = false

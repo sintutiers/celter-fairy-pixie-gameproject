@@ -1,0 +1,196 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://fd0644wgnnig" path="res://scenes/game/levels/level.gd" id="1_level"]
+[ext_resource type="PackedScene" path="res://scenes/game/level_rig.tscn" id="2_rig"]
+[ext_resource type="Script" uid="uid://bgri46ky0x7il" path="res://scripts/entities/player_spawner.gd" id="3_spawner"]
+[ext_resource type="Script" uid="uid://dcfts64u1gjqa" path="res://scenes/game/scripts/tutorial_manager.gd" id="4_tutorials"]
+[ext_resource type="Script" path="res://scripts/entities/hint_zone.gd" id="5_hint"]
+[ext_resource type="Script" uid="uid://cetrmxtdyhdgt" path="res://scripts/entities/sanity_area.gd" id="6_sanity_area"]
+[ext_resource type="Resource" path="res://mods/core/base/profiles/sanctuary_no_bonus.tres" id="7_no_bonus"]
+[ext_resource type="AudioStream" uid="uid://s2xdor1521oi" path="res://The Amazing Art and Sound Folder/worldMusic1.mp3" id="8_music"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
+sky_top_color = Color(0.02, 0.02, 0.03, 1)
+sky_horizon_color = Color(0.1, 0.08, 0.12, 1)
+ground_bottom_color = Color(0.01, 0.02, 0.02, 1)
+ground_horizon_color = Color(0.1, 0.08, 0.12, 1)
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("SkyMaterial")
+
+[sub_resource type="Environment" id="Environment"]
+background_mode = 2
+sky = SubResource("Sky")
+tonemap_mode = 2
+glow_enabled = true
+glow_intensity = 0.8
+glow_bloom = 0.1
+fog_enabled = true
+fog_light_color = Color(0.12, 0.1, 0.14, 1)
+fog_sky_affect = 0.6
+fog_height = 0.5
+fog_height_density = 0.3
+adjustment_enabled = true
+adjustment_contrast = 1.1
+adjustment_saturation = 0.6
+
+[sub_resource type="StandardMaterial3D" id="Mat_floor"]
+albedo_color = Color(0.12, 0.12, 0.13, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_rock"]
+albedo_color = Color(0.1, 0.09, 0.11, 1)
+
+[sub_resource type="BoxShape3D" id="Shape_1"]
+size = Vector3(60, 20, 12)
+
+[node name="Hollow" type="Node3D" unique_id=1234770972]
+script = ExtResource("1_level")
+end_facts = Dictionary[String, String]({
+"ending.other_way": "",
+"ending.way_out": "choice.ate_fairy_food"
+})
+
+[node name="LevelRig" parent="." unique_id=369174702 instance=ExtResource("2_rig")]
+
+[node name="TutorialManager" type="Node" parent="." unique_id=1367710030]
+unique_name_in_owner = true
+script = ExtResource("4_tutorials")
+
+[node name="World" type="Node3D" parent="." unique_id=510831200]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="World" unique_id=1764502418]
+environment = SubResource("Environment")
+
+[node name="Sun" type="DirectionalLight3D" parent="World" unique_id=1815525501]
+transform = Transform3D(0.8660254, 0.35355347, -0.35355347, 0, 0.7071068, 0.7071068, 0.50000006, -0.61237246, 0.61237246, 0, 0, 0)
+light_color = Color(0.54, 0.0, 0.15, 1)
+light_energy = 0.5
+shadow_enabled = true
+
+[node name="Floor" type="CSGBox3D" parent="World" unique_id=605477577]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -30)
+use_collision = true
+size = Vector3(60, 1, 80)
+material = SubResource("Mat_floor")
+
+[node name="BoundaryWest" type="CSGBox3D" parent="World" unique_id=1038574024]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.5, 6.5, -30)
+use_collision = true
+size = Vector3(1, 12.0, 80)
+material = SubResource("Mat_rock")
+
+[node name="BoundaryEast" type="CSGBox3D" parent="World" unique_id=1409858610]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.5, 6.5, -30)
+use_collision = true
+size = Vector3(1, 12.0, 80)
+material = SubResource("Mat_rock")
+
+[node name="BoundarySouth" type="CSGBox3D" parent="World" unique_id=1900352555]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.5, 10.5)
+use_collision = true
+size = Vector3(62, 12.0, 1)
+material = SubResource("Mat_rock")
+
+[node name="BoundaryNorth" type="CSGBox3D" parent="World" unique_id=1923001954]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.5, -70.5)
+use_collision = true
+size = Vector3(62, 12.0, 1)
+material = SubResource("Mat_rock")
+
+[node name="PlayerSpawner" type="Marker3D" parent="World" unique_id=1153912345]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 4)
+script = ExtResource("3_spawner")
+
+[node name="Player" parent="World/PlayerSpawner" unique_id=1961694394 instance_placeholder="res://mods/core/base/entities/player.tscn"]
+
+[node name="CalmStart" type="Area3D" parent="World" unique_id=1142498343]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, 3)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("6_sanity_area")
+profile = ExtResource("7_no_bonus")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/CalmStart" unique_id=410532660]
+shape = SubResource("Shape_1")
+
+[node name="0_Entry" type="Node3D" parent="World" unique_id=1409573309]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Magpie" parent="World/0_Entry" unique_id=1953902628 instance_placeholder="res://mods/core/base/entities/magpie.tscn"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.5, -4)
+
+[node name="LedgerBook" parent="World/0_Entry" unique_id=1335249262 instance_placeholder="res://mods/core/base/entities/ledger.tscn"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.5, -4)
+
+[node name="1_Table" type="Node3D" parent="World" unique_id=1091030042]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, -18)
+
+[node name="FairyFood" parent="World/1_Table" unique_id=699332029 instance_placeholder="res://mods/core/base/entities/fairy_food.tscn"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 2)
+
+[node name="PageTable" parent="World/1_Table" unique_id=1485377357 instance_placeholder="res://mods/core/base/entities/journal_page.tscn"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 0.52, 3.2)
+persistent_id = "pages_hollow_table"
+journal_entry = "pages/hollow_table"
+
+[node name="2_Wren" type="Node3D" parent="World" unique_id=1144443076]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, -18)
+
+[node name="Wren" parent="World/2_Wren" unique_id=1042864661 instance_placeholder="res://mods/core/base/entities/wren_opinion.tscn"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+
+[node name="WrenOther" parent="World/2_Wren" unique_id=966175900 instance_placeholder="res://mods/core/base/entities/wren_other.tscn"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.5, -6)
+
+[node name="3_Rest" type="Node3D" parent="World" unique_id=616029690]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -30)
+
+[node name="SafePoint" parent="World/3_Rest" unique_id=1455080785 groups=["sanity_zero_wake"] instance_placeholder="res://mods/core/base/entities/safe_point.tscn"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+
+[node name="Candle" parent="World/3_Rest" unique_id=1374983188 instance_placeholder="res://mods/core/base/entities/candle.tscn"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.5, 0)
+persistent_id = "hollow_candle"
+
+[node name="Hedge" parent="World/3_Rest" unique_id=161982779 instance_placeholder="res://mods/core/base/entities/hedge.tscn"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0.5, -12)
+
+[node name="4_Keeper" type="Node3D" parent="World" unique_id=657024925]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -41.5)
+
+[node name="AlcoveFront" type="CSGBox3D" parent="World/4_Keeper" unique_id=898562609]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.5, 3.5, 3.25)
+use_collision = true
+size = Vector3(5, 6, 0.5)
+material = SubResource("Mat_rock")
+
+[node name="AlcoveBack" type="CSGBox3D" parent="World/4_Keeper" unique_id=674129542]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.5, 3.5, -3.25)
+use_collision = true
+size = Vector3(5, 6, 0.5)
+material = SubResource("Mat_rock")
+
+[node name="FalseWall" parent="World/4_Keeper" unique_id=1122915557 instance_placeholder="res://mods/core/base/entities/false_wall.tscn"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.75, 3.5, 0)
+
+[node name="Keeper" parent="World/4_Keeper" unique_id=1075367853 instance_placeholder="res://mods/core/base/entities/keeper.tscn"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 0.5, 0)
+
+[node name="PageJars" parent="World/4_Keeper" unique_id=1940278224 instance_placeholder="res://mods/core/base/entities/journal_page.tscn"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29, 0.52, 1.5)
+persistent_id = "pages_hollow_jars"
+journal_entry = "pages/hollow_jars"
+
+[node name="5_Doors" type="Node3D" parent="World" unique_id=122953425]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -60)
+
+[node name="WayOut" parent="World/5_Doors" unique_id=1605761822 instance_placeholder="res://mods/core/base/entities/way_out_door.tscn"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.5, 0)
+
+[node name="OtherWay" parent="World/5_Doors" unique_id=1314771746 instance_placeholder="res://mods/core/base/entities/other_way_door.tscn"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.5, 0)
+
+[node name="Music" type="AudioStreamPlayer" parent="." unique_id=1856496262]
+stream = ExtResource("8_music")
+autoplay = true
+bus = &"Music"

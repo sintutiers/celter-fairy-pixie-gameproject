@@ -4,5 +4,5 @@
 
 [resource]
 script = ExtResource("1_profile")
-levels = Array[String](["base:showcase", "base:test_level_2_5", "base:2dtest"])
-start_level = "base:showcase"
+levels = Array[String](["base:tutorial", "base:hedgerow", "base:hollow", "base:showcase", "base:test_level_2_5", "base:2dtest"])
+start_level = "base:tutorial"

@@ -11,6 +11,12 @@ script = ExtResource("1_tabs")
 unique_name_in_owner = true
 layout_mode = 2
 
+[node name="Journal" parent="." instance=ExtResource("2_journal")]
+unique_name_in_owner = true
+layout_mode = 2
+is_real_journal = true
+end_text = "end of journal"
+
 [node name="Settings" parent="." instance=ExtResource("3_settings")]
 unique_name_in_owner = true
 layout_mode = 2

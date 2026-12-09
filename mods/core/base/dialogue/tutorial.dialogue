@@ -1,0 +1,20 @@
+~ forest_gate_open
+## last root watered = tree dead + gate flag set, see dry_root in world.dialogue. unpaid tree debt collected here, 20 sanity each.
+$> advance_quest("feed_tree")
+$> add_journal_entry("forest/gate")
+The roots let go of the gate one at a time.
+if get_debt_to("tree") > 0
+	$> add_sanity(-20 * get_debt_to("tree"))
+	$> set_fact("debt.tree", 0)
+	Something under the gate closes around your ankle.
+	It lets go when it has what you owed.
+$> set_fact("tutorial.left_forest")
+=> END
+
+
+~ forest_gate_locked
+$> add_journal_entry("forest/gate")
+Roots hold the gate shut. They tighten when you touch them.
+if not is_quest_started("feed_tree")
+	Back in the clearing a tree is leaning toward where you woke up.
+=> END

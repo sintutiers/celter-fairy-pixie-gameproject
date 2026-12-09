@@ -77,6 +77,8 @@ const FULL: StringName = &"full"
 @export var finished_fact: String = ""
 ## Value of finished_fact. ∅ = true.
 @export var finished_fact_value: String = ""
+## Journal entry link written when interaction ended, see [method PlayerApi.add_journal_entry]. ∅ = none.
+@export var journal_entry: String = ""
 
 var _is_running: bool = false
 
@@ -140,6 +142,8 @@ func execute_interaction_for_actor(actor: PlayerApi) -> void:
 		if finished_fact_value != "":
 			value = finished_fact_value
 		actor.set_fact(finished_fact, value)
+	if journal_entry != "":
+		actor.add_journal_entry(journal_entry)
 	finished.emit(actor)
 	if free_after:
 		queue_free()

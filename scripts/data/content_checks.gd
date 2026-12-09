@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
 ## Checks content that only fails once player reaches it: every .dialogue file for unknown item + quest ids,
-## unclosed option conditions, fact keys w/o prefix + unknown tags (check_dialogue_files),
+## unclosed option conditions, fact keys w/o prefix, missing journal entries + unknown tags (check_dialogue_files),
 ## every item + quest .tres (check_content_files), every journal .md (check_journal_files),
 ## files still used from archive folders (check_archive_use).
 ## [code]DebugCommands[/code] runs them on start from editor, test_content.gd runs them ∴ CI fails on them too.
@@ -48,7 +48,7 @@ static func find_files(directory: String, extension: String) -> PackedStringArra
 
 #region Dialogue check
 ## Pushes error for every unknown item/quest id, unclosed option condition, fact key
-## that is not [code]<who>.<what>[/code] + tag not in [constant DialogueBalloon.TAGS] in .dialogue files.
+## that is not [code]<who>.<what>[/code], journal entry w/o file + tag not in [constant DialogueBalloon.TAGS] in .dialogue files.
 ## Literal ids + keys only.
 ## Returns problem count, 0 = all fine.
 static func check_dialogue_files() -> int:
@@ -61,6 +61,8 @@ static func check_dialogue_files() -> int:
 	# facts have no list ∴ only shape is checked: key starts w/ who wrote it
 	var fact_call_pattern: RegEx = RegEx.create_from_string("\\b(get_fact|set_fact|can_use|add_use|try_use)\\(\\s*\"([^\"]*)\"")
 	var fact_key_pattern: RegEx = RegEx.create_from_string("^[a-z0-9_]+\\.[a-z0-9_.]+$")
+	# missing entry only errors once player gets there
+	var journal_call_pattern: RegEx = RegEx.create_from_string("\\badd_journal_entry\\(\\s*\"([^\"]*)\"")
 	# unknown tag shows line w/o effect, nothing else notices
 	var tags_pattern: RegEx = RegEx.create_from_string("\\[#([^\\]]*)\\]")
 	var problem_count: int = 0
@@ -85,6 +87,15 @@ static func check_dialogue_files() -> int:
 			Log.error(
 				"%s:%d: fact \"%s\" must be <who>.<what>, lowercase, e.g. choice.helped_teto"
 				% [path, _get_line_number(text, found), found.get_string(2)],
+			)
+			problem_count += 1
+		for found: RegExMatch in journal_call_pattern.search_all(text):
+			var entry_path: String = Journal.get_journal_file_path(Journal.get_journal_fact_key_from_link(found.get_string(1)))
+			if FileAccess.file_exists(entry_path):
+				continue
+			Log.error(
+				"%s:%d: add_journal_entry(\"%s\") but no file %s"
+				% [path, _get_line_number(text, found), found.get_string(1), entry_path],
 			)
 			problem_count += 1
 		for found: RegExMatch in tags_pattern.search_all(text):
