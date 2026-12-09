@@ -23,8 +23,10 @@ const OPINION_FACT_PREFIX: String = "opinion."
 const FAVOR_FACT_PREFIX: String = "favor."
 ## + npc, what player owes npc, see [method PlayerApi.get_debt_to].
 const DEBT_FACT_PREFIX: String = "debt."
-## + npc, repeatable trades done, see [method PlayerApi.can_trade_with].
-const TRADES_FACT_PREFIX: String = "trades."
+## + key, uses of one-off rewards + limited trades, see [method PlayerApi.can_use].
+const USES_FACT_PREFIX: String = "uses."
+## % npc, use key of repeatable trades, see [method PlayerApi.can_trade_with].
+const TRADES_USE_KEY: String = "%s.trades"
 ## + mod id + ":" + group + "." + id, entry read, see [Journal].
 const JOURNAL_FACT_PREFIX: String = "journal."
 ## % explanation zone persistent_id, popups that opened by itself, see [ExplanationZone].

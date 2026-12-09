@@ -59,7 +59,7 @@ static func check_dialogue_files() -> int:
 	# option condition must end in " /]", plain "]" compiles but shows as text + is never checked
 	var unclosed_condition_pattern: RegEx = RegEx.create_from_string("(?m)^\\s*- .*\\[if [^\\]]*[^/]\\]$")
 	# facts have no list ∴ only shape is checked: key starts w/ who wrote it
-	var fact_call_pattern: RegEx = RegEx.create_from_string("\\b(get_fact|set_fact)\\(\\s*\"([^\"]*)\"")
+	var fact_call_pattern: RegEx = RegEx.create_from_string("\\b(get_fact|set_fact|can_use|add_use|try_use)\\(\\s*\"([^\"]*)\"")
 	var fact_key_pattern: RegEx = RegEx.create_from_string("^[a-z0-9_]+\\.[a-z0-9_.]+$")
 	# unknown tag shows line w/o effect, nothing else notices
 	var tags_pattern: RegEx = RegEx.create_from_string("\\[#([^\\]]*)\\]")

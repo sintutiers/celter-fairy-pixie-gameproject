@@ -173,16 +173,43 @@ func add_debt_to(npc: String, amount: int) -> bool:
 
 
 ## True while npc still does repeatable trades (borrow, pay back, give bread...):
-## saved count < TRADE_LIMITS. Pushes error + false for npc ∅ in it.
+## uses of its trades key < TRADE_LIMITS, see can_use. Pushes error + false for npc ∅ in it.
 func can_trade_with(npc: String) -> bool:
 	if not TRADE_LIMITS.has(npc):
 		Log.error("'%s' has no trade limit, add it to PlayerApi.TRADE_LIMITS" % npc)
 		return false
-	return get_fact(SaveKeys.TRADES_FACT_PREFIX + npc, 0) < TRADE_LIMITS[npc]
+	return can_use(SaveKeys.TRADES_USE_KEY % npc, TRADE_LIMITS[npc])
 
 
 func add_trade_with(npc: String) -> void:
-	set_fact(SaveKeys.TRADES_FACT_PREFIX + npc, get_fact(SaveKeys.TRADES_FACT_PREFIX + npc, 0) + 1)
+	add_use(SaveKeys.TRADES_USE_KEY % npc)
+
+
+## True while key (fact shape, e.g. teto.said_name) was used < limit times, saved ∴ whole save.
+## For rewards inside repeatable talk/things (retake exam, talk again, reusable well).
+## Checking never counts ∴ fits option conditions, count w/ add_use:
+## [codeblock]
+## - Drink [if can_use("world.well_clean") /]
+##     $> add_use("world.well_clean")
+## [/codeblock]
+func can_use(key: String, limit: int = 1) -> bool:
+	return get_fact(SaveKeys.USES_FACT_PREFIX + key, 0) < limit
+
+
+func add_use(key: String) -> void:
+	set_fact(SaveKeys.USES_FACT_PREFIX + key, get_fact(SaveKeys.USES_FACT_PREFIX + key, 0) + 1)
+
+
+## can_use + add_use in 1: true + counts while under limit. For if blocks in picked branch:
+## [codeblock]
+## if try_use("teto.said_name")
+##     $> add_sanity(10)
+## [/codeblock]
+func try_use(key: String, limit: int = 1) -> bool:
+	if not can_use(key, limit):
+		return false
+	add_use(key)
+	return true
 
 
 ## Stage of quest w/ id: -1 = not started, see [method QuestData.get_saved_stage].

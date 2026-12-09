@@ -126,6 +126,14 @@ func test_trade_with_npc_without_limit_errors() -> void:
 	assert_push_error("no trade limit")
 
 
+func test_use_stops_at_limit() -> void:
+	assert_true(_api.try_use("teto.said_name", 2))
+	assert_true(_api.can_use("teto.said_name", 2), "checking does not count")
+	assert_true(_api.try_use("teto.said_name", 2))
+	assert_false(_api.try_use("teto.said_name", 2))
+	assert_true(_api.can_use("world.well_clean"), "keys count apart")
+
+
 func test_level_flag_belongs_to_current_level() -> void:
 	GameState.set_current_level_path("uid://test_level_a")
 	_api.set_level_flag("test.door_open")

@@ -143,6 +143,16 @@ func test_v3_journal_keys_get_base_namespace() -> void:
 	assert_eq(GameState.get_fact("quest.base:find_key"), 1, "other facts untouched")
 
 
+func test_v4_counters_become_use_facts() -> void:
+	assert_eq(DirAccess.copy_absolute(SAVE_FIXTURE_PATH_FORMAT % 4, TEST_SAVE_PATH), OK)
+	assert_eq(GameState.get_fact("uses.teto.trades"), 2)
+	assert_eq(GameState.get_fact("uses.teto.exam_passed"), 3)
+	assert_eq(GameState.get_fact("uses.teto.told_april"), 1)
+	assert_eq(GameState.get_fact("uses.wren.question"), 1)
+	assert_does_not_have(GameState.get_all_facts(), "trades.teto", "old key gone")
+	assert_eq(GameState.get_fact("choice.helped_teto"), true, "other facts untouched")
+
+
 func test_v1_never_saved_sanity_is_dropped() -> void:
 	assert_eq(DirAccess.copy_absolute(SAVE_V1_FIXTURE_PATH, TEST_SAVE_PATH), OK)
 	assert_eq(GameState.get_saved_sanity(100.0), 100.0, "v1 wrote -1 for never saved sanity")

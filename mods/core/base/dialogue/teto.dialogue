@@ -12,8 +12,7 @@ elif get_opinion("teto") == 0
 	% Teto: Witness. Still seeing nothing? Good. [ID:baupjsuxjq75l_2dff95]
 	% Teto: You again. Sit, if you want. [wait=0.6] Not there. [ID:baupjsuxjq75l_de92f0]
 elif get_opinion("teto") >= 4
-	if not get_fact("teto.told_april")
-		$> set_fact("teto.told_april")
+	if try_use("teto.told_april")
 		$> add_debt_to("teto", 1)
 		## hearing it adds 1 debt. she never says so.
 		Teto: Can I tell you something? It is not on the test. [ID:baupjsuxjq75l_2a4fb5]
@@ -146,7 +145,8 @@ Teto: [b]How old am I?[/b] [ID:baupjsuxjq75l_59f30d]
 	=>< teto_punish_wrong_answer
 	Teto: Look at me. [wait=1.0] Closer. [ID:baupjsuxjq75l_e9b377]
 - Old enough to know better. [ID:baupjsuxjq75l_e3e78e]
-	$> add_opinion("teto", 1)
+	if try_use("teto.exam_old_enough")
+		$> add_opinion("teto", 1)
 	Teto: Yes. [color=#777]and i did it anyway.[/color] [ID:baupjsuxjq75l_83fee9]
 	=> teto_reward_passed_exam
 => teto_choose_topic
@@ -173,7 +173,8 @@ Teto: [b]My hair. What shape is it?[/b] [ID:baupjsuxjq75l_33ddaf]
 - Drills. [ID:baupjsuxjq75l_3dae3c]
 	Teto: Drills! They turn when Im considering. [color=#777]they are turning now.[/color] [ID:baupjsuxjq75l_c51f32]
 - Twintails. [ID:baupjsuxjq75l_c5cd19]
-	$> add_opinion("teto", 1)
+	if try_use("teto.exam_twintails")
+		$> add_opinion("teto", 1)
 	Teto: Twintails. [wait=0.6] Thank you. Nobody calls them that. [ID:baupjsuxjq75l_027228]
 => teto_reward_passed_exam
 
@@ -192,7 +193,8 @@ Teto: [b]What am I?[/b] [ID:baupjsuxjq75l_b59b37]
 	=>< teto_punish_wrong_answer
 	Teto: Look at my shadow. [color=#777]it has a tail.[/color] [ID:baupjsuxjq75l_6ffa5d]
 - A prank that got out of hand. [ID:baupjsuxjq75l_455360]
-	$> add_opinion("teto", 1)
+	if try_use("teto.exam_prank")
+		$> add_opinion("teto", 1)
 	Teto: [wait=1.0] ...Yes. [wait=0.8] Do not say it that softly. [ID:baupjsuxjq75l_df19a4]
 - A red haired lie, trying to become real. [if not get_fact("teto.said_red_haired_lie") /]
 	$> set_fact("teto.said_red_haired_lie")
@@ -206,7 +208,8 @@ Teto: [b]What am I?[/b] [ID:baupjsuxjq75l_b59b37]
 ~ teto_exam_question_who_is_liked_more
 Teto: [b]Who do people like more?[/b] Me or her. [ID:baupjsuxjq75l_3ed1ea]
 - Her. [ID:baupjsuxjq75l_1d1413]
-	$> add_opinion("teto", 1)
+	if try_use("teto.exam_her")
+		$> add_opinion("teto", 1)
 	Teto: Yes. [wait=1.0] Okay. [wait=0.6] Next question. [ID:baupjsuxjq75l_c95483]
 	=> teto_ask_random_exam_question
 - You. [ID:baupjsuxjq75l_2f0828]
@@ -221,8 +224,7 @@ Teto: [wait=1.0] No. Do not answer that. [b]Next question.[/b] [ID:baupjsuxjq75l
 
 
 ~ teto_reward_passed_exam
-if get_fact("teto.exams_passed", 0) < 3
-	$> set_fact("teto.exams_passed", get_fact("teto.exams_passed", 0) + 1)
+if try_use("teto.exam_passed", 3)
 	$> add_favor_from("teto", 1)
 	Teto: [rainbow sat=1][b]PASSED![/b][/rainbow] I owe you {{get_favor_from("teto")}}. [color=#777]i always pay! nobody ever asks me what with.[/color] [ID:baupjsuxjq75l_57481d]
 else
@@ -231,7 +233,8 @@ else
 
 
 ~ teto_say_her_name
-$> add_sanity(10)
+if try_use("teto.said_name")
+	$> add_sanity(10)
 Teto: [wait=1.0] ...[rainbow freq=0.2 sat=0.5]Kasane Teto.[/rainbow] [ID:baupjsuxjq75l_16500e]
 Teto: You said it like a real name. People usually laugh after. [ID:baupjsuxjq75l_580ab7]
 Teto: You did not laugh. [ID:baupjsuxjq75l_7879f0]

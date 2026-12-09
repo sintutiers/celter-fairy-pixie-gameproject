@@ -1,0 +1,29 @@
+{
+	"save_version": 4,
+	"current_level_path": "uid://test_level",
+	"checkpoint_level_path": "uid://test_level",
+	"total_games_played": 3,
+	"play_time": 120,
+	"total_time": 300,
+	"sanity": 40.0,
+	"inventory": {
+		"base:bread": 2
+	},
+	"facts": {
+		"choice.helped_teto": true,
+		"quest.base:find_key": 1,
+		"trades.teto": 2,
+		"teto.exams_passed": 3,
+		"teto.told_april": true,
+		"choice.wren_question": "asked"
+	},
+	"level_states": {
+		"uid://test_level": {
+			"color": "ffffffff",
+			"tutorial_read": true,
+			"flags": {
+				"thing.box_01": true
+			}
+		}
+	}
+}

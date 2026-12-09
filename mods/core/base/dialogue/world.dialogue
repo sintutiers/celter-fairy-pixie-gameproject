@@ -285,7 +285,7 @@ if get_sanity_stage() > 1
 ## fun 61-66 = about 1 in 16 saves, see PlayerApi.get_fun_value.
 if get_fun_value() >= 61 and get_fun_value() <= 66
 	Wren: Your shadow waved at me before you came in.
-- Let her ask you something [if get_sanity_stage() >= 2 and not get_fact("choice.wren_question") /]
+- Let her ask you something [if get_sanity_stage() >= 2 and can_use("wren.question") /]
 	=> wren_question
 - Give her bread [if has_item("bread") and can_trade_with("wren") /]
 	$> remove_item("bread")
@@ -306,7 +306,7 @@ if get_fun_value() >= 61 and get_fun_value() <= 66
 
 ~ wren_question
 ## low sanity, higher risk: right = favor or calm, wrong = sanity.
-$> set_fact("choice.wren_question", "asked")
+$> add_use("wren.question")
 Wren: What did you have before you came here?
 - A home
 	$> add_sanity(-15)
@@ -387,7 +387,8 @@ if get_sanity() <= 0
 	=> reverse_stone_below_zero
 A stone face in the ground, half buried. It looks tired.
 - Help it up
-	$> add_sanity(5)
+	if try_use("world.reverse_stone_help")
+		$> add_sanity(5)
 	It is heavy. You feel a bit better after.
 - Kick it
 	$> add_sanity(-5)
@@ -402,7 +403,8 @@ The stone face is smiling now.
 	$> add_sanity(-5)
 	Your hands come back wet. You feel worse.
 - Kick it
-	$> add_sanity(5)
+	if try_use("world.reverse_stone_kick")
+		$> add_sanity(5)
 	It cracks. You feel better.
 => END
 
@@ -436,7 +438,8 @@ Grey one: All three wells are poisoned. Go back.
 
 
 ~ well_clean
-$> add_sanity(20)
+if try_use("world.well_clean")
+	$> add_sanity(20)
 Cold, clean water.
 => END
 

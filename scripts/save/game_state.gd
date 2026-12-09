@@ -9,7 +9,7 @@ class_name GameState
 extends RefCounted
 
 ## Version this game writes. Older saves are migrated on load.
-const SAVE_VERSION: int = 4
+const SAVE_VERSION: int = 5
 
 ## Extra instance for multiplayer testing passes [code]--save=<name>[/code] after
 ## [code]--[/code] + gets its own file ∵ all editor instances share user://.
@@ -375,6 +375,22 @@ static func _migrate_save_to_current_version(data: Dictionary) -> void:
 			var is_bare_journal: bool = key.begins_with("journal.") and not ":" in key
 			namespaced_journal["journal.base:" + key.trim_prefix("journal.") if is_bare_journal else key] = journal_facts[key]
 		data["facts"] = namespaced_journal
+	if version < 5:
+		# v4 counted limited trades + one-off rewards in own facts, v5 = uses.<key> counts
+		var counter_facts: Dictionary = data.get("facts", { })
+		var use_facts: Dictionary = { }
+		for key: String in counter_facts:
+			if key.begins_with("trades."):
+				use_facts["uses.%s.trades" % key.trim_prefix("trades.")] = counter_facts[key]
+			elif key == "teto.exams_passed":
+				use_facts["uses.teto.exam_passed"] = counter_facts[key]
+			elif key == "teto.told_april":
+				use_facts["uses.teto.told_april"] = 1 if counter_facts[key] else 0
+			elif key == "choice.wren_question":
+				use_facts["uses.wren.question"] = 1
+			else:
+				use_facts[key] = counter_facts[key]
+		data["facts"] = use_facts
 
 
 # JSON has one number type ∴ 3 reads back as 3.0, counts + quest stages must stay int

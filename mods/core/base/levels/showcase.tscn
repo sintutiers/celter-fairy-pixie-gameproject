@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" uid="uid://donqi00tgqoon" path="res://scenes/game/tutorials/tutorial_3.tscn" id="14_lv36y"]
 [ext_resource type="Script" uid="uid://cetrmxtdyhdgt" path="res://scripts/entities/sanity_area.gd" id="15_sanctuary"]
 [ext_resource type="Script" uid="uid://b8hhnqsugykly" path="res://addons/phantom_camera/scripts/resources/camera_3d_resource.gd" id="20_kk0hi"]
+[ext_resource type="Resource" path="res://mods/core/base/profiles/sanctuary_no_bonus.tres" id="90_profile"]
 [ext_resource type="Script" uid="uid://irpmn3d063r2" path="res://scripts/entities/movement_recorder.gd" id="102_recorder"]
 [ext_resource type="Script" uid="uid://ch42ohfgqnp23" path="res://scripts/entities/explanation_zone.gd" id="400_explanation"]
 [ext_resource type="Script" uid="uid://ch4v24p2mhd7t" path="res://scripts/entities/shrinking_sanctuary.gd" id="503_shrinking"]
@@ -17,7 +18,6 @@
 [ext_resource type="AudioStream" uid="uid://s2xdor1521oi" path="res://The Amazing Art and Sound Folder/worldMusic1.mp3" id="509_music"]
 [ext_resource type="Script" uid="uid://jxo52cntqh65" path="res://scripts/entities/sanity_zero_rule.gd" id="517_zero_rule"]
 [ext_resource type="Script" uid="uid://cnnywxxrgmqk" path="res://scripts/entities/movement_zone.gd" id="525_movement_zone"]
-[ext_resource type="Resource" path="res://mods/core/base/profiles/sanctuary_no_bonus.tres" id="90_profile"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMaterial_sc"]
 sky_top_color = Color(0.02, 0.05, 0.06, 1)
@@ -31,20 +31,15 @@ sky_material = SubResource("SkyMaterial_sc")
 [sub_resource type="Environment" id="Environment_sc"]
 background_mode = 2
 sky = SubResource("Sky_sc")
-ambient_light_source = 2
-ambient_light_color = Color(0.16, 0.26, 0.28, 1)
-ambient_light_energy = 0.6
 tonemap_mode = 2
 glow_enabled = true
 glow_intensity = 0.8
 glow_bloom = 0.1
 fog_enabled = true
-fog_light_color = Color(0.12, 0.22, 0.2, 1)
-fog_density = 0.025
+fog_light_color = Color(0.15124997, 0.26495376, 0.24218658, 1)
 fog_sky_affect = 0.6
 fog_height = 0.5
 fog_height_density = 0.3
-adjustment_enabled = true
 adjustment_contrast = 1.1
 adjustment_saturation = 0.8
 
@@ -157,12 +152,12 @@ albedo_color = Color(0.15, 0.1, 0.06, 1)
 material = SubResource("Mat_quicksand_mud")
 size = Vector3(6, 0.04, 6)
 
+[sub_resource type="Resource" id="Resource_g5ona"]
+script = ExtResource("4_tween")
+
 [sub_resource type="Resource" id="Resource_5m4lm"]
 script = ExtResource("20_kk0hi")
 metadata/_custom_type_script = "uid://b8hhnqsugykly"
-
-[sub_resource type="Resource" id="Resource_g5ona"]
-script = ExtResource("4_tween")
 
 [node name="Showcase" type="Node3D" unique_id=1731593752]
 script = ExtResource("1_heuvt")
@@ -653,10 +648,10 @@ persistent_id = "showcase_root_back"
 [node name="OfferingBowl" parent="World/17_TreeTasks" unique_id=1263782794 instance_placeholder="res://mods/core/base/entities/offering_bowl.tscn"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0.5, -144)
 
-[node name="SafePointLeft" parent="World/17_TreeTasks" groups=["sanity_zero_wake"] unique_id=1241936619 instance_placeholder="res://mods/core/base/entities/safe_point.tscn"]
+[node name="SafePointLeft" parent="World/17_TreeTasks" unique_id=1241936619 groups=["sanity_zero_wake"] instance_placeholder="res://mods/core/base/entities/safe_point.tscn"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0.5, -157)
 
-[node name="SafePointRight" parent="World/17_TreeTasks" groups=["sanity_zero_wake"] unique_id=944063042 instance_placeholder="res://mods/core/base/entities/safe_point.tscn"]
+[node name="SafePointRight" parent="World/17_TreeTasks" unique_id=944063042 groups=["sanity_zero_wake"] instance_placeholder="res://mods/core/base/entities/safe_point.tscn"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0.5, -157)
 
 [node name="Candle" parent="World/17_TreeTasks" unique_id=1411191447 instance_placeholder="res://mods/core/base/entities/candle.tscn"]
