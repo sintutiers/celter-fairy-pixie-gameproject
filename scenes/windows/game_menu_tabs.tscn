@@ -5,7 +5,6 @@
 [ext_resource type="PackedScene" uid="uid://cmvwo4jx33yll" path="res://scenes/menus/options_menu/master_options_menu_with_tabs.tscn" id="3_settings"]
 
 [node name="GameMenuTabs" type="TabContainer"]
-custom_minimum_size = Vector2(1667, 667)
 script = ExtResource("1_tabs")
 
 [node name="Memories" parent="." instance=ExtResource("2_journal")]

@@ -49,11 +49,29 @@ section = "VideoSettings"
 property_type = 3
 default_value = 1.0
 
-[node name="TextScaleControl" parent="VBoxContainer" parent_id_path=PackedInt32Array(1251699420) index="7" instance=ExtResource("4_slider")]
+[node name="MenuTextScaleControl" parent="VBoxContainer" parent_id_path=PackedInt32Array(1251699420) index="7" instance=ExtResource("4_slider")]
 layout_mode = 2
-option_name = "Text Size"
+option_name = "Menu Text Size"
 option_section = 3
-key = "TextScale"
+key = "MenuTextScale"
+section = "VideoSettings"
+property_type = 3
+default_value = 1.0
+
+[node name="DialogueTextScaleControl" parent="VBoxContainer" parent_id_path=PackedInt32Array(1251699420) index="8" instance=ExtResource("4_slider")]
+layout_mode = 2
+option_name = "Dialogue Text Size"
+option_section = 3
+key = "DialogueTextScale"
+section = "VideoSettings"
+property_type = 3
+default_value = 1.0
+
+[node name="HudTextScaleControl" parent="VBoxContainer" parent_id_path=PackedInt32Array(1251699420) index="9" instance=ExtResource("4_slider")]
+layout_mode = 2
+option_name = "HUD Text Size"
+option_section = 3
+key = "HudTextScale"
 section = "VideoSettings"
 property_type = 3
 default_value = 1.0

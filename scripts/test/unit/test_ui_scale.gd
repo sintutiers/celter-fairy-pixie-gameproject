@@ -23,8 +23,16 @@ func test_tiny_window_keeps_text_readable_but_menu_fits() -> void:
 	var window: Vector2 = Vector2(640, 360)
 	var scale: float = UIScale.get_auto_ui_scale(window, BASE_SIZE, FONT_SIZE)
 	var stretch: float = window.y / BASE_SIZE.y
-	assert_lte(UIScale.AUTO_FIT_SIZE.x * stretch * scale, window.x, "menu fits")
+	assert_lte(UIScale.UI_FIT_SIZE.x * stretch * scale, window.x, "menu fits")
 	assert_gt(scale, UIScale.get_auto_ui_scale(BASE_SIZE, BASE_SIZE, FONT_SIZE), "text grows past screen fraction")
+
+
+func test_max_scale_keeps_fit_size_in_window() -> void:
+	for window: Vector2 in [Vector2(1920, 1080), Vector2(1280, 1024), Vector2(3440, 1440)]:
+		var stretch: float = minf(window.x / BASE_SIZE.x, window.y / BASE_SIZE.y)
+		var scaled_fit: Vector2 = UIScale.UI_FIT_SIZE * stretch * UIScale.get_max_ui_scale(window, BASE_SIZE)
+		assert_lte(scaled_fit.x, window.x, "fits width of %s" % window)
+		assert_lte(scaled_fit.y, window.y, "fits height of %s" % window)
 
 
 func test_scale_stays_in_slider_range() -> void:

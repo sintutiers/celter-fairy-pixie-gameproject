@@ -18,31 +18,73 @@ tab_alignment = 1
 current_tab = 0
 script = ExtResource("1_fqpxk")
 
-[node name="Controls" parent="." unique_id=1827648101 instance=ExtResource("2_w1dvr")]
+[node name="Controls" type="ScrollContainer" parent="." unique_id=1170352130]
 layout_mode = 2
+follow_focus = true
+horizontal_scroll_mode = 0
 metadata/_tab_index = 0
 
-[node name="Inputs" parent="." unique_id=1534818691 instance=ExtResource("3_bn2s3")]
+[node name="Controls" parent="Controls" unique_id=1827648101 instance=ExtResource("2_w1dvr")]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Inputs" type="ScrollContainer" parent="." unique_id=1170352131]
 visible = false
 layout_mode = 2
+follow_focus = true
+horizontal_scroll_mode = 0
 metadata/_tab_index = 1
 
-[node name="Audio" parent="." unique_id=506115522 instance=ExtResource("4_6wkjv")]
+[node name="Inputs" parent="Inputs" unique_id=1534818691 instance=ExtResource("3_bn2s3")]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Audio" type="ScrollContainer" parent="." unique_id=1170352132]
 visible = false
 layout_mode = 2
+follow_focus = true
+horizontal_scroll_mode = 0
 metadata/_tab_index = 2
 
-[node name="Video" parent="." unique_id=382045299 instance=ExtResource("5_kr6xa")]
+[node name="Audio" parent="Audio" unique_id=506115522 instance=ExtResource("4_6wkjv")]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Video" type="ScrollContainer" parent="." unique_id=1170352133]
 visible = false
 layout_mode = 2
+follow_focus = true
+horizontal_scroll_mode = 0
 metadata/_tab_index = 3
 
-[node name="Game" parent="." unique_id=1395408076 instance=ExtResource("6_n2uhm")]
+[node name="Video" parent="Video" unique_id=382045299 instance=ExtResource("5_kr6xa")]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Game" type="ScrollContainer" parent="." unique_id=1170352134]
 visible = false
 layout_mode = 2
+follow_focus = true
+horizontal_scroll_mode = 0
 metadata/_tab_index = 4
 
-[node name="Mods" parent="." unique_id=1170352120 instance=ExtResource("7_mods")]
+[node name="Game" parent="Game" unique_id=1395408076 instance=ExtResource("6_n2uhm")]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Mods" type="ScrollContainer" parent="." unique_id=1170352135]
 visible = false
 layout_mode = 2
+follow_focus = true
+horizontal_scroll_mode = 0
 metadata/_tab_index = 5
+
+[node name="Mods" parent="Mods" unique_id=1170352120 instance=ExtResource("7_mods")]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3

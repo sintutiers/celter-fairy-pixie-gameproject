@@ -24,8 +24,12 @@ const CAMERA_SHAKE_KEY: StringName = &"CameraShake"
 const UI_SCALE_AUTO_KEY: StringName = &"UIScaleAuto"
 ## Video option "UI Scale": UI scale while auto is off, 1 = 100%.
 const UI_SCALE_KEY: StringName = &"UIScale"
-## Video option "Text Scale": multiplies dialogue font sizes, 1 = 100%.
-const TEXT_SCALE_KEY: StringName = &"TextScale"
+## Video options "Menu/Dialogue/HUD Text Size": multiply font sizes of their area, 1 = 100%,
+## see [code]UIScale[/code].
+const MENU_TEXT_SCALE_KEY: StringName = &"MenuTextScale"
+const DIALOGUE_TEXT_SCALE_KEY: StringName = &"DialogueTextScale"
+const HUD_TEXT_SCALE_KEY: StringName = &"HudTextScale"
+const TEXT_SCALE_KEYS: Array[StringName] = [MENU_TEXT_SCALE_KEY, DIALOGUE_TEXT_SCALE_KEY, HUD_TEXT_SCALE_KEY]
 
 
 ## SANITY_EFFECTS_KEY, 1 when never set.
@@ -53,9 +57,9 @@ static func get_ui_scale() -> float:
 	return PlayerConfig.get_config(AppSettings.VIDEO_SECTION, UI_SCALE_KEY, 1.0)
 
 
-## TEXT_SCALE_KEY, 1 when never set.
-static func get_text_scale() -> float:
-	return PlayerConfig.get_config(AppSettings.VIDEO_SECTION, TEXT_SCALE_KEY, 1.0)
+## Text size of area_key (one of TEXT_SCALE_KEYS), 1 when never set.
+static func get_text_scale(area_key: StringName) -> float:
+	return PlayerConfig.get_config(AppSettings.VIDEO_SECTION, area_key, 1.0)
 
 
 ## SANITY_BAR_KEY, always when never set.
