@@ -2,18 +2,28 @@
 
 [ext_resource type="Script" uid="uid://dq5r7n4mxqqoa" path="res://scripts/entities/interactable_thing.gd" id="1_thing"]
 [ext_resource type="Resource" uid="uid://cjkrh3hqpi5wh" path="res://mods/core/base/dialogue/tree.dialogue" id="8_tree"]
+[ext_resource type="Shader" path="res://scripts/entities/tree_rot.gdshader" id="9_rot_shader"]
+[ext_resource type="Script" path="res://scripts/entities/tree_rot.gd" id="10_rot"]
 
-[sub_resource type="StandardMaterial3D" id="Mat_bark"]
-albedo_color = Color(0.2, 0.17, 0.13, 1)
+[sub_resource type="ShaderMaterial" id="Mat_bark"]
+render_priority = 0
+shader = ExtResource("9_rot_shader")
+shader_parameter/albedo = Color(0.2, 0.17, 0.13, 1)
 
-[sub_resource type="StandardMaterial3D" id="Mat_rot"]
-albedo_color = Color(0.08, 0.07, 0.06, 1)
+[sub_resource type="ShaderMaterial" id="Mat_rot"]
+render_priority = 0
+shader = ExtResource("9_rot_shader")
+shader_parameter/albedo = Color(0.08, 0.07, 0.06, 1)
 
-[sub_resource type="StandardMaterial3D" id="Mat_leaves"]
-albedo_color = Color(0.24, 0.3, 0.17, 1)
+[sub_resource type="ShaderMaterial" id="Mat_leaves"]
+render_priority = 0
+shader = ExtResource("9_rot_shader")
+shader_parameter/albedo = Color(0.24, 0.3, 0.17, 1)
 
-[sub_resource type="StandardMaterial3D" id="Mat_leaves_dead"]
-albedo_color = Color(0.3, 0.24, 0.14, 1)
+[sub_resource type="ShaderMaterial" id="Mat_leaves_dead"]
+render_priority = 0
+shader = ExtResource("9_rot_shader")
+shader_parameter/albedo = Color(0.3, 0.24, 0.14, 1)
 
 [sub_resource type="SphereShape3D" id="Shape_tree_zone"]
 radius = 3.5
@@ -240,6 +250,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.95, 0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="TrunkCollision"]
 shape = SubResource("Shape_trunk")
+
+[node name="TreeRot" type="Node" parent="." node_paths=PackedStringArray("visual", "glow")]
+script = ExtResource("10_rot")
+visual = NodePath("../Visual")
+glow = NodePath("../Glow")
 
 [node name="Idle" type="AnimationPlayer" parent="."]
 libraries/ = SubResource("AnimationLibrary_idle")
