@@ -59,11 +59,6 @@ Author: Hugo Locurcio and contributors
 Source: [github: Antz-Debug-Menu](https://github.com/antzGames/Antz-Debug-Menu)  
 License: MIT  
 
-#### Health, Hitboxes and Hitscans
-Author: David Clutter  
-Source: [github: godot-health-hitbox-hurtbox](https://github.com/cluttered-code/godot-health-hitbox-hurtbox)  
-License: MIT  
-
 #### SpacetimeDB Client SDK
 Author: Flametime  
 Source: [github: Godot-SpacetimeDB-SDK](https://github.com/flametime/Godot-SpacetimeDB-SDK)  

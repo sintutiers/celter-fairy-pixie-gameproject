@@ -11,7 +11,6 @@ func _plugging() -> void:
 		"exclude": ["addons/godot_state_charts/csharp/"],
 	})
 	plug("bitwes/Gut", {"tag": "v9.7.1"})
-	plug("cluttered-code/godot-health-hitbox-hurtbox", {"tag": "v5.0.4", "include": ["addons/health_hitbox_hurtbox/"]})
 	plug("limbonaut/limbo_console", {
 		"tag": "v0.8.0",
 		"install_root": "addons/limbo_console",
