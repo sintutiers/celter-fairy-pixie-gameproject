@@ -41,6 +41,8 @@ var _glitch_timer: float = 0.0
 func _ready() -> void:
 	super()
 	responses_menu.child_entered_tree.connect(_on_responses_menu_child_entered_tree)
+	# base balloon shows/hides menu only ∴ its background follows
+	responses_menu.visibility_changed.connect(func() -> void: %ResponsesPanel.visible = responses_menu.visible)
 
 
 ## Shows line like base balloon + plays its tags: GLITCH_TAG + JUMPSCARE_TAG.

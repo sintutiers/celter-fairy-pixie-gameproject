@@ -107,6 +107,13 @@ content_margin_right = 33.0
 content_margin_bottom = 13.0
 draw_center = false
 
+[sub_resource type="StyleBoxFlat" id="Style_dialogue_responses"]
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+bg_color = Color(0.03, 0.028, 0.025, 0.72)
+
 [sub_resource type="StyleBoxFlat" id="Style_dialogue_panel"]
 bg_color = Color(0.05, 0.045, 0.04, 1)
 border_width_left = 2
@@ -259,6 +266,8 @@ DialogueMargin/constants/margin_right = 50
 DialogueMargin/constants/margin_top = 25
 DialoguePanel/base_type = &"PanelContainer"
 DialoguePanel/styles/panel = SubResource("Style_dialogue_panel")
+DialogueResponses/base_type = &"PanelContainer"
+DialogueResponses/styles/panel = SubResource("Style_dialogue_responses")
 DialogueText/base_type = &"RichTextLabel"
 DialogueText/colors/default_color = Color(0.88, 0.85, 0.78, 1)
 DialogueText/constants/outline_size = 0

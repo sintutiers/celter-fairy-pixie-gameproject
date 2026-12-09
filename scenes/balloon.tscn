@@ -126,17 +126,23 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="ResponsesMenu" type="VBoxContainer" parent="Balloon/CenterContainer" unique_id=1801308483 node_paths=PackedStringArray("response_template")]
+[node name="ResponsesPanel" type="PanelContainer" parent="Balloon/CenterContainer" unique_id=1801308484]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 1
+theme_type_variation = &"DialogueResponses"
+
+[node name="ResponsesMenu" type="VBoxContainer" parent="Balloon/CenterContainer/ResponsesPanel" unique_id=1801308483 node_paths=PackedStringArray("response_template")]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_vertical = 8
 theme_override_constants/separation = 3
 alignment = 1
 script = ExtResource("3_72ixx")
 response_template = NodePath("ResponseExample")
 auto_focus_first_item = false
 
-[node name="ResponseExample" type="Button" parent="Balloon/CenterContainer/ResponsesMenu" unique_id=1446810977]
+[node name="ResponseExample" type="Button" parent="Balloon/CenterContainer/ResponsesPanel/ResponsesMenu" unique_id=1446810977]
 layout_mode = 2
 theme_type_variation = &"DialogueButton"
 text = "Response example"
@@ -145,4 +151,4 @@ text = "Response example"
 unique_name_in_owner = true
 
 [connection signal="gui_input" from="Balloon" to="." method="_on_balloon_gui_input"]
-[connection signal="response_selected" from="Balloon/CenterContainer/ResponsesMenu" to="." method="_on_responses_menu_response_selected"]
+[connection signal="response_selected" from="Balloon/CenterContainer/ResponsesPanel/ResponsesMenu" to="." method="_on_responses_menu_response_selected"]
