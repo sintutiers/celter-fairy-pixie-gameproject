@@ -1,35 +1,28 @@
 name: "project cache"
-description: "LFS files + Godot import cache from earlier runs, after checkout w/o lfs"
+description: "restore LFS files + Godot import cache, run after checkout"
 inputs:
   job:
-    description: "cache name, 1 /job ∴ jobs never race to save same key"
+    description: "1 cache /job ∴ jobs dont race to save same key"
     required: true
 runs:
   using: composite
   steps:
-    # container runs as root on workspace of runner user + checkout marks it safe only for itself ∴ git refuses it after
-    - name: Git Safe Directory
-      shell: sh
-      run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
-    # id of every LFS object ∴ cache changes only when an LFS file does. own command ∵ pipe would hide its failure
     - name: LFS Id
       id: lfs
       shell: sh
+      # checkout marks workspace safe only for itself, container runs as root ∴ git refuses it w/o this
       run: |
-        git lfs ls-files -l > "$RUNNER_TEMP/lfs-objects"
-        printf 'id=%s\n' "$(cut -d' ' -f1 "$RUNNER_TEMP/lfs-objects" | sort | cksum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-    - name: LFS Cache
-      uses: actions/cache@v6
+        git config --global --add safe.directory "$GITHUB_WORKSPACE"
+        git lfs ls-files -l > "$RUNNER_TEMP/lfs-files"
+        printf 'id=%s\n' "$(cksum < "$RUNNER_TEMP/lfs-files" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+    - uses: actions/cache@v6
       with:
         path: .git/lfs
         key: lfs-${{ steps.lfs.outputs.id }}
-    # cached objects are only checked out, new ones downloaded ∴ LFS quota isnt used 5x /push
-    - name: LFS Pull
-      shell: sh
+    - shell: sh
       run: git lfs pull
-    # Godot rechecks md5 of every source ∴ older cache only reimports what changed
-    - name: Import Cache
-      uses: actions/cache@v6
+    # Godot rechecks every source ∴ older cache only reimports changes
+    - uses: actions/cache@v6
       with:
         path: .godot
         key: godot-${{ env.GODOT_VERSION }}-${{ inputs.job }}-${{ github.sha }}
