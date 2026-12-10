@@ -43,6 +43,7 @@ easy to read, safe to rewrite, honest about what it does.)
 	- [Multiplayer](<#Multiplayer>)
 	- [Debug](<#Debug>)
 	- [Tests and CI](<#Tests and CI>)
+	- [Modding](<#Modding>)
 - [Technical Specifications](<#Technical Specifications>)
 
 ## Technical Stack
@@ -62,15 +63,15 @@ Godot 4.8, GDScript. Godot compatibility renderer(openGL), if more advanced feat
 	- Reload Current Scene 0.1.0 - tool, came w/ Log.gd (no autoload)
 - [SpacetimeDB Client SDK 0.3.3](https://github.com/flametime/Godot-SpacetimeDB-SDK/releases/tag/v0.3.3) - multiplayer : `SpacetimeDB` (autoload)
 - [GDScript Formatter 0.28.0](https://github.com/GDQuest/GDScript-formatter/releases/tag/0.28.0) - tool (no autoload)
-- [health, hitboxes and hitscans 5.0.4](https://github.com/cluttered-code/godot-health-hitbox-hurtbox/releases/tag/v5.0.4) - future health? (no autoload)
 - [Godot State Charts 0.22.5](https://github.com/derkork/godot-statecharts/releases/tag/v0.22.5) - movement states (no autoload)
 - [Script-IDE 2.2.5](https://github.com/Maran23/script-ide/releases/tag/v2.2.5) - tool (no autoload)
 - [Plugin Updater 0.5.1](https://github.com/Maaack/Godot-Plugin-Updater/releases/tag/v0.5.1) - tool (no autoload)
 - [Project Time Tracker 3.0.1](https://github.com/Fifut/project-time-tracker/releases/tag/v3.0.1) - tool (no autoload)
 - [GUT 9.7.1](https://github.com/bitwes/Gut/releases/tag/v9.7.1) - unit tests (no autoload)
 - [MarkdownLabel 1.4.0](https://github.com/daenvil/MarkdownLabel/releases/tag/v1.4.0) - journal + explanation text as markdown, `RichTextLabel` that turns md into bbcode (no autoload)
+- [godot-sandbox 0.60](https://github.com/libriscv/godot-sandbox/releases/tag/v0.60) - sandboxed mods (`.sgd`/`.elf`), GDExtension, installed through gd-plug from release zip (no autoload)
 
-only `GameLog`, `DebugCommands`, `UIScale` + `Net` autoloads are ours.
+only `ModBoot`, `GameLog`, `DebugCommands`, `UIScale` + `Net` autoloads are ours. `ModBoot` stays 1st ∵ mods must load before anything loads content.
 
 > Server: [see Multiplayer.](<#multiplayer>)
 
@@ -82,54 +83,59 @@ only `GameLog`, `DebugCommands`, `UIScale` + `Net` autoloads are ours.
 ```mermaid
 mindmap
   root((ROOT))
-    📁 content/
-      items/
-      quests/
+    mods/
+      core/base/ mod.cfg, items/, quests/
+    content/
       dialogue/
       journal/ group/id.md
       themes/
       feedback/
-    📁 scripts/
+    scripts/
       autoload/
       save/
       components/
       data/
       entities/
+      mods/
+      ui/
       test/ unit, integration
-    📁 scenes/
+    scenes/
       game/ levels, hud, player
       menus/ + windows/ template UI
-    📁 server/
-    📁 .githooks/ + .github/ lint + CI
-    📁 The Amazing Art and Sound Folder/
+    server/
+    .githooks/ + .github/ lint + CI
+    The Amazing Art and Sound Folder/
 ```
 
 ## Adding New Stuff
 
-start here. most new stuff = file in `content/` or small scene, not new code.
+start here. most new stuff = file in `content/`, a mod or small scene, not new code.
 
-- **item / quest** = `.tres` in `content/items/` / `content/quests/`, id = file name. renaming breaks saves. -> [Game State and Level Management](<#Game State and Level Management>)
-- **thing you can touch** (pickup, door, sign) = `interactable_thing_prefab.tscn`, or `Node3D` scene with `InteractableThing` on root. reach = its `Area3D` child, none = sphere built in `_ready` (physics layer 5).
+- item / quest = `.tres` in `mods/core/base/items/` / `quests/`, id = `base:<file name>`, dialogue may leave `base:` out. renaming breaks saves. -> [Modding](<#Modding>)
+- thing you can touch (pickup, door, sign) = `interactable_thing_prefab.tscn`, or `Node3D` scene with `InteractableThing` on root. reach = its `Area3D` child, none = sphere built in `_ready` (physics layer 5).
 	- `persistent_id` = stays gone after reload, `requires_item` / `requires_flag` + `blocked_cue` = locked.
-- **npc / dialogue** = `InteractableThing` + `dialogue` + `dialogue_cue`. 1 `.dialogue` per character, objects in `world.dialogue`. only calls `PlayerApi`. -> [Other](<#Other>), [Player API](<#Player API>)
-- **remembering choice** = no code: `$> set_fact("choice.<what>")` / `set_level_flag("<level>.<what>")`. key starts with who wrote it. -> [Game State and Level Management](<#Game State and Level Management>)
-- **something dialogue cant do** = 1 narrow method on `PlayerApi`, no new global (rule 9).
-- **place that heals / eats sanity** = `SanityArea`. -> [Game State and Level Management](<#Game State and Level Management>)
-- **explanation / journal text** = `ExplanationZone` + `content/journal/<group>/<persistent_id>.md`. first line `# title`, line `---` = new page, `[title](group/id)` = link to other entry. edit in zone inspector or any editor. renaming `group`/`persistent_id` breaks saves. -> [Other](<#Other>)
-- **area player walks into** = extend `PlayerZone`, override `_on_player_entered` / `_on_player_exited`.
-- **world thing that reacts to player** (follows, watches, comes to you) = extend `ThingBehavior`, child of thing.
-- **thing only some sanity stages see** (fake enemy/item, false wall) = `Presence` child.
-- **enemy** = joins group `enemies` ∴ threat feedback reacts.
-- **option** = key in `GameSettings` + control in `game_options_menu.tscn`, key = option name in pascal case.
-- **player ability** = component extending `Component` in body scene, wired by body, talks through signals. -> [Components](<#Components (Extend Component, Wired by Body, Not Looked up Themselves)>)
-- **HUD widget** = small scene in `scenes/game/hud/`, finds player itself (`Component.find_local_player_component`), add to `hud.tscn`. -> [Other](<#Other>)
-- **level** = scene in `scenes/game/levels/` + path in `SceneLister` `files` (`game.tscn`), also what console `level` lists.
-- **saved field** -> "new saved field" in [Game State and Level Management](<#Game State and Level Management>).
-- **console command** = `LimboConsole.register_command` in `DebugCommands._ready`, through `PlayerApi`. -> [Debug](<#Debug>)
-- **log channel** -> "new channel" in [Debug](<#Debug>).
-- **test** = script in `scripts/test/unit/` (no scene) / `integration/` (loads level), new from `GutTest` script template. touches save -> extends `SaveIsolatedTest`. -> [Tests and CI](<#Tests and CI>)
-- **movement regression test** = no code: record replay in showcase (R). -> [Tests and CI](<#Tests and CI>)
-- **script** = SPDX header on top, EUPL-1.2 compatable.
+	- in level = own scene in `scenes/game/entities/`, level only places it. no script straight on level node, no children added under instance in level. -> [Modding](<#Modding>)
+	- tells level/rule it finished = `finished_fact` (+ `finished_fact_value`), never a signal wired in level. -> [Other](<#Other>)
+- mod changing values of other mod (base game balance, reskin) = `[patch <kind> <id>]` in its `mod.cfg`. own content = just edit own `.tres`. -> [Modding](<#Modding>)
+- npc / dialogue = `InteractableThing` + `dialogue` + `dialogue_cue`. 1 `.dialogue` per character, objects in `world.dialogue`. only calls `PlayerApi`. -> [Other](<#Other>), [Player API](<#Player API>)
+- remembering choice = no code: `$> set_fact("choice.<what>")` / `set_level_flag("<level>.<what>")`. key starts with who wrote it. -> [Game State and Level Management](<#Game State and Level Management>)
+- something dialogue cant do = 1 narrow method on `PlayerApi`, no new global (rule 9).
+- place that heals / eats sanity = `SanityArea`. -> [Game State and Level Management](<#Game State and Level Management>)
+- explanation / journal text = `ExplanationZone` + `<persistent_id>.md` anywhere under `journal/` of mod. frontmatter `group:` (`pages` = real journal), `# title`, `---` = new page, `[title](id)` / `(mod:id)` = link, `> [!lore]` = true journal only, `{true|memory}` = memories lie at low sanity (`Journal`). renaming file/`persistent_id` breaks saves, moving/regrouping doesnt. -> [Other](<#Other>)
+- area player walks into = extend `PlayerZone`, override `_on_player_entered` / `_on_player_exited`.
+- world thing that reacts to player (follows, watches, comes to you) = extend `ThingBehavior`, child of thing.
+- thing only some sanity stages see (fake enemy/item, false wall) = `Presence` child.
+- enemy = joins group `enemies` ∴ threat feedback reacts.
+- option = key in `GameSettings` + control in `game_options_menu.tscn`, key = option name in pascal case.
+- player ability = component extending `Component` in body scene, wired by body, talks through signals. -> [Components](<#Components (Extend Component, Wired by Body, Not Looked up Themselves)>)
+- HUD widget = small scene in `scenes/game/hud/` + script in `scripts/ui/`, finds player itself (`Component.find_local_player_component`), add to `hud.tscn`. -> [Other](<#Other>)
+- level = scene in `scenes/game/levels/` + path in `SceneLister` `files` (`game.tscn`), also what console `level` lists.
+- saved field -> "new saved field" in [Game State and Level Management](<#Game State and Level Management>).
+- console command = `LimboConsole.register_command` in `DebugCommands._ready`, through `PlayerApi`. -> [Debug](<#Debug>)
+- log channel -> "new channel" in [Debug](<#Debug>).
+- test = script in `scripts/test/unit/` (no scene) / `integration/` (loads level), new from `GutTest` script template. touches save -> extends `SaveIsolatedTest`. -> [Tests and CI](<#Tests and CI>)
+- movement regression test = no code: record replay in showcase (R). -> [Tests and CI](<#Tests and CI>)
+- script = SPDX header on top, EUPL-1.2 compatable.
 
 ## CORE Programming Rules
 GAME DEV CORE PROGRAMMING AND CODING PRINCIPLES
@@ -355,7 +361,7 @@ context; (what player actually does, see [FDD](<./FDD.md>))
 - Animation: names are constants in `Animations`, and its all driven by movement signals.
 - Interaction: `InteractionComponent` runs the closest `InteractableThing` player is standing in zone of. 
 	- if that thing locks player it emits `interact_started` / `interact_ended`, -> movement ignores input + sanity stops draining while its busy.
-- Sanity: `SanityComponent` keeps value + zone. (code `zone` = sanity **stage** in GDD/FDD, not world zone) 
+- Sanity: `SanityComponent` keeps value + zone. (code `zone` = sanity stage in GDD/FDD, not world zone) 
 	- `SanityVisualsComponent` listens to `zone_changed`, so the meter itself knows nothing about visuals.
 	- per zone it greys, darkens + warps the screen (shader) and shakes the 3D camera. shake goes through `Camera3D.h_offset` / `v_offset`, bc phantom camera owns the transform. at full sanity it stops processing, zone change wakes it.
 		- fov narrows through `PhantomCamera3D.set_fov` of active pcam ∴ addon blends it on camera switch. every pcam needs `Camera3DResource`.
@@ -390,19 +396,19 @@ sequenceDiagram
     end
 ```
 
-`PlayerBody` is the only place dependencies are assigned. It runs in `_enter_tree`, finds every component + sprite with `Component.find_descendant_of_type(self, Type)`, assigns typed fields before hooks run. 
+`PlayerBody` is the only place dependencies are assigned. It runs in `_enter_tree`, `PlayerBody.wire_player_components` finds every component + sprite in 1 tree walk + assigns typed fields before hooks run. 
 If component is missing body just skips it. Dependency injection, not a service locator. 
 Missing wiring is reported once, in `_on_setup`, by every component that depends on it.
 
 Hooks dont call their parent on their own. if component extends `Component` directly it needs no `super()`, but if it extends another component (like `Movement3DComponent`) it must call it.
 
 Components communicate through signals (`jumped`, `landed`, `dashed`, `flipped`, etc.). 
-Input is read once per physics frame into an `InputFrame`, so movement never reads `Input` directly. 
 
 ### Bodies and Spawner
 
 - `PlayerBody` is god and wires all components.
-- `PlayerSpawner` (`Marker3D`) spawns player scene as its own child in `_enter_tree` + tells its `camera` to follow that player.
+- `PlayerSpawner` (`Marker3D`) spawns player as its own child in `_enter_tree` + tells its `camera` to follow that player.
+	- player scene instanced under spawner w/ Load As Placeholder = editor preview + level edits on player root, resolved by `PlaceholderResolver`. ∅ child = spawns `player_scene`. -> [Modding](<#Modding>)
 
 ### Player API
 
@@ -431,34 +437,40 @@ graph LR
     click PB href "https://github.com/sintutiers/celter-fairy-pixie-gameproject/blob/master/scripts/entities/player_body.gd" _blank
 ```
 
-Not autoload. Body creates it in `_enter_tree`, keeps as `api` + joins group `player`. thats how `PlayerApi.find_local_player_api(tree)` finds.
+Not autoload. Body creates it in `_enter_tree`, keeps as `api` + joins group `player`. thats how `PlayerApi.find_local_player_api(tree)` finds. `api.body` = that body, world things take player position from it.
 
 `InteractionComponent` gives to `InteractableThing` as actor, and that one gives to dialogue as extra game state (never as global). 
 Dialogue files and `InteractableThing` should only call its methods, that way components can be rewritten without touching dialogue files. 
 other code (`DebugCommands`, `SanityArea`, HUD) is allowed to read `api.inventory` + `api.sanity` directly.
 
-Quest stage, NPC opinion, favors and debts are "just": `quest.<id>` + `opinion.<npc>` + `favor.<npc>` (they owe you) + `debt.<npc>` (you owe them). prefixes = `PlayerApi` constants (`QUEST_FACT_PREFIX`, ETC), `.dialogue` files still type keys out.
+Quest stage, NPC opinion, favors and debts are "just": `quest.<full quest id>` (`quest.base:feed_tree`, `QuestData.get_stage_fact_key`) + `opinion.<npc>` + `favor.<npc>` (they owe you) + `debt.<npc>` (you owe them). prefixes = `SaveKeys` constants (`QUEST_FACT_PREFIX`, ETC), `.dialogue` files still type keys out.
 
 ### Other
 
 - Dialogue: talk to NPCs with Dialogue Manager. 1 file per character + 1 `world.dialogue` for objects, all in `content/dialogue/`.
 	- mutations use `$>` (`do` + `set` are deprecated in 4.x).
 	- design notes = `##` doc comments above line or option they are about. Dialogue Manager keeps them on the compiled line, shown only by `explain`.
-	- `scenes/game/dialogue_balloon.tscn` = example balloon + 2 tags, right after character name. text itself stays same. use them rarely.
+	- `scenes/balloon.tscn` (script `scripts/ui/dialogue_balloon.gd`) = example balloon + 2 tags, right after character name. text itself stays same. use them rarely.
 		- `[#sanity_glitch]`: text trembles + flickers.
 		- `[#jumpscare]`: `jumpscare_texture` (+ optional sound) slams over screen for a moment.
-- Items and Quests: `ItemData` + `QuestData` resources. quest itself holds no progress, that is fact `quest.<id>`.
+- Items and Quests: `ItemData` + `QuestData` resources, found by id through `ModLoader`. quest progress = fact, see [Player API](<#Player API>).
 - HUD: `scenes/game/hud/hud.tscn`, made of small widget scenes (`SanityMeter`, `InventoryList`, `ControlsLabel`, `PickupToast`, `InteractPrompt`, `ExplanationPanel`, `DebugStateLabel`, `ExplainFeed`). each finds the player itself (`Component.find_local_player_component`) + listens to its signals, so a level can use only some of them.
 	- `ControlsLabel` reads keys from the input map -> remapped keys show (after level reload).
-	- `DebugStateLabel` shows every fact, off by default (`shows_debug_state` on the HUD), rewritten on `fact_changed` + sanity/inventory `changed`, only while shown.
+	- `DebugStateLabel` shows every fact, hidden in `hud.tscn` (Editable Children to show), rewritten on `fact_changed` + sanity/inventory `changed`, only while shown.
 - World things: `ThingBehavior` = base for node that drives its parent from player state (`OpinionBehavior`, `WatchPlayer`, `DebtCollector`). not `Component` ∵ not on player body, finds player itself like HUD widgets.
+- Things tell level + rules through facts, not wired signals: `InteractableThing.finished_fact` is set when interaction ended, listeners react on `fact_changed`. ∴ thing can be placeholder/swapped by mod. -> [Modding](<#Modding>)
+	- `level.gd`: `win_fact` = won, `end_facts` = fact > fact that blocks it, set = end credits.
+	- `ShrinkingSanctuary`: shrinks when `task_quest_id` stage goes up, regrows on `regrow_fact`.
+	- `SanityZeroRule`: rule = fact `sanity_zero.rule` (`SaveKeys.SANITY_ZERO_RULE_FACT`), stones set it.
+	- ⚠ facts need game state ∴ scene run straight from editor: those things dont react.
 - Explanations + journal:
-	- `ExplanationZone` (`PlayerZone`) = text from `content/journal/<group>/<persistent_id>.md`. walk in > `ExplanationPanel` popup, zone decides if it opens by itself (first `auto_open_limit` walk ins, count saved), panel only shows. first read writes fact `journal.<group>.<id>` = read, any value counts (old saves hold text).
+	- `ExplanationZone` (`PlayerZone`) = text from `<persistent_id>.md` under `journal/` of `journal_mod` (base by default). walk in > `ExplanationPanel` popup, zone decides if it opens by itself (first `auto_open_limit` walk ins, count saved), panel only shows. first read writes fact `journal.<mod>:<id>` = read, any value counts (old saves hold text). dialogue + `InteractableThing.journal_entry` write entries too (`PlayerApi.add_journal_entry`).
 	- zone = `@tool` ∴ its `text` in inspector reads + writes `.md`, never saved in `.tscn`. setter skips empty/same text ∵ editor sets it on script reload too.
-	- pause menu = `GameMenuTabs` (settings + Memories tab = `JournalBook`), `game_menu_controller.gd` in `game.tscn`: Esc = last tab, J = memories on last zone walked into.
-	- popup + journal text = `MarkdownLabel`, set `markdown_text`. `assume_https_links` off ∴ `[title](group/id)` comes in as `unhandled_link_clicked`. pages split on `---` before label ∴ md horizontal rule cant be used.
-	- `.md` = not a resource ∴ exported through `include_filter` `content/journal/*` in `export_presets.cfg`.
-- UI: 1 `content/themes/game_theme.tres` w/ variation /area (`Dialogue*`, `Hud*`), `dev_theme.tres` (plain font) for console + debug UI. `UIScale` autoload: UI scale (auto from window size or slider) on `content_scale_factor` + text size multiplies font sizes of dialogue variations. base size 1920x1080, `canvas_items` + expand.
+	- pause menu = `GameMenuTabs` (settings, Memories + Journal = `JournalBook`), `game_menu_controller.gd` in `game.tscn`: Esc = last tab, J = memories on last zone walked into.
+	- Journal tab = real journal, hidden until `real_journal.found` (`real_journal.tscn` under hedge). only `pages` group (torn pages of last human), always true text. Memories = rest.
+	- popup + journal text = `MarkdownLabel`, set `markdown_text`. `assume_https_links` off ∴ `[title](id)` comes in as `unhandled_link_clicked`. pages split on `---` before label ∴ md horizontal rule cant be used.
+	- `.md` = not a resource ∴ exported through `include_filter` `mods/*/journal/*` in `export_presets.cfg`.
+- UI: 1 `mods/core/base/themes/game_theme.tres` w/ variation /area (`Dialogue*`, `Hud*`), `dev_theme.tres` (plain font) for console + debug UI. `UIScale` autoload: UI scale (auto from window size or slider, capped so 1280x720 fits) on `content_scale_factor` + text size /area (same prefixes, rest = menu) multiplies font sizes of project theme (not node overrides). base size 1920x1080, `canvas_items` + expand.
 
 ### Game State + Level Management
 
@@ -485,7 +497,7 @@ graph LR
 	- getters dont hand out live data: `get_all_facts` = copy, `get_level_state` only reads + null for level never reached.
 	- `get_or_create_level_state` creates + saves, that counts level as reached (`level.gd` calls it). returned `LevelState` is live: change field > `GameState.save()`.
 - when running scene straight from editor theres no game state -> default values + nothing saved.
-- facts are global and their keys start with what wrote them: `choice.`, `opinion.`, `quest.`, `favor.`, `debt.`, `journal.`, `explanation.`. level flags are per level: `thing.<persistent_id>`, `sanctuary.<persistent_id>`.
+- facts are global and their keys start with what wrote them: `choice.`, `opinion.`, `quest.`, `favor.`, `debt.`, `uses.` (one-off rewards + npc trades in repeatable talk, `can_use`/`try_use` in PlayerApi), `journal.`, `explanation.`. level flags are per level: `thing.<persistent_id>`, `sanctuary.<persistent_id>`. every key code writes is in `SaveKeys`.
 	- fact value = bool, int, float or String. anything else errors + isnt saved.
 	- every fact write sends `GameState.events.fact_changed` (`GameStateEvents`, ∵ static class cant have signals) ∴ things reread on it, never poll.
 	- facts + inventory keep insertion order in save (journal read order, newest item for fail forward).
@@ -499,7 +511,7 @@ graph LR
 - new saved field: default in `GameState` + line in `to_dictionary` + `from_dictionary`.
 - if changing what saved data is (renamed fact key, reordered quest stages), bump `SAVE_VERSION` + add step in `_migrate_save_to_current_version`. steps change plain data from the file, before it becomes `GameState`.
 	- + old save as fixture in `scripts/test/fixtures/` (`save_v1.json` ETC) + test that it migrates. -> [Tests and CI](<#Tests and CI>)
-- items + quests are saved by id -> renaming `.tres` breaks every save that has that.
+- items + quests are saved by full id (`base:bread`) -> renaming `.tres` or mod id breaks every save that has that. v3 added `base:` to older saves.
 - `InteractableThing`: optional `persistent_id` keeps `free_after` pickups gone after reload.
 - `SanityArea` changes sanity drain while player inside. default = sanctuary: pauses drain + gives entry bonus. with optional `persistent_id` entry; bonus stays used after reload.
 	- `pauses_drain` off + `extra_drain_per_second` = thing that eats sanity when you stand close.
@@ -545,6 +557,7 @@ graph LR
 ```
 
 - only `Net` touches `SpacetimeDB.Faerie`. `FaerieNetPlayer` rows are also read by `RemotePlayer`.
+- `Net` sends loaded mods (`ModLoader.get_mod_list_key`, `id@version` list) to `net_mod_list` on connect, warns (∅ kick) when other player runs other mods.
 - Offline still works if connection fails (why tf would it not? idiots bad desin probbly, or in case of corpos; Greed)
 
 ### Debug
@@ -572,14 +585,14 @@ graph LR
 ```
 
 - every time you run from the editor, `DebugCommands` runs `ContentChecks` (static class): all `.dialogue` files give error for item + quest ids that dont exist (rule 3). it only sees ids that are typed. `test_content` runs same checks in CI.
-	- journal `.md`: first line `# title`, every `[title](group/id)` link has file.
+	- journal `.md`: `group` in frontmatter, `# title` after it, file name unique /mod, every `[title](id)` link + `add_journal_entry("id")` in `.dialogue` has file.
 	- `InteractableThing` checks on load that its `dialogue_cue` + `blocked_cue` exist in its `.dialogue`.
 	- same check gives error for option conditions that dont end in ` /]`: with plain `]` the condition is shown as option text + never checked.
 	- facts have no list ∴ only shape is checked: key = `<who>.<what>`, lowercase.
 	- tags (`[#sanity_glitch]`) must be in `DialogueBalloon.TAGS`
-	- checks every `.tres` in `content/items/` + `content/quests/`: right type, item `use_dialogue_cue` exists, quest has title + >= 1 stage.
-- other load checks: duplicate `persistent_id` in level (`InteractableThing`, `SanityArea`), `SanityArea` w/o shape/player layer 2, player sprite missing an `Animations` name. `requires_flag` nothing sets is caught by `test_levels_load`.
-- `GameLog.write(&"channel", ...)` logs what player does: one line at place where happens. channels: `movement`, `sanity`, `inventory`, `interact`, `dialogue`, `ledger`. value in `GameLog.channels`. `GameLogSettings` on `game.tscn` root overrides those in inspector when game starts from menu. console `log <channel>` flips one until you quit, `log` lists them.
+	- checks every item + quest of loaded mods: right type, item `use_dialogue_cue` exists, quest has title + >= 1 stage.
+- other load checks: duplicate/not `a-z0-9_` `persistent_id` in level (`InteractableThing`, `SanityArea`, `ExplanationZone`), `SanityArea` w/o shape/player layer 2, player sprite missing an `Animations` name. `requires_flag` nothing sets is caught by `test_levels_load`.
+- `GameLog.write(&"channel", ...)` logs what player does: one line at place where happens. channels: `movement`, `sanity`, `inventory`, `interact`, `dialogue`, `ledger`, `audio`, `mods`. value in `GameLog.channels`. `GameLogSettings` on `game.tscn` root overrides those in inspector when game starts from menu. console `log <channel>` flips one until you quit, `log` lists them.
 	- lines go to godot output, the console + godot log file (`user://logs/godot.log`).
 	- log changes, not frames: sanity drain + held direction are not logged every tick.
 	- new channel = new key in `GameLog.channels`, unknown channel is an error.
@@ -629,8 +642,9 @@ graph LR
 		- save round trip + migration, fixture /old `SAVE_VERSION`.
 		- static movement math (`#region Pure math`, uses `MovementProfile` defaults ∴ tuning player profile changes ∅ there).
 		- behaviour of `PlayerApi`, inventory, sanity, `InteractableThing`, `SanityArea`, `InputReplay` round trip. nodes made in code.
+		- `test_mod_loader` (fixture mods in `scripts/test/fixtures/mods/`), `test_placeholder_resolver` (fixture scenes).
 		- `test_fail_loudly` = rule 3 error paths. `test_content` = `DebugCommands` content checks.
-		- `test_code_conventions` = rules grep can check on our scripts (SPDX header, Maaack templates have ∅ ∴ skipped): SPDX, 1 class /file named after it, components wired by body + extend `Component`, only `PlayerInputComponent` reads `Input`, no typed-out names, `##` on public members, typing (rule 14), `_private` stays in own class, `GameLog` channels exist, no `@warning_ignore`, no em dashes/apostrophes (code, `README.md` + `.dialogue`, design docs not), same audio file never plays twice at once (Music bus may) + audio players restart by default. judgment rules stay review work.
+		- `test_code_conventions` = rules grep can check on our scripts (SPDX header, Maaack templates have ∅ ∴ skipped): SPDX, 1 class /file named after it, components wired by body + extend `Component`, only `PlayerInputComponent` reads `Input`, no typed-out names, `##` on public members, typing (rule 14), `_private` stays in own class, `GameLog` channels exist, no `@warning_ignore`, no em dashes/apostrophes (code, `README.md` + `.dialogue`, design docs not), same audio file never plays twice at once (Music bus may) + audio players restart by default, game code never names `res://mods/` (`scripts/mods/` + tests may). judgment rules stay review work.
 	- `integration/` = loads levels:
 		- `test_movement_replay` = showcase + scripted moves (jump height, walk/run speed, facing) + every recorded replay.
 		- `test_levels_load` = every level in `SceneLister` (`game.tscn`) runs w/o error + has player, every `requires_flag` is set somewhere.
@@ -646,6 +660,125 @@ graph LR
 - lint = `gdscript-formatter lint` on every project `.gd`. `.githooks/pre-commit` runs it, CI runs same script.
 	- enable once /clone: `git config core.hooksPath .githooks`. skip once: `git commit --no-verify`.
 	- excluded: addons, generated bindings, archive, script templates + 3 Maaack template files. list in hook must match format on save skips in `.editorconfig`.
+
+### Modding
+
+```mermaid
+graph TB
+    subgraph MODS["res://mods/core/ + user://mods/"]
+        BASE["core/base/<br/>mod.cfg + items/ + quests/ + profiles/ + entities/ + levels/"]
+        GEN["mods of player<br/>(zip, loose folder in debug)"]
+    end
+    BOOT["ModBoot<br/>(1st autoload)"]
+    MM["ModManifest<br/>reads + checks mod.cfg"]
+    GM["GeneralMods<br/>on/off, sets, mounts zips"]
+    ML["ModLoader<br/>(static class)<br/>content id > path, phases, patches"]
+    SB["SandboxMods<br/>.sgd/.elf in godot-sandbox"]
+    USE["ItemData / QuestData /<br/>Profiles / console"]
+    LV["level.gd + PlayerSpawner"]
+    PR["PlaceholderResolver"]
+    ENT["entity scenes<br/>(Load As Placeholder)"]
+
+    BOOT -->|"_init"| ML
+    ML -->|"1 /mod folder"| MM
+    MM -->|reads| BASE
+    ML -->|"enabled ones"| GM
+    GM -->|reads| GEN
+    ML -->|"phases of sandboxed mods"| SB
+    USE -->|"base:bread"| ML
+    LV -->|"_enter_tree"| PR
+    PR -->|"swaps placeholder for scene,<br/>before any _ready"| ENT
+    LV -->|"[spawn] additions"| ML
+
+    click MM href "https://github.com/sintutiers/celter-fairy-pixie-gameproject/blob/master/scripts/mods/mod_manifest.gd" _blank
+    click GM href "https://github.com/sintutiers/celter-fairy-pixie-gameproject/blob/master/scripts/mods/general_mods.gd" _blank
+    click ML href "https://github.com/sintutiers/celter-fairy-pixie-gameproject/blob/master/scripts/mods/mod_loader.gd" _blank
+    click SB href "https://github.com/sintutiers/celter-fairy-pixie-gameproject/blob/master/scripts/mods/sandbox_mods.gd" _blank
+    click BOOT href "https://github.com/sintutiers/celter-fairy-pixie-gameproject/blob/master/scripts/autoload/mod_boot.gd" _blank
+    click PR href "https://github.com/sintutiers/celter-fairy-pixie-gameproject/blob/master/scripts/entities/placeholder_resolver.gd" _blank
+```
+
+base game = mods too (dogfooding, like Bevy plugins w/o ECS): core mods use same API as modders ∴ missing/awkward API shows up while making game. game code (`scripts/`) never names `res://mods/`, only content ids through `ModLoader` (`test_engine_core_never_points_at_mods`).
+
+- core mods = ours, `.gd`, `res://mods/core/<id>/`, fully trusted. now only `base`. system mods (`core_sanity`, `core_wisp`, ETC) come when ported, size decided after first few.
+- `ModLoader` = static class, `ModBoot` (1st autoload) loads every mod in its `_init` ∴ `[asset]` swaps reach menu music + theme. order = dependencies first, mod id breaks ties. core + enabled general mods = 1 batch ∴ general mod can replace core one.
+- phases, every mod finishes 1 before next starts:
+	1. register: content folders + `ModMain.register`
+	2. `[new]` + `[spawn]` sections
+	3. patch: `[patch]` sections, `ModMain.patch`, `[asset]` swaps. after it project theme is refreshed if a swap hit its fonts/images.
+	4. profiles resolved: `based_on`, user tuning (`user://tuning.cfg`, wins over every mod), `check_values`
+	5. final: `ModMain.final`
+	6. started: `ModMain.started`, once every autoload + first scene exist. 1-5 run w/ ∅ scene tree.
+- content id = `<mod id>:<file name>` (`base:bread`). bare name = `base:` (like minecraft does w/ `minecraft:`) ∴ `.dialogue` keeps `add_item("bread")`. save, `get_item_id()` + console always use full id.
+	- kinds: `item`, `quest`, `profile`, `scene` (`entities/`), `level`. items + quests share names (`iron_nail`, `jar`) ∴ lookup takes kind: `ModLoader.get_content_path(ItemData.CONTENT_KIND, id)`.
+	- renaming mod id = renames all its content ids ∴ breaks saves, same as renaming `.tres`.
+- `mod.cfg` = only source of truth of mod, 1 file /mod:
+	```ini
+	[mod]
+	namespace="core"
+	id="base"
+	version="0.1.0"
+	description="Base game items + quests."
+
+	[load]
+	dependencies=["core/base@0.1.0"]
+
+	[patch item base:bread]
+	sanity_restore=40
+	```
+	- follows strictest target (Thunderstore) ∴ converting never loses data: `a-z0-9_` names, semver, description <= 250.
+	- folder must be `<namespace>/<id>/` ∴ 2 mods never write same files.
+	- anything wrong = mod skipped w/ error, never half loaded. `ModManifest` checks it.
+	- `namespace` = keyword in GDScript ∴ field is `mod_namespace`.
+	- `[load]` also has `provides` / `requires` / `replaces` (capabilities, see below). `engine` in `[mod]` = Godot `<major>.<minor>`, code mods need it. `entry` = `.sgd`/`.elf` for sandbox.
+- sections in `mod.cfg`, data mods can do all of these w/o code:
+	- `[patch <kind> <id>]` sets fields on cached `.tres` ∴ everything using it sees it, timing doesnt matter (rule 15 broken here on purpose).
+		- cache drops resource nobody holds = patch gone ∴ `ModLoader` holds every patched one.
+		- int in cfg on float field becomes float. unknown field/other type/not saved field = error. saved = stored/inspector field (Node3D `position` ETC count ∵ stored through `transform`), never `script`/`resource_path`.
+		- file name on object field (texture, sound, font) = that file in mod folder, never outside it. same for `[new]` + `[spawn]`.
+		- scene id may end in `/<node path>`: patched /instance (`apply_scene_patches`), PackedScene has ∅ fields.
+		- 2 core mods patching same field = error (core is 1 game ∴ = bug).
+	- `[asset <res path>]` `file=` swaps whole asset, only while `ResourceLoader.has_cached` is false, else core = error, general = warn.
+	- `[new <item|quest|profile> <name>]` = new content from `based_on` id + own fields, lives only in cache at its path in mod ∴ ids work like files.
+	- `[spawn <level id> <node name>]` = `scene` (entity id) put in level under `parent`, rest = its fields. checked on throwaway instance at load ∴ typo fails on start, not in level.
+	- `[config]` = settings w/ defaults, player sets them in settings > mods. `[limits]` = lower sandbox limits.
+- profiles (`Profile`, + `ItemData`/`QuestData`): `based_on` = variant of other id, takes every field it doesnt set itself. live: parent patched/tuned = variant follows, until variant gets own value. loop/other type = error.
+- scenes: `replace_scene` (placeholders spawn other scene), `replace_node_script` (code mods, script must extend old one ∴ callers keep working).
+- capabilities: `provides` / `requires` / `replaces` in `[load]`. required ones replaceable, not removable, now only `player`. replacer takes replaced mods ids + its content ids w/ same file name.
+- levels + things: every thing in level = own scene, level only places it (transform, `persistent_id`, values that differ /placement) ∴ any thing can be Load As Placeholder + later swapped by mod.
+	- `PlaceholderResolver` (`level.gd` + `PlayerSpawner` `_enter_tree`) swaps every placeholder for its scene before any `_ready`: keeps level edits on root, groups, node references to it + connections (rebuilt from `SceneState`). asks `ModLoader` which scene. then `level.gd` adds `[spawn]` things.
+	- not `InstancePlaceholder.create_instance` ∵ parent is busy adding children in `_enter_tree` + it drops connections + node references.
+	- ⚠ connection FROM placeholder prints engine error on load (placeholder has ∅ signals) ∴ things talk to level through facts. children under placeholder + node path array edits = error.
+	- `PreloadingLevelLoader` loads placeholder scenes of level threaded ∴ swap doesnt hitch. placeholders nested in entity scenes not preloaded yet.
+- mod script: core + code mods `mod_main.gd` extends `ModMain` (phases), gets 1 `ModApi` /mod ∴ errors + conflicts name who did it. `ModApi` = 1 big unstable api. hooks = signals only, now `on_fact_changed`.
+- general mods (3rd party) from `user://mods/`: zip w/ every file under `mods/<namespace>/<id>/`, + loose folders in debug builds (dev mode). zips mounted w/ `load_resource_pack`, replace_files off ∴ can only add, never overwrite game/other mod files.
+	- data mods = `mod.cfg` + raw assets (png, ogg, ttf ...) ∴ no code. also web (import button).
+	- sandboxed mods = data + `.sgd`/`.elf` w/ `entry`, see below. desktop.
+	- code mods = anything else (`.gd`/`.tscn`/`.tres`/`.dialogue`), loaded like core, `engine` must = running Godot ∵ resources of other versions may not parse. desktop, "runs code" in red in settings > mods. web build = playtest ∴ code of strangers stays off there.
+	- their `mod.cfg` is scanned before parse: `Object(` / `Resource(` / `ExtResource(` / `SubResource(` = rejected ∵ `ConfigFile` parser builds objects + loads scripts from those.
+	- new/updated mods off by default, popup asks on start, choice in `user://mods/mods.cfg` (outside managers may write it). mod sets (`user://mods/sets/`), launch vanilla.
+	- conflicts: core vs core = error, general vs general = warn, general over core = intended.
+	- `modexport` (console, editor only) writes zip + Thunderstore `manifest.json`.
+- sandbox: [godot-sandbox](https://github.com/libriscv/godot-sandbox) `SgdModLoader` (GDExtension), made by `SandboxMods` on 1st sandboxed mod.
+	- contract = 2 SDK traits in `scripts/mods/sdk/`: `mod_contract.sgd` = what mod implements (`mod_init(api)` + same phases as `ModMain`), `game_api.sgd` = only thing it may call (`patch`, `replace_scene`, `get_capability_provider`, `get_config`, `write_log`).
+	- `SandboxModApi` = game side of `GameApi`, wraps `ModApi`. signatures must match trait exactly, loader refuses mod otherwise ∴ change both together. patch takes plain values only (∅ objects).
+	- `.sgd` compiled at load through `addons/godot_sandbox/gdscript.elf` ∴ no custom export template. `.elf` = precompiled.
+	- each mod own restricted sandbox w/ instruction + memory limits. fault/timeout = mod stopped (quarantined) + error, game goes on. call outside `GameApi` = refused + error.
+	- ∅ gameplay hooks yet ∴ sandboxed mod changes content, not behaviour.
+	- id must be identifier (∅ number first) ∵ `SgdModLoader` refuses others.
+- dev: `GameLog` channel /mod (`log mod_<id>`), `profile` console cmd (tune live, `dump`, `save` to `user://tuning.cfg`).
+
+decided, not built yet:
+
+- more on `ModApi` + `GameApi`: `set_fact`, `give_item`, `on(...)` hooks, so sandboxed mods can do behaviour too.
+- required capabilities save + ui (now only player).
+- shared/important values move into profile resources (`MovementProfile` like) /system while porting.
+- mod changes to lists = merge, dialogue = whole file/new cues.
+- save w/ missing general mod loads + keeps unknown data, missing core mod = error.
+- out only converters: Steam upload, mod.io (Thunderstore done).
+- not doing: SafeGDScript for game code (no debugger, GDExtension on web), generated script hooks (godot-mod-loader), `override.cfg` (GUMM).
+
+inspired by [godot-mod-loader](https://github.com/GodotModding/godot-mod-loader) (manifest, load order), [VortarisModLoader](https://github.com/Vortaris/VortarisModLoader) (namespaced ids, patch_data, hook health), [GUMM](https://github.com/KoBeWi/Godot-Universal-Mod-Manager) (`take_over_path`), [godot-sandbox](https://github.com/libriscv/godot-sandbox) (traits as allowlist API), [Tesseract](https://github.com/phosxd/Tesseract) (rules /mod type), Bevy plugins, Factorio `base` mod, Stardew content packs vs SMAPI.
 
 ## Technical Specifications
 
