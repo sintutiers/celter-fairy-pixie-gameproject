@@ -3,12 +3,13 @@
 [ext_resource type="PackedScene" path="res://scenes/game/hud/sanity_meter.tscn" id="2_meter"]
 [ext_resource type="PackedScene" path="res://scenes/game/hud/inventory_list.tscn" id="3_list"]
 [ext_resource type="PackedScene" path="res://scenes/game/hud/debug_state_label.tscn" id="4_debug"]
-[ext_resource type="PackedScene" path="res://scenes/game/hud/controls_label.tscn" id="5_controls"]
+[ext_resource type="PackedScene" path="res://scenes/game/hud/controls_list.tscn" id="5_controls"]
 [ext_resource type="PackedScene" path="res://scenes/game/hud/pickup_toast.tscn" id="6_toast"]
 [ext_resource type="PackedScene" path="res://scenes/game/hud/explain_feed.tscn" id="7_explain"]
 [ext_resource type="PackedScene" path="res://scenes/game/hud/interact_prompt.tscn" id="8_prompt"]
 [ext_resource type="PackedScene" path="res://scenes/game/hud/explanation_panel.tscn" id="9_explanation"]
 [ext_resource type="PackedScene" path="res://scenes/game/hud/key_hint.tscn" id="10_hint"]
+[ext_resource type="PackedScene" path="res://scenes/game/hud/interact_highlight.tscn" id="11_highlight"]
 
 [node name="HUD" type="CanvasLayer"]
 
@@ -42,7 +43,7 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 2
 
-[node name="ControlsLabel" parent="Margin" instance=ExtResource("5_controls")]
+[node name="ControlsList" parent="Margin" instance=ExtResource("5_controls")]
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 0
@@ -72,5 +73,7 @@ size_flags_horizontal = 4
 size_flags_vertical = 0
 
 [node name="InteractPrompt" parent="." instance=ExtResource("8_prompt")]
+
+[node name="InteractHighlight" parent="." instance=ExtResource("11_highlight")]
 
 [node name="ExplanationPanel" parent="." instance=ExtResource("9_explanation")]

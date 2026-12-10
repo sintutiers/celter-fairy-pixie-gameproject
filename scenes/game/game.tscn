@@ -11,6 +11,8 @@
 [ext_resource type="Script" uid="uid://wjq7li836lwj" path="res://addons/maaacks_game_template/extras/scripts/scene_lister.gd" id="9_uyinl"]
 [ext_resource type="PackedScene" uid="uid://bwgw3d6pdx587" path="res://scenes/loading_screens/level_loading_screen.tscn" id="10_10c2w"]
 [ext_resource type="Script" uid="uid://ci473ncusnsbc" path="res://scripts/ui/game_log_settings.gd" id="11_glset"]
+[ext_resource type="Script" uid="uid://dcfts64u1gjqa" path="res://scenes/game/scripts/tutorial_manager.gd" id="90_tutorial_manager"]
+[ext_resource type="PackedScene" uid="uid://donqi00tgqoon" path="res://scenes/game/tutorials/tutorial_3.tscn" id="91_controls_popup"]
 
 [node name="Game" type="Node" unique_id=1262092417]
 
@@ -34,9 +36,14 @@ channels = Dictionary[StringName, bool]({
 [node name="GameTimer" type="Node" parent="." unique_id=116840261]
 script = ExtResource("1_4j704")
 
-[node name="GameMenuController" type="Node" parent="." unique_id=1685173287]
+[node name="GameMenuController" type="Node" parent="." unique_id=1685173287 node_paths=PackedStringArray("controls_tutorial_manager")]
 script = ExtResource("2_kp23o")
 pause_menu_packed = ExtResource("3_5jirj")
+controls_tutorial_manager = NodePath("ControlsTutorialManager")
+
+[node name="ControlsTutorialManager" type="Node" parent="GameMenuController" unique_id=1739004213]
+script = ExtResource("90_tutorial_manager")
+tutorial_scenes = Array[PackedScene]([ExtResource("91_controls_popup")])
 
 [node name="LevelLoader" type="Node" parent="." unique_id=1364778615 node_paths=PackedStringArray("level_container", "level_loading_screen")]
 script = ExtResource("4_vaxfo")

@@ -3,12 +3,11 @@
 ## Interact key over thing interact press would run, see [method InteractionComponent.find_nearest_interactable].
 ## At/below lying_zone it lies now + then: shows over empty air next to player
 ## + hides over real thing ∴ low sanity prompt cant be trusted. HUD widget, works alone.
-## Key read on ready from [InputMap], remap shows after level reload.
+## Key = maaack InputHint child: follows last used device (keyboard/mouse/gamepad) + remaps at once.
+## Its combine_keyboard_and_mouse off = mouse button shows after mouse moved, flips w/ keyboard while walking + looking.
 ## @experimental: Placeholder look until art direction is decided.
 class_name InteractPrompt
-extends Label
-
-const INTERACT_ACTION: StringName = &"interact"
+extends Control
 
 ## Sanity zone ([member SanityComponent.zone]) at/below which prompt lies. 0 = only lowest.
 @export var lying_zone: int = 0
@@ -38,8 +37,6 @@ func _ready() -> void:
 	if not _player or not _interaction or not _api.sanity:
 		Log.error("%s: no 3D player with InteractionComponent + SanityComponent in scene" % name)
 		set_process(false)
-		return
-	text = ControlsLabel.get_keyboard_key_text(INTERACT_ACTION)
 
 
 func _process(delta: float) -> void:

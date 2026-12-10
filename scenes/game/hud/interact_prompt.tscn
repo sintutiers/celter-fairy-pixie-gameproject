@@ -1,11 +1,33 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/interact_prompt.gd" id="1_prompt"]
+[ext_resource type="PackedScene" uid="uid://bylrfo8w24v0e" path="res://addons/maaacks_game_template/base/nodes/input_hint/input_hint.tscn" id="2_hint"]
+[ext_resource type="PackedScene" uid="uid://dj8ba0xym53sv" path="res://scenes/menus/options_menu/input/input_icon_mapper.tscn" id="3_mapper"]
 
-[node name="InteractPrompt" type="Label"]
+[node name="InteractPrompt" type="Control"]
+custom_minimum_size = Vector2(240, 56)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 240.0
+offset_bottom = 56.0
+mouse_filter = 2
 accessibility_name = "Interact key"
 accessibility_description = "Something in reach can be used with this key."
-theme_type_variation = &"HudPrompt"
-mouse_filter = 2
-horizontal_alignment = 1
 script = ExtResource("1_prompt")
+
+[node name="InputHint" parent="." node_paths=PackedStringArray("input_icon_mapper") instance=ExtResource("2_hint")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+action_name = &"interact"
+expand_mode = 1
+input_icon_mapper = NodePath("../InputIconMapper")
+
+[node name="Name" parent="InputHint" index="0"]
+theme_type_variation = &"HudPrompt"
+
+[node name="InputIconMapper" parent="." instance=ExtResource("3_mapper")]

@@ -1,11 +1,25 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/key_hint.gd" id="1_hint"]
+[ext_resource type="PackedScene" uid="uid://dj8ba0xym53sv" path="res://scenes/menus/options_menu/input/input_icon_mapper.tscn" id="2_mapper"]
 
-[node name="KeyHint" type="Label"]
+[node name="KeyHint" type="HBoxContainer" node_paths=PackedStringArray("icon_mapper", "keys", "label")]
 accessibility_name = "Key hint"
 accessibility_description = "Keys for what is ahead."
-theme_type_variation = &"HudPrompt"
 mouse_filter = 2
-horizontal_alignment = 1
+alignment = 1
+theme_override_constants/separation = 12
 script = ExtResource("1_hint")
+icon_mapper = NodePath("InputIconMapper")
+keys = NodePath("Keys")
+label = NodePath("Label")
+
+[node name="Keys" type="HBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="."]
+layout_mode = 2
+theme_type_variation = &"HudPrompt"
+
+[node name="InputIconMapper" parent="." instance=ExtResource("2_mapper")]

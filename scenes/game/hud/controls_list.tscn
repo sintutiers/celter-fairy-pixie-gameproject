@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/controls_list.gd" id="1_controls"]
+[ext_resource type="PackedScene" uid="uid://dj8ba0xym53sv" path="res://scenes/menus/options_menu/input/input_icon_mapper.tscn" id="2_mapper"]
+
+[node name="ControlsList" type="VBoxContainer" node_paths=PackedStringArray("icon_mapper")]
+mouse_filter = 2
+theme_override_constants/separation = 2
+script = ExtResource("1_controls")
+icon_mapper = NodePath("InputIconMapper")
+
+[node name="InputIconMapper" parent="." instance=ExtResource("2_mapper")]

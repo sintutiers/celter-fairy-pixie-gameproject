@@ -37,7 +37,7 @@ func _on_fact_changed(key: String, _value: Variant) -> void:
 	if Journal.is_page(key):
 		_show_toast_message("new page: %s" % title)
 	else:
-		_show_toast_message("memories updated: %s  (%s)" % [title, ControlsLabel.get_keyboard_key_text(JOURNAL_ACTION)])
+		_show_toast_message("memories updated: %s  (%s)" % [title, ControlsList.get_keyboard_key_text(JOURNAL_ACTION)])
 
 
 func _on_item_added(item: ItemData, count: int) -> void:

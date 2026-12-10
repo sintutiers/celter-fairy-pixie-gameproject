@@ -6,54 +6,196 @@
 
 [node name="PopupWindowPanel" unique_id=1491564368 instance=ExtResource("1_ph7xc")]
 process_mode = 3
-custom_minimum_size = Vector2(700, 333)
+custom_minimum_size = Vector2(760, 700)
 pauses_game = true
 update_content = true
-title = "3D Tutorial"
-text = "Use a keyboard or gamepad to move.
-Use a mouse or right-joystick to turn."
+title = "Controls"
+text = "Mouse or right stick to look around."
 
 [node name="TitleLabel" parent="ContentContainer/BoxContainer/TitleMargin/BoxContainer" parent_id_path=PackedInt32Array(1788474031) index="0" unique_id=1049966061]
-text = "3D Tutorial"
+text = "Controls"
 
 [node name="BoxContainer" parent="ContentContainer/BoxContainer/BodyMargin" parent_id_path=PackedInt32Array(590613964) index="0" unique_id=1957884530]
 theme_override_constants/separation = 20
 
 [node name="DescriptionLabel" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer" index="0" unique_id=617407155]
 size_flags_vertical = 1
-text = "Use a keyboard or gamepad to move.
-Use a mouse or right-joystick to turn."
+text = "Mouse or right stick to look around."
 
-[node name="HBoxContainer" type="HBoxContainer" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer" index="1" unique_id=1397154639]
-custom_minimum_size = Vector2(0, 80)
+[node name="Actions" type="GridContainer" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer" index="1" unique_id=795425564]
+layout_mode = 2
+theme_override_constants/h_separation = 24
+columns = 2
+
+[node name="Keys1" type="HBoxContainer" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer/Actions" unique_id=423946139]
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 
-[node name="InputHint" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer/HBoxContainer" index="0" unique_id=352483959 node_paths=PackedStringArray("input_icon_mapper") instance=ExtResource("2_l7mn5")]
+[node name="InputHint" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer/Actions/Keys1" unique_id=947876999 node_paths=PackedStringArray("input_icon_mapper") instance=ExtResource("2_l7mn5")]
+custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
-size_flags_horizontal = 3
-action_name = &"ui_up"
-input_icon_mapper = NodePath("../../../../../../InputIconMapper")
+action_name = &"move_up"
+expand_mode = 1
+input_icon_mapper = NodePath("../../../../../../../InputIconMapper")
 
-[node name="HBoxContainer2" type="HBoxContainer" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer" index="2" unique_id=1400024993]
-custom_minimum_size = Vector2(0, 80)
+[node name="InputHint2" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer/Actions/Keys1" unique_id=1497871144 node_paths=PackedStringArray("input_icon_mapper") instance=ExtResource("2_l7mn5")]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+action_name = &"move_left"
+expand_mode = 1
+input_icon_mapper = NodePath("../../../../../../../InputIconMapper")
+
+[node name="InputHint3" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer/Actions/Keys1" unique_id=203694312 node_paths=PackedStringArray("input_icon_mapper") instance=ExtResource("2_l7mn5")]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+action_name = &"move_down"
+expand_mode = 1
+input_icon_mapper = NodePath("../../../../../../../InputIconMapper")
+
+[node name="InputHint4" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer/Actions/Keys1" unique_id=255555737 node_paths=PackedStringArray("input_icon_mapper") instance=ExtResource("2_l7mn5")]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+action_name = &"move_right"
+expand_mode = 1
+input_icon_mapper = NodePath("../../../../../../../InputIconMapper")
+
+[node name="Does1" type="Label" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer/Actions" unique_id=1863673106]
+layout_mode = 2
+text = "move"
+
+[node name="Keys2" type="HBoxContainer" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer/Actions" unique_id=1250797845]
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 
-[node name="InputHint" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer/HBoxContainer2" index="0" unique_id=1382894625 node_paths=PackedStringArray("input_icon_mapper") instance=ExtResource("2_l7mn5")]
+[node name="InputHint" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer/Actions/Keys2" unique_id=302142728 node_paths=PackedStringArray("input_icon_mapper") instance=ExtResource("2_l7mn5")]
+custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
-size_flags_horizontal = 3
-action_name = &"ui_left"
-input_icon_mapper = NodePath("../../../../../../InputIconMapper")
+action_name = &"run"
+expand_mode = 1
+input_icon_mapper = NodePath("../../../../../../../InputIconMapper")
 
-[node name="InputHint2" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer/HBoxContainer2" index="1" unique_id=448663874 node_paths=PackedStringArray("input_icon_mapper") instance=ExtResource("2_l7mn5")]
+[node name="Does2" type="Label" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer/Actions" unique_id=885310972]
 layout_mode = 2
-size_flags_horizontal = 3
-action_name = &"ui_down"
-input_icon_mapper = NodePath("../../../../../../InputIconMapper")
+text = "run"
 
-[node name="InputHint3" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer/HBoxContainer2" index="2" unique_id=874007343 node_paths=PackedStringArray("input_icon_mapper") instance=ExtResource("2_l7mn5")]
+[node name="Keys3" type="HBoxContainer" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer/Actions" unique_id=1351527726]
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
-size_flags_horizontal = 3
-action_name = &"ui_right"
-input_icon_mapper = NodePath("../../../../../../InputIconMapper")
+
+[node name="InputHint" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer/Actions/Keys3" unique_id=224551738 node_paths=PackedStringArray("input_icon_mapper") instance=ExtResource("2_l7mn5")]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+action_name = &"jump"
+expand_mode = 1
+input_icon_mapper = NodePath("../../../../../../../InputIconMapper")
+
+[node name="Does3" type="Label" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer/Actions" unique_id=2053574602]
+layout_mode = 2
+text = "jump"
+
+[node name="Keys4" type="HBoxContainer" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer/Actions" unique_id=1189709946]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+
+[node name="InputHint" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer/Actions/Keys4" unique_id=561060838 node_paths=PackedStringArray("input_icon_mapper") instance=ExtResource("2_l7mn5")]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+action_name = &"crouch"
+expand_mode = 1
+input_icon_mapper = NodePath("../../../../../../../InputIconMapper")
+
+[node name="Does4" type="Label" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer/Actions" unique_id=180521324]
+layout_mode = 2
+text = "crouch"
+
+[node name="Keys5" type="HBoxContainer" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer/Actions" unique_id=284570285]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+
+[node name="InputHint" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer/Actions/Keys5" unique_id=1031247021 node_paths=PackedStringArray("input_icon_mapper") instance=ExtResource("2_l7mn5")]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+action_name = &"dash"
+expand_mode = 1
+input_icon_mapper = NodePath("../../../../../../../InputIconMapper")
+
+[node name="Does5" type="Label" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer/Actions" unique_id=998017869]
+layout_mode = 2
+text = "dash"
+
+[node name="Keys6" type="HBoxContainer" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer/Actions" unique_id=250013383]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+
+[node name="InputHint" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer/Actions/Keys6" unique_id=616819858 node_paths=PackedStringArray("input_icon_mapper") instance=ExtResource("2_l7mn5")]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+action_name = &"interact"
+expand_mode = 1
+input_icon_mapper = NodePath("../../../../../../../InputIconMapper")
+
+[node name="Does6" type="Label" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer/Actions" unique_id=294804716]
+layout_mode = 2
+text = "interact"
+
+[node name="Keys7" type="HBoxContainer" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer/Actions" unique_id=1283364967]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+
+[node name="InputHint" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer/Actions/Keys7" unique_id=1011648019 node_paths=PackedStringArray("input_icon_mapper") instance=ExtResource("2_l7mn5")]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+action_name = &"explanation_toggle"
+expand_mode = 1
+input_icon_mapper = NodePath("../../../../../../../InputIconMapper")
+
+[node name="Does7" type="Label" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer/Actions" unique_id=226938843]
+layout_mode = 2
+text = "hide text"
+
+[node name="Keys8" type="HBoxContainer" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer/Actions" unique_id=1875651415]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+
+[node name="InputHint" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer/Actions/Keys8" unique_id=1314302567 node_paths=PackedStringArray("input_icon_mapper") instance=ExtResource("2_l7mn5")]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+action_name = &"journal"
+expand_mode = 1
+input_icon_mapper = NodePath("../../../../../../../InputIconMapper")
+
+[node name="Does8" type="Label" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer/Actions" unique_id=365862673]
+layout_mode = 2
+text = "memories"
+
+[node name="Keys9" type="HBoxContainer" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer/Actions" unique_id=579402028]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+
+[node name="InputHint" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer/Actions/Keys9" unique_id=1454258844 node_paths=PackedStringArray("input_icon_mapper") instance=ExtResource("2_l7mn5")]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+action_name = &"controls"
+expand_mode = 1
+input_icon_mapper = NodePath("../../../../../../../InputIconMapper")
+
+[node name="Does9" type="Label" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer/Actions" unique_id=1447402586]
+layout_mode = 2
+text = "controls (this window)"
+
+[node name="Keys10" type="HBoxContainer" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer/Actions" unique_id=1351976312]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+
+[node name="InputHint" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer/Actions/Keys10" unique_id=232847736 node_paths=PackedStringArray("input_icon_mapper") instance=ExtResource("2_l7mn5")]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+action_name = &"ui_cancel"
+expand_mode = 1
+input_icon_mapper = NodePath("../../../../../../../InputIconMapper")
+
+[node name="Does10" type="Label" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer/Actions" unique_id=1339319143]
+layout_mode = 2
+text = "pause"
 
 [node name="InputIconMapper" parent="." index="1" unique_id=2136107125 instance=ExtResource("3_x3tom")]

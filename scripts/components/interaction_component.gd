@@ -18,8 +18,9 @@ signal interact_started
 ## Emitted when locking interaction ends.
 signal interact_ended
 
-## Radius of player sensor. Small ∴ thing zone radius is reach.
-const SENSOR_RADIUS: float = 0.05
+## Radius of player sensor in metres, added to every thing zone ∴ reach = zone radius + this.
+## Auto things trigger this much earlier too.
+const SENSOR_RADIUS: float = 0.75
 
 var input_component: InputComponent
 var body: Node3D

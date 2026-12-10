@@ -15,6 +15,13 @@ func test_learned_hint_is_saved_per_label() -> void:
 	assert_false(_add_zone("jump", "jump").is_done(), "other label, other hint")
 
 
+func test_learning_emits_learned_without_game_state() -> void:
+	var zone: HintZone = _add_zone("dash", "dash")
+	watch_signals(zone)
+	zone.mark_done()
+	assert_signal_emitted_with_parameters(zone, "learned", [zone])
+
+
 func test_only_own_actions_teach_hint() -> void:
 	var zone: HintZone = _add_zone("crouch run", "sneak")
 	var press: InputEventAction = InputEventAction.new()

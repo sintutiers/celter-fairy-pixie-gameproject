@@ -9,11 +9,13 @@ extends PlayerZone
 
 signal player_entered(zone: HintZone)
 signal player_exited(zone: HintZone)
+## Emitted when player pressed one of its actions in it, w/ or w/o game state.
+signal learned(zone: HintZone)
 
 ## Every zone joins it on enter tree ∴ [KeyHint] finds all of them in its _ready.
 const GROUP: StringName = &"hint_zones"
 
-## Space separated input actions, keys shown joined like [ControlsLabel]: "move_up move_left move_down move_right".
+## Space separated input actions, keys shown joined like [ControlsList]: "move_up move_left move_down move_right".
 @export var actions: String = ""
 ## What keys do, shown after them: "crouch". Lowercase a-z, 0-9 + spaces ∵ it names learned fact.
 @export var label: String = ""
@@ -42,6 +44,7 @@ func is_done() -> bool:
 func mark_done() -> void:
 	if GameState.has_game_state():
 		GameState.set_fact(get_done_fact_key())
+	learned.emit(self)
 
 
 func is_hint_event(event: InputEvent) -> bool:

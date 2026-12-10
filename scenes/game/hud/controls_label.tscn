@@ -1,8 +1,0 @@
-[gd_scene format=3]
-
-[ext_resource type="Script" path="res://scripts/ui/controls_label.gd" id="1_controls"]
-
-[node name="ControlsLabel" type="Label"]
-theme_type_variation = &"HudLabel"
-modulate = Color(1, 1, 1, 0.6)
-script = ExtResource("1_controls")
