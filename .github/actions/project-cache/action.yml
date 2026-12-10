@@ -1,0 +1,30 @@
+name: "project cache"
+description: "LFS files + Godot import cache from earlier runs, after checkout w/o lfs"
+inputs:
+  job:
+    description: "cache name, 1 /job ∴ jobs never race to save same key"
+    required: true
+runs:
+  using: composite
+  steps:
+    # id of every LFS object ∴ cache changes only when an LFS file does
+    - name: LFS Id
+      id: lfs
+      shell: sh
+      run: printf 'id=%s\n' "$(git lfs ls-files -l | cut -d' ' -f1 | sort | cksum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+    - name: LFS Cache
+      uses: actions/cache@v6
+      with:
+        path: .git/lfs
+        key: lfs-${{ steps.lfs.outputs.id }}
+    # cached objects are only checked out, new ones downloaded ∴ LFS quota isnt used 5x /push
+    - name: LFS Pull
+      shell: sh
+      run: git lfs pull
+    # Godot rechecks md5 of every source ∴ older cache only reimports what changed
+    - name: Import Cache
+      uses: actions/cache@v6
+      with:
+        path: .godot
+        key: godot-${{ env.GODOT_VERSION }}-${{ inputs.job }}-${{ github.sha }}
+        restore-keys: godot-${{ env.GODOT_VERSION }}-${{ inputs.job }}-

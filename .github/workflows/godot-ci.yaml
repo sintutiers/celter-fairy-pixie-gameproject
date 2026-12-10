@@ -29,8 +29,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+      - name: Cache
+        uses: ./.github/actions/project-cache
         with:
-          lfs: true
+          job: test
       - name: Import
         # fresh checkout has no class_name cache, GutTest + tests need it
         run: |
@@ -77,8 +79,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+      - name: Cache
+        uses: ./.github/actions/project-cache
         with:
-          lfs: true
+          job: windows
       - name: Setup
         run: |
           mkdir -p ~/.local/share/godot/export_templates/
@@ -106,8 +110,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+      - name: Cache
+        uses: ./.github/actions/project-cache
         with:
-          lfs: true
+          job: linux
       - name: Setup
         run: |
           mkdir -p ~/.local/share/godot/export_templates/
@@ -141,19 +147,17 @@ jobs:
 
   export-web:
     name: Web Export
-    # linux smoke test runs exported game, web build shares its export filters ∴ waits for it
-    needs: [test, export-linux]
+    needs: test
     runs-on: ubuntu-latest
     container:
       image: barichello/godot-ci:4.7.2
-    permissions:
-      pages: write
-      id-token: write
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+      - name: Cache
+        uses: ./.github/actions/project-cache
         with:
-          lfs: true
+          job: web
       - name: Setup
         run: |
           mkdir -p ~/.local/share/godot/export_templates/
@@ -168,6 +172,16 @@ jobs:
         uses: actions/upload-pages-artifact@v5
         with:
           path: build/web
+
+  deploy-web:
+    name: Web Deploy
+    # linux smoke test runs exported game, web build shares its export filters ∴ only deploy waits for it
+    needs: [export-web, export-linux]
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    steps:
       - name: Deploy to GitHub Pages
         uses: actions/deploy-pages@v5
 
@@ -180,8 +194,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+      - name: Cache
+        uses: ./.github/actions/project-cache
         with:
-          lfs: true
+          job: mac
       - name: Setup
         run: |
           mkdir -p ~/.local/share/godot/export_templates/

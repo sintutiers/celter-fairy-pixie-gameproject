@@ -503,8 +503,13 @@ static func _inherit_profile_values(kind: StringName, id: String, chain: PackedS
 			fields.append(name)
 	_inherited_fields[profile] = fields
 	_copy_inherited_values(profile, parent)
-	# patch/console/tuning on parent emits changed ∴ variant follows, its own changed reaches its variants
-	parent.changed.connect(func() -> void: _copy_inherited_values(profile, parent))
+	# patch/console/tuning on parent emits changed ∴ variant follows, its own changed reaches its variants.
+	# parent looked up on change ∵ callable holding parent = parent holds itself = never freed
+	parent.changed.connect(_on_inherited_parent_changed.bind(kind, profile))
+
+
+static func _on_inherited_parent_changed(kind: StringName, profile: Profile) -> void:
+	_copy_inherited_values(profile, load(get_content_path(kind, get_full_content_id(profile.based_on))) as Profile)
 
 
 static func _copy_inherited_values(profile: Profile, parent: Profile) -> void:
