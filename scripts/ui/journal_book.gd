@@ -50,14 +50,17 @@ func _ready() -> void:
 	_page_view.previous_button.pressed.connect(_turn_page.bind(-1))
 	_page_view.next_button.pressed.connect(_turn_page.bind(1))
 	visibility_changed.connect(_on_visibility_changed)
+	_reload_entries()
+	_show_index()
+
+
+func _find_player_sanity() -> void:
 	var api: PlayerApi = PlayerApi.find_local_player_api(get_tree())
 	_sanity = api.sanity if api else null
 	if _sanity:
 		_has_distortion_per_zone = _sanity.has_one_value_per_zone(distortion_per_zone.size(), self, "distortion_per_zone")
 	else:
 		Log.error("%s: no player w/ SanityComponent, memories show written text" % name)
-	_reload_entries()
-	_show_index()
 
 
 # _input ∵ focused sidebar button would turn left/right into focus moves
@@ -112,6 +115,9 @@ static func _group_fact_keys(entries: Dictionary[String, String]) -> Dictionary[
 func _on_visibility_changed() -> void:
 	if not is_visible_in_tree():
 		return
+	# pause menu is ready before level spawns player ∴ looked up on first open
+	if not _sanity:
+		_find_player_sanity()
 	# new entries since last open, page stays
 	_reload_entries()
 	# sanity zone may have changed since last open ∴ shown entry is rebuilt too

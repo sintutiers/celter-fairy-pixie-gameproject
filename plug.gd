@@ -3,8 +3,8 @@ extends "res://addons/gd-plug/plug.gd"
 
 func _plugging() -> void:
 	plug("antzGames/Antz-Debug-Menu", {"tag": "v1.3.0", "on_updated": "_reapply_debug_menu_web_fix"})
-	plug("nathanhoad/godot_dialogue_manager", {"tag": "v4.2.0"})
-	plug("GDQuest/GDScript-formatter", {"tag": "0.27.0", "include": ["addons/GDQuest_GDScript_formatter/"]})
+	plug("nathanhoad/godot_dialogue_manager", {"branch": "main"})
+	plug("GDQuest/GDScript-formatter", {"branch": "main", "include": ["addons/GDQuest_GDScript_formatter/"]})
 	plug("derkork/godot-statecharts", {
 		"tag": "v0.22.5",
 		"include": ["addons/godot_state_charts/"],
@@ -17,25 +17,13 @@ func _plugging() -> void:
 		"include": ["."],
 		"exclude": [".git/", ".github/", ".gitignore", ".gitattributes"],
 	})
-	plug("russmatney/log.gd", {"tag": "v0.3.0", "include": ["addons/log/", "addons/reload_current_scene/"]})
-	plug("Maaack/Godot-Game-Template", {
-		"tag": "v1.8.0",
-		"include": [
-			"addons/maaacks_game_template/",
-			"addons/clean_copy_examples/",
-			"addons/maaacks_music_controller/",
-			"addons/maaacks_scene_loader/",
-			"addons/maaacks_ui_sound_controller/",
-			"addons/plugin_updater/",
-		],
-		"exclude": ["addons/maaacks_game_template/examples/", "addons/maaacks_scene_loader/examples/"],
-	})
+	plug("russmatney/log.gd", {"tag": "v0.3.1", "include": ["addons/log/", "addons/reload_current_scene/"]})
+	# Maaack/Godot-Game-Template (+ plugin_updater) updates through its own Plugin Updater, not here
 	plug("daenvil/MarkdownLabel", {"tag": "v1.4.0"})
 	plug("ramokz/phantom-camera", {"tag": "v0.11.0.4"})
 	plug("Fifut/project-time-tracker", {"tag": "v3.0.1"})
-	plug("Maran23/script-ide", {"tag": "2.2.5"})
-	# main 4 commits past v2.6.2, no newer tag
-	plug("nathanhoad/godot_sound_manager", {"commit": "1c041582db806a0d0edad77111d1fb7a009346ef"})
+	plug("Maran23/script-ide", {"branch": "master"})
+	plug("nathanhoad/godot_sound_manager", {"branch": "main"})
 	# git tree has ∅ linux/windows/web binaries + keeps addon under bin/ ∴ only LICENSE from git,
 	# addon itself comes from release zip of same tag, see _install_godot_sandbox_release
 	plug("libriscv/godot-sandbox", {
@@ -44,8 +32,14 @@ func _plugging() -> void:
 		"include": ["LICENSE"],
 		"on_updated": "_install_godot_sandbox_release",
 	})
-	# not managed: addon is in godot-client/addons/SpacetimeDB + gd-plug keeps repo paths ∴ would land in res://godot-client/
-	# flametime/Godot-SpacetimeDB-SDK v0.3.3
+	# addon sits in godot-client/addons/SpacetimeDB/ + gd-plug keeps repo paths ∴ only LICENSE through gd-plug,
+	# addon itself copied by _install_spacetimedb_addon. 0.2 = default branch, ∅ main
+	plug("flametime/Godot-SpacetimeDB-SDK", {
+		"branch": "0.2",
+		"install_root": "addons/SpacetimeDB",
+		"include": ["LICENSE"],
+		"on_updated": "_install_spacetimedb_addon",
+	})
 
 
 # install copies upstream debug_menu.gd over web fix 9273b90 ∴ patch it again after every install
@@ -84,3 +78,17 @@ func _install_godot_sandbox_release(plugin: Dictionary) -> void:
 			continue
 		target.store_buffer(zip.read_file(file))
 	zip.close()
+	# v0.60 downloader.gd doesnt parse (untyped := ), fixed on upstream main ∴ drop patch once release has it
+	var project_path := ProjectSettings.globalize_path("res://")
+	output.clear()
+	if OS.execute("git", ["-C", project_path, "apply", project_path.path_join("patches/godot_sandbox_downloader_type.patch")], output, true) != OK:
+		logger.error("godot-sandbox downloader patch failed, upstream changed? %s" % output)
+
+
+# Files written here are not in gd-plug index ∴ uninstall leaves them + files upstream deleted stay, delete addons/SpacetimeDB/ by hand
+func _install_spacetimedb_addon(plugin: Dictionary) -> void:
+	if not OS.get_environment(ENV_TEST).is_empty():
+		return
+	var source: String = (plugin["plug_dir"] as String).path_join("godot-client/addons/SpacetimeDB")
+	if directory_copy_recursively(source, "res://addons/SpacetimeDB", {"include": ["godot-client/addons/SpacetimeDB/"]}).is_empty():
+		logger.error("SpacetimeDB addon not found in %s, upstream moved it?" % source)

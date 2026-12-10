@@ -50,5 +50,7 @@ func _on_level_select_button_pressed() -> void:
 		level_select_scene.connect("level_selected", load_game_scene)
 
 func _on_new_game_confirmation_confirmed() -> void:
+	# popup moves back under menu deferred while closing, scene change before that = owner warning
+	await get_tree().process_frame
 	GameState.reset()
 	load_game_scene()

@@ -15,5 +15,10 @@ func _ready() -> void:
 	_start_mods.call_deferred()
 
 
+# 1st autoload ∴ exits last, after everything that looks up content
+func _exit_tree() -> void:
+	ModLoader.forget_loaded_mods()
+
+
 func _start_mods() -> void:
 	ModLoader.start_mods()

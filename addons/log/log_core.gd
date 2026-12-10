@@ -513,6 +513,11 @@ func _to_pretty(msg: Variant, pretty_opts: PrettyOpts, color_opts: ColorOpts = n
 # Prefix #
 ##########
 
+func _callsite_file_label(basename: String) -> String:
+	var depth = config.get_callsite_file_depth()
+	var parts = basename.split("/").slice(-depth)
+	return "/".join(parts)
+
 # callsite
 func prefix_callsite(pretty_opts: PrettyOpts, color_opts: ColorOpts) -> String:
 	var m: String = ""
@@ -530,7 +535,7 @@ func prefix_callsite(pretty_opts: PrettyOpts, color_opts: ColorOpts) -> String:
 
 	var call_site: Dictionary = stack[0]
 	var call_site_source: String = call_site.get("source", "")
-	var basename: String = call_site_source.get_file().get_basename()
+	var basename: String = _callsite_file_label(call_site_source.get_basename())
 	var line_num: String = str(call_site.get("line", 0))
 	var prefix_type := ""
 	if call_site_source.match("*/test/*"):
@@ -699,6 +704,16 @@ func log(...msgs: Array) -> void:
 	_do_pr(msgs)
 
 
+func _do_success(msgs: Array) -> void:
+	msgs.append("[SUCCESS]")
+	_do_pr(msgs)
+
+
+## Like [code]pr()[/code], but appends '[SUCCESS]'.
+func success(...msgs: Array) -> void:
+	_do_success(msgs)
+
+
 func _do_prn(msgs: Array) -> void:
 	print_rich(_to_printable(msgs, PrettyOpts.with_depth(1)))
 
@@ -754,7 +769,7 @@ func warn(...msgs: Array) -> void:
 	_do_warn(msgs)
 
 
-func _do_warn_todo(msgs: Array) -> void:
+func _do_todo_warn(msgs: Array) -> void:
 	if config.get_warn_todo() and config.get_log_level() > Log.Levels.WARN:
 		return
 	elif not config.get_warn_todo() and config.get_log_level() > Log.Levels.INFO:
@@ -770,7 +785,7 @@ func _do_warn_todo(msgs: Array) -> void:
 ##
 ## Pretty cool - lets you use the warnings tab as a TODO list!
 func todo(...msgs: Array) -> void:
-	_do_warn_todo(msgs)
+	_do_todo_warn(msgs)
 
 
 func _do_err(msgs: Array) -> void:

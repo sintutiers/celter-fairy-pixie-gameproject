@@ -372,11 +372,12 @@ static func _watch_editor_files() -> void:
 		return
 	_is_watching_editor_files = true
 	var file_system: Object = Engine.get_singleton(&"EditorInterface").call(&"get_resource_filesystem")
-	file_system.connect(&"filesystem_changed", func() -> void: _forget_loaded_mods())
+	file_system.connect(&"filesystem_changed", func() -> void: forget_loaded_mods())
 
 
-# next lookup loads again. Editor only: ∅ patches/assets/mod scripts there to undo
-static func _forget_loaded_mods() -> void:
+## Drops loaded mods + resources held for them, next lookup loads again. Patches stay ∴ editor + exit only
+## (ModBoot, else static vars hold resources past engine cleanup = leak error).
+static func forget_loaded_mods() -> void:
 	_is_loaded = false
 	for state: Variant in [_mods, _mod_scripts, _content_paths, _content_ids_by_path, _patched_by, _patched_resources,
 			_scene_patches, _scene_replacements, _script_replacements, _inherited_fields, _level_spawns]:
