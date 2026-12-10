@@ -1,10 +1,9 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dwgjmmo4qqf6k"]
 
 [ext_resource type="Script" uid="uid://fd0644wgnnig" path="res://scenes/game/levels/level.gd" id="1_level"]
 [ext_resource type="PackedScene" path="res://scenes/game/level_rig.tscn" id="2_rig"]
 [ext_resource type="Script" uid="uid://bgri46ky0x7il" path="res://scripts/entities/player_spawner.gd" id="3_spawner"]
 [ext_resource type="Script" uid="uid://dcfts64u1gjqa" path="res://scenes/game/scripts/tutorial_manager.gd" id="4_tutorials"]
-[ext_resource type="Script" path="res://scripts/entities/hint_zone.gd" id="5_hint"]
 [ext_resource type="Script" uid="uid://cetrmxtdyhdgt" path="res://scripts/entities/sanity_area.gd" id="6_sanity_area"]
 [ext_resource type="Resource" path="res://mods/core/base/profiles/sanctuary_no_bonus.tres" id="7_no_bonus"]
 [ext_resource type="AudioStream" uid="uid://s2xdor1521oi" path="res://The Amazing Art and Sound Folder/worldMusic1.mp3" id="8_music"]
@@ -63,7 +62,7 @@ environment = SubResource("Environment")
 
 [node name="Sun" type="DirectionalLight3D" parent="World" unique_id=1815525501]
 transform = Transform3D(0.8660254, 0.35355347, -0.35355347, 0, 0.7071068, 0.7071068, 0.50000006, -0.61237246, 0.61237246, 0, 0, 0)
-light_color = Color(0.54, 0.0, 0.15, 1)
+light_color = Color(0.54, 0, 0.15, 1)
 light_energy = 0.5
 shadow_enabled = true
 
@@ -76,25 +75,25 @@ material = SubResource("Mat_floor")
 [node name="BoundaryWest" type="CSGBox3D" parent="World" unique_id=1038574024]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.5, 6.5, -30)
 use_collision = true
-size = Vector3(1, 12.0, 80)
+size = Vector3(1, 12, 80)
 material = SubResource("Mat_rock")
 
 [node name="BoundaryEast" type="CSGBox3D" parent="World" unique_id=1409858610]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.5, 6.5, -30)
 use_collision = true
-size = Vector3(1, 12.0, 80)
+size = Vector3(1, 12, 80)
 material = SubResource("Mat_rock")
 
 [node name="BoundarySouth" type="CSGBox3D" parent="World" unique_id=1900352555]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.5, 10.5)
 use_collision = true
-size = Vector3(62, 12.0, 1)
+size = Vector3(62, 12, 1)
 material = SubResource("Mat_rock")
 
 [node name="BoundaryNorth" type="CSGBox3D" parent="World" unique_id=1923001954]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.5, -70.5)
 use_collision = true
-size = Vector3(62, 12.0, 1)
+size = Vector3(62, 12, 1)
 material = SubResource("Mat_rock")
 
 [node name="PlayerSpawner" type="Marker3D" parent="World" unique_id=1153912345]
@@ -114,7 +113,6 @@ profile = ExtResource("7_no_bonus")
 shape = SubResource("Shape_1")
 
 [node name="0_Entry" type="Node3D" parent="World" unique_id=1409573309]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Magpie" parent="World/0_Entry" unique_id=1953902628 instance_placeholder="res://mods/core/base/entities/magpie.tscn"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.5, -4)
