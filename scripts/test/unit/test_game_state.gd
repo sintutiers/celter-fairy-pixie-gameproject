@@ -138,8 +138,8 @@ func test_v2_ids_get_base_namespace() -> void:
 
 func test_v3_journal_keys_get_base_namespace() -> void:
 	assert_eq(DirAccess.copy_absolute(SAVE_FIXTURE_PATH_FORMAT % 3, TEST_SAVE_PATH), OK)
-	assert_eq(GameState.get_fact("journal.base:basics.zebra"), "read")
-	assert_eq(GameState.get_fact("journal.other_mod:basics.apple"), "read", "already namespaced stays")
+	assert_eq(GameState.get_fact("journal.base:zebra"), "read")
+	assert_eq(GameState.get_fact("journal.other_mod:apple"), "read", "already namespaced stays")
 	assert_eq(GameState.get_fact("quest.base:find_key"), 1, "other facts untouched")
 
 
@@ -151,6 +151,14 @@ func test_v4_counters_become_use_facts() -> void:
 	assert_eq(GameState.get_fact("uses.wren.question"), 1)
 	assert_does_not_have(GameState.get_all_facts(), "trades.teto", "old key gone")
 	assert_eq(GameState.get_fact("choice.helped_teto"), true, "other facts untouched")
+
+
+func test_v5_journal_keys_lose_group() -> void:
+	assert_eq(DirAccess.copy_absolute(SAVE_FIXTURE_PATH_FORMAT % 5, TEST_SAVE_PATH), OK)
+	assert_eq(GameState.get_fact("journal.base:showcase_jump"), true)
+	assert_eq(GameState.get_fact("journal.other_mod:apple"), "read", "other mods too")
+	assert_does_not_have(GameState.get_all_facts(), "journal.base:movement.showcase_jump", "old key gone")
+	assert_eq(GameState.get_fact("uses.teto.trades"), 2, "other facts untouched")
 
 
 func test_v1_never_saved_sanity_is_dropped() -> void:

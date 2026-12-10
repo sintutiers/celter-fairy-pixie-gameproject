@@ -210,7 +210,7 @@ Something with antlers blocks the path. Its eyes are too low on its face.
 ~ dry_root
 ## tree quest stage 1 to 3. each root shrinks green circle around tree, last one kills it.
 $> advance_quest("feed_tree")
-$> add_journal_entry("forest/roots")
+$> add_journal_entry("forest_roots")
 if get_quest_stage("feed_tree") == 4
 	$> set_level_flag("showcase.gate_open")
 	The root takes all of it. Behind you something big goes quiet.
@@ -429,7 +429,7 @@ The stone face is smiling now.
 
 ~ fae_bright
 ## seelie. cant lie, tells you straight.
-$> add_journal_entry("hedgerow/courts")
+$> add_journal_entry("hedgerow_courts")
 Bright fairy: Good evening. Do not drink from the middle well.
 Bright fairy: We do not lie. You may trust that much.
 => END
@@ -437,7 +437,7 @@ Bright fairy: We do not lie. You may trust that much.
 
 ~ fae_dim
 ## unseelie. cant lie either, says true things that lead you wrong.
-$> add_journal_entry("hedgerow/courts")
+$> add_journal_entry("hedgerow_courts")
 Dim fairy: The middle well is the deepest one here.
 - Is it safe?
 	Dim fairy: Nobody who drank from it ever complained to me.
@@ -449,7 +449,7 @@ Dim fairy: The middle well is the deepest one here.
 
 ~ fae_grey
 ## not fae, a changeling. lies, but to keep you safe.
-$> add_journal_entry("hedgerow/courts")
+$> add_journal_entry("hedgerow_courts")
 if get_sanity_stage() >= 2
 	Grey one: I came from where you came from. I ate at that table.
 Grey one: All three wells are poisoned. Go back.
@@ -479,7 +479,7 @@ Dry. Leaves at the bottom.
 
 ~ fairy_food
 ## eat = +25 now, way out stays shut forever (showcase 22_Endings).
-$> add_journal_entry("hollow/table")
+$> add_journal_entry("hollow_food")
 if get_fact("choice.ate_fairy_food")
 	The plates are full again.
 	=> END
@@ -547,7 +547,7 @@ Hedge: [#sanity_glitch] Now. I want it back now.
 
 
 ~ magpie
-$> add_journal_entry("hedgerow/magpie")
+$> add_journal_entry("hedgerow_magpie")
 if get_debt_to("hedge") + get_debt_to("magpie") + get_debt_to("fairy") >= 3
 	Magpie: You owe the whole forest. I do not trade with holes.
 	Magpie: I still count you, though.
@@ -615,7 +615,7 @@ Magpie: Done. Now you owe me instead. I am worse than the hedge.
 
 
 ~ ledger
-$> add_journal_entry("hollow/ledger")
+$> add_journal_entry("hollow_ledger")
 Ledger. Who owes who, in your handwriting.
 if get_sanity_stage() <= 1
 	"I owe the hedge {{get_debt_to("hedge")}}."
@@ -648,7 +648,7 @@ else
 
 ~ keeper
 ## behind wall that is gone at low sanity.
-$> add_journal_entry("hollow/keeper")
+$> add_journal_entry("hollow_keeper")
 Keeper: Oh. Someone found the gap.
 if get_fact("ending.name_back")
 	Keeper: You have it already. Go away.

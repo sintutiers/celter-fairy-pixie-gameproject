@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://chxmxwk2fsirw"
+path="res://.godot/imported/tutorial.dialogue-f666edd753a64474652e5c34a4312680.tres"
+
+[deps]
+
+source_file="res://mods/core/base/dialogue/tutorial.dialogue"
+dest_files=["res://.godot/imported/tutorial.dialogue-f666edd753a64474652e5c34a4312680.tres"]
+
+[params]
+
+defaults=true

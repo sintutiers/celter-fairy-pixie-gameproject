@@ -126,9 +126,9 @@ func test_ledger_text_lists_open_favors_and_debts() -> void:
 # real entry ∵ file must exist
 func test_journal_entry_is_written_once() -> void:
 	watch_signals(GameState.events)
-	_api.add_journal_entry("movement/showcase_jump")
-	_api.add_journal_entry("movement/showcase_jump")
-	assert_true(_api.get_fact("journal.base:movement.showcase_jump"))
+	_api.add_journal_entry("showcase_jump")
+	_api.add_journal_entry("showcase_jump")
+	assert_true(_api.get_fact("journal.base:showcase_jump"))
 	assert_signal_emit_count(GameState.events, "fact_changed", 1)
 
 

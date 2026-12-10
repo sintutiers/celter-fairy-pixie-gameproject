@@ -9,7 +9,7 @@ class_name GameState
 extends RefCounted
 
 ## Version this game writes. Older saves are migrated on load.
-const SAVE_VERSION: int = 5
+const SAVE_VERSION: int = 6
 
 ## Extra instance for multiplayer testing passes [code]--save=<name>[/code] after
 ## [code]--[/code] + gets its own file ∵ all editor instances share user://.
@@ -391,6 +391,19 @@ static func _migrate_save_to_current_version(data: Dictionary) -> void:
 			else:
 				use_facts[key] = counter_facts[key]
 		data["facts"] = use_facts
+	if version < 6:
+		# v5 journal keys = journal.<mod>:<group>.<id>, v6 = journal.<mod>:<id>, group moved into entry frontmatter
+		var grouped_facts: Dictionary = data.get("facts", { })
+		var flat_facts: Dictionary = { }
+		for key: String in grouped_facts:
+			if not key.begins_with("journal."):
+				flat_facts[key] = grouped_facts[key]
+				continue
+			var full_id: String = key.trim_prefix("journal.")
+			var group_and_id: String = full_id.get_slice(":", 1)
+			var id: String = group_and_id.get_slice(".", group_and_id.get_slice_count(".") - 1)
+			flat_facts["journal.%s:%s" % [full_id.get_slice(":", 0), id]] = grouped_facts[key]
+		data["facts"] = flat_facts
 
 
 # JSON has one number type ∴ 3 reads back as 3.0, counts + quest stages must stay int

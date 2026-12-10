@@ -90,12 +90,11 @@ static func check_dialogue_files() -> int:
 			)
 			problem_count += 1
 		for found: RegExMatch in journal_call_pattern.search_all(text):
-			var entry_path: String = Journal.get_journal_file_path(Journal.get_journal_fact_key_from_link(found.get_string(1)))
-			if FileAccess.file_exists(entry_path):
+			if Journal.get_journal_file_path(Journal.get_journal_fact_key_from_link(found.get_string(1))) != "":
 				continue
 			Log.error(
-				"%s:%d: add_journal_entry(\"%s\") but no file %s"
-				% [path, _get_line_number(text, found), found.get_string(1), entry_path],
+				"%s:%d: add_journal_entry(\"%s\") but no entry w/ that id"
+				% [path, _get_line_number(text, found), found.get_string(1)],
 			)
 			problem_count += 1
 		for found: RegExMatch in tags_pattern.search_all(text):
@@ -148,9 +147,9 @@ static func check_content_files() -> int:
 
 
 #region Journal check
-## Pushes error for every journal .md below directory w/o [code]# title[/code] first line
-## + every entry link [code][title](group/id)[/code] w/o file + brace that is no
-## [code]{true|memory}[/code] marker. Returns problem count, 0 = all fine.
+## Pushes error for every journal .md below directory w/o group in frontmatter, w/o [code]# title[/code]
+## after it, w/ same file name (= id) as other one + every entry link [code][title](id)[/code] w/o file
+## + brace that is no [code]{true|memory}[/code] marker. Returns problem count, 0 = all fine.
 ## directory ∅ = journal folder of base mod.
 static func check_journal_files(directory: String = "") -> int:
 	if directory == "":
@@ -159,22 +158,31 @@ static func check_journal_files(directory: String = "") -> int:
 	# url, mail + header anchor links MarkdownLabel opens itself
 	var entry_link: RegEx = RegEx.create_from_string("\\]\\(([^():#\\s]+)\\)")
 	var memory_marker: RegEx = RegEx.create_from_string(Journal.MEMORY_MARKER_PATTERN)
+	# id > first file w/ it
+	var paths_by_id: Dictionary[String, String] = {}
 	for path: String in find_files(directory, "md"):
-		var journal_text: String = FileAccess.get_file_as_string(path)
+		var file_text: String = FileAccess.get_file_as_string(path)
+		var journal_text: String = Journal.remove_frontmatter(file_text)
+		var id: String = path.get_file().get_basename()
+		if paths_by_id.has(id):
+			Log.error("%s: id \"%s\" already used by %s, file names must be unique" % [path, id, paths_by_id[id]])
+			problem_count += 1
+		paths_by_id[id] = path
+		if not SaveKeys.is_valid_id(Journal.get_frontmatter(file_text).get("group", "")):
+			Log.error("%s needs frontmatter w/ group: lowercase a-z, 0-9 + _" % path)
+			problem_count += 1
 		if not journal_text.begins_with("# "):
-			Log.error("%s must start w/ \"# title\"" % path)
+			Log.error("%s must start w/ \"# title\" after frontmatter" % path)
 			problem_count += 1
 		# brace left after valid markers = typo, would show raw in game
 		var without_markers: String = memory_marker.sub(journal_text, "", true)
 		if "{" in without_markers or "}" in without_markers:
 			Log.error("%s: brace that is no {true|memory} marker" % path)
 			problem_count += 1
-		for found: RegExMatch in entry_link.search_all(journal_text):
-			var target: String = Journal.get_journal_file_path(
-				Journal.get_journal_fact_key_from_link(found.get_string(1)),
-			)
-			if not FileAccess.file_exists(target):
-				Log.error("%s:%d: link to %s, no such entry" % [path, _get_line_number(journal_text, found), target])
+		# file_text ∴ line numbers count frontmatter too
+		for found: RegExMatch in entry_link.search_all(file_text):
+			if Journal.get_journal_file_path(Journal.get_journal_fact_key_from_link(found.get_string(1))) == "":
+				Log.error("%s:%d: link to %s, no such entry" % [path, _get_line_number(file_text, found), found.get_string(1)])
 				problem_count += 1
 	return problem_count
 #endregion

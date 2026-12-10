@@ -29,7 +29,7 @@ const REAL_JOURNAL_FACT: String = "real_journal.found"
 const USES_FACT_PREFIX: String = "uses."
 ## % npc, use key of repeatable trades, see [method PlayerApi.can_trade_with].
 const TRADES_USE_KEY: String = "%s.trades"
-## + mod id + ":" + group + "." + id, entry read, see [Journal].
+## + mod id + ":" + entry id (file name), entry read, see [Journal].
 const JOURNAL_FACT_PREFIX: String = "journal."
 ## % [HintZone] label w/ _ for spaces, player pressed its keys there once.
 const HINT_DONE_FACT: String = "hint.%s_done"

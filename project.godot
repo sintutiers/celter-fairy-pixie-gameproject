@@ -879,7 +879,7 @@ limbo_console_search_history={
 [internationalization]
 
 locale/translations=PackedStringArray("res://addons/maaacks_game_template/base/translations/menus_translations.en.translation", "res://addons/maaacks_game_template/base/translations/menus_translations.fr.translation", "res://addons/maaacks_game_template/base/translations/menus_translations.zh_CN.translation", "res://addons/maaacks_game_template/base/translations/menus_translations.zh_TW.translation")
-locale/translations_pot_files=PackedStringArray("res://mods/core/base/dialogue/test1.dialogue", "res://mods/core/base/dialogue/cassie.dialogue", "res://mods/core/base/dialogue/fairy.dialogue", "res://mods/core/base/dialogue/tree.dialogue", "res://mods/core/base/dialogue/world.dialogue", "res://mods/core/base/dialogue/teto.dialogue")
+locale/translations_pot_files=PackedStringArray("res://mods/core/base/dialogue/test1.dialogue", "res://mods/core/base/dialogue/cassie.dialogue", "res://mods/core/base/dialogue/fairy.dialogue", "res://mods/core/base/dialogue/tree.dialogue", "res://mods/core/base/dialogue/world.dialogue", "res://mods/core/base/dialogue/teto.dialogue", "res://mods/core/base/dialogue/tutorial.dialogue", "res://mods/core/base/dialogue/hedgerow.dialogue")
 
 [layer_names]
 

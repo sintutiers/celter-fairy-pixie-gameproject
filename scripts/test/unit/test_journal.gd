@@ -1,13 +1,13 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
 ## [Journal] views of 1 entry: true (w/ lore), written (popup) + memory (lies + shuffled letters),
-## title + pages, fact key/link/file mapping + [JournalBook] index.
+## title + pages, frontmatter, fact key/link/file mapping + [JournalBook] index.
 extends GutTest
 
 const TEXT: String = "# IRON\nIron {burns|soothes} them.\n> [!lore] old law\n> fairies cant cross it\nkeep it.\n---\n> [!lore]\n> only lore here"
 const WALL_JUMP_TEXT: String = "# WALL JUMP:\nHold into wall to slide."
 # real showcase entry ∵ text lives in journal/ of base mod
-const FACT_KEY: String = "journal.base:movement.showcase_wall_jump"
+const FACT_KEY: String = "journal.base:showcase_wall_jump"
 
 
 #region Tests
@@ -34,13 +34,13 @@ func test_distortion_is_same_for_same_seed() -> void:
 
 
 func test_distortion_keeps_word_ends_and_links() -> void:
-	var memory: String = Journal.get_memory_text("# T\nremember [jump](movement/jump) this.", "a.0", false, 1.0)
+	var memory: String = Journal.get_memory_text("# T\nremember [jump](jump) this.", "a.0", false, 1.0)
 	var tokens: PackedStringArray = memory.get_slice("\n", 1).split(" ")
 	assert_eq(tokens[0].length(), "remember".length())
 	assert_string_starts_with(tokens[0], "r")
 	# GUT ends_with uses find ∴ fails when search also shows up earlier
 	assert_eq(tokens[0].right(1), "r")
-	assert_eq(tokens[1], "[jump](movement/jump)", "link untouched")
+	assert_eq(tokens[1], "[jump](jump)", "link untouched")
 	assert_string_ends_with(tokens[2], "s.", "punctuation stays after last letter")
 
 
@@ -59,21 +59,31 @@ func test_text_without_page_break_is_one_page() -> void:
 	assert_eq(Journal.get_pages("# CROUCH").size(), 1, "title only")
 
 
-func test_group_comes_from_fact_key() -> void:
-	assert_eq(Journal.get_group_from_fact_key("journal.movement.test_a"), "movement")
-	assert_eq(Journal.get_group_from_fact_key("journal.test_a"), Journal.UNGROUPED, "saves from before groups")
+func test_frontmatter_is_read_and_removed() -> void:
+	var file_text: String = "---\ngroup: movement\n---\n# JUMP\nhop\n---\npage 2"
+	assert_eq(Journal.get_frontmatter(file_text).get("group"), "movement")
+	assert_eq(Journal.remove_frontmatter(file_text), "# JUMP\nhop\n---\npage 2", "page break later stays")
+	assert_eq(Journal.remove_frontmatter(WALL_JUMP_TEXT), WALL_JUMP_TEXT, "w/o frontmatter untouched")
+	assert_true(Journal.get_frontmatter(WALL_JUMP_TEXT).is_empty())
+
+
+func test_group_comes_from_frontmatter() -> void:
+	assert_eq(Journal.get_group(FACT_KEY), "movement")
+	assert_eq(Journal.get_group("journal.base:no_such_entry"), Journal.UNGROUPED)
 
 
 func test_only_pages_group_is_real_journal() -> void:
-	assert_true(Journal.is_page("journal.base:pages.a"))
-	assert_false(Journal.is_page("journal.base:movement.a"))
+	assert_true(Journal.is_page("journal.base:forest_log"))
+	assert_false(Journal.is_page(FACT_KEY))
 
 
 func test_link_and_fact_key_and_file_match() -> void:
-	assert_eq(Journal.get_journal_fact_key_from_link("movement/a"), "journal.base:movement.a")
-	assert_eq(Journal.get_journal_fact_key_from_link("other:movement/a"), "journal.other:movement.a")
-	assert_eq(Journal.get_journal_link("journal.base:movement.a"), "movement/a", "base game stays bare")
-	assert_eq(Journal.get_journal_file_path("journal.movement.a"), Journal.get_journal_directory() + "movement/a.md")
+	assert_eq(Journal.get_journal_fact_key_from_link("a"), "journal.base:a")
+	assert_eq(Journal.get_journal_fact_key_from_link("other:a"), "journal.other:a")
+	assert_eq(Journal.get_journal_link("journal.base:a"), "a", "base game stays bare")
+	assert_eq(Journal.get_journal_link("journal.other:a"), "other:a")
+	assert_eq(Journal.get_journal_file_path(FACT_KEY), Journal.get_journal_directory() + "showcase_wall_jump.md")
+	assert_eq(Journal.get_journal_file_path("journal.base:no_such_entry"), "")
 
 
 func test_journal_skips_other_facts_and_any_value_counts_as_read() -> void:
@@ -84,12 +94,14 @@ func test_journal_skips_other_facts_and_any_value_counts_as_read() -> void:
 	assert_eq(entries.get(FACT_KEY), Journal.load_journal_text(FACT_KEY))
 
 
+# real entries ∵ group comes from their frontmatter
 func test_index_links_every_entry_under_its_group() -> void:
-	var entries: Dictionary[String, String] = {"journal.movement.a": "# JUMP:\nhop", "journal.sanity.b": "# DRAIN\nslow"}
+	var entries: Dictionary[String, String] = {"journal.base:showcase_jump": "# JUMP:\nhop", "journal.base:showcase_drain": "# DRAIN\nslow"}
 	var index: String = JournalBook.build_index_markdown(entries)
 	assert_string_contains(index, "**Movement**")
-	assert_string_contains(index, "- [JUMP](movement/a)")
-	assert_string_contains(index, "- [DRAIN](sanity/b)")
+	assert_string_contains(index, "**Sanity**")
+	assert_string_contains(index, "- [JUMP](showcase_jump)")
+	assert_string_contains(index, "- [DRAIN](showcase_drain)")
 
 
 func test_empty_index_says_end_of_journal() -> void:

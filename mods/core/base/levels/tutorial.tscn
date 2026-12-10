@@ -1,15 +1,15 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://do65r5slgnjyb"]
 
 [ext_resource type="Script" uid="uid://fd0644wgnnig" path="res://scenes/game/levels/level.gd" id="1_level"]
 [ext_resource type="PackedScene" path="res://scenes/game/level_rig.tscn" id="2_rig"]
 [ext_resource type="Script" uid="uid://bgri46ky0x7il" path="res://scripts/entities/player_spawner.gd" id="3_spawner"]
 [ext_resource type="Script" uid="uid://dcfts64u1gjqa" path="res://scenes/game/scripts/tutorial_manager.gd" id="4_tutorials"]
-[ext_resource type="Script" path="res://scripts/entities/hint_zone.gd" id="5_hint"]
+[ext_resource type="Script" uid="uid://cjbva63i0symc" path="res://scripts/entities/hint_zone.gd" id="5_hint"]
 [ext_resource type="Script" uid="uid://cetrmxtdyhdgt" path="res://scripts/entities/sanity_area.gd" id="6_sanity_area"]
 [ext_resource type="Resource" path="res://mods/core/base/profiles/sanctuary_no_bonus.tres" id="7_no_bonus"]
 [ext_resource type="AudioStream" uid="uid://s2xdor1521oi" path="res://The Amazing Art and Sound Folder/worldMusic1.mp3" id="8_music"]
 [ext_resource type="PackedScene" uid="uid://donqi00tgqoon" path="res://scenes/game/tutorials/tutorial_3.tscn" id="9_tutorial_3d"]
-[ext_resource type="Resource" path="res://mods/core/base/dialogue/tutorial.dialogue" id="20_dialogue"]
+[ext_resource type="Resource" uid="uid://chxmxwk2fsirw" path="res://mods/core/base/dialogue/tutorial.dialogue" id="20_dialogue"]
 [ext_resource type="Script" uid="uid://ch4v24p2mhd7t" path="res://scripts/entities/shrinking_sanctuary.gd" id="21_shrinking"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
@@ -43,12 +43,6 @@ albedo_color = Color(0.14, 0.2, 0.14, 1)
 [sub_resource type="StandardMaterial3D" id="Mat_treeline"]
 albedo_color = Color(0.07, 0.11, 0.08, 1)
 
-[sub_resource type="StandardMaterial3D" id="Mat_bark"]
-albedo_color = Color(0.3, 0.2, 0.12, 1)
-
-[sub_resource type="StandardMaterial3D" id="Mat_safe"]
-albedo_color = Color(0.3, 0.8, 0.4, 1)
-
 [sub_resource type="BoxShape3D" id="Shape_1"]
 size = Vector3(50, 20, 16)
 
@@ -57,6 +51,12 @@ size = Vector3(12, 4, 8)
 
 [sub_resource type="BoxShape3D" id="Shape_3"]
 size = Vector3(50, 4, 3)
+
+[sub_resource type="StandardMaterial3D" id="Mat_bark"]
+albedo_color = Color(0.3, 0.2, 0.12, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_safe"]
+albedo_color = Color(0.3, 0.8, 0.4, 1)
 
 [sub_resource type="CylinderShape3D" id="Shape_sanctuary"]
 height = 6.0
@@ -99,25 +99,25 @@ material = SubResource("Mat_floor")
 [node name="BoundaryWest" type="CSGBox3D" parent="World" unique_id=980302523]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.5, 6.5, -40)
 use_collision = true
-size = Vector3(1, 12.0, 100)
+size = Vector3(1, 12, 100)
 material = SubResource("Mat_treeline")
 
 [node name="BoundaryEast" type="CSGBox3D" parent="World" unique_id=1100580830]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.5, 6.5, -40)
 use_collision = true
-size = Vector3(1, 12.0, 100)
+size = Vector3(1, 12, 100)
 material = SubResource("Mat_treeline")
 
 [node name="BoundarySouth" type="CSGBox3D" parent="World" unique_id=1846196520]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.5, 10.5)
 use_collision = true
-size = Vector3(52, 12.0, 1)
+size = Vector3(52, 12, 1)
 material = SubResource("Mat_treeline")
 
 [node name="BoundaryNorth" type="CSGBox3D" parent="World" unique_id=1271399321]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.5, -90.5)
 use_collision = true
-size = Vector3(52, 12.0, 1)
+size = Vector3(52, 12, 1)
 material = SubResource("Mat_treeline")
 
 [node name="PlayerSpawner" type="Marker3D" parent="World" unique_id=417811516]
@@ -137,7 +137,6 @@ profile = ExtResource("7_no_bonus")
 shape = SubResource("Shape_1")
 
 [node name="0_Wake" type="Node3D" parent="World" unique_id=1031693763]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="HintMove" type="Area3D" parent="World/0_Wake" unique_id=1362662844]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 3)
@@ -164,13 +163,13 @@ shape = SubResource("Shape_3")
 [node name="PageLog" parent="World/0_Wake" unique_id=212128585 instance_placeholder="res://mods/core/base/entities/journal_page.tscn"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.52, -6)
 persistent_id = "pages_forest_log"
-journal_entry = "pages/forest_log"
+journal_entry = "forest_log"
 
 [node name="Writing" type="Label3D" parent="World/0_Wake" unique_id=969051491]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, -7.24)
 pixel_size = 0.01
 modulate = Color(0.45, 0.08, 0.06, 1)
-text = "do not look at anything else on the way"
+text = "oh woe the dying star"
 font_size = 40
 
 [node name="Log" type="CSGBox3D" parent="World/0_Wake" unique_id=661549248]
@@ -265,7 +264,7 @@ shape = SubResource("Shape_4")
 [node name="PageTrunk" parent="World/2_RootLeft" unique_id=1348158163 instance_placeholder="res://mods/core/base/entities/journal_page.tscn"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23, 0.52, 2)
 persistent_id = "pages_forest_trunk"
-journal_entry = "pages/forest_trunk"
+journal_entry = "forest_trunk"
 
 [node name="RootLeft" parent="World/2_RootLeft" unique_id=42213826 instance_placeholder="res://mods/core/base/entities/dry_root.tscn"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 0.5, 2)
@@ -279,7 +278,7 @@ persistent_id = "tutorial_hate_pile"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -35)
 
 [node name="Step" type="CSGBox3D" parent="World/3_RootRight" unique_id=145645637]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 1.0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 1, 0)
 use_collision = true
 size = Vector3(3, 1, 4)
 material = SubResource("Mat_bark")
@@ -311,7 +310,7 @@ shape = SubResource("Shape_5")
 [node name="PageCandle" parent="World/4_RootBack" unique_id=1297670034 instance_placeholder="res://mods/core/base/entities/journal_page.tscn"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.52, 3)
 persistent_id = "pages_forest_candle"
-journal_entry = "pages/forest_candle"
+journal_entry = "forest_candle"
 
 [node name="SafePoint" parent="World/4_RootBack" unique_id=74601866 groups=["sanity_zero_wake"] instance_placeholder="res://mods/core/base/entities/safe_point.tscn"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0.5, 2)

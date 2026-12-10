@@ -130,12 +130,12 @@ func set_fact(key: String, value: Variant = true) -> void:
 	GameState.set_fact(key, value)
 
 
-## Marks journal entry link ([code]group/id[/code], [code]mod:group/id[/code]) written, once ∴ toast shows once.
+## Marks journal entry link ([code]id[/code], [code]mod:id[/code]) written, once ∴ toast shows once.
 ## Group [constant Journal.PAGES_GROUP] = real journal, others = memories. Missing entry file = error + ∅.
 func add_journal_entry(link: String) -> void:
 	var fact_key: String = Journal.get_journal_fact_key_from_link(link)
-	if not FileAccess.file_exists(Journal.get_journal_file_path(fact_key)):
-		Log.error("journal entry '%s' has no file %s" % [link, Journal.get_journal_file_path(fact_key)])
+	if Journal.get_journal_file_path(fact_key) == "":
+		Log.error("journal entry '%s' has no file" % link)
 		return
 	if get_fact(fact_key, null) == null:
 		set_fact(fact_key)

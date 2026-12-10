@@ -7,7 +7,7 @@
 ## Entry is saved ∴ [GameIsolatedTest].
 extends GameIsolatedTest
 
-const FACT_KEY: String = "journal.base:movement.showcase_wall_jump"
+const FACT_KEY: String = "journal.base:showcase_wall_jump"
 
 var _body: PlayerBody
 
@@ -40,7 +40,7 @@ func test_body_without_api_is_ignored() -> void:
 
 func test_zone_loads_text_from_journal_file() -> void:
 	var zone: ExplanationZone = _add_zone()
-	assert_eq(zone.text, FileAccess.get_file_as_string(Journal.get_journal_file_path(FACT_KEY)))
+	assert_eq(zone.text, Journal.load_journal_text(FACT_KEY), "w/o frontmatter")
 	assert_string_starts_with(zone.text, "# ")
 
 
@@ -95,7 +95,6 @@ func _add_zone() -> ExplanationZone:
 	var zone: ExplanationZone = ExplanationZone.new()
 	zone.collision_mask = PlayerZone.PLAYER_LAYER
 	zone.persistent_id = "showcase_wall_jump"
-	zone.group = "movement"
 	zone.add_child(CollisionShape3D.new())
 	add_child_autofree(zone)
 	return zone

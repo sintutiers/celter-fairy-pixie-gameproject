@@ -1,0 +1,26 @@
+{
+	"save_version": 5,
+	"current_level_path": "uid://test_level",
+	"checkpoint_level_path": "uid://test_level",
+	"total_games_played": 3,
+	"play_time": 120,
+	"total_time": 300,
+	"sanity": 40.0,
+	"inventory": {
+		"base:bread": 2
+	},
+	"facts": {
+		"journal.base:movement.showcase_jump": true,
+		"journal.other_mod:basics.apple": "read",
+		"uses.teto.trades": 2
+	},
+	"level_states": {
+		"uid://test_level": {
+			"color": "ffffffff",
+			"tutorial_read": true,
+			"flags": {
+				"thing.box_01": true
+			}
+		}
+	}
+}

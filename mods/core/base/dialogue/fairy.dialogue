@@ -1,5 +1,5 @@
 ~ fairy
-$> add_journal_entry("hedgerow/fairy")
+$> add_journal_entry("hedgerow_fairy")
 if get_fact("choice.nail_kept")
 	Fairy: Iron. Stay there. Not one step closer, unless you mean to give it up. [ID:c3r7el8kj7cjw_2441ce]
 	- Hand it over [ID:c3r7el8kj7cjw_2c5326]

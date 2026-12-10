@@ -5,8 +5,8 @@
 ## Sidebar: index + groups w/ their entries. Index page lists same as links, click opens entry.
 ## Entry: title + pages. < >, left/right keys turn pages, past last page = next entry,
 ## last page of journal says END_TEXT.
-## Entries are markdown files ([method Journal.get_journal_directory]), shown by MarkdownLabel addon.
-## Links between entries [code][title](group/id)[/code] = same as index links, see
+## Entries are markdown files ([method Journal.get_journal_directory]), shown by MarkdownLabel addon,
+## grouped by group in their frontmatter. Links between entries [code][title](id)[/code] = same as index links, see
 ## [method Journal.get_journal_fact_key_from_link].
 ## Shows what player remembers ([method Journal.get_memory_text]) at current sanity zone: ∅ lore,
 ## lies at/below lying_zone, shuffled letters /distortion_per_zone. Same zone = same text.
@@ -102,7 +102,7 @@ static func build_index_markdown(entries: Dictionary[String, String]) -> String:
 static func _group_fact_keys(entries: Dictionary[String, String]) -> Dictionary[String, PackedStringArray]:
 	var groups: Dictionary[String, PackedStringArray] = {}
 	for fact_key: String in entries:
-		var group: String = Journal.get_group_from_fact_key(fact_key)
+		var group: String = Journal.get_group(fact_key)
 		if not groups.has(group):
 			groups[group] = PackedStringArray()
 		groups[group].append(fact_key)

@@ -1,6 +1,6 @@
 ~ tree
 ## last root killed it, see dry_root in world.dialogue.
-$> add_journal_entry("forest/tree")
+$> add_journal_entry("forest_tree")
 if get_quest_stage("feed_tree") >= 4 or is_quest_done("feed_tree")
 	% The bark is cold. The green is gone from the grass.
 	% Nothing answers.

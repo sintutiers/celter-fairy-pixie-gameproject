@@ -1,6 +1,6 @@
 ~ thorn_gate
 ## opens when fairy got her nail, or player cuts through w/ it (fairy opinion -1). unpaid fairy debt collected here, 25 sanity each.
-$> add_journal_entry("hedgerow/thorns")
+$> add_journal_entry("hedgerow_thorns")
 if is_quest_done("iron_nail") and not get_fact("choice.nail_kept")
 	The thorns part before you touch them. Someone told them you are allowed.
 elif has_item("iron_nail")

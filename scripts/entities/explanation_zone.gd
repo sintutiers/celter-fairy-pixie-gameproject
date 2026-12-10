@@ -1,13 +1,12 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
 ## Opens text in [ExplanationPanel] (HUD) when player walks in + marks it read in
-## journal as fact [code]journal.<group>.<persistent_id>[/code], see [JournalBook].
+## journal as fact [code]journal.<mod>:<persistent_id>[/code], see [JournalBook].
 ## Replaces [Label3D] explanation signs ∵ screen text reads better than text seen at angle.
 ## Needs [CollisionShape3D] child + mask on physics layer 2 ("player"), see [PlayerZone].
-## Text is markdown in [code]journal/<group>/<persistent_id>.md[/code] of base mod ([method Journal.get_journal_directory]),
-## shown by MarkdownLabel addon. Fact only marks it read, any value counts (old saves hold text).
-## Tool script ∴ inspector text reads + writes that file, ∅ else runs in editor.
-## Link to other entry: [code][title](group/id)[/code], see [Journal].
+## Text is markdown file [code]<persistent_id>.md[/code] anywhere under journal/ of journal_mod, group in its
+## frontmatter, see [Journal]. Shown by MarkdownLabel addon. Fact only marks it read, any value counts (old saves hold text).
+## Tool script ∴ inspector text reads + writes that file (new one in journal/ root), ∅ else runs in editor.
 @tool
 class_name ExplanationZone
 extends PlayerZone
@@ -30,21 +29,19 @@ static var last_entered_fact_key: String = ""
 ## within game is not: same id in 2 levels = 1 entry. Prefix w/ level, e.g. showcase_wall_jump.
 ## ⚠ Renaming it breaks saves that already hold it.
 @export var persistent_id: String = ""
-## Journal group: sidebar + index heading, e.g. movement, sanity. Same format as persistent_id.
-## ⚠ Renaming it breaks saves that already hold entry.
-@export var group: String = "basics"
 ## Mod whose journal/ folder holds entry, base game by default.
 @export var journal_mod: String = ModLoader.DEFAULT_NAMESPACE
 ## Walk ins that open popup by itself (saved), later ones only w/ [constant ExplanationPanel.TOGGLE_ACTION].
 @export var auto_open_limit: int = 1
-## Markdown of journal file, not saved in scene. In editor inspector reads + writes file,
-## in game loaded in _ready. First line [code]# title[/code], rest = pages split by line [constant Journal.PAGE_BREAK].
-## ⚠ Changing group/persistent_id doesnt move file, inspector then shows new (empty) one.
+## Markdown of journal file, not saved in scene. In editor inspector reads + writes whole file w/ frontmatter,
+## in game loaded in _ready w/o it, see [method Journal.load_journal_text].
+## ⚠ Changing persistent_id doesnt rename file, inspector then shows new (empty) one.
 @export_multiline var text: String:
 	get:
 		# file every time ∴ zed/obsidian edits show up too
 		if Engine.is_editor_hint():
-			return FileAccess.get_file_as_string(_get_journal_file_path())
+			var path: String = Journal.get_journal_file_path(get_journal_fact_key())
+			return FileAccess.get_file_as_string(path) if path != "" else ""
 		return _text
 	set(value):
 		if Engine.is_editor_hint():
@@ -66,8 +63,6 @@ func _ready() -> void:
 	GameState.check_persistent_id(self, persistent_id)
 	if persistent_id == "":
 		Log.error("%s: needs persistent_id, it is journal fact key" % name)
-	if not SaveKeys.is_valid_id(group):
-		Log.error("%s: group \"%s\" must be lowercase a-z, 0-9 + _, it is part of journal fact key" % [name, group])
 	text = Journal.load_journal_text(get_journal_fact_key())
 
 
@@ -77,9 +72,9 @@ func _validate_property(property: Dictionary) -> void:
 		property.usage &= ~PROPERTY_USAGE_STORAGE
 
 
-## Fact that marks this zones entry read: [code]journal.<journal_mod>:<group>.<persistent_id>[/code].
+## Fact that marks this zones entry read: [code]journal.<journal_mod>:<persistent_id>[/code].
 func get_journal_fact_key() -> String:
-	return "%s%s:%s.%s" % [SaveKeys.JOURNAL_FACT_PREFIX, journal_mod, group, persistent_id]
+	return "%s%s:%s" % [SaveKeys.JOURNAL_FACT_PREFIX, journal_mod, persistent_id]
 
 
 ## Fact counting walk ins that opened popup by itself, see auto_open_limit.
@@ -113,20 +108,18 @@ func _write_journal_file(journal_text: String) -> void:
 	# editor also sets it on script reload (back from parse error w/ "") ∴ "" never overwrites + same text ∅ write
 	if journal_text == "" or journal_text == text:
 		return
-	if not SaveKeys.is_valid_id(persistent_id) or not SaveKeys.is_valid_id(group):
-		Log.error("%s: set valid group + persistent_id first, they name journal file" % name)
+	if not SaveKeys.is_valid_id(persistent_id):
+		Log.error("%s: set valid persistent_id first, it names journal file" % name)
 		return
-	var path: String = _get_journal_file_path()
+	var path: String = Journal.get_journal_file_path(get_journal_fact_key())
+	if path == "":
+		path = "%s%s.md" % [Journal.get_journal_directory(journal_mod), persistent_id]
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
 	if not file:
 		Log.error("%s: cant write %s (%s)" % [name, path, error_string(FileAccess.get_open_error())])
 		return
 	file.store_string(journal_text)
-
-
-func _get_journal_file_path() -> String:
-	return Journal.get_journal_file_path(get_journal_fact_key())
 
 
 func _on_player_entered(_body: Node3D, _api: PlayerApi) -> void:

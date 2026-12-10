@@ -1,10 +1,19 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Journal entries: 1 markdown file /entry in [code]journal/<group>/<id>.md[/code] of base mod (get_journal_directory),
-## read = fact [code]journal.<group>.<id>[/code], any value counts (old saves hold text).
-## [ExplanationZone] marks entries read, [ExplanationPanel] + [JournalBook] show them.
-## First line [code]# title[/code], rest = pages split by line PAGE_BREAK.
-## Link to other entry: [code][title](group/id)[/code], see get_journal_fact_key_from_link.
+## Journal entries: 1 markdown file /entry anywhere under [code]journal/[/code] of mod (get_journal_directory).
+## id = file name, unique /mod, folders only sort files. Read = fact [code]journal.<mod>:<id>[/code],
+## any value counts (old saves hold text). [ExplanationZone], dialogue + things mark entries read,
+## [ExplanationPanel] + [JournalBook] show them.
+## File = frontmatter (group = sidebar + index heading, PAGES_GROUP = real journal), [code]# title[/code],
+## pages split by line PAGE_BREAK:
+## [codeblock]
+## ---
+## group: movement
+## ---
+## # CROUCH:
+## hold Ctrl
+## [/codeblock]
+## Link to other entry: [code][title](id)[/code], other mod [code](mod:id)[/code], see get_journal_fact_key_from_link.
 ##
 ## File = true journal. Player sees less of it:
 ## [codeblock]
@@ -21,8 +30,10 @@ extends RefCounted
 
 ## Line in entry text that starts new page.
 const PAGE_BREAK: String = "---"
-## Group of journal facts w/o group (saves from before groups).
+## Group of entry w/o group in frontmatter, content check reports it.
 const UNGROUPED: String = "other"
+## Line that opens + closes frontmatter, only when file starts w/ it.
+const FRONTMATTER_FENCE: String = "---"
 ## Group of last humans torn pages: only in real journal, never in memories, see [JournalBook].
 const PAGES_GROUP: String = "pages"
 ## Folder in base mod w/ journal entry files <group>/<id>.md. Exported via include_filter in export_presets.cfg.
@@ -33,6 +44,9 @@ const LORE_CALLOUT: String = "> [!lore]"
 const MEMORY_MARKER_PATTERN: String = "\\{([^{}|\\n]*)\\|([^{}|\\n]*)\\}"
 # only plain words get shuffled ∴ links, code + markdown symbols stay intact
 const _DISTORTABLE_WORD_PATTERN: String = "^[A-Za-z]{4,}[.,!?;:]?$"
+
+# mod id > entry id > file path, read once /mod, editor reads every call ∴ new files show at once
+static var _file_paths_by_mod: Dictionary[String, Dictionary] = {}
 
 
 ## True journal: whole entry w/ lore, markers show true side.
@@ -55,12 +69,37 @@ static func get_memory_text(journal_text: String, seed_key: String, is_lying: bo
 	return _distort_words(memory_text, hash(seed_key), distortion)
 
 
-## Group part of journal fact_key, UNGROUPED for keys from before groups.
-static func get_group_from_fact_key(fact_key: String) -> String:
-	var group_and_id: String = _get_full_entry_id(fact_key).get_slice(":", 1)
-	if group_and_id.get_slice_count(".") < 2:
+## group of frontmatter of entry of fact_key, UNGROUPED when missing.
+static func get_group(fact_key: String) -> String:
+	var path: String = get_journal_file_path(fact_key)
+	if path == "":
 		return UNGROUPED
-	return group_and_id.get_slice(".", 0)
+	return get_frontmatter(FileAccess.get_file_as_string(path)).get("group", UNGROUPED)
+
+
+## [code]key: value[/code] lines between FRONTMATTER_FENCE lines at start of file_text, ∅ when it doesnt start w/ one.
+static func get_frontmatter(file_text: String) -> Dictionary[String, String]:
+	var frontmatter: Dictionary[String, String] = {}
+	var lines: PackedStringArray = file_text.split("\n")
+	if lines.is_empty() or lines[0].strip_edges() != FRONTMATTER_FENCE:
+		return frontmatter
+	for index: int in range(1, lines.size()):
+		if lines[index].strip_edges() == FRONTMATTER_FENCE:
+			break
+		if ":" in lines[index]:
+			frontmatter[lines[index].get_slice(":", 0).strip_edges()] = lines[index].split(":", true, 1)[1].strip_edges()
+	return frontmatter
+
+
+## file_text w/o frontmatter = entry text, starts w/ title.
+static func remove_frontmatter(file_text: String) -> String:
+	var lines: PackedStringArray = file_text.split("\n")
+	if lines.is_empty() or lines[0].strip_edges() != FRONTMATTER_FENCE:
+		return file_text
+	for index: int in range(1, lines.size()):
+		if lines[index].strip_edges() == FRONTMATTER_FENCE:
+			return "\n".join(lines.slice(index + 1)).strip_edges(true, false)
+	return file_text
 
 
 ## Journal folder of mod (base game by default), ends w/ "/".
@@ -70,42 +109,74 @@ static func get_journal_directory(mod_id: String = ModLoader.DEFAULT_NAMESPACE) 
 
 ## Entry of fact_key is torn page of real journal, see PAGES_GROUP.
 static func is_page(fact_key: String) -> bool:
-	return get_group_from_fact_key(fact_key) == PAGES_GROUP
+	return get_group(fact_key) == PAGES_GROUP
 
 
-## File of entry: journal/<group>/<id>.md in mod of fact_key ([code]journal.<mod>:<group>.<id>[/code], ∅ mod = base).
+## File of entry of fact_key ([code]journal.<mod>:<id>[/code], ∅ mod = base) anywhere under its mods
+## journal folder, "" when no such id.
 static func get_journal_file_path(fact_key: String) -> String:
 	var full_id: String = _get_full_entry_id(fact_key)
-	return "%s%s.md" % [get_journal_directory(full_id.get_slice(":", 0)), full_id.get_slice(":", 1).replace(".", "/")]
+	return _get_file_paths(full_id.get_slice(":", 0)).get(full_id.get_slice(":", 1), "")
 
 
-## Text of journal file of fact_key, "" + error when missing/empty.
+## Entry id > file path of every .md under journal folder of mod_id. Same id twice = error, first stays.
+static func find_journal_file_paths(mod_id: String) -> Dictionary[String, String]:
+	var paths: Dictionary[String, String] = {}
+	for path: String in _find_markdown_files(get_journal_directory(mod_id)):
+		var id: String = path.get_file().get_basename()
+		if paths.has(id):
+			Log.error("journal entry id \"%s\" twice in mod %s: %s + %s, ids must be unique /mod" % [id, mod_id, paths[id], path])
+			continue
+		paths[id] = path
+	return paths
+
+
+## Text of journal file of fact_key w/o frontmatter, "" + error when missing/empty.
 static func load_journal_text(fact_key: String) -> String:
 	var path: String = get_journal_file_path(fact_key)
-	var journal_text: String = FileAccess.get_file_as_string(path)
+	if path == "":
+		Log.error("no journal entry for %s in %s" % [fact_key, get_journal_directory(_get_full_entry_id(fact_key).get_slice(":", 0))])
+		return ""
+	var journal_text: String = remove_frontmatter(FileAccess.get_file_as_string(path))
 	if journal_text == "":
-		Log.error("journal entry %s missing or empty (%s)" % [path, error_string(FileAccess.get_open_error())])
+		Log.error("journal entry %s is empty (%s)" % [path, error_string(FileAccess.get_open_error())])
 	elif not journal_text.begins_with("# "):
-		Log.error("journal entry %s must start w/ \"# title\"" % path)
+		Log.error("journal entry %s must start w/ \"# title\" after frontmatter" % path)
 	return journal_text
 
 
-## Link target in entry markdown [code][title](group/id)[/code] (base game) or
-## [code](mod:group/id)[/code] > fact key [code]journal.<mod>:<group>.<id>[/code].
+## Link target in entry markdown [code][title](id)[/code] (base game) or
+## [code](mod:id)[/code] > fact key [code]journal.<mod>:<id>[/code].
 static func get_journal_fact_key_from_link(link: String) -> String:
-	return SaveKeys.JOURNAL_FACT_PREFIX + ModLoader.get_full_content_id(link).replace("/", ".")
+	return SaveKeys.JOURNAL_FACT_PREFIX + ModLoader.get_full_content_id(link)
 
 
 ## Fact key > link target, see get_journal_fact_key_from_link. Base game entries stay bare.
 static func get_journal_link(fact_key: String) -> String:
 	var full_id: String = _get_full_entry_id(fact_key)
-	var link: String = full_id.get_slice(":", 1).replace(".", "/")
-	return link if full_id.begins_with(ModLoader.DEFAULT_NAMESPACE + ":") else "%s:%s" % [full_id.get_slice(":", 0), link]
+	return full_id.get_slice(":", 1) if full_id.begins_with(ModLoader.DEFAULT_NAMESPACE + ":") else full_id
 
 
-# "<mod>:<group>.<id>" of fact key, base: added to old/bare keys
+# "<mod>:<id>" of fact key, base: added to bare keys
 static func _get_full_entry_id(fact_key: String) -> String:
 	return ModLoader.get_full_content_id(fact_key.trim_prefix(SaveKeys.JOURNAL_FACT_PREFIX))
+
+
+static func _get_file_paths(mod_id: String) -> Dictionary[String, String]:
+	if Engine.is_editor_hint() or not _file_paths_by_mod.has(mod_id):
+		_file_paths_by_mod[mod_id] = find_journal_file_paths(mod_id)
+	return _file_paths_by_mod[mod_id]
+
+
+# own walk ∵ tool script, ContentChecks is not
+static func _find_markdown_files(directory: String) -> PackedStringArray:
+	var paths: PackedStringArray = PackedStringArray()
+	for folder: String in DirAccess.get_directories_at(directory):
+		paths.append_array(_find_markdown_files(directory.path_join(folder)))
+	for file: String in DirAccess.get_files_at(directory):
+		if file.get_extension() == "md":
+			paths.append(directory.path_join(file))
+	return paths
 
 
 ## First line of journal_text w/o "# " + trailing ":", sign texts start w/ "WALL JUMP:" etc.

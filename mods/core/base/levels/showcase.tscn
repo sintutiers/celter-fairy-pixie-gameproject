@@ -283,7 +283,6 @@ collision_layer = 0
 collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_jump"
-group = "movement"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/1_Jump/Explanation" unique_id=541601367]
 shape = SubResource("Shape_explain_jump")
@@ -318,7 +317,6 @@ collision_layer = 0
 collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_wall_jump"
-group = "movement"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/3_WallJump/Explanation" unique_id=1157241836]
 shape = SubResource("Shape_explain_wall_jump")
@@ -339,7 +337,6 @@ collision_layer = 0
 collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_fairy"
-group = "entities"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/4_Fairy/ExplanationFairy" unique_id=432312240]
 shape = SubResource("Shape_explain_fairy")
@@ -363,7 +360,6 @@ collision_layer = 0
 collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_crouch"
-group = "movement"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/5_Crouch/Explanation" unique_id=1365972190]
 shape = SubResource("Shape_explain_crouch")
@@ -381,7 +377,6 @@ collision_layer = 0
 collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_interact"
-group = "interaction"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/6_Interact/Explanation" unique_id=1438148558]
 shape = SubResource("Shape_explain_interact")
@@ -444,7 +439,6 @@ collision_layer = 0
 collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_drain"
-group = "sanity"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/8_Sanctuary/ExplanationDrain" unique_id=480403588]
 shape = SubResource("Shape_explain_drain")
@@ -482,7 +476,6 @@ collision_layer = 0
 collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_items"
-group = "interaction"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/9_Items/Explanation" unique_id=1168587704]
 shape = SubResource("Shape_explain_items")
@@ -502,7 +495,6 @@ collision_layer = 0
 collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_tree"
-group = "entities"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/10_Tree/Explanation" unique_id=1976045791]
 shape = SubResource("Shape_explain_tree")
@@ -567,7 +559,6 @@ collision_layer = 0
 collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_encounter"
-group = "entities"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/13_Encounter/Explanation" unique_id=85638195]
 shape = SubResource("Shape_explain_encounter")
@@ -585,7 +576,6 @@ collision_layer = 0
 collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_proximity"
-group = "sanity"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/14_Proximity/Explanation" unique_id=789669679]
 shape = SubResource("Shape_explain_proximity")
@@ -603,7 +593,6 @@ collision_layer = 0
 collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_combat"
-group = "combat"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/16_Combat/Explanation" unique_id=1095977160]
 shape = SubResource("Shape_explain_combat")
@@ -667,7 +656,6 @@ collision_layer = 0
 collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_seeing"
-group = "sanity"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/18_Seeing/Explanation" unique_id=569175755]
 shape = SubResource("Shape_explain_seeing")
@@ -710,7 +698,6 @@ collision_layer = 0
 collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_npc"
-group = "open_questions"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/19_Npc/Explanation" unique_id=164507760]
 shape = SubResource("Shape_explain_npc")
@@ -730,7 +717,6 @@ collision_layer = 0
 collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_sanity_zero"
-group = "open_questions"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/20_SanityZero/Explanation" unique_id=206509622]
 shape = SubResource("Shape_explain_sanity_zero")
@@ -773,7 +759,6 @@ collision_layer = 0
 collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_rules"
-group = "open_questions"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/21_Rules/Explanation" unique_id=947757479]
 shape = SubResource("Shape_explain_rules")
@@ -810,7 +795,6 @@ collision_layer = 0
 collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_endings_ledger"
-group = "open_questions"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/22_Endings/ExplanationLedger" unique_id=1187062587]
 shape = SubResource("Shape_explain_endings_ledger")
@@ -821,7 +805,6 @@ collision_layer = 0
 collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_endings"
-group = "open_questions"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/22_Endings/Explanation" unique_id=1482985293]
 shape = SubResource("Shape_explain_endings")
@@ -868,7 +851,6 @@ collision_layer = 0
 collision_mask = 2
 script = ExtResource("400_explanation")
 persistent_id = "showcase_quicksand"
-group = "open_questions"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/23_Quicksand/Explanation" unique_id=763016370]
 shape = SubResource("Shape_explain_quicksand")

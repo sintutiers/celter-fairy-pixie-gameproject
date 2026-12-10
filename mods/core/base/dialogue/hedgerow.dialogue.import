@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://clqc2sgmo03jk"
+path="res://.godot/imported/hedgerow.dialogue-afaa9f9ba1782ffe37b2ab49f58c4983.tres"
+
+[deps]
+
+source_file="res://mods/core/base/dialogue/hedgerow.dialogue"
+dest_files=["res://.godot/imported/hedgerow.dialogue-afaa9f9ba1782ffe37b2ab49f58c4983.tres"]
+
+[params]
+
+defaults=true

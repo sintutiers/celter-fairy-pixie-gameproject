@@ -126,7 +126,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.5, -4)
 [node name="PageBird" parent="World/0_Entry" unique_id=588244075 instance_placeholder="res://mods/core/base/entities/journal_page.tscn"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.52, -6)
 persistent_id = "pages_hedgerow_bird"
-journal_entry = "pages/hedgerow_bird"
+journal_entry = "hedgerow_bird"
 
 [node name="Fairy" parent="World/0_Entry" unique_id=116646875 instance_placeholder="res://mods/core/base/entities/fairy.tscn"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 1.8, -5)
@@ -169,7 +169,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.5, -2)
 [node name="PageWells" parent="World/1_Courts" unique_id=1907484781 instance_placeholder="res://mods/core/base/entities/journal_page.tscn"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.52, -3)
 persistent_id = "pages_hedgerow_wells"
-journal_entry = "pages/hedgerow_wells"
+journal_entry = "hedgerow_wells"
 
 [node name="2_CassieRoom" type="Node3D" parent="World" unique_id=114024831]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29, 0, -26)
@@ -294,7 +294,7 @@ material = SubResource("Mat_hedge")
 [node name="RealJournal" parent="World/6_Under" unique_id=1944307425 instance_placeholder="res://mods/core/base/entities/real_journal.tscn"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33, 0.6, 1)
 persistent_id = "hedgerow_real_journal"
-journal_entry = "pages/hedgerow_under"
+journal_entry = "hedgerow_under"
 
 [node name="7_Thorns" type="Node3D" parent="World" unique_id=1687420065]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -84)
