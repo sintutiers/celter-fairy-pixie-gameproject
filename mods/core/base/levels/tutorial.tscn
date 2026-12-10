@@ -242,6 +242,9 @@ shape = SubResource("Shape_interact")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0.5, 4)
 finished_fact = "tutorial.tree_offering"
 
+[node name="Teto" parent="World/1_Tree" unique_id=915204331 instance_placeholder="res://mods/core/base/entities/teto.tscn"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 1.88, 7)
+
 [node name="2_RootLeft" type="Node3D" parent="World" unique_id=99937331]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -20)
 
