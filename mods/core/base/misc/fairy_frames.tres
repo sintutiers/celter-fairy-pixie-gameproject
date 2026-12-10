@@ -1,0 +1,39 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" uid="uid://2wdbkpfnj82o" path="res://The Amazing Art and Sound Folder/Fairymovement.png" id="1_sheet"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0ari0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 0, 3300, 2550)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hfkyc"]
+atlas = ExtResource("1_sheet")
+region = Rect2(3300, 0, 3300, 2550)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bmt6m"]
+atlas = ExtResource("1_sheet")
+region = Rect2(6600, 0, 3300, 2550)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7bs6w"]
+atlas = ExtResource("1_sheet")
+region = Rect2(9900, 0, 3300, 2550)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0ari0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hfkyc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bmt6m")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7bs6w")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 2.0
+}]

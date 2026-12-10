@@ -2,17 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dq5r7n4mxqqoa" path="res://scripts/entities/interactable_thing.gd" id="5_thing"]
 [ext_resource type="Resource" uid="uid://xyndj6m2nwcq" path="res://mods/core/base/dialogue/world.dialogue" id="8_dialogue"]
-
-[sub_resource type="StandardMaterial3D" id="Mat_rules_dim"]
-shading_mode = 0
-albedo_color = Color(0.35, 0.45, 0.75, 1)
-
-[sub_resource type="SphereMesh" id="Mesh_rules_fae_dim"]
-material = SubResource("Mat_rules_dim")
-radius = 0.15
-height = 0.3
-radial_segments = 10
-rings = 5
+[ext_resource type="SpriteFrames" path="res://mods/core/base/misc/fairy_frames.tres" id="9_frames"]
 
 [node name="FaeDim" type="Node3D" unique_id=1013439659]
 script = ExtResource("5_thing")
@@ -21,7 +11,8 @@ dialogue = ExtResource("8_dialogue")
 dialogue_cue = "fae_dim"
 metadata/_custom_type_script = "uid://dq5r7n4mxqqoa"
 
-[node name="Body" type="MeshInstance3D" parent="." unique_id=1787188969]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
-cast_shadow = 0
-mesh = SubResource("Mesh_rules_fae_dim")
+[node name="AnimatedSprite3D" type="AnimatedSprite3D" parent="."]
+transform = Transform3D(0.3, 0, 0, 0, 0.3, 0, 0, 0, 0.3, 0, 1.5, 0)
+modulate = Color(0.362, 0.501, 1.183, 1)
+sprite_frames = ExtResource("9_frames")
+autoplay = "default"
