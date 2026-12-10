@@ -123,6 +123,28 @@ jobs:
     steps:
       - uses: actions/deploy-pages@v5
 
+  release:
+    name: Release
+    needs: export
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+      - name: Create prerelease
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git fetch --tags --depth=1
+          LATEST="$(git tag --list "0.0.*" --sort=-v:refname | head -n 1)"
+          TAG="0.0.$((${LATEST##*.} + 1))"
+          cd dist
+          for PLATFORM in windows linux mac; do zip -qr "$PLATFORM.zip" "$PLATFORM"; done
+          gh release create "$TAG" --title "$TAG" --prerelease --target "$GITHUB_SHA" windows.zip linux.zip mac.zip
+
 ### stupid fucking android code that wont work
   # export-android:
   #   name: Android Export
