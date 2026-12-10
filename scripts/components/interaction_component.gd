@@ -27,7 +27,16 @@ var body: Node3D
 ## Passed to [method InteractableThing.execute_interaction_for_actor].
 var api: PlayerApi
 
-var is_locked: bool = false
+## True while locking interaction runs. Change emits interact_started/interact_ended.
+var is_locked: bool = false:
+	set(value):
+		if value == is_locked:
+			return
+		is_locked = value
+		if is_locked:
+			interact_started.emit()
+		else:
+			interact_ended.emit()
 ## False = interact presses + auto things do ∅. [MovementRecorder] turns it off
 ## ∵ dialogue input is not in [InputFrame] ∴ replay would stand in open dialogue.
 var is_enabled: bool = true
@@ -79,10 +88,8 @@ func _interact_with_nearest_interactable() -> void:
 func execute_interaction_with_thing(target: InteractableThing) -> void:
 	if not is_enabled or is_locked or _is_busy:
 		return
-	var locks: bool = target.locks_player
 	_is_busy = true
-	if locks:
-		_set_interaction_locked(true)
+	is_locked = target.locks_player
 	await target.execute_interaction_for_actor(api)
 	# press that closed dialogue can still be latched, wait it out ∴ it doesnt restart interaction
 	# out of tree = interaction changed level (door) ∴ ∅ to wait for + get_tree() is null
@@ -90,8 +97,7 @@ func execute_interaction_with_thing(target: InteractableThing) -> void:
 		if not is_inside_tree():
 			break
 		await get_tree().physics_frame
-	if locks:
-		_set_interaction_locked(false)
+	is_locked = false
 	_is_busy = false
 
 
@@ -122,14 +128,4 @@ func _on_interaction_zone_entered(zone: Area3D) -> void:
 	if thing and thing.enabled and thing.auto:
 		# auto things never lock ∴ waiting here blocks ∅
 		await thing.execute_interaction_for_actor(api)
-#endregion
-
-
-#region Lock
-func _set_interaction_locked(value: bool) -> void:
-	is_locked = value
-	if value:
-		interact_started.emit()
-	else:
-		interact_ended.emit()
 #endregion

@@ -55,7 +55,7 @@ func test_restacked_item_moves_to_end() -> void:
 #region Use
 func test_use_restores_sanity_and_consumes_one() -> void:
 	var sanity: SanityComponent = autofree(SanityComponent.new())
-	sanity.set_current_sanity_value(50.0)
+	sanity.value = 50.0
 	_inventory.sanity_component = sanity
 	var item: ItemData = _make_item(5)
 	item.sanity_restore = 15.0

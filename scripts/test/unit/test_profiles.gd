@@ -61,7 +61,6 @@ func test_base_campaign_points_at_loaded_levels() -> void:
 	assert_eq(campaign.start_level, "base:tutorial")
 
 
-
 func test_camera_tuning_sets_phantom_camera_live() -> void:
 	var camera: PhantomCamera3D = PhantomCamera3D.new()
 	camera.camera_3d_resource = Camera3DResource.new()

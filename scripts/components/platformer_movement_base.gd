@@ -44,7 +44,6 @@ var _empty_frame: InputFrame = InputFrame.new()
 # transition sent this frame ∴ post-move check is stale + skipped
 var _has_sent_transition: bool = false
 var _was_grounded_before_move: bool = false
-var _is_input_locked: bool = false
 var _coyote_timer: float = 0.0
 var _jump_buffer_timer: float = 0.0
 var _jumps_used: int = 0
@@ -259,9 +258,6 @@ func _on_setup() -> void:
 		return
 
 	_check_state_chart_events()
-	if locks_during_interact and interaction_component:
-		interaction_component.interact_started.connect(_set_input_locked.bind(true))
-		interaction_component.interact_ended.connect(_set_input_locked.bind(false))
 #endregion
 
 
@@ -293,13 +289,9 @@ func _check_state_chart_events() -> void:
 			)
 
 
-func _set_input_locked(value: bool) -> void:
-	_is_input_locked = value
-
-
 # ∅ while locked ∴ states see no input w/o their own check
 func _get_input_frame() -> InputFrame:
-	if _is_input_locked:
+	if locks_during_interact and interaction_component and interaction_component.is_locked:
 		return _empty_frame
 	return input_component.get_frame()
 

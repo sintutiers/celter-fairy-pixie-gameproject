@@ -24,6 +24,20 @@ const ARCHIVE_DIRECTORIES: Array[String] = [
 ## Files that can point at other files by path/uid.
 const REFERENCING_EXTENSIONS: Array[String] = ["tscn", "tres", "gd", "dialogue"]
 
+# typo in .dialogue id only fails once line is reached ∴ rare branches slip through testing
+static var _content_id_call_regex: RegEx = RegEx.create_from_string(
+	"\\b(add_item|remove_item|has_item|use_item|get_quest_stage|is_quest_started|is_quest_done|advance_quest)\\(\\s*\"([^\"]*)\"",
+)
+# option condition must end in " /]", plain "]" compiles but shows as text + is never checked
+static var _unclosed_condition_regex: RegEx = RegEx.create_from_string("(?m)^\\s*- .*\\[if [^\\]]*[^/]\\]$")
+# facts have no list ∴ only shape is checked: key starts w/ who wrote it
+static var _fact_call_regex: RegEx = RegEx.create_from_string("\\b(get_fact|set_fact|can_use|add_use|try_use)\\(\\s*\"([^\"]*)\"")
+static var _fact_key_regex: RegEx = RegEx.create_from_string("^[a-z0-9_]+\\.[a-z0-9_.]+$")
+# missing entry only errors once player gets there
+static var _journal_call_regex: RegEx = RegEx.create_from_string("\\badd_journal_entry\\(\\s*\"([^\"]*)\"")
+# unknown tag shows line w/o effect, nothing else notices
+static var _tags_regex: RegEx = RegEx.create_from_string("\\[#([^\\]]*)\\]")
+
 
 ## Full id of every item in loaded mods, also console autocomplete for give + use.
 static func get_all_item_ids() -> Array[String]:
@@ -45,69 +59,85 @@ static func find_files(directory: String, extension: String) -> PackedStringArra
 	return paths
 
 
-
 #region Dialogue check
 ## Pushes error for every unknown item/quest id, unclosed option condition, fact key
 ## that is not [code]<who>.<what>[/code], journal entry w/o file + tag not in [constant DialogueBalloon.TAGS] in .dialogue files.
 ## Literal ids + keys only.
 ## Returns problem count, 0 = all fine.
 static func check_dialogue_files() -> int:
-	# typo in .dialogue id only fails once line is reached ∴ rare branches slip through testing
-	var id_call_pattern: RegEx = RegEx.create_from_string(
-		"\\b(add_item|remove_item|has_item|use_item|get_quest_stage|is_quest_started|is_quest_done|advance_quest)\\(\\s*\"([^\"]*)\"",
-	)
-	# option condition must end in " /]", plain "]" compiles but shows as text + is never checked
-	var unclosed_condition_pattern: RegEx = RegEx.create_from_string("(?m)^\\s*- .*\\[if [^\\]]*[^/]\\]$")
-	# facts have no list ∴ only shape is checked: key starts w/ who wrote it
-	var fact_call_pattern: RegEx = RegEx.create_from_string("\\b(get_fact|set_fact|can_use|add_use|try_use)\\(\\s*\"([^\"]*)\"")
-	var fact_key_pattern: RegEx = RegEx.create_from_string("^[a-z0-9_]+\\.[a-z0-9_.]+$")
-	# missing entry only errors once player gets there
-	var journal_call_pattern: RegEx = RegEx.create_from_string("\\badd_journal_entry\\(\\s*\"([^\"]*)\"")
-	# unknown tag shows line w/o effect, nothing else notices
-	var tags_pattern: RegEx = RegEx.create_from_string("\\[#([^\\]]*)\\]")
 	var problem_count: int = 0
 	for path: String in find_files("res://", "dialogue"):
 		var text: String = FileAccess.get_file_as_string(path)
-		for found: RegExMatch in unclosed_condition_pattern.search_all(text):
-			Log.error("%s:%d: option condition must end in \" /]\"" % [path, _get_line_number(text, found)])
-			problem_count += 1
-		for found: RegExMatch in id_call_pattern.search_all(text):
-			var id: String = found.get_string(2)
-			var kind: StringName = QuestData.CONTENT_KIND if "quest" in found.get_string(1) else ItemData.CONTENT_KIND
-			if ModLoader.get_content_path(kind, id) != "":
+		problem_count += _check_dialogue_conditions(path, text)
+		problem_count += _check_dialogue_content_ids(path, text)
+		problem_count += _check_dialogue_fact_keys(path, text)
+		problem_count += _check_dialogue_journal_entries(path, text)
+		problem_count += _check_dialogue_tags(path, text)
+	return problem_count
+
+
+static func _check_dialogue_conditions(path: String, text: String) -> int:
+	var problem_count: int = 0
+	for found: RegExMatch in _unclosed_condition_regex.search_all(text):
+		Log.error("%s:%d: option condition must end in \" /]\"" % [path, _get_line_number(text, found)])
+		problem_count += 1
+	return problem_count
+
+
+static func _check_dialogue_content_ids(path: String, text: String) -> int:
+	var problem_count: int = 0
+	for found: RegExMatch in _content_id_call_regex.search_all(text):
+		var id: String = found.get_string(2)
+		var kind: StringName = QuestData.CONTENT_KIND if "quest" in found.get_string(1) else ItemData.CONTENT_KIND
+		if ModLoader.get_content_path(kind, id) != "":
+			continue
+		Log.error(
+			"%s:%d: %s(\"%s\") but no loaded mod has %s %s"
+			% [path, _get_line_number(text, found), found.get_string(1), id, kind, ModLoader.get_full_content_id(id)],
+		)
+		problem_count += 1
+	return problem_count
+
+
+static func _check_dialogue_fact_keys(path: String, text: String) -> int:
+	var problem_count: int = 0
+	for found: RegExMatch in _fact_call_regex.search_all(text):
+		if _fact_key_regex.search(found.get_string(2)):
+			continue
+		Log.error(
+			"%s:%d: fact \"%s\" must be <who>.<what>, lowercase, e.g. choice.helped_teto"
+			% [path, _get_line_number(text, found), found.get_string(2)],
+		)
+		problem_count += 1
+	return problem_count
+
+
+static func _check_dialogue_journal_entries(path: String, text: String) -> int:
+	var problem_count: int = 0
+	for found: RegExMatch in _journal_call_regex.search_all(text):
+		if Journal.get_journal_file_path(Journal.get_journal_fact_key_from_link(found.get_string(1))) != "":
+			continue
+		Log.error(
+			"%s:%d: add_journal_entry(\"%s\") but no entry w/ that id"
+			% [path, _get_line_number(text, found), found.get_string(1)],
+		)
+		problem_count += 1
+	return problem_count
+
+
+static func _check_dialogue_tags(path: String, text: String) -> int:
+	var problem_count: int = 0
+	for found: RegExMatch in _tags_regex.search_all(text):
+		# [#a, #b=value] = tags a + b
+		for tag: String in found.get_string(1).split(","):
+			var tag_name: String = tag.strip_edges().trim_prefix("#").get_slice("=", 0)
+			if tag_name in DialogueBalloon.TAGS:
 				continue
 			Log.error(
-				"%s:%d: %s(\"%s\") but no loaded mod has %s %s"
-				% [path, _get_line_number(text, found), found.get_string(1), id, kind, ModLoader.get_full_content_id(id)],
+				"%s:%d: tag \"%s\" not in DialogueBalloon.TAGS %s"
+				% [path, _get_line_number(text, found), tag_name, DialogueBalloon.TAGS],
 			)
 			problem_count += 1
-		for found: RegExMatch in fact_call_pattern.search_all(text):
-			if fact_key_pattern.search(found.get_string(2)):
-				continue
-			Log.error(
-				"%s:%d: fact \"%s\" must be <who>.<what>, lowercase, e.g. choice.helped_teto"
-				% [path, _get_line_number(text, found), found.get_string(2)],
-			)
-			problem_count += 1
-		for found: RegExMatch in journal_call_pattern.search_all(text):
-			if Journal.get_journal_file_path(Journal.get_journal_fact_key_from_link(found.get_string(1))) != "":
-				continue
-			Log.error(
-				"%s:%d: add_journal_entry(\"%s\") but no entry w/ that id"
-				% [path, _get_line_number(text, found), found.get_string(1)],
-			)
-			problem_count += 1
-		for found: RegExMatch in tags_pattern.search_all(text):
-			# [#a, #b=value] = tags a + b
-			for tag: String in found.get_string(1).split(","):
-				var tag_name: String = tag.strip_edges().trim_prefix("#").get_slice("=", 0)
-				if tag_name in DialogueBalloon.TAGS:
-					continue
-				Log.error(
-					"%s:%d: tag \"%s\" not in DialogueBalloon.TAGS %s"
-					% [path, _get_line_number(text, found), tag_name, DialogueBalloon.TAGS],
-				)
-				problem_count += 1
 	return problem_count
 
 

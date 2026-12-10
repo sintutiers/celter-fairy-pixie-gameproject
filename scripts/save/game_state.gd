@@ -350,60 +350,80 @@ static func _migrate_save_to_current_version(data: Dictionary) -> void:
 			% [version, SAVE_VERSION],
 		)
 	if version < 2:
-		# v1 wrote -1.0 for never saved sanity, v2 leaves key out
-		var saved_sanity: float = data.get("sanity", 0.0)
-		if saved_sanity < 0.0:
-			data.erase("sanity")
+		_migrate_save_to_v2(data)
 	if version < 3:
-		# v2 used bare item + quest ids, v3 namespaces content by mod: base game = "base:"
-		var inventory: Dictionary = data.get("inventory", { })
-		var namespaced_inventory: Dictionary = { }
-		for id: String in inventory:
-			namespaced_inventory[id if ":" in id else "base:" + id] = inventory[id]
-		data["inventory"] = namespaced_inventory
-		var facts: Dictionary = data.get("facts", { })
-		var namespaced_facts: Dictionary = { }
-		for key: String in facts:
-			var is_bare_quest: bool = key.begins_with("quest.") and not ":" in key
-			namespaced_facts["quest.base:" + key.trim_prefix("quest.") if is_bare_quest else key] = facts[key]
-		data["facts"] = namespaced_facts
+		_migrate_save_to_v3(data)
 	if version < 4:
-		# v3 journal keys had no mod, v4 = journal.<mod>:<group>.<id>
-		var journal_facts: Dictionary = data.get("facts", { })
-		var namespaced_journal: Dictionary = { }
-		for key: String in journal_facts:
-			var is_bare_journal: bool = key.begins_with("journal.") and not ":" in key
-			namespaced_journal["journal.base:" + key.trim_prefix("journal.") if is_bare_journal else key] = journal_facts[key]
-		data["facts"] = namespaced_journal
+		_migrate_save_to_v4(data)
 	if version < 5:
-		# v4 counted limited trades + one-off rewards in own facts, v5 = uses.<key> counts
-		var counter_facts: Dictionary = data.get("facts", { })
-		var use_facts: Dictionary = { }
-		for key: String in counter_facts:
-			if key.begins_with("trades."):
-				use_facts["uses.%s.trades" % key.trim_prefix("trades.")] = counter_facts[key]
-			elif key == "teto.exams_passed":
-				use_facts["uses.teto.exam_passed"] = counter_facts[key]
-			elif key == "teto.told_april":
-				use_facts["uses.teto.told_april"] = 1 if counter_facts[key] else 0
-			elif key == "choice.wren_question":
-				use_facts["uses.wren.question"] = 1
-			else:
-				use_facts[key] = counter_facts[key]
-		data["facts"] = use_facts
+		_migrate_save_to_v5(data)
 	if version < 6:
-		# v5 journal keys = journal.<mod>:<group>.<id>, v6 = journal.<mod>:<id>, group moved into entry frontmatter
-		var grouped_facts: Dictionary = data.get("facts", { })
-		var flat_facts: Dictionary = { }
-		for key: String in grouped_facts:
-			if not key.begins_with("journal."):
-				flat_facts[key] = grouped_facts[key]
-				continue
-			var full_id: String = key.trim_prefix("journal.")
-			var group_and_id: String = full_id.get_slice(":", 1)
-			var id: String = group_and_id.get_slice(".", group_and_id.get_slice_count(".") - 1)
-			flat_facts["journal.%s:%s" % [full_id.get_slice(":", 0), id]] = grouped_facts[key]
-		data["facts"] = flat_facts
+		_migrate_save_to_v6(data)
+
+
+# v1 wrote -1.0 for never saved sanity, v2 leaves key out
+static func _migrate_save_to_v2(data: Dictionary) -> void:
+	var saved_sanity: float = data.get("sanity", 0.0)
+	if saved_sanity < 0.0:
+		data.erase("sanity")
+
+
+# v2 used bare item + quest ids, v3 namespaces content by mod: base game = "base:"
+static func _migrate_save_to_v3(data: Dictionary) -> void:
+	var inventory: Dictionary = data.get("inventory", { })
+	var namespaced_inventory: Dictionary = { }
+	for id: String in inventory:
+		namespaced_inventory[id if ":" in id else "base:" + id] = inventory[id]
+	data["inventory"] = namespaced_inventory
+	var facts: Dictionary = data.get("facts", { })
+	var namespaced_facts: Dictionary = { }
+	for key: String in facts:
+		var is_bare_quest: bool = key.begins_with("quest.") and not ":" in key
+		namespaced_facts["quest.base:" + key.trim_prefix("quest.") if is_bare_quest else key] = facts[key]
+	data["facts"] = namespaced_facts
+
+
+# v3 journal keys had no mod, v4 = journal.<mod>:<group>.<id>
+static func _migrate_save_to_v4(data: Dictionary) -> void:
+	var journal_facts: Dictionary = data.get("facts", { })
+	var namespaced_journal: Dictionary = { }
+	for key: String in journal_facts:
+		var is_bare_journal: bool = key.begins_with("journal.") and not ":" in key
+		namespaced_journal["journal.base:" + key.trim_prefix("journal.") if is_bare_journal else key] = journal_facts[key]
+	data["facts"] = namespaced_journal
+
+
+# v4 counted limited trades + one-off rewards in own facts, v5 = uses.<key> counts
+static func _migrate_save_to_v5(data: Dictionary) -> void:
+	var counter_facts: Dictionary = data.get("facts", { })
+	var use_facts: Dictionary = { }
+	for key: String in counter_facts:
+		if key.begins_with("trades."):
+			use_facts["uses.%s.trades" % key.trim_prefix("trades.")] = counter_facts[key]
+		elif key == "teto.exams_passed":
+			use_facts["uses.teto.exam_passed"] = counter_facts[key]
+		elif key == "teto.told_april":
+			use_facts["uses.teto.told_april"] = 1 if counter_facts[key] else 0
+		elif key == "choice.wren_question":
+			use_facts["uses.wren.question"] = 1
+		else:
+			use_facts[key] = counter_facts[key]
+	data["facts"] = use_facts
+
+
+# v5 journal keys = journal.<mod>:<group>.<id>, v6 = journal.<mod>:<id>, group moved into entry frontmatter
+static func _migrate_save_to_v6(data: Dictionary) -> void:
+	var grouped_facts: Dictionary = data.get("facts", { })
+	var flat_facts: Dictionary = { }
+	for key: String in grouped_facts:
+		if not key.begins_with("journal."):
+			flat_facts[key] = grouped_facts[key]
+			continue
+		var full_id: String = key.trim_prefix("journal.")
+		var group_and_id: String = full_id.get_slice(":", 1)
+		var id: String = group_and_id.get_slice(".", group_and_id.get_slice_count(".") - 1)
+		flat_facts["journal.%s:%s" % [full_id.get_slice(":", 0), id]] = grouped_facts[key]
+	data["facts"] = flat_facts
 
 
 # JSON has one number type ∴ 3 reads back as 3.0, counts + quest stages must stay int

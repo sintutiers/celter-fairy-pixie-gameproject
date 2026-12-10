@@ -34,8 +34,26 @@ var thresholds: PackedFloat32Array:
 	get:
 		return profile.thresholds
 
-## Read only, change it through add_sanity/set_current_sanity_value.
-var value: float
+## Clamped to 0 + max_sanity. Change mirrors it into save + emits changed +
+## zone_changed + depleted when they apply. Same value does ∅.
+var value: float:
+	set(new_value):
+		new_value = clampf(new_value, 0.0, max_sanity)
+		# exact on purpose: is_equal_approx scales w/ value + swallows slow drain
+		if new_value == value:
+			return
+		value = new_value
+		# only mirrored: drain changes it every physics frame, file written in _exit_tree
+		GameState.mirror_sanity(value)
+		changed.emit(value, get_current_sanity_ratio())
+		var new_zone: int = _get_sanity_zone_for_ratio(get_current_sanity_ratio())
+		if new_zone != zone:
+			zone = new_zone
+			GameLog.write(&"sanity", "zone", zone, "at", "%.1f" % value)
+			zone_changed.emit(zone)
+		if value <= 0.0:
+			GameLog.write(&"sanity", "depleted")
+			depleted.emit()
 ## Number of thresholds ratio is at/above. 0 = lowest zone.
 var zone: int = 0
 
@@ -80,7 +98,7 @@ func take_sanity_damage(amount: float) -> void:
 
 ## Adds amount (negative drains), clamped to 0 + max_sanity.
 func add_sanity(amount: float) -> void:
-	set_current_sanity_value(value + amount)
+	value += amount
 
 
 ## Drain on top of profile while player stands in area, negative = less. Undo w/ -amount on leaving.
@@ -102,41 +120,13 @@ func resume_sanity_drain() -> void:
 	_pause_count -= 1
 
 
-## Sets meter to new_value, clamped to 0 + max_sanity.
-## Mirrors it into save + emits changed +
-## zone_changed + depleted when they apply. Same value does ∅.
-func set_current_sanity_value(new_value: float) -> void:
-	new_value = clampf(new_value, 0.0, max_sanity)
-	# exact on purpose: is_equal_approx scales w/ value + swallows slow drain
-	if new_value == value:
-		return
-	value = new_value
-	# only mirrored: drain changes it every physics frame, file written in _exit_tree
-	GameState.mirror_sanity(value)
-	changed.emit(value, get_current_sanity_ratio())
-
-	var new_zone: int = _get_sanity_zone_for_ratio(get_current_sanity_ratio())
-	if new_zone != zone:
-		zone = new_zone
-		GameLog.write(&"sanity", "zone", zone, "at", "%.1f" % value)
-		zone_changed.emit(zone)
-
-	if value <= 0.0:
-		GameLog.write(&"sanity", "depleted")
-		depleted.emit()
-
-
 func _on_ready() -> void:
-	# here, not _on_setup: ratio below divides by it
+	# here, not _on_setup: ratio in value setter divides by it
 	profile.check_values()
-	value = max_sanity
 	var saved: float = GameState.get_saved_sanity(max_sanity)
 	# placeholder until FDD decides what sanity 0 does: level lost, restart refills
 	# loading 0 would restart into meter that can never deplete again
-	if saved > 0.0:
-		value = minf(saved, max_sanity)
-	zone = _get_sanity_zone_for_ratio(get_current_sanity_ratio())
-	changed.emit(value, get_current_sanity_ratio())
+	value = saved if saved > 0.0 else max_sanity
 
 
 # options only change in pause menu ∴ read again on unpause

@@ -21,7 +21,7 @@ var _body: PlayerBody
 func before_each() -> void:
 	super()
 	_sanity = autofree(SanityComponent.new())
-	_sanity.set_current_sanity_value(START_SANITY)
+	_sanity.value = START_SANITY
 	_body = autofree(PlayerBody.new())
 	_body.api = PlayerApi.new(null, _sanity)
 #endregion

@@ -42,42 +42,10 @@ var _tuned_profile_values: Dictionary[String, Dictionary] = {}
 
 
 func _ready() -> void:
-	LimboConsole.register_command(give_item, "give", "Gives an item. Usage: give <item_id> <count>")
-	LimboConsole.register_command(
-		set_player_sanity,
-		"sanity",
-		"Sets player sanity. Usage: sanity <value>",
-	)
-	LimboConsole.register_command(use_item, "use", "Uses a carried item. Usage: use <item_id>")
-	LimboConsole.register_command(toggle_explain, "explain", "Toggles explaining what dialogue and pickups did.")
-	LimboConsole.register_command(toggle_free_look, "freelook", "Toggles turning the camera around with the mouse.")
-	LimboConsole.register_command(toggle_sanity_drain, "drain", "Toggles sanity drain of the current player.")
-	LimboConsole.register_command(set_fact, "fact", "Sets a fact, lists all without one. Usage: fact <key> <value>")
-	LimboConsole.register_command(load_level, "level", "Loads a level, lists all without one. Usage: level <number>")
-	LimboConsole.register_command(set_time_scale, "timescale", "Sets game speed, 1 is normal. Usage: timescale <value>")
-	LimboConsole.register_command(show_save_file, "savefile", "Shows the save file in the file manager.")
-	LimboConsole.register_command(
-		tune_profile,
-		"profile",
-		"Lists profiles, shows/sets a value live, dump = all values to a file, save = keep tweaks. Usage: profile <id|dump|save> <field> <value>",
-	)
-	LimboConsole.add_argument_autocomplete_source("profile", 0, func() -> Array[String]: return ModLoader.get_content_ids(ModLoader.PROFILE_KIND))
-	LimboConsole.register_command(
-		export_mod,
-		"modexport",
-		"Zips a loaded mod for players + Thunderstore, code mods from a Godot Export PCK/ZIP. Usage: modexport <mod_id> <godot export zip>",
-	)
-	LimboConsole.add_argument_autocomplete_source("give", 0, ContentChecks.get_all_item_ids)
-	LimboConsole.add_argument_autocomplete_source("use", 0, ContentChecks.get_all_item_ids)
+	_register_console_commands()
 	if get_tree().debug_collisions_hint:
 		get_tree().node_added.connect(_on_node_added_color_collision_shape)
-	# DebugMenu is addon scene ∴ panel is added from here, not saved in it
-	DebugMenu.add_child.call_deferred(STATE_CHART_PANEL_SCENE.instantiate())
-	var debug_menu_control: Control = DebugMenu.get_node_or_null(^"DebugMenu") as Control
-	if debug_menu_control:
-		debug_menu_control.theme = DEV_THEME
-	else:
-		Log.error("DebugMenu autoload has no DebugMenu Control, F3 menu shows dialogue font")
+	_add_state_chart_panel_to_debug_menu()
 	# exported builds hold no .dialogue source, only compiled resources
 	if OS.has_feature("editor"):
 		ContentChecks.check_dialogue_files()
@@ -119,7 +87,7 @@ func set_player_sanity(value: float) -> void:
 	if not api.sanity:
 		LimboConsole.error("player has no SanityComponent")
 		return
-	api.sanity.set_current_sanity_value(value)
+	api.sanity.value = value
 	LimboConsole.info("sanity %.0f/%.0f" % [api.sanity.value, api.sanity.max_sanity])
 
 
@@ -248,19 +216,7 @@ func tune_profile(id: String = "", field: String = "", value: String = "") -> vo
 ## dependencies ∴ Godot puts imported textures/sounds/models in. Editor only ∵ needs mod sources.
 func export_mod(mod_id: String, godot_export_zip: String = "") -> void:
 	var manifest: ModManifest = ModLoader.get_manifest(mod_id)
-	if not manifest or manifest.zip_path != "":
-		LimboConsole.error("no loaded mod %s w/ folder" % mod_id)
-		return
-	if not OS.has_feature("editor"):
-		LimboConsole.error("modexport only works when run from editor")
-		return
-	for required: String in ["README.md", "icon.png"]:
-		if not FileAccess.file_exists(manifest.folder + required):
-			LimboConsole.error("%s needs %s for Thunderstore" % [manifest.folder, required])
-			return
-	var exported: ModManifest = GeneralMods.read_zip_mod(godot_export_zip) if not manifest.is_data else null
-	if not manifest.is_data and (not exported or exported.id != mod_id):
-		LimboConsole.error("code mod needs Godot export zip of %s, see error above" % mod_id)
+	if not _can_export_mod(mod_id, manifest, godot_export_zip):
 		return
 	DirAccess.make_dir_recursive_absolute(MOD_EXPORT_DIR)
 	var zip_path: String = "%s%s-%s-%s.zip" % [MOD_EXPORT_DIR, manifest.mod_namespace, manifest.id, manifest.version]
@@ -286,7 +242,67 @@ func export_mod(mod_id: String, godot_export_zip: String = "") -> void:
 #endregion
 
 
-# looked up /command, cached one goes stale on respawn/level change
+# prints why not to console
+func _can_export_mod(mod_id: String, manifest: ModManifest, godot_export_zip: String) -> bool:
+	if not manifest or manifest.zip_path != "":
+		LimboConsole.error("no loaded mod %s w/ folder" % mod_id)
+		return false
+	if not OS.has_feature("editor"):
+		LimboConsole.error("modexport only works when run from editor")
+		return false
+	for required: String in ["README.md", "icon.png"]:
+		if not FileAccess.file_exists(manifest.folder + required):
+			LimboConsole.error("%s needs %s for Thunderstore" % [manifest.folder, required])
+			return false
+	if manifest.is_data:
+		return true
+	var exported: ModManifest = GeneralMods.read_zip_mod(godot_export_zip)
+	if not exported or exported.id != mod_id:
+		LimboConsole.error("code mod needs Godot export zip of %s, see error above" % mod_id)
+		return false
+	return true
+
+
+func _register_console_commands() -> void:
+	LimboConsole.register_command(give_item, "give", "Gives an item. Usage: give <item_id> <count>")
+	LimboConsole.register_command(
+		set_player_sanity,
+		"sanity",
+		"Sets player sanity. Usage: sanity <value>",
+	)
+	LimboConsole.register_command(use_item, "use", "Uses a carried item. Usage: use <item_id>")
+	LimboConsole.register_command(toggle_explain, "explain", "Toggles explaining what dialogue and pickups did.")
+	LimboConsole.register_command(toggle_free_look, "freelook", "Toggles turning the camera around with the mouse.")
+	LimboConsole.register_command(toggle_sanity_drain, "drain", "Toggles sanity drain of the current player.")
+	LimboConsole.register_command(set_fact, "fact", "Sets a fact, lists all without one. Usage: fact <key> <value>")
+	LimboConsole.register_command(load_level, "level", "Loads a level, lists all without one. Usage: level <number>")
+	LimboConsole.register_command(set_time_scale, "timescale", "Sets game speed, 1 is normal. Usage: timescale <value>")
+	LimboConsole.register_command(show_save_file, "savefile", "Shows the save file in the file manager.")
+	LimboConsole.register_command(
+		tune_profile,
+		"profile",
+		"Lists profiles, shows/sets a value live, dump = all values to a file, save = keep tweaks. Usage: profile <id|dump|save> <field> <value>",
+	)
+	LimboConsole.add_argument_autocomplete_source("profile", 0, func() -> Array[String]: return ModLoader.get_content_ids(ModLoader.PROFILE_KIND))
+	LimboConsole.register_command(
+		export_mod,
+		"modexport",
+		"Zips a loaded mod for players + Thunderstore, code mods from a Godot Export PCK/ZIP. Usage: modexport <mod_id> <godot export zip>",
+	)
+	LimboConsole.add_argument_autocomplete_source("give", 0, ContentChecks.get_all_item_ids)
+	LimboConsole.add_argument_autocomplete_source("use", 0, ContentChecks.get_all_item_ids)
+
+
+func _add_state_chart_panel_to_debug_menu() -> void:
+	# DebugMenu is addon scene ∴ panel is added from here, not saved in it
+	DebugMenu.add_child.call_deferred(STATE_CHART_PANEL_SCENE.instantiate())
+	var debug_menu_control: Control = DebugMenu.get_node_or_null(^"DebugMenu") as Control
+	if debug_menu_control:
+		debug_menu_control.theme = DEV_THEME
+	else:
+		Log.error("DebugMenu autoload has no DebugMenu Control, F3 menu shows dialogue font")
+
+
 # typed like current value ∴ "2" on float field = 2.0. Strings raw ∵ str_to_var wants them quoted
 func _parse_console_value_like(current: Variant, text: String) -> Variant:
 	if typeof(current) in [TYPE_STRING, TYPE_STRING_NAME]:
@@ -323,6 +339,7 @@ func _add_file_to_zip(zip: ZIPPacker, path: String, bytes: PackedByteArray) -> v
 	zip.close_file()
 
 
+# looked up /command, cached one goes stale on respawn/level change
 func _get_player_api() -> PlayerApi:
 	var api: PlayerApi = PlayerApi.find_local_player_api(get_tree())
 	if not api:

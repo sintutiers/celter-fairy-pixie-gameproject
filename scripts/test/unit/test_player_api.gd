@@ -76,11 +76,11 @@ func test_advancing_done_quest_errors() -> void:
 func test_sanity_stage_counts_like_fdd() -> void:
 	_api.sanity.profile.max_sanity = 100.0
 	_api.sanity.profile.thresholds = PackedFloat32Array([0.25, 0.5, 0.75])
-	_api.sanity.set_current_sanity_value(80.0)
+	_api.sanity.value = 80.0
 	assert_eq(_api.get_sanity_stage(), 0)
-	_api.sanity.set_current_sanity_value(30.0)
+	_api.sanity.value = 30.0
 	assert_eq(_api.get_sanity_stage(), 2)
-	_api.sanity.set_current_sanity_value(10.0)
+	_api.sanity.value = 10.0
 	assert_eq(_api.get_sanity_stage(), 3)
 #endregion
 

@@ -93,74 +93,25 @@ static func load_from_text(cfg_text: String, folder_path: String, is_from_player
 	var manifest: ModManifest = ModManifest.new()
 	manifest.folder = folder_path.trim_suffix("/") + "/"
 	var path: String = manifest.folder + FILE_NAME
-	manifest.config = ConfigFile.new()
+	manifest.is_general = is_from_player or not manifest.folder.begins_with(ModLoader.CORE_MODS_DIR)
 	# before parse ∵ parse itself builds the objects
-	if is_from_player or not manifest.folder.begins_with(ModLoader.CORE_MODS_DIR):
-		manifest.is_general = true
+	if manifest.is_general:
 		for forbidden: String in FORBIDDEN_GENERAL_TEXT:
 			if cfg_text.contains(forbidden):
 				Log.error("%s: \"%s\" not allowed in mod of player, it can run code" % [path, forbidden])
 				return null
+	manifest.config = ConfigFile.new()
 	if manifest.config.parse(cfg_text) != OK:
 		Log.error("%s: not valid cfg" % path)
 		return null
-	manifest.mod_namespace = manifest.config.get_value("mod", "namespace", "")
-	manifest.id = manifest.config.get_value("mod", "id", "")
-	manifest.version = manifest.config.get_value("mod", "version", "")
-	manifest.description = manifest.config.get_value("mod", "description", "")
-	manifest.engine = manifest.config.get_value("mod", "engine", "")
-	manifest.entry = manifest.config.get_value("mod", "entry", "")
-	var is_valid: bool = true
-	for field: String in ["namespace", "id"]:
-		var value: String = manifest.config.get_value("mod", field, "")
-		if not _name_regex.search(value):
-			Log.error("%s: %s \"%s\" must match %s" % [path, field, value, NAME_PATTERN])
-			is_valid = false
-	if manifest.is_general and manifest.mod_namespace == CORE_NAMESPACE:
-		Log.error("%s: namespace \"%s\" is only for mods inside the game" % [path, CORE_NAMESPACE])
-		is_valid = false
-	# folder = <namespace>/<id>/ ∴ 2 mods never write same files
-	var folder_parts: PackedStringArray = manifest.folder.trim_suffix("/").split("/")
-	if folder_parts.size() < 2 or folder_parts[-1] != manifest.id or folder_parts[-2] != manifest.mod_namespace:
-		Log.error("%s: folder must be <namespace>/<id>/ = %s/%s/" % [path, manifest.mod_namespace, manifest.id])
-		is_valid = false
-	if not _version_regex.search(manifest.version):
-		Log.error("%s: version \"%s\" must be semver like 1.0.0" % [path, manifest.version])
-		is_valid = false
-	if manifest.engine != "" and not _engine_regex.search(manifest.engine):
-		Log.error("%s: engine \"%s\" must be <major>.<minor> like 4.7" % [path, manifest.engine])
-		is_valid = false
-	if manifest.entry != "" and (manifest.entry.get_file() != manifest.entry or manifest.entry.get_extension() not in ["sgd", "elf"]):
-		Log.error("%s: entry \"%s\" must be a .sgd/.elf file name in mod folder" % [path, manifest.entry])
-		is_valid = false
-	# SgdModLoader refuses ids that are no identifier
-	if manifest.entry != "" and not manifest.id.is_valid_ascii_identifier():
-		Log.error("%s: id \"%s\" of sandboxed mod cant start w/ a number" % [path, manifest.id])
-		is_valid = false
-	if manifest.config.has_section("limits"):
-		for key: String in manifest.config.get_section_keys("limits"):
-			if key not in SANDBOX_LIMIT_KEYS:
-				Log.error("%s: [limits] %s unknown, keys: %s" % [path, key, SANDBOX_LIMIT_KEYS])
-				is_valid = false
-	if manifest.description.length() > DESCRIPTION_MAX_LENGTH:
-		Log.error("%s: description over %d characters" % [path, DESCRIPTION_MAX_LENGTH])
-		is_valid = false
-	for dependency: String in manifest.config.get_value("load", "dependencies", PackedStringArray()):
-		var found: RegExMatch = _dependency_regex.search(dependency)
-		if not found:
-			Log.error("%s: dependency \"%s\" must be <namespace>/<id>@<version>" % [path, dependency])
-			is_valid = false
-			continue
-		manifest.dependency_ids.append(found.get_string(2))
-		manifest.dependency_versions[found.get_string(2)] = found.get_string(3)
-	for field: String in ["provides", "requires", "replaces"]:
-		var names: Array[String] = manifest.get(field)
-		for name: String in manifest.config.get_value("load", field, PackedStringArray()):
-			if not _name_regex.search(name):
-				Log.error("%s: %s \"%s\" must match %s" % [path, field, name, NAME_PATTERN])
-				is_valid = false
-			names.append(name)
-	return manifest if is_valid else null
+	_read_mod_section(manifest)
+	# every check runs ∴ modder sees all problems at once
+	var problems: PackedStringArray = _find_mod_section_problems(manifest)
+	problems.append_array(_find_sandbox_problems(manifest))
+	problems.append_array(_read_load_section(manifest))
+	for problem: String in problems:
+		Log.error("%s: %s" % [path, problem])
+	return manifest if problems.is_empty() else null
 
 
 ## True when version >= minimum, both semver.
@@ -177,6 +128,69 @@ static func is_version_at_least(version: String, minimum: String) -> bool:
 static func get_running_engine() -> String:
 	var info: Dictionary = Engine.get_version_info()
 	return "%d.%d" % [info["major"], info["minor"]]
+
+
+static func _read_mod_section(manifest: ModManifest) -> void:
+	manifest.mod_namespace = manifest.config.get_value("mod", "namespace", "")
+	manifest.id = manifest.config.get_value("mod", "id", "")
+	manifest.version = manifest.config.get_value("mod", "version", "")
+	manifest.description = manifest.config.get_value("mod", "description", "")
+	manifest.engine = manifest.config.get_value("mod", "engine", "")
+	manifest.entry = manifest.config.get_value("mod", "entry", "")
+
+
+static func _find_mod_section_problems(manifest: ModManifest) -> PackedStringArray:
+	var problems: PackedStringArray = []
+	for field: String in ["namespace", "id"]:
+		var value: String = manifest.config.get_value("mod", field, "")
+		if not _name_regex.search(value):
+			problems.append("%s \"%s\" must match %s" % [field, value, NAME_PATTERN])
+	if manifest.is_general and manifest.mod_namespace == CORE_NAMESPACE:
+		problems.append("namespace \"%s\" is only for mods inside the game" % CORE_NAMESPACE)
+	# folder = <namespace>/<id>/ ∴ 2 mods never write same files
+	var folder_parts: PackedStringArray = manifest.folder.trim_suffix("/").split("/")
+	if folder_parts.size() < 2 or folder_parts[-1] != manifest.id or folder_parts[-2] != manifest.mod_namespace:
+		problems.append("folder must be <namespace>/<id>/ = %s/%s/" % [manifest.mod_namespace, manifest.id])
+	if manifest.description.length() > DESCRIPTION_MAX_LENGTH:
+		problems.append("description over %d characters" % DESCRIPTION_MAX_LENGTH)
+	if not _version_regex.search(manifest.version):
+		problems.append("version \"%s\" must be semver like 1.0.0" % manifest.version)
+	if manifest.engine != "" and not _engine_regex.search(manifest.engine):
+		problems.append("engine \"%s\" must be <major>.<minor> like 4.7" % manifest.engine)
+	return problems
+
+
+static func _find_sandbox_problems(manifest: ModManifest) -> PackedStringArray:
+	var problems: PackedStringArray = []
+	if manifest.entry != "" and (manifest.entry.get_file() != manifest.entry or manifest.entry.get_extension() not in ["sgd", "elf"]):
+		problems.append("entry \"%s\" must be a .sgd/.elf file name in mod folder" % manifest.entry)
+	# SgdModLoader refuses ids that are no identifier
+	if manifest.entry != "" and not manifest.id.is_valid_ascii_identifier():
+		problems.append("id \"%s\" of sandboxed mod cant start w/ a number" % manifest.id)
+	if manifest.config.has_section("limits"):
+		for key: String in manifest.config.get_section_keys("limits"):
+			if key not in SANDBOX_LIMIT_KEYS:
+				problems.append("[limits] %s unknown, keys: %s" % [key, SANDBOX_LIMIT_KEYS])
+	return problems
+
+
+# fills dependencies + provides/requires/replaces, returns what is malformed
+static func _read_load_section(manifest: ModManifest) -> PackedStringArray:
+	var problems: PackedStringArray = []
+	for dependency: String in manifest.config.get_value("load", "dependencies", PackedStringArray()):
+		var found: RegExMatch = _dependency_regex.search(dependency)
+		if not found:
+			problems.append("dependency \"%s\" must be <namespace>/<id>@<version>" % dependency)
+			continue
+		manifest.dependency_ids.append(found.get_string(2))
+		manifest.dependency_versions[found.get_string(2)] = found.get_string(3)
+	for field: String in ["provides", "requires", "replaces"]:
+		var names: Array[String] = manifest.get(field)
+		for name: String in manifest.config.get_value("load", field, PackedStringArray()):
+			if not _name_regex.search(name):
+				problems.append("%s \"%s\" must match %s" % [field, name, NAME_PATTERN])
+			names.append(name)
+	return problems
 
 
 ## [code]"<namespace>/<id>"[/code], key of mod in [GeneralMods] enabled file.

@@ -79,7 +79,6 @@ func _physics_process(delta: float) -> void:
 	_update_camera_effects()
 
 
-
 func _read_feedback_option_scales() -> void:
 	_effects_scale = GameSettings.get_sanity_effects_scale()
 	_camera_scale = GameSettings.get_camera_shake_scale()

@@ -25,7 +25,7 @@ fi
 cd "$(git rev-parse --show-toplevel)"
 # 500 = editor max_line_length, long lines are allowed on purpose
 # excluded: addons, generated bindings, archive, script templates (_BASE_ ≠ valid GDScript),
-# 3 Maaack template files that break rules, editor + Delta worktree copies
+# 3 Maaack template files that break rules, editor + Delta worktree copies, gd-plug addon sources
 # keep in sync w/ format on save skips in .editorconfig
 exec "$formatter" lint --max-line-length 500 \
 	-x addons \
@@ -38,4 +38,5 @@ exec "$formatter" lint --max-line-length 500 \
 	-x scenes/menus/options_menu/game/game_options_menu.gd \
 	-x .godot \
 	-x .delta \
+	-x .plugged \
 	.

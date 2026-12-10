@@ -16,7 +16,7 @@ const DELTA: float = 1.0 / 60.0
 #region Meter
 func test_value_is_clamped_to_meter() -> void:
 	var sanity: SanityComponent = autofree(SanityComponent.new())
-	sanity.set_current_sanity_value(150.0)
+	sanity.value = 150.0
 	assert_eq(sanity.value, sanity.max_sanity)
 	sanity.add_sanity(-500.0)
 	assert_eq(sanity.value, 0.0)
@@ -27,18 +27,18 @@ func test_zone_follows_thresholds() -> void:
 	sanity.profile.max_sanity = MAX_SANITY
 	sanity.profile.thresholds = PackedFloat32Array(THRESHOLDS)
 	watch_signals(sanity)
-	sanity.set_current_sanity_value(80.0)
+	sanity.value = 80.0
 	assert_eq(sanity.zone, 3)
-	sanity.set_current_sanity_value(30.0)
+	sanity.value = 30.0
 	assert_eq(sanity.zone, 1)
-	sanity.set_current_sanity_value(10.0)
+	sanity.value = 10.0
 	assert_eq(sanity.zone, 0)
 	assert_signal_emit_count(sanity.zone_changed, 3)
 
 
 func test_depleted_fires_once_at_zero() -> void:
 	var sanity: SanityComponent = autofree(SanityComponent.new())
-	sanity.set_current_sanity_value(10.0)
+	sanity.value = 10.0
 	watch_signals(sanity)
 	sanity.add_sanity(-20.0)
 	sanity.add_sanity(-5.0)
@@ -54,7 +54,7 @@ func test_values_per_zone_must_match_zone_count() -> void:
 
 func test_damaged_only_on_hits() -> void:
 	var sanity: SanityComponent = autofree(SanityComponent.new())
-	sanity.set_current_sanity_value(50.0)
+	sanity.value = 50.0
 	watch_signals(sanity)
 	sanity.add_sanity(-5.0)
 	assert_signal_not_emitted(sanity, "damaged", "drain/dialogue cost")
@@ -119,7 +119,7 @@ func test_zero_max_sanity_errors() -> void:
 func _make_draining_sanity() -> SanityComponent:
 	var sanity: SanityComponent = autofree(SanityComponent.new())
 	sanity.profile.max_sanity = MAX_SANITY
-	sanity.set_current_sanity_value(MAX_SANITY)
+	sanity.value = MAX_SANITY
 	sanity.profile.drain_per_second = DRAIN_PER_SECOND
 	return sanity
 #endregion

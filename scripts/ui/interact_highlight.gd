@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: EUPL-1.2
 ## Lights up thing interact press would run, see [method InteractionComponent.find_nearest_interactable].
 ## Glow + outline go on its meshes/CSG as material_overlay, sprites get brighter instead ∵
-## overlay on sprite quad lights whole rectangle. Label3D stays as is. Pulse scales thing root.
+## overlay on sprite quad lights whole rectangle. Label3D stays as is. Pulse scales its visuals
+## around thing origin, not root ∴ interaction zone + bodies keep their size.
 ## Outline = invisible overlay w/ stencil outline preset: every part writes stencil ∴ only
 ## outer silhouette gets line, not eyes + other parts on top of body.
 ## Style can change at runtime (remote inspector). HUD widget, works alone.
@@ -28,8 +29,9 @@ enum Style { NONE, GLOW, OUTLINE, PULSE }
 
 var _interaction: InteractionComponent
 var _target: InteractableThing
-var _target_scale: Vector3 = Vector3.ONE
 var _pulse_time: float = 0.0
+# visual transforms relative to target, taken when lit
+var _pulse_offsets: Dictionary[GeometryInstance3D, Transform3D] = {}
 # restored when target changes
 var _original_overlays: Dictionary[GeometryInstance3D, Material] = {}
 var _original_modulates: Dictionary[SpriteBase3D, Color] = {}
@@ -56,7 +58,7 @@ func _process(delta: float) -> void:
 	if _target and style == Style.PULSE:
 		_pulse_time += delta
 		var wave: float = 0.5 + 0.5 * sin(_pulse_time * TAU * pulse_speed)
-		_target.scale = _target_scale * (1.0 + pulse_scale * wave)
+		_scale_target_visuals(1.0 + pulse_scale * wave)
 
 
 func _light_target() -> void:
@@ -70,8 +72,9 @@ func _light_target() -> void:
 		Style.OUTLINE:
 			_set_target_overlays(outline_material)
 		Style.PULSE:
-			_target_scale = _target.scale
 			_pulse_time = 0.0
+			for geometry: GeometryInstance3D in _target.find_children("*", "GeometryInstance3D", true, false):
+				_pulse_offsets[geometry] = _target.global_transform.affine_inverse() * geometry.global_transform
 
 
 func _unlight_target() -> void:
@@ -82,10 +85,10 @@ func _unlight_target() -> void:
 		geometry.material_overlay = _original_overlays[geometry]
 	for sprite: SpriteBase3D in _original_modulates:
 		sprite.modulate = _original_modulates[sprite]
+	_scale_target_visuals(1.0)
 	_original_overlays.clear()
 	_original_modulates.clear()
-	if style == Style.PULSE:
-		_target.scale = _target_scale
+	_pulse_offsets.clear()
 
 
 func _set_target_overlays(material: Material) -> void:
@@ -107,4 +110,12 @@ func _forget_target() -> void:
 	_target.tree_exiting.disconnect(_forget_target)
 	_original_overlays.clear()
 	_original_modulates.clear()
+	_pulse_offsets.clear()
 	_target = null
+
+
+# parents come before children ∴ child is placed after its scaled parent moved
+func _scale_target_visuals(factor: float) -> void:
+	var pulse_transform: Transform3D = _target.global_transform.scaled_local(Vector3.ONE * factor)
+	for geometry: GeometryInstance3D in _pulse_offsets:
+		geometry.global_transform = pulse_transform * _pulse_offsets[geometry]
