@@ -43,17 +43,18 @@ jobs:
   lint:
     name: GDScript Lint
     runs-on: ubuntu-latest
-    env:
-      FORMATTER: gdscript-formatter-0.28.0-linux-x86_64
     steps:
       - uses: actions/checkout@v7
-      - name: Install gdscript-formatter
-        run: |
-          curl -sSL -o "$RUNNER_TEMP/formatter.zip" "https://github.com/GDQuest/GDScript-formatter/releases/download/0.28.0/$FORMATTER.zip"
-          unzip -q -d "$RUNNER_TEMP" "$RUNNER_TEMP/formatter.zip"
-          chmod +x "$RUNNER_TEMP/$FORMATTER"
       - name: Lint
-        run: GDSCRIPT_FORMATTER="$RUNNER_TEMP/$FORMATTER" .githooks/pre-commit
+        # latest release, same as editor plugin downloads
+        run: |
+          URL="$(curl -sSLo /dev/null -w '%{url_effective}' https://github.com/GDQuest/GDScript-formatter/releases/latest)"
+          TAG="${URL##*/}"
+          curl -sSL -o "$RUNNER_TEMP/formatter.zip" "https://github.com/GDQuest/GDScript-formatter/releases/download/$TAG/gdscript-formatter-$TAG-linux-x86_64.zip"
+          unzip -q -d "$RUNNER_TEMP" "$RUNNER_TEMP/formatter.zip"
+          FORMATTER="$RUNNER_TEMP/gdscript-formatter-$TAG-linux-x86_64"
+          chmod +x "$FORMATTER"
+          GDSCRIPT_FORMATTER="$FORMATTER" .githooks/pre-commit
 
   export:
     name: ${{ matrix.platform }} export
