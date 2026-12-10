@@ -8,12 +8,48 @@
 [ext_resource type="Resource" path="res://mods/core/base/profiles/sanctuary_no_bonus.tres" id="7_no_bonus"]
 [ext_resource type="AudioStream" uid="uid://s2xdor1521oi" path="res://The Amazing Art and Sound Folder/worldMusic1.mp3" id="8_music"]
 [ext_resource type="Resource" uid="uid://clqc2sgmo03jk" path="res://mods/core/base/dialogue/hedgerow.dialogue" id="20_dialogue"]
+[ext_resource type="Shader" path="res://scripts/entities/overhead_image_sky.gdshader" id="23_sky"]
+[ext_resource type="Script" path="res://scripts/entities/overhead_image_sky_material.gd" id="24_sky_material"]
+[ext_resource type="Texture2D" uid="uid://de0lbndqydfuc" path="res://The Amazing Art and Sound Folder/sun.png" id="25_sun"]
 
-[sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
-sky_top_color = Color(0.04, 0.04, 0.06, 1)
-sky_horizon_color = Color(0.14, 0.16, 0.18, 1)
-ground_bottom_color = Color(0.01, 0.02, 0.02, 1)
-ground_horizon_color = Color(0.14, 0.16, 0.18, 1)
+[sub_resource type="AtlasTexture" id="AtlasTexture_sun_1"]
+atlas = ExtResource("25_sun")
+region = Rect2(0, 0, 85, 65)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sun_2"]
+atlas = ExtResource("25_sun")
+region = Rect2(85, 0, 85, 65)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_sun"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sun_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sun_2")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 1.0
+}]
+
+[sub_resource type="ShaderMaterial" id="SkyMaterial"]
+script = ExtResource("24_sky_material")
+overhead_frames = SubResource("SpriteFrames_sun")
+overhead_image_elevation_degrees = 26.0
+overhead_image_follow_speed = 0.8
+shader = ExtResource("23_sky")
+shader_parameter/sky_top_color = Color(0.04, 0.04, 0.06, 1)
+shader_parameter/sky_horizon_color = Color(0.14, 0.16, 0.18, 1)
+shader_parameter/ground_bottom_color = Color(0.01, 0.02, 0.02, 1)
+shader_parameter/ground_horizon_color = Color(0.14, 0.16, 0.18, 1)
+shader_parameter/overhead_image_size = 0.2
+shader_parameter/overhead_image_opacity = 0.7
+shader_parameter/overhead_image_breathe = 0.04
+shader_parameter/overhead_image_breathe_speed = 0.2
+shader_parameter/overhead_image_wobble = 0.004
+shader_parameter/overhead_image_flicker = 0.05
 
 [sub_resource type="Sky" id="Sky"]
 sky_material = SubResource("SkyMaterial")

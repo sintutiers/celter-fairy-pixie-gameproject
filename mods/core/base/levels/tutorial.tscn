@@ -12,12 +12,40 @@
 [ext_resource type="Resource" uid="uid://chxmxwk2fsirw" path="res://mods/core/base/dialogue/tutorial.dialogue" id="20_dialogue"]
 [ext_resource type="Script" uid="uid://ch4v24p2mhd7t" path="res://scripts/entities/shrinking_sanctuary.gd" id="21_shrinking"]
 [ext_resource type="Resource" path="res://mods/core/base/profiles/tutorial_drain.tres" id="22_tutorial_drain"]
+[ext_resource type="Shader" path="res://scripts/entities/overhead_image_sky.gdshader" id="23_sky"]
+[ext_resource type="Script" path="res://scripts/entities/overhead_image_sky_material.gd" id="24_sky_material"]
+[ext_resource type="Texture2D" uid="uid://de0lbndqydfuc" path="res://The Amazing Art and Sound Folder/sun.png" id="25_sun"]
 
-[sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
-sky_top_color = Color(0.03, 0.06, 0.05, 1)
-sky_horizon_color = Color(0.12, 0.2, 0.15, 1)
-ground_bottom_color = Color(0.01, 0.02, 0.02, 1)
-ground_horizon_color = Color(0.12, 0.2, 0.15, 1)
+[sub_resource type="AtlasTexture" id="AtlasTexture_sun_1"]
+atlas = ExtResource("25_sun")
+region = Rect2(0, 0, 85, 65)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sun_2"]
+atlas = ExtResource("25_sun")
+region = Rect2(85, 0, 85, 65)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_sun"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sun_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sun_2")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 1.0
+}]
+
+[sub_resource type="ShaderMaterial" id="SkyMaterial"]
+script = ExtResource("24_sky_material")
+overhead_frames = SubResource("SpriteFrames_sun")
+overhead_image_elevation_degrees = 30.0
+overhead_image_follow_speed = 0.3
+shader = ExtResource("23_sky")
+shader_parameter/overhead_image_size = 0.12
+shader_parameter/overhead_image_opacity = 0.35
 
 [sub_resource type="Sky" id="Sky"]
 sky_material = SubResource("SkyMaterial")
@@ -47,6 +75,9 @@ albedo_color = Color(0.07, 0.11, 0.08, 1)
 [sub_resource type="BoxShape3D" id="Shape_1"]
 size = Vector3(36, 20, 16)
 
+[sub_resource type="BoxShape3D" id="Shape_whole_level"]
+size = Vector3(36, 20, 65)
+
 [sub_resource type="BoxShape3D" id="Shape_2"]
 size = Vector3(12, 4, 8)
 
@@ -63,20 +94,17 @@ albedo_color = Color(0.3, 0.8, 0.4, 1)
 height = 6.0
 radius = 7.0
 
+[sub_resource type="BoxShape3D" id="Shape_interact"]
+size = Vector3(5, 4, 5)
+
 [sub_resource type="BoxShape3D" id="Shape_4"]
 size = Vector3(5, 4, 6)
 
 [sub_resource type="BoxShape3D" id="Shape_5"]
 size = Vector3(36, 4, 4)
 
-[sub_resource type="BoxShape3D" id="Shape_interact"]
-size = Vector3(5, 4, 5)
-
 [sub_resource type="BoxShape3D" id="Shape_journal"]
 size = Vector3(6, 4, 5)
-
-[sub_resource type="BoxShape3D" id="Shape_whole_level"]
-size = Vector3(36, 20, 65)
 
 [node name="Tutorial" type="Node3D" unique_id=981477686]
 script = ExtResource("1_level")
@@ -243,7 +271,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0.5, 4)
 finished_fact = "tutorial.tree_offering"
 
 [node name="Teto" parent="World/1_Tree" unique_id=915204331 instance_placeholder="res://mods/core/base/entities/teto.tscn"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 1.88, 7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.11718, 1.88, 27.673742)
 
 [node name="2_RootLeft" type="Node3D" parent="World" unique_id=99937331]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -20)

@@ -4,15 +4,59 @@
 [ext_resource type="PackedScene" path="res://scenes/game/level_rig.tscn" id="2_rig"]
 [ext_resource type="Script" uid="uid://bgri46ky0x7il" path="res://scripts/entities/player_spawner.gd" id="3_spawner"]
 [ext_resource type="Script" uid="uid://dcfts64u1gjqa" path="res://scenes/game/scripts/tutorial_manager.gd" id="4_tutorials"]
+[ext_resource type="Texture2D" uid="uid://de0lbndqydfuc" path="res://The Amazing Art and Sound Folder/sun.png" id="4_y75r4"]
 [ext_resource type="Script" uid="uid://cetrmxtdyhdgt" path="res://scripts/entities/sanity_area.gd" id="6_sanity_area"]
 [ext_resource type="Resource" path="res://mods/core/base/profiles/sanctuary_no_bonus.tres" id="7_no_bonus"]
 [ext_resource type="AudioStream" uid="uid://s2xdor1521oi" path="res://The Amazing Art and Sound Folder/worldMusic1.mp3" id="8_music"]
+[ext_resource type="Shader" uid="uid://dpa5k4oc13no1" path="res://scripts/entities/overhead_image_sky.gdshader" id="23_sky"]
+[ext_resource type="Script" uid="uid://2rwyouf1o3k4" path="res://scripts/entities/overhead_image_sky_material.gd" id="24_sky_material"]
 
-[sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
-sky_top_color = Color(0.02, 0.02, 0.03, 1)
-sky_horizon_color = Color(0.1, 0.08, 0.12, 1)
-ground_bottom_color = Color(0.01, 0.02, 0.02, 1)
-ground_horizon_color = Color(0.1, 0.08, 0.12, 1)
+[sub_resource type="AtlasTexture" id="AtlasTexture_28nqq"]
+atlas = ExtResource("4_y75r4")
+region = Rect2(0, 0, 85, 65)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_obm2d"]
+atlas = ExtResource("4_y75r4")
+region = Rect2(85, 0, 85, 65)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_28ipm"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_28nqq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_obm2d")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 1.0
+}]
+
+[sub_resource type="ShaderMaterial" id="SkyMaterial"]
+shader = ExtResource("23_sky")
+shader_parameter/sky_top_color = Color(0.062603384, 0.062605835, 0.08797165, 1)
+shader_parameter/sky_horizon_color = Color(0.1, 0.08, 0.12, 1)
+shader_parameter/ground_bottom_color = Color(0.01, 0.02, 0.02, 1)
+shader_parameter/ground_horizon_color = Color(0.1, 0.08, 0.12, 1)
+shader_parameter/sky_curve = 0.15
+shader_parameter/ground_curve = 0.02
+shader_parameter/sky_energy = 1.2
+shader_parameter/overhead_image_sheet = ExtResource("4_y75r4")
+shader_parameter/overhead_image_region = Vector4(85, 0, 85, 65)
+shader_parameter/overhead_image_direction = Vector3(0, 0.34202015, -0.9396926)
+shader_parameter/overhead_image_size = 0.7410000338004701
+shader_parameter/overhead_image_opacity = 0.0590000028025
+shader_parameter/overhead_image_energy = 1.6
+shader_parameter/overhead_image_tint = Color(1, 0.7, 0.7, 1)
+shader_parameter/overhead_image_breathe = 0.050000002375
+shader_parameter/overhead_image_breathe_speed = 0.35
+shader_parameter/overhead_image_wobble = 0.010000000475
+shader_parameter/overhead_image_flicker = 0.2
+script = ExtResource("24_sky_material")
+overhead_frames = SubResource("SpriteFrames_28ipm")
+overhead_image_elevation_degrees = 20.0
+overhead_image_follow_speed = 2.5
 
 [sub_resource type="Sky" id="Sky"]
 sky_material = SubResource("SkyMaterial")
@@ -22,7 +66,7 @@ background_mode = 2
 sky = SubResource("Sky")
 tonemap_mode = 2
 glow_enabled = true
-glow_intensity = 0.8
+glow_intensity = 1.0
 glow_bloom = 0.1
 fog_enabled = true
 fog_light_color = Color(0.12, 0.1, 0.14, 1)

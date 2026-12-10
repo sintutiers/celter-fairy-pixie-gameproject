@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" uid="uid://dq5r7n4mxqqoa" path="res://scripts/entities/interactable_thing.gd" id="1_thing"]
 [ext_resource type="Resource" uid="uid://cjkrh3hqpi5wh" path="res://mods/core/base/dialogue/tree.dialogue" id="8_tree"]
-[ext_resource type="Shader" path="res://scripts/entities/tree_rot.gdshader" id="9_rot_shader"]
-[ext_resource type="Script" path="res://scripts/entities/tree_rot.gd" id="10_rot"]
+[ext_resource type="Shader" uid="uid://8bedlvwiw78k" path="res://scripts/entities/tree_rot.gdshader" id="9_rot_shader"]
+[ext_resource type="Script" uid="uid://cbb3lihq5ph3w" path="res://scripts/entities/tree_rot.gd" id="10_rot"]
 
 [sub_resource type="SphereShape3D" id="Shape_tree_zone"]
 radius = 3.5
@@ -12,6 +12,14 @@ radius = 3.5
 render_priority = 0
 shader = ExtResource("9_rot_shader")
 shader_parameter/albedo = Color(0.2, 0.17, 0.13, 1)
+shader_parameter/rot_color = Color(0.05, 0.045, 0.04, 1)
+shader_parameter/edge_color = Color(0.45, 0.5, 0.08, 1)
+shader_parameter/edge_emission = 2.0
+shader_parameter/edge_thickness = 0.06
+shader_parameter/hole_amount = 0.55
+shader_parameter/hole_scale = 2.2
+shader_parameter/noise_scale = 1.4
+shader_parameter/front_raggedness = 1.2
 
 [sub_resource type="CylinderMesh" id="Mesh_trunk"]
 material = SubResource("Mat_bark")
@@ -25,6 +33,14 @@ rings = 3
 render_priority = 0
 shader = ExtResource("9_rot_shader")
 shader_parameter/albedo = Color(0.08, 0.07, 0.06, 1)
+shader_parameter/rot_color = Color(0.05, 0.045, 0.04, 1)
+shader_parameter/edge_color = Color(0.45, 0.5, 0.08, 1)
+shader_parameter/edge_emission = 2.0
+shader_parameter/edge_thickness = 0.06
+shader_parameter/hole_amount = 0.55
+shader_parameter/hole_scale = 2.2
+shader_parameter/noise_scale = 1.4
+shader_parameter/front_raggedness = 1.2
 
 [sub_resource type="CylinderMesh" id="Mesh_rot"]
 material = SubResource("Mat_rot")
@@ -47,7 +63,8 @@ rings = 4
 
 [sub_resource type="StandardMaterial3D" id="Mat_glint"]
 shading_mode = 0
-albedo_color = Color(0.55, 0.85, 0.6, 1)
+grow = true
+grow_amount = 0.01
 
 [sub_resource type="SphereMesh" id="Mesh_tree_glint"]
 material = SubResource("Mat_glint")
@@ -60,25 +77,18 @@ rings = 2
 material = SubResource("Mat_hollow")
 size = Vector3(0.08, 0.9, 0.05)
 
-[sub_resource type="CylinderMesh" id="Mesh_branch"]
-material = SubResource("Mat_bark")
-top_radius = 0.07
-bottom_radius = 0.22
-height = 3.2
-radial_segments = 6
-rings = 1
-
-[sub_resource type="CylinderMesh" id="Mesh_finger"]
-material = SubResource("Mat_bark")
-top_radius = 0.015
-bottom_radius = 0.07
-radial_segments = 5
-rings = 2
-
 [sub_resource type="ShaderMaterial" id="Mat_leaves"]
 render_priority = 0
 shader = ExtResource("9_rot_shader")
 shader_parameter/albedo = Color(0.24, 0.3, 0.17, 1)
+shader_parameter/rot_color = Color(0.05, 0.045, 0.04, 1)
+shader_parameter/edge_color = Color(0.45, 0.5, 0.08, 1)
+shader_parameter/edge_emission = 2.0
+shader_parameter/edge_thickness = 0.06
+shader_parameter/hole_amount = 0.55
+shader_parameter/hole_scale = 2.2
+shader_parameter/noise_scale = 1.4
+shader_parameter/front_raggedness = 1.2
 
 [sub_resource type="SphereMesh" id="Mesh_crown"]
 material = SubResource("Mat_leaves")
@@ -86,11 +96,6 @@ radius = 1.7
 height = 3.4
 radial_segments = 7
 rings = 4
-
-[sub_resource type="ShaderMaterial" id="Mat_leaves_dead"]
-render_priority = 0
-shader = ExtResource("9_rot_shader")
-shader_parameter/albedo = Color(0.3, 0.24, 0.14, 1)
 
 [sub_resource type="CylinderShape3D" id="Shape_trunk"]
 height = 9.0
@@ -167,53 +172,12 @@ mesh = SubResource("Mesh_tree_glint")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 1.08)
 mesh = SubResource("Mesh_tree_mouth")
 
-[node name="Branch1" type="MeshInstance3D" parent="Visual" unique_id=489432391]
-transform = Transform3D(0.109, 0.235, -0.966, -0.906, 0.423, 0, 0.408, 0.875, 0.259, 0.375, 8.276, 1.401)
-mesh = SubResource("Mesh_branch")
-
-[node name="Finger1" type="MeshInstance3D" parent="Visual" unique_id=1600700276]
-transform = Transform3D(0.172, -0.024, -0.985, -0.139, -0.99, 0, -0.975, 0.137, -0.174, 0.726, 7.962, 2.938)
-mesh = SubResource("Mesh_finger")
-
-[node name="Finger2" type="MeshInstance3D" parent="Visual" unique_id=950946174]
-transform = Transform3D(-0.686, 0.128, -0.707, -0.242, -0.728, 0, -0.686, 0.128, 0.707, 0.879, 8.225, 2.93)
-mesh = SubResource("Mesh_finger")
-
-[node name="Branch2" type="MeshInstance3D" parent="Visual" unique_id=3630182]
-transform = Transform3D(0.272, 0.583, 0.766, -0.906, 0.423, 0, -0.324, -0.694, 0.643, 0.932, 8.876, -1.111)
-mesh = SubResource("Mesh_branch")
-
-[node name="Finger3" type="MeshInstance3D" parent="Visual" unique_id=956260381]
-transform = Transform3D(-0.897, 0.126, 0.423, -0.139, -0.99, 0, 0.419, -0.059, 0.906, 1.99, 8.562, -2.28)
-mesh = SubResource("Mesh_finger")
-
-[node name="Finger4" type="MeshInstance3D" parent="Visual" unique_id=1629544829]
-transform = Transform3D(-0.168, 0.032, 0.985, -0.242, -0.728, 0, 0.956, -0.178, 0.174, 1.896, 8.825, -2.4)
-mesh = SubResource("Mesh_finger")
-
-[node name="Branch3" type="MeshInstance3D" parent="Visual" unique_id=1617409388]
-transform = Transform3D(-0.397, -0.852, 0.342, -0.906, 0.423, 0, -0.145, -0.31, -0.94, -1.363, 8.576, -0.496)
-mesh = SubResource("Mesh_branch")
-
-[node name="Finger5" type="MeshInstance3D" parent="Visual" unique_id=1042358898]
-transform = Transform3D(0.7, -0.098, 0.707, -0.139, -0.99, 0, 0.7, -0.098, -0.707, -2.824, 8.262, -1.09)
-mesh = SubResource("Mesh_finger")
-
-[node name="Finger6" type="MeshInstance3D" parent="Visual" unique_id=106154231]
-transform = Transform3D(0.956, -0.178, -0.174, -0.242, -0.728, 0, -0.168, 0.032, -0.985, -2.904, 8.525, -0.96)
-mesh = SubResource("Mesh_finger")
-
 [node name="Crown1" type="MeshInstance3D" parent="Visual" unique_id=1645295370]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 10.2, 0.6)
 mesh = SubResource("Mesh_crown")
 
-[node name="Crown2" type="MeshInstance3D" parent="Visual" unique_id=2055133872]
-transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, -1.4, 9.6, -0.9)
-material_override = SubResource("Mat_leaves_dead")
-mesh = SubResource("Mesh_crown")
-
 [node name="Crown3" type="MeshInstance3D" parent="Visual" unique_id=63905452]
-transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 0.3, 11.2, -0.3)
+transform = Transform3D(0.6, 0, 0, 0, 0.6, 3.7252903e-09, 0, -3.7252903e-09, 0.6, -0.025146663, 9.607706, -1.050718)
 mesh = SubResource("Mesh_crown")
 
 [node name="TrunkCollision" type="StaticBody3D" parent="." unique_id=409681409]
