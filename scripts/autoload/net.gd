@@ -22,6 +22,8 @@ var _module: FaerieModuleClient
 var _is_local_player_2d: bool = false
 # keyed by hex identity, PackedByteArray is poor dictionary key
 var _remotes: Dictionary[String, RemotePlayer] = { }
+# set on close request: socket stays connected while closing ∴ sends stop + its close isnt reported as error
+var _is_leaving: bool = false
 
 
 func _ready() -> void:
@@ -42,6 +44,7 @@ func _ready() -> void:
 # leave cleanly ∴ server drops our row at once
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and _module.is_connected_db():
+		_is_leaving = true
 		_module.disconnect_db()
 
 
@@ -50,7 +53,7 @@ func _notification(what: int) -> void:
 ## other players are shown w/, 2D player passes its position w/ z = 0.
 func send_local_player_state(position: Vector3, flip_h: bool, animation: StringName, is_2d: bool = false) -> void:
 	_is_local_player_2d = is_2d
-	if not _module.is_connected_db():
+	if _is_leaving or not _module.is_connected_db():
 		return
 	var reducer_call: SpacetimeDBReducerCall = _module.reducers.update_net_player(position.x, position.y, position.z, flip_h, String(animation), GameState.get_current_level_path())
 	if reducer_call.error != OK:
@@ -73,12 +76,15 @@ func _on_connected(_identity: PackedByteArray, _token: String) -> void:
 
 
 func _on_disconnected() -> void:
-	Log.warn("net: disconnected")
+	if not _is_leaving:
+		Log.warn("net: disconnected")
 	for id: String in _remotes.keys():
 		_release_remote_player(id)
 
 
 func _on_connection_error(code: int, reason: String) -> void:
+	if _is_leaving:
+		return
 	Log.error("net: connection failed (%d): %s" % [code, reason])
 
 

@@ -1,0 +1,29 @@
+name: "project cache"
+description: "restore LFS files + Godot import cache, run after checkout"
+inputs:
+  job:
+    description: "1 cache /job ∴ jobs dont race to save same key"
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: LFS Id
+      id: lfs
+      shell: sh
+      # checkout marks workspace safe only for itself, container runs as root ∴ git refuses it w/o this
+      run: |
+        git config --global --add safe.directory "$GITHUB_WORKSPACE"
+        git lfs ls-files -l > "$RUNNER_TEMP/lfs-files"
+        printf 'id=%s\n' "$(cksum < "$RUNNER_TEMP/lfs-files" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+    - uses: actions/cache@v6
+      with:
+        path: .git/lfs
+        key: lfs-${{ steps.lfs.outputs.id }}
+    - shell: sh
+      run: git lfs pull
+    # Godot rechecks every source ∴ older cache only reimports changes
+    - uses: actions/cache@v6
+      with:
+        path: .godot
+        key: godot-${{ env.GODOT_VERSION }}-${{ inputs.job }}-${{ github.sha }}
+        restore-keys: godot-${{ env.GODOT_VERSION }}-${{ inputs.job }}-

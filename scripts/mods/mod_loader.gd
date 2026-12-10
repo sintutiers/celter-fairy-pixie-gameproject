@@ -372,11 +372,12 @@ static func _watch_editor_files() -> void:
 		return
 	_is_watching_editor_files = true
 	var file_system: Object = Engine.get_singleton(&"EditorInterface").call(&"get_resource_filesystem")
-	file_system.connect(&"filesystem_changed", func() -> void: _forget_loaded_mods())
+	file_system.connect(&"filesystem_changed", func() -> void: forget_loaded_mods())
 
 
-# next lookup loads again. Editor only: ∅ patches/assets/mod scripts there to undo
-static func _forget_loaded_mods() -> void:
+## Drops loaded mods + resources held for them, next lookup loads again. Patches stay ∴ editor + exit only
+## (ModBoot, else static vars hold resources past engine cleanup = leak error).
+static func forget_loaded_mods() -> void:
 	_is_loaded = false
 	for state: Variant in [_mods, _mod_scripts, _content_paths, _content_ids_by_path, _patched_by, _patched_resources,
 			_scene_patches, _scene_replacements, _script_replacements, _inherited_fields, _level_spawns]:
@@ -502,8 +503,18 @@ static func _inherit_profile_values(kind: StringName, id: String, chain: PackedS
 			fields.append(name)
 	_inherited_fields[profile] = fields
 	_copy_inherited_values(profile, parent)
-	# patch/console/tuning on parent emits changed ∴ variant follows, its own changed reaches its variants
-	parent.changed.connect(func() -> void: _copy_inherited_values(profile, parent))
+	# patch/console/tuning on parent emits changed ∴ variants follow, their own changed reaches their variants.
+	# 1 connection /parent ∵ connect ignores bound args. bound to ids ∵ callable holding parent = parent holds itself = leak
+	if not parent.changed.is_connected(_on_inherited_parent_changed):
+		parent.changed.connect(_on_inherited_parent_changed.bind(kind, parent_id))
+
+
+static func _on_inherited_parent_changed(kind: StringName, parent_id: String) -> void:
+	var parent: Profile = load(get_content_path(kind, parent_id)) as Profile
+	# same id may be item + quest ∴ type must match too, like when based_on was resolved
+	for profile: Profile in _inherited_fields:
+		if get_full_content_id(profile.based_on) == parent_id and is_instance_of(profile, parent.get_script()):
+			_copy_inherited_values(profile, parent)
 
 
 static func _copy_inherited_values(profile: Profile, parent: Profile) -> void:
@@ -870,12 +881,13 @@ static func _store_scene_patch(mod_id: String, label: String, path: String, scen
 
 
 # saved = what .tres/.tscn could set too ∴ ∅ script swap, ∅ internal state (rule 15), ∅ resource_path
+# editor-only counts ∵ Node3D position/rotation/scale are stored through transform
 static func _is_saved_field(target_object: Object, property: String) -> bool:
-	if property == "script":
+	if property in ["script", "resource_path"]:
 		return false
 	for info: Dictionary in target_object.get_property_list():
 		if info["name"] == property:
-			return info["usage"] & PROPERTY_USAGE_STORAGE != 0
+			return info["usage"] & (PROPERTY_USAGE_STORAGE | PROPERTY_USAGE_EDITOR) != 0
 	return false
 
 

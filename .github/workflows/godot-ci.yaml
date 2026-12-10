@@ -5,194 +5,145 @@ on:
 permissions:
   contents: read
 
-# NOTE: If your `project.godot` is at the repository root, set `PROJECT_PATH` below to ".".
 # NOTE: android export code taken and modified from `Simon Dalvai @dulvui`
 concurrency:
   group: godot-ci-export-${{ github.ref }}
   cancel-in-progress: true
-# plain POSIX sh, no bash/dash extras/non POSIX flags, same as .githooks/pre-commit
+# POSIX sh, same as .githooks/pre-commit
 defaults:
   run:
     shell: sh
 env:
   GODOT_VERSION: 4.7.2
   EXPORT_NAME: metroidvania jam cool dean version
-  PROJECT_PATH: .
 
 jobs:
-  # exports wait for it ∴ failed test = no export + no web deploy
   test:
     name: GUT Tests
     runs-on: ubuntu-latest
     container:
       image: barichello/godot-ci:4.7.2
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/project-cache
         with:
-          lfs: true
+          job: test
       - name: Import
-        # fresh checkout has no class_name cache, GutTest + tests need it
-        run: |
-          cd "$PROJECT_PATH"
-          godot --headless --import
+        # fresh checkout has no class_name cache
+        run: godot --headless --import
       - name: Run Tests
-        # exits 1 on failed test, dirs, settings + pre-run hook come from .gutconfig.json
-        run: |
-          cd "$PROJECT_PATH"
-          godot --headless -s addons/gut/gut_cmdln.gd -gexit -gjunit_xml_file="$PWD/test_results.xml"
+        run: godot --headless -s addons/gut/gut_cmdln.gd -gexit -gjunit_xml_file="$PWD/test_results.xml"
       - name: Upload Test Results
-        # JUnit XML, per test pass/fail w/o reading log
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: test-results
           path: test_results.xml
 
-  # not needed by exports, style issue shouldnt block build
   lint:
     name: GDScript Lint
     runs-on: ubuntu-latest
-    env:
-      # same as editor plugin ∴ CI + editor agree on rules
-      FORMATTER_VERSION: 0.28.0
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-      - name: Install gdscript-formatter
-        run: |
-          curl -sSL -o "$RUNNER_TEMP/formatter.zip" "https://github.com/GDQuest/GDScript-formatter/releases/download/${FORMATTER_VERSION}/gdscript-formatter-${FORMATTER_VERSION}-linux-x86_64.zip"
-          unzip -q -d "$RUNNER_TEMP" "$RUNNER_TEMP/formatter.zip"
-          chmod +x "$RUNNER_TEMP/gdscript-formatter-${FORMATTER_VERSION}-linux-x86_64"
+      - uses: actions/checkout@v7
       - name: Lint
-        # same script as pre-commit hook ∴ one list of rules + excludes
-        run: GDSCRIPT_FORMATTER="$RUNNER_TEMP/gdscript-formatter-${FORMATTER_VERSION}-linux-x86_64" .githooks/pre-commit
+        # latest release, same as editor plugin downloads
+        run: |
+          URL="$(curl -sSLo /dev/null -w '%{url_effective}' https://github.com/GDQuest/GDScript-formatter/releases/latest)"
+          TAG="${URL##*/}"
+          curl -sSL -o "$RUNNER_TEMP/formatter.zip" "https://github.com/GDQuest/GDScript-formatter/releases/download/$TAG/gdscript-formatter-$TAG-linux-x86_64.zip"
+          unzip -q -d "$RUNNER_TEMP" "$RUNNER_TEMP/formatter.zip"
+          FORMATTER="$RUNNER_TEMP/gdscript-formatter-$TAG-linux-x86_64"
+          chmod +x "$FORMATTER"
+          GDSCRIPT_FORMATTER="$FORMATTER" .githooks/pre-commit
 
-  export-windows:
-    name: Windows Export
+  export:
+    name: ${{ matrix.platform }} export
     needs: test
     runs-on: ubuntu-latest
     container:
       image: barichello/godot-ci:4.7.2
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { platform: windows, preset: "Windows Desktop", file: "$EXPORT_NAME.exe" }
+          - { platform: linux, preset: "Linux/X11", file: "$EXPORT_NAME.x86_64" }
+          - { platform: mac, preset: "macOS", file: "$EXPORT_NAME.zip" }
+          - { platform: web, preset: "Web", file: "index.html" }
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/project-cache
         with:
-          lfs: true
+          job: ${{ matrix.platform }}
       - name: Setup
+        # image has templates + editor settings in /root, container HOME is /github/home
         run: |
-          mkdir -p ~/.local/share/godot/export_templates/
-          mkdir -p ~/.config/
-          mv /root/.config/godot ~/.config/godot
-          mv /root/.local/share/godot/export_templates/${GODOT_VERSION}.stable ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
-      - name: Windows Build
+          mkdir -p ~/.local/share ~/.config
+          mv /root/.local/share/godot ~/.local/share/
+          mv /root/.config/godot ~/.config/
+      - name: Build
         run: |
-          mkdir -p build/windows
-          EXPORT_DIR="$(cd build && pwd -P)"
-          cd "$PROJECT_PATH"
-          godot --headless --verbose --export-release "Windows Desktop" "$EXPORT_DIR/windows/$EXPORT_NAME.exe"
-      - name: Upload Artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: windows
-          path: build/windows
-
-  export-linux:
-    name: Linux Export
-    needs: test
-    runs-on: ubuntu-latest
-    container:
-      image: barichello/godot-ci:4.7.2
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-        with:
-          lfs: true
-      - name: Setup
-        run: |
-          mkdir -p ~/.local/share/godot/export_templates/
-          mv /root/.local/share/godot/export_templates/${GODOT_VERSION}.stable ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
-      - name: Linux Build
-        run: |
-          mkdir -p build/linux
-          EXPORT_DIR="$(cd build && pwd -P)"
-          cd "$PROJECT_PATH"
-          godot --headless --verbose --export-release "Linux/X11" "$EXPORT_DIR/linux/$EXPORT_NAME.x86_64"
-      - name: Upload Artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: linux
-          path: build/linux
-      - name: Smoke Test Export
-        # runs exported build, not project ∴ catches export only breakage (export filters, missing
-        # .dialogue sources, scene format). Main menu + showcase, any ERROR fails job + blocks web deploy
+          mkdir -p build/${{ matrix.platform }}
+          godot --headless --verbose --export-release "${{ matrix.preset }}" "build/${{ matrix.platform }}/${{ matrix.file }}"
+      - name: Smoke Test
+        # runs exported game ∴ catches export only breakage (filters, missing sources). any ERROR fails job
+        if: matrix.platform == 'linux'
         run: |
           GAME="build/linux/$EXPORT_NAME.x86_64"
-          # crash counts as error too, -e would stop step before log is printed
           "$GAME" --headless --quit-after 300 -- --offline > smoke.log 2>&1 || echo "ERROR: main menu run exited $?" >> smoke.log
-          "$GAME" --headless --quit-after 300 res://mods/core/base/levels/showcase.tscn -- --offline >> smoke.log 2>&1 || echo "ERROR: showcase run exited $?" >> smoke.log
+          # release templates ignore scene path arg, override.cfg next to binary works
+          printf '[application]\nrun/main_scene="res://mods/core/base/levels/showcase.tscn"\n' > build/linux/override.cfg
+          "$GAME" --headless --quit-after 300 -- --offline >> smoke.log 2>&1 || echo "ERROR: showcase run exited $?" >> smoke.log
+          rm build/linux/override.cfg
           cat smoke.log
-          ! grep -q "ERROR" smoke.log
+          # only verbose names what leaked
+          "$GAME" --headless --verbose --quit-after 300 -- --offline 2>&1 | grep -i -e leaked -e "still in use" || true
+          # Log.gd static core leaks at exit (upstream) ∴ exit leak count ignored
+          ! grep -v "resources still in use at exit" smoke.log | grep -q ERROR
+      - name: Upload Artifact
+        if: matrix.platform != 'web'
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.platform }}
+          path: build/${{ matrix.platform }}
+      - name: Upload Pages Artifact
+        if: matrix.platform == 'web'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/web
 
-  export-web:
-    name: Web Export
-    # linux smoke test runs exported game, web build shares its export filters ∴ waits for it
-    needs: [test, export-linux]
+  deploy-web:
+    name: Web Deploy
+    # waits for every export ∴ also for linux smoke test
+    needs: export
     runs-on: ubuntu-latest
-    container:
-      image: barichello/godot-ci:4.7.2
     permissions:
       pages: write
       id-token: write
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-        with:
-          lfs: true
-      - name: Setup
-        run: |
-          mkdir -p ~/.local/share/godot/export_templates/
-          mv /root/.local/share/godot/export_templates/${GODOT_VERSION}.stable ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
-      - name: Web Build
-        run: |
-          mkdir -p build/web
-          EXPORT_DIR="$(cd build && pwd -P)"
-          cd "$PROJECT_PATH"
-          godot --headless --verbose --export-release "Web" "$EXPORT_DIR/web/index.html"
-      - name: Upload Pages Artifact
-        uses: actions/upload-pages-artifact@v5
-        with:
-          path: build/web
-      - name: Deploy to GitHub Pages
-        uses: actions/deploy-pages@v5
+      - uses: actions/deploy-pages@v5
 
-  export-mac:
-    name: Mac Export
-    needs: test
+  release:
+    name: Release
+    needs: export
     runs-on: ubuntu-latest
-    container:
-      image: barichello/godot-ci:4.7.2
+    permissions:
+      contents: write
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
-          lfs: true
-      - name: Setup
+          path: dist
+      - name: Create prerelease
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          mkdir -p ~/.local/share/godot/export_templates/
-          mv /root/.local/share/godot/export_templates/${GODOT_VERSION}.stable ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
-      - name: Mac Build
-        run: |
-          mkdir -p build/mac
-          EXPORT_DIR="$(cd build && pwd -P)"
-          cd "$PROJECT_PATH"
-          godot --headless --verbose --export-release "macOS" "$EXPORT_DIR/mac/$EXPORT_NAME.zip"
-      - name: Upload Artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: mac
-          path: build/mac
-
+          git fetch --tags --depth=1
+          LATEST="$(git tag --list "0.0.*" --sort=-v:refname | head -n 1)"
+          TAG="0.0.$((${LATEST##*.} + 1))"
+          cd dist
+          for PLATFORM in windows linux mac; do zip -qr "$PLATFORM.zip" "$PLATFORM"; done
+          gh release create "$TAG" --title "$TAG" --prerelease --target "$GITHUB_SHA" windows.zip linux.zip mac.zip
 
 ### stupid fucking android code that wont work
   # export-android:

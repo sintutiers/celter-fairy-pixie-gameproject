@@ -61,4 +61,7 @@ func get_config(key: String) -> Variant:
 
 ## GameLog line on own channel ([code]mod_<id>[/code]), console [code]log mod_<id>[/code] flips it.
 func write_log(...values: Array) -> void:
-	GameLog.write.callv([ModLoader.get_log_channel(mod_id)] + values)
+	var channel: StringName = ModLoader.get_log_channel(mod_id)
+	# GameLog only adds channels of mods loaded before it (tests + later loads come after)
+	GameLog.channels.get_or_add(channel, true)
+	GameLog.write.callv([channel] + values)

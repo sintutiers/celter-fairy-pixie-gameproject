@@ -30,7 +30,7 @@ func _ready() -> void:
 	# mods load in ModBoot, before this autoload exists ∴ their channels + log line come here
 	for manifest: ModManifest in ModLoader.get_loaded_mods():
 		channels[ModLoader.get_log_channel(manifest.id)] = true
-		write(&"mods", "loaded", manifest.get_key(), manifest.version, "data" if manifest.is_data else "")
+		write(&"mods", "loaded", manifest.get_key(), manifest.version + (" data" if manifest.is_data else ""))
 
 
 ## Writes values as one line when channel is on + Log.gd level ≤ INFO.

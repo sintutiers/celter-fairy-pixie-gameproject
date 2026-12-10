@@ -1,7 +1,7 @@
 ---
 uid: 134b9c00zq0trvkm851xf
 title: Game Design Document
-modified: Monday, November 30th 2026, 8:34 pm
+modified: Monday, November 30th 2026, 9:26 pm
 description: vision/function design document
 created: Monday, October 19th 2026, 7:34 pm
 author:
@@ -404,12 +404,11 @@ failure states? :
 
 smallest version of game. if this is not fun, more zones wont fix it. + then we need to rethink stuff
 
-- tutorial forest with dying tree
-- one zone after it
+- 3 levels including tutorial
 - sanity working, 4 stages
 - favors with real consequences
-- one fake ending
-- final art style for player + 1 area
+- multiple endings (neutral ending, bad ending, true ending)
+- final art style for player + 1 areas
 
 ### Milestones
 - [ ] 1: MRP playable start to finish

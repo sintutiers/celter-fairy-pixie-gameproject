@@ -21,7 +21,7 @@ var selections: Dictionary[String, bool] = {} # Used as Set.
 var class_to_functions: Dictionary[StringName, PackedStringArray]
 
 func _ready() -> void:
-	filter_txt.text_changed.connect(update_tree_filter.unbind(1))
+	filter_txt.text_changed.connect(update_tree.unbind(1))
 
 	class_func_tree.multi_selected.connect(func(item: TreeItem, col: int, selected: bool): save_selection(selected, item))
 	class_func_tree.item_activated.connect(generate_functions)
@@ -33,7 +33,7 @@ func _ready() -> void:
 
 	filter_txt.gui_input.connect(navigate_on_tree)
 
-func navigate_on_tree(event: InputEvent):
+func navigate_on_tree(event: InputEvent) -> void:
 	if (event.is_action_pressed(&"ui_select", true)):
 		var selected: TreeItem = get_selected_tree_item()
 		if (selected == null):
@@ -53,60 +53,33 @@ func navigate_on_tree(event: InputEvent):
 			save_selection(true, selected)
 	elif (event.is_action_pressed(&"ui_text_submit", true)):
 		class_func_tree.accept_event()
-
-		if (selections.size() == 0):
-			return
-
 		generate_functions()
 	elif (event.is_action_pressed(&"ui_down", true)):
-		var selected: TreeItem = get_selected_tree_item()
-		if (selected == null):
-			return
-		var item: TreeItem = selected.get_next_in_tree()
-		if (item == null):
-			return
-
-		focus_tree_item(item)
+		move_cursor(1)
 	elif (event.is_action_pressed(&"ui_up", true)):
-		var selected: TreeItem = get_selected_tree_item()
-		if (selected == null):
-			return
-		var item: TreeItem = selected.get_prev_in_tree()
-		if (item == null):
-			return
-
-		focus_tree_item(item)
+		move_cursor(-1)
 	elif (event.is_action_pressed(&"ui_page_down", true)):
-		var selected: TreeItem = get_selected_tree_item()
-		if (selected == null):
-			return
-
-		var item: TreeItem = selected.get_next_in_tree()
-		if (item == null):
-			return
-
-		for index: int in 4:
-			var next: TreeItem = item.get_next_in_tree()
-			if (next == null):
-				break
-			item = next
-
-		focus_tree_item(item)
+		move_cursor(5)
 	elif (event.is_action_pressed(&"ui_page_up", true)):
-		var selected: TreeItem = get_selected_tree_item()
-		if (selected == null):
-			return
+		move_cursor(-5)
 
-		var item: TreeItem = selected.get_prev_in_tree()
-		if (item == null):
-			return
+## Moves the cursor by the amount of items, as far as possible. Does nothing when it can not move at all.
+func move_cursor(amount: int) -> void:
+	var selected: TreeItem = get_selected_tree_item()
+	if (selected == null):
+		return
 
-		for index: int in 4:
-			var prev: TreeItem = item.get_prev_in_tree()
-			if (prev == null):
-				break
-			item = prev
+	var item: TreeItem = selected
+	for index: int in absi(amount):
+		var next: TreeItem = item.get_prev_in_tree()
+		if (amount > 0):
+			next = item.get_next_in_tree()
 
+		if (next == null):
+			break
+		item = next
+
+	if (item != selected):
 		focus_tree_item(item)
 
 func get_selected_tree_item() -> TreeItem:
@@ -115,7 +88,7 @@ func get_selected_tree_item() -> TreeItem:
 		selected = class_func_tree.get_root()
 	return selected
 
-func focus_tree_item(item: TreeItem):
+func focus_tree_item(item: TreeItem) -> void:
 	var was_selected: bool = item.is_selected(0)
 	item.select(0)
 	item.deselect(0)
@@ -125,10 +98,7 @@ func focus_tree_item(item: TreeItem):
 	class_func_tree.ensure_cursor_is_visible()
 	class_func_tree.accept_event()
 
-func update_tree_filter():
-	update_tree()
-
-func save_selection(selected: bool, item: TreeItem):
+func save_selection(selected: bool, item: TreeItem) -> void:
 	if (selected):
 		selections[item.get_text(0)] = true
 	else:
@@ -136,7 +106,7 @@ func save_selection(selected: bool, item: TreeItem):
 
 	ok_btn.disabled = selections.size() == 0
 
-func on_show():
+func on_show() -> void:
 	class_func_tree.clear()
 	selections.clear()
 	ok_btn.disabled = true
@@ -150,7 +120,7 @@ func on_show():
 	update_tree()
 	filter_txt.grab_focus()
 
-func update_tree():
+func update_tree() -> void:
 	class_func_tree.clear()
 
 	var text: String = filter_txt.text
@@ -251,7 +221,7 @@ func collect_script_functions(super_class: Script, existing_funcs: Dictionary[St
 
 	return functions
 
-func generate_functions():
+func generate_functions() -> void:
 	if (selections.size() == 0):
 		return
 
