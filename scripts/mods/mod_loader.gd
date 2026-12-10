@@ -503,13 +503,18 @@ static func _inherit_profile_values(kind: StringName, id: String, chain: PackedS
 			fields.append(name)
 	_inherited_fields[profile] = fields
 	_copy_inherited_values(profile, parent)
-	# patch/console/tuning on parent emits changed ∴ variant follows, its own changed reaches its variants.
-	# parent looked up on change ∵ callable holding parent = parent holds itself = never freed
-	parent.changed.connect(_on_inherited_parent_changed.bind(kind, profile))
+	# patch/console/tuning on parent emits changed ∴ variants follow, their own changed reaches their variants.
+	# 1 connection /parent ∵ connect ignores bound args. bound to ids ∵ callable holding parent = parent holds itself = leak
+	if not parent.changed.is_connected(_on_inherited_parent_changed):
+		parent.changed.connect(_on_inherited_parent_changed.bind(kind, parent_id))
 
 
-static func _on_inherited_parent_changed(kind: StringName, profile: Profile) -> void:
-	_copy_inherited_values(profile, load(get_content_path(kind, get_full_content_id(profile.based_on))) as Profile)
+static func _on_inherited_parent_changed(kind: StringName, parent_id: String) -> void:
+	var parent: Profile = load(get_content_path(kind, parent_id)) as Profile
+	# same id may be item + quest ∴ type must match too, like when based_on was resolved
+	for profile: Profile in _inherited_fields:
+		if get_full_content_id(profile.based_on) == parent_id and is_instance_of(profile, parent.get_script()):
+			_copy_inherited_values(profile, parent)
 
 
 static func _copy_inherited_values(profile: Profile, parent: Profile) -> void:
