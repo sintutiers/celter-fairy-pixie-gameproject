@@ -7,11 +7,17 @@ inputs:
 runs:
   using: composite
   steps:
-    # id of every LFS object ∴ cache changes only when an LFS file does
+    # container runs as root on workspace of runner user + checkout marks it safe only for itself ∴ git refuses it after
+    - name: Git Safe Directory
+      shell: sh
+      run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+    # id of every LFS object ∴ cache changes only when an LFS file does. own command ∵ pipe would hide its failure
     - name: LFS Id
       id: lfs
       shell: sh
-      run: printf 'id=%s\n' "$(git lfs ls-files -l | cut -d' ' -f1 | sort | cksum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      run: |
+        git lfs ls-files -l > "$RUNNER_TEMP/lfs-objects"
+        printf 'id=%s\n' "$(cut -d' ' -f1 "$RUNNER_TEMP/lfs-objects" | sort | cksum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
     - name: LFS Cache
       uses: actions/cache@v6
       with:
