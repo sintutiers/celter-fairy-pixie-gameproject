@@ -102,6 +102,13 @@ func test_mod_in_wrong_folder_is_skipped() -> void:
 	assert_push_error("folder must be <namespace>/<id>/")
 
 
+func test_mod_loaded_after_game_log_writes_log() -> void:
+	var channel: StringName = ModLoader.get_log_channel("late")
+	ModApi.new("late").write_log("hello")
+	assert_true(GameLog.channels.has(channel), "channel added on first write")
+	GameLog.channels.erase(channel)
+
+
 func _load_fixture_once(folder: String, kind: StringName, content_id: String) -> void:
 	if ModLoader.get_content_path(kind, content_id) == "":
 		assert_true(ModLoader.load_mod_folders(PackedStringArray([FIXTURE_MODS_DIR + folder])))

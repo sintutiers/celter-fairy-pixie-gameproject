@@ -34,7 +34,7 @@ func _ready() -> void:
 		Log.error("%s: needs visual + glow" % name)
 		return
 	_glow_energy = glow.light_energy
-	for part: Node in visual.find_children("*", "MeshInstance3D"):
+	for part: Node in visual.find_children("*", "MeshInstance3D", true, false):
 		var mesh_part: MeshInstance3D = part as MeshInstance3D
 		var material: Material = mesh_part.material_override if mesh_part.material_override else mesh_part.mesh.surface_get_material(0)
 		if material is ShaderMaterial:

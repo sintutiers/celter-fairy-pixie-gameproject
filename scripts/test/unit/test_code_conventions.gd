@@ -30,7 +30,7 @@ func before_all() -> void:
 	for path: String in ContentChecks.find_files("res://", "gd"):
 		var source: String = FileAccess.get_file_as_string(path)
 		if source.begins_with(SPDX_HEADER):
-			_sources[path] = source
+			_sources[path] = _blank_string_blocks(source)
 #endregion
 
 
@@ -309,6 +309,14 @@ func _find_overlapping_scene_players() -> PackedStringArray:
 			if players[stream].size() > 1:
 				found.append("%s: %s share %s" % [path, ", ".join(PackedStringArray(players[stream])), stream])
 	return found
+
+
+# """ blocks hold other languages (js for web export) ∴ blanked, line numbers stay
+func _blank_string_blocks(source: String) -> String:
+	var parts: PackedStringArray = source.split('"""')
+	for index: int in range(1, parts.size(), 2):
+		parts[index] = "\n".repeat(parts[index].count("\n"))
+	return '"""'.join(parts)
 
 
 # "path:line: code" for every non comment line matching pattern in scripts is_checked accepts

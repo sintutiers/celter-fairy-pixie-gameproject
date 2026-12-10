@@ -870,12 +870,13 @@ static func _store_scene_patch(mod_id: String, label: String, path: String, scen
 
 
 # saved = what .tres/.tscn could set too ∴ ∅ script swap, ∅ internal state (rule 15), ∅ resource_path
+# editor-only counts ∵ Node3D position/rotation/scale are stored through transform
 static func _is_saved_field(target_object: Object, property: String) -> bool:
-	if property == "script":
+	if property in ["script", "resource_path"]:
 		return false
 	for info: Dictionary in target_object.get_property_list():
 		if info["name"] == property:
-			return info["usage"] & PROPERTY_USAGE_STORAGE != 0
+			return info["usage"] & (PROPERTY_USAGE_STORAGE | PROPERTY_USAGE_EDITOR) != 0
 	return false
 
 

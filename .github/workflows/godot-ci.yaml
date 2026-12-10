@@ -130,8 +130,13 @@ jobs:
           GAME="build/linux/$EXPORT_NAME.x86_64"
           # crash counts as error too, -e would stop step before log is printed
           "$GAME" --headless --quit-after 300 -- --offline > smoke.log 2>&1 || echo "ERROR: main menu run exited $?" >> smoke.log
-          "$GAME" --headless --quit-after 300 res://mods/core/base/levels/showcase.tscn -- --offline >> smoke.log 2>&1 || echo "ERROR: showcase run exited $?" >> smoke.log
+          # release templates refuse scene path on command line, override.cfg next to binary still works
+          printf '[application]\nrun/main_scene="res://mods/core/base/levels/showcase.tscn"\n' > build/linux/override.cfg
+          "$GAME" --headless --quit-after 300 -- --offline >> smoke.log 2>&1 || echo "ERROR: showcase run exited $?" >> smoke.log
+          rm build/linux/override.cfg
           cat smoke.log
+          # names what leaks at exit, not in smoke.log ∵ verbose output is only for reading
+          "$GAME" --headless --verbose --quit-after 300 -- --offline 2>&1 | grep -i "leaked\|still in use" || true
           ! grep -q "ERROR" smoke.log
 
   export-web:
