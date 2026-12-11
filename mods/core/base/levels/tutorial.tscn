@@ -12,8 +12,8 @@
 [ext_resource type="Resource" uid="uid://chxmxwk2fsirw" path="res://mods/core/base/dialogue/tutorial.dialogue" id="20_dialogue"]
 [ext_resource type="Script" uid="uid://ch4v24p2mhd7t" path="res://scripts/entities/shrinking_sanctuary.gd" id="21_shrinking"]
 [ext_resource type="Resource" path="res://mods/core/base/profiles/tutorial_drain.tres" id="22_tutorial_drain"]
-[ext_resource type="Shader" path="res://scripts/entities/overhead_image_sky.gdshader" id="23_sky"]
-[ext_resource type="Script" path="res://scripts/entities/overhead_image_sky_material.gd" id="24_sky_material"]
+[ext_resource type="Shader" uid="uid://dpa5k4oc13no1" path="res://scripts/entities/overhead_image_sky.gdshader" id="23_sky"]
+[ext_resource type="Script" uid="uid://2rwyouf1o3k4" path="res://scripts/entities/overhead_image_sky_material.gd" id="24_sky_material"]
 [ext_resource type="Texture2D" uid="uid://de0lbndqydfuc" path="res://The Amazing Art and Sound Folder/sun.png" id="25_sun"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_sun_1"]
@@ -39,13 +39,29 @@ animations = [{
 }]
 
 [sub_resource type="ShaderMaterial" id="SkyMaterial"]
+shader = ExtResource("23_sky")
+shader_parameter/sky_top_color = Color(0.03, 0.06, 0.05, 1)
+shader_parameter/sky_horizon_color = Color(0.12, 0.2, 0.15, 1)
+shader_parameter/ground_bottom_color = Color(0.01, 0.02, 0.02, 1)
+shader_parameter/ground_horizon_color = Color(0.12, 0.2, 0.15, 1)
+shader_parameter/sky_curve = 0.15
+shader_parameter/ground_curve = 0.02
+shader_parameter/sky_energy = 1.0
+shader_parameter/overhead_image_sheet = ExtResource("25_sun")
+shader_parameter/overhead_image_region = Vector4(85, 0, 85, 65)
+shader_parameter/overhead_image_direction = Vector3(0, 0.5, -0.8660254)
+shader_parameter/overhead_image_size = 0.12
+shader_parameter/overhead_image_opacity = 0.35
+shader_parameter/overhead_image_energy = 1.0
+shader_parameter/overhead_image_tint = Color(1, 1, 1, 1)
+shader_parameter/overhead_image_breathe = 0.0
+shader_parameter/overhead_image_breathe_speed = 0.25
+shader_parameter/overhead_image_wobble = 0.0
+shader_parameter/overhead_image_flicker = 0.0
 script = ExtResource("24_sky_material")
 overhead_frames = SubResource("SpriteFrames_sun")
 overhead_image_elevation_degrees = 30.0
 overhead_image_follow_speed = 0.3
-shader = ExtResource("23_sky")
-shader_parameter/overhead_image_size = 0.12
-shader_parameter/overhead_image_opacity = 0.35
 
 [sub_resource type="Sky" id="Sky"]
 sky_material = SubResource("SkyMaterial")
@@ -127,6 +143,10 @@ transform = Transform3D(0.8660254, 0.35355347, -0.35355347, 0, 0.7071068, 0.7071
 light_color = Color(0.9, 0.75, 0.55, 1)
 light_energy = 0.6
 shadow_enabled = true
+shadow_opacity = 0.4
+shadow_blur = 10.0
+directional_shadow_blend_splits = true
+directional_shadow_max_distance = 60.0
 
 [node name="Floor" type="CSGBox3D" parent="World" unique_id=1009975904]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -22.5)
