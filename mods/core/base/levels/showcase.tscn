@@ -18,6 +18,13 @@
 [ext_resource type="AudioStream" uid="uid://s2xdor1521oi" path="res://The Amazing Art and Sound Folder/worldMusic1.mp3" id="509_music"]
 [ext_resource type="Script" uid="uid://jxo52cntqh65" path="res://scripts/entities/sanity_zero_rule.gd" id="517_zero_rule"]
 [ext_resource type="Script" uid="uid://cnnywxxrgmqk" path="res://scripts/entities/movement_zone.gd" id="525_movement_zone"]
+[ext_resource type="Script" path="res://scripts/entities/roof_zone.gd" id="30_roof_zone"]
+
+[sub_resource type="BoxShape3D" id="Shape_roof_zone_7_Room"]
+size = Vector3(12, 3.5, 9)
+
+[sub_resource type="BoxShape3D" id="Shape_roof_zone_11_Gate"]
+size = Vector3(8, 4, 9)
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMaterial_sc"]
 sky_top_color = Color(0.02, 0.05, 0.06, 1)
@@ -396,6 +403,16 @@ use_collision = true
 size = Vector3(12, 10.48, 9)
 material = SubResource("Mat_block")
 
+[node name="RoofZone" type="Area3D" parent="World/7_Room" node_paths=PackedStringArray("roofs")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, -0.25)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("30_roof_zone")
+roofs = [NodePath("../Roof")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/7_Room/RoofZone"]
+shape = SubResource("Shape_roof_zone_7_Room")
+
 [node name="WallSide" type="CSGBox3D" parent="World/7_Room" unique_id=1306254007]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 2, -0.25)
 use_collision = true
@@ -528,6 +545,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, -0.25)
 use_collision = true
 size = Vector3(8, 1, 9)
 material = SubResource("Mat_block")
+
+[node name="RoofZone" type="Area3D" parent="World/11_Gate" node_paths=PackedStringArray("roofs")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -0.25)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("30_roof_zone")
+roofs = [NodePath("../Roof")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/11_Gate/RoofZone"]
+shape = SubResource("Shape_roof_zone_11_Gate")
 
 [node name="Gate" parent="World/11_Gate" unique_id=848343310 instance_placeholder="res://mods/core/base/entities/root_gate.tscn"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 3.75)

@@ -15,6 +15,13 @@
 [ext_resource type="Shader" uid="uid://dpa5k4oc13no1" path="res://scripts/entities/overhead_image_sky.gdshader" id="23_sky"]
 [ext_resource type="Script" uid="uid://2rwyouf1o3k4" path="res://scripts/entities/overhead_image_sky_material.gd" id="24_sky_material"]
 [ext_resource type="Texture2D" uid="uid://de0lbndqydfuc" path="res://The Amazing Art and Sound Folder/sun.png" id="25_sun"]
+[ext_resource type="Script" path="res://scripts/entities/roof_zone.gd" id="30_roof_zone"]
+
+[sub_resource type="BoxShape3D" id="Shape_roof_zone_2_RootLeft"]
+size = Vector3(12, 4, 13)
+
+[sub_resource type="BoxShape3D" id="Shape_roof_zone_5_Gate"]
+size = Vector3(8, 4, 9)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_sun_1"]
 atlas = ExtResource("25_sun")
@@ -332,6 +339,16 @@ use_collision = true
 size = Vector3(12, 0.5, 13)
 material = SubResource("Mat_treeline")
 
+[node name="RoofZone" type="Area3D" parent="World/2_RootLeft" node_paths=PackedStringArray("roofs")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.5, 2.5, 0)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("30_roof_zone")
+roofs = [NodePath("../Roof")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/2_RootLeft/RoofZone"]
+shape = SubResource("Shape_roof_zone_2_RootLeft")
+
 [node name="HintCrouch" type="Area3D" parent="World/2_RootLeft" unique_id=1406016796]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 2.5, 0)
 collision_layer = 0
@@ -457,6 +474,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, -0.25)
 use_collision = true
 size = Vector3(8, 1, 9)
 material = SubResource("Mat_treeline")
+
+[node name="RoofZone" type="Area3D" parent="World/5_Gate" node_paths=PackedStringArray("roofs")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -0.25)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("30_roof_zone")
+roofs = [NodePath("../Roof")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/5_Gate/RoofZone"]
+shape = SubResource("Shape_roof_zone_5_Gate")
 
 [node name="Gate" parent="World/5_Gate" unique_id=511750179 instance_placeholder="res://mods/core/base/entities/root_gate.tscn"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 3.75)
