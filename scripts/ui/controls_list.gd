@@ -58,7 +58,10 @@ func _ready() -> void:
 
 
 ## Adds 1 maaack InputHint /space separated action to row. Unknown action = error + left out.
+## Headless = ∅ hints, see [method is_headless].
 static func add_key_hints(row: Container, action_names: String, mapper: InputIconMapper, size: Vector2) -> void:
+	if is_headless():
+		return
 	for action_name: String in action_names.split(" "):
 		if not InputMap.has_action(action_name):
 			Log.error("no input action '%s'" % action_name)
@@ -73,9 +76,15 @@ static func add_key_hints(row: Container, action_names: String, mapper: InputIco
 		row.add_child(hint)
 
 
-## Keyboard key of action_name as text. Headless (CI, tests) has no keyboard layout to ask ∴ action name.
+## Headless (CI, tests) has no keyboard layout ∴ maaack InputEventHelper.get_text errors on linux
+## (keyboard_get_keycode_from_physical). Nobody sees keys there anyway.
+static func is_headless() -> bool:
+	return DisplayServer.get_name() == "headless"
+
+
+## Keyboard key of action_name as text. Headless = action name, see [method is_headless].
 static func get_keyboard_key_text(action_name: String) -> String:
-	if DisplayServer.get_name() == "headless":
+	if is_headless():
 		return action_name
 	var event: InputEvent = InputEventHelper.get_action_device_event(action_name, InputEventHelper.DEVICE_KEYBOARD)
 	return InputEventHelper.get_text(event)

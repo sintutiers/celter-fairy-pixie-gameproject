@@ -30,6 +30,9 @@ var _lie_timer: float = 0.0
 
 func _ready() -> void:
 	hide()
+	# free() ∵ queue_free still runs its deferred _refresh, see ControlsList.is_headless
+	if ControlsList.is_headless():
+		$InputHint.free()
 	# player made its api in _enter_tree, which runs before any _ready, see PlayerSpawner
 	_api = PlayerApi.find_local_player_api(get_tree())
 	_player = _api.body as Node3D if _api else null
