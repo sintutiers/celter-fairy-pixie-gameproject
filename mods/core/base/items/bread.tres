@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1_item")
 display_name = "Bread"
-description = "Stale. Eating it restores some sanity."
+description = "Stale. Eat it to get some sanity back."
 max_stack = 5
 sanity_restore = 15.0
 use_dialogue = ExtResource("2_dialogue")

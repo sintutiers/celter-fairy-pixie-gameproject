@@ -4,5 +4,5 @@
 
 [resource]
 script = ExtResource("1_quest")
-title = "The Magpie"
+title = "The magpie"
 stages = PackedStringArray("Give the magpie something shiny.", "Spend what the magpie owes you.")

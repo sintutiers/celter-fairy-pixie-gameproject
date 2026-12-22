@@ -4,5 +4,5 @@
 
 [resource]
 script = ExtResource("1_quest")
-title = "Cassie's Door"
+title = "Cassies door"
 stages = PackedStringArray("Open the locked door behind Cassie with her key.")

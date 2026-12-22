@@ -5,5 +5,5 @@
 [resource]
 script = ExtResource("1_item")
 display_name = "Jar"
-description = "Something small inside. It wants out."
+description = "Something small in there. The lid is on tight."
 consumed_on_use = false

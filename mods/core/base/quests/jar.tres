@@ -4,5 +4,5 @@
 
 [resource]
 script = ExtResource("1_quest")
-title = "The Jar"
-stages = PackedStringArray("Something in a jar wants out. Someone further on will take it.")
+title = "The jar"
+stages = PackedStringArray("Find someone who wants the jar.")

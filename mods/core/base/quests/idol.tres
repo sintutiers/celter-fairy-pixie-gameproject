@@ -4,5 +4,5 @@
 
 [resource]
 script = ExtResource("1_quest")
-title = "The Hungry Idol"
+title = "The idol"
 stages = PackedStringArray("Feed the idol 3 ASPECT OF HATE. It eats your sanity while you stand near.", "Push the cracked idol over.")

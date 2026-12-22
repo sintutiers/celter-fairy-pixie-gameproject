@@ -5,5 +5,5 @@
 [resource]
 script = ExtResource("1_item")
 display_name = "Iron Nail"
-description = "Pulled out of a stump. Fairies keep away from it."
+description = "From the stump. Fairies cant stand it."
 consumed_on_use = false

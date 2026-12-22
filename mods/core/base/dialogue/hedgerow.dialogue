@@ -2,13 +2,13 @@
 ## opens when fairy got her nail, or player cuts through w/ it (fairy opinion -1). unpaid fairy debt collected here, 25 sanity each.
 $> add_journal_entry("hedgerow_thorns")
 if is_quest_done("iron_nail") and not get_fact("choice.nail_kept")
-	The thorns part before you touch them. Someone told them you are allowed.
+	The thorns pull back before you get there.
 elif has_item("iron_nail")
 	$> add_opinion("fairy", -1)
-	You cut through with the nail. The thorns scream like wet wood.
+	You hack through with the nail. The cut ends are wet.
 	Back by the entrance, the humming stops.
 else
-	Thorns, grown shut. They lean toward your hands.
+	Thorns, grown shut. They snag your sleeves.
 	if not is_quest_started("iron_nail")
 		The fairy at the entrance watches you try.
 	=> END
@@ -17,6 +17,6 @@ if get_debt_to("fairy") > 0
 	$> set_fact("debt.fairy", 0)
 	$> add_opinion("fairy", -1)
 	Fairy: [#sanity_glitch] There you are.
-	Fairy: [#sanity_glitch] You owe me. I took it while you were looking at the thorns.
+	Fairy: [#sanity_glitch] You still owed me. That is us even now.
 $> set_fact("hedgerow.left")
 => END

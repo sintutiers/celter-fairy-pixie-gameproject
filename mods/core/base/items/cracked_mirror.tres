@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1_item")
 display_name = "Cracked Mirror"
-description = "Shows what is not there. Some things see you looking."
+description = "Fakes have no eyes while you carry it. Real ones notice you sooner."
 consumed_on_use = false
 use_dialogue = ExtResource("2_dialogue")
 use_dialogue_cue = "mirror_used"
