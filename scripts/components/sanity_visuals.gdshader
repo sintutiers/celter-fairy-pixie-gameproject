@@ -1,54 +1,50 @@
 // SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 // SPDX-License-Identifier: EUPL-1.2
-// grain + light vignette always, rest grows w/ strength. driven by SanityVisualsComponent
+// 1 new thing /sanity zone, driven by SanityVisualsComponent: colors go > view hangs crooked > eyelids close
 shader_type canvas_item;
 
 uniform sampler2D screen_texture : hint_screen_texture, filter_linear;
-// 0 = untouched, 1 = full effect
+// 0 = untouched, 0.3 = colors gone, 0.6 = crooked too, 1 = eyelids too
 uniform float strength : hint_range(0.0, 1.0) = 0.0;
-// wobble, part of screen size
-uniform float distortion : hint_range(0.0, 0.02) = 0.003;
-// at full sanity, doubles at full strength
-uniform float grain : hint_range(0.0, 0.2) = 0.03;
-// at full sanity
-uniform float base_vignette : hint_range(0.0, 1.0) = 0.3;
-// max, slowly swings both ways
-uniform float tilt_degrees : hint_range(0.0, 10.0) = 1.5;
-// color split at screen edge, part of screen size
-uniform float aberration : hint_range(0.0, 0.02) = 0.004;
-// screen fades to grey × this
-uniform vec3 low_sanity_tint : source_color = vec3(0.9, 0.7, 1.0);
+// Sanity Effects option, softens every step
+uniform float effects_scale : hint_range(0.0, 1.0) = 1.0;
+// always on, also hides color banding in dark
+uniform float grain : hint_range(0.0, 0.2) = 0.02;
+uniform float tilt_degrees : hint_range(0.0, 10.0) = 2.5;
+// part of screen each eyelid covers in middle, more at sides
+uniform float eyelid_height : hint_range(0.0, 0.4) = 0.07;
+// screen fades to grey × this, red stays
+uniform vec3 low_sanity_tint : source_color = vec3(0.88, 0.85, 0.74);
 
 void fragment() {
+	float color_loss = smoothstep(0.0, 0.3, strength) * effects_scale;
+	float crookedness = smoothstep(0.3, 0.6, strength) * effects_scale;
+	float closing = smoothstep(0.6, 1.0, strength) * effects_scale;
+
 	float aspect = SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x;
-	// odd slow speed ∴ sway never lines up w/ wobble
-	float angle = radians(tilt_degrees) * strength * sin(TIME * 0.37);
+	float angle = radians(tilt_degrees) * crookedness;
 	// zoom in just enough that tilted screen still covers corners
-	float zoom = 1.0 / (cos(abs(angle)) + sin(abs(angle)) * aspect);
+	float zoom = 1.0 / (cos(angle) + sin(angle) * aspect);
 	vec2 centered = (SCREEN_UV - 0.5) * zoom;
 	// rotate in square space ∴ tilt doesnt squash on wide screens
 	centered.x *= aspect;
 	centered = mat2(vec2(cos(angle), sin(angle)), vec2(-sin(angle), cos(angle))) * centered;
 	centered.x /= aspect;
-	vec2 uv = centered + 0.5;
+	vec3 screen = texture(screen_texture, centered + 0.5).rgb;
 
-	// rows + columns slide back + forth like looking through water
-	uv += sin(uv.yx * 30.0 + TIME * 2.0) * distortion * strength;
-	// split grows toward edges, center stays sharp
-	vec2 split = (uv - 0.5) * aberration * strength;
-	vec3 screen = vec3(
-			texture(screen_texture, uv + split).r,
-			texture(screen_texture, uv).g,
-			texture(screen_texture, uv - split).b);
 	// Rec. 601 luma weights
 	float grey = dot(screen, vec3(0.299, 0.587, 0.114));
-	vec3 color = mix(screen, grey * low_sanity_tint, strength);
+	// share of red over other colors ∴ dark reds stay too
+	float redness = smoothstep(0.35, 0.65, (screen.r - max(screen.g, screen.b)) / max(screen.r, 0.02));
+	vec3 color = mix(screen, grey * low_sanity_tint, color_loss * (1.0 - redness));
 
-	float vignette = smoothstep(0.3, 0.9, distance(SCREEN_UV, vec2(0.5)));
-	color *= 1.0 - vignette * max(base_vignette, strength);
+	float side = SCREEN_UV.x * 2.0 - 1.0;
+	float lid_edge = (eyelid_height + 0.12 * side * side) * closing;
+	float lid_distance = min(SCREEN_UV.y, 1.0 - SCREEN_UV.y) - lid_edge;
+	color *= mix(1.0, smoothstep(-0.02, 0.06, lid_distance), closing);
 
-	// cheap hash noise, new pattern every frame
-	float noise = fract(sin(dot(FRAGCOORD.xy + fract(TIME) * 100.0, vec2(12.9898, 78.233))) * 43758.5453);
-	color += (noise - 0.5) * grain * (1.0 + strength);
+	// cheap hash noise, new pattern 12x /second ∴ film, not tv static
+	float noise = fract(sin(dot(FRAGCOORD.xy + fract(floor(TIME * 12.0) * 0.137) * 100.0, vec2(12.9898, 78.233))) * 43758.5453);
+	color += (noise - 0.5) * grain;
 	COLOR = vec4(color, 1.0);
 }

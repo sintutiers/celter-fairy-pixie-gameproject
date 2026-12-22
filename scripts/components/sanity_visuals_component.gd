@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Shows sanity loss on screen: distorts view /sanity zone, shakes 3D camera + narrows its view.
-## Scaled by Sanity Effects option. Grain + light vignette stay on at full sanity.
+## Shows sanity loss on screen: 1 new thing /sanity zone, see sanity_visuals.gdshader. Can shake 3D camera + narrow its view too.
+## Scaled by Sanity Effects option. Grain stays on at full sanity.
 ## ⚠ Every pcam needs [Camera3DResource], w/o one fov stays + error.
 ## @experimental: Placeholder look until art direction is decided.
 class_name SanityVisualsComponent
@@ -54,7 +54,7 @@ func _on_setup() -> void:
 	if not sanity_component.has_one_value_per_zone(profile.strength_per_zone.size(), self, "strength_per_zone"):
 		return
 	_read_sanity_effects_scale()
-	_material.set_shader_parameter(&"strength", profile.strength_per_zone[sanity_component.zone] * _effects_scale)
+	_material.set_shader_parameter(&"strength", profile.strength_per_zone[sanity_component.zone])
 	sanity_component.zone_changed.connect(_on_sanity_zone_changed)
 
 
@@ -67,7 +67,8 @@ func _notification(what: int) -> void:
 
 func _read_sanity_effects_scale() -> void:
 	_effects_scale = GameSettings.get_sanity_effects_scale()
-	# 0 drops grain + base vignette too
+	_material.set_shader_parameter(&"effects_scale", _effects_scale)
+	# 0 drops grain too
 	screen_rect.visible = _effects_scale > 0.0
 
 
@@ -76,7 +77,7 @@ func _process(_delta: float) -> void:
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	if not camera:
 		return
-	var strength: float = _material.get_shader_parameter(&"strength")
+	var strength: float = _material.get_shader_parameter(&"strength") * _effects_scale
 	# before offsets ∵ resource change makes addon write all camera fields
 	_scale_active_pcam_fov(camera, lerpf(1.0, fov_scale, strength) * extra_fov_scale)
 	var reach: float = profile.shake_distance * strength + extra_shake_distance
@@ -124,7 +125,7 @@ func _on_sanity_zone_changed(zone: int) -> void:
 	_tween.tween_property(
 		_material,
 		"shader_parameter/strength",
-		profile.strength_per_zone[zone] * _effects_scale,
+		profile.strength_per_zone[zone],
 		profile.fade_time,
 	)
 	set_process(true)

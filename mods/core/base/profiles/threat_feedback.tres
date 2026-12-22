@@ -6,5 +6,7 @@
 
 [resource]
 script = ExtResource("1_profile")
+vignette_color = Color(0.06, 0.01, 0.01, 1)
+vignette_pulse = 0.2
 heartbeat_sound = ExtResource("3_heartbeat")
 hit_sound = ExtResource("2_hit")

@@ -916,17 +916,16 @@ height = 1.0378418
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_sanity_visuals"]
 shader = ExtResource("90_sanity_visuals_shader")
 shader_parameter/strength = 0.0
-shader_parameter/distortion = 0.003
-shader_parameter/grain = 0.03
-shader_parameter/base_vignette = 0.3
-shader_parameter/tilt_degrees = 1.5
-shader_parameter/aberration = 0.004
-shader_parameter/low_sanity_tint = Color(0.9, 0.7, 1, 1)
+shader_parameter/effects_scale = 1.0
+shader_parameter/grain = 0.02
+shader_parameter/tilt_degrees = 2.5
+shader_parameter/eyelid_height = 0.07
+shader_parameter/low_sanity_tint = Color(0.88, 0.85, 0.74, 1)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_threat_feedback"]
 shader = ExtResource("91_threat_feedback_shader")
 shader_parameter/vignette = 0.0
-shader_parameter/vignette_color = Color(0.35, 0, 0.04, 1)
+shader_parameter/vignette_color = Color(0.06, 0.01, 0.01, 1)
 shader_parameter/vignette_start = 0.35
 shader_parameter/flash = 0.0
 shader_parameter/flash_color = Color(0.8, 0.05, 0.05, 1)
@@ -973,6 +972,7 @@ metadata/_custom_type_script = "uid://dujfd7ts273sj"
 [node name="SanityVisualsComponent" type="Node" parent="." unique_id=1420417890 node_paths=PackedStringArray("screen_rect")]
 script = ExtResource("27_sanvis")
 screen_rect = NodePath("../ScreenEffects/SanityVisualsRect")
+fov_scale = 1.0
 
 [node name="ThreatFeedbackComponent" type="Node" parent="." unique_id=1874583825 node_paths=PackedStringArray("screen_rect")]
 script = ExtResource("29_threat")

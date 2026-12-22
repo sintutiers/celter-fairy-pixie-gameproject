@@ -4,3 +4,4 @@
 
 [resource]
 script = ExtResource("1_profile")
+shake_distance = 0.0
