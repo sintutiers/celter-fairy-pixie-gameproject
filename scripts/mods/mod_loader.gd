@@ -398,7 +398,11 @@ static func _load_manifests(folder_paths: PackedStringArray) -> bool:
 
 static func _load_manifest_list(manifests: Array[ModManifest]) -> bool:
 	var ordered: Array[ModManifest] = _sort_by_dependencies(_drop_replaced_mods(manifests))
-	ordered = _drop_mods_missing_capabilities(ordered)
+	# others may need the dropped mod ∴ again until ∅ drops
+	var previous_size: int = -1
+	while ordered.size() != previous_size:
+		previous_size = ordered.size()
+		ordered = _sort_by_dependencies(_drop_mods_missing_capabilities(ordered))
 	for manifest: ModManifest in ordered:
 		_register_mod(manifest)
 		_call_mod_script(manifest, &"register")
@@ -583,9 +587,6 @@ static func _check_mod(manifest: ModManifest, placed: Dictionary[String, ModMani
 		Log.error("mod %s in %s skipped: id already loaded from %s" % [manifest.id, manifest.folder, placed[manifest.id].folder])
 		return false
 	for dependency: String in manifest.dependency_ids:
-		if not placed.has(dependency):
-			Log.error("mod %s skipped: needs %s" % [manifest.id, dependency])
-			return false
 		var loaded: ModManifest = placed[dependency]
 		# replacer has own version numbers ∴ only real mod is version checked
 		if loaded.id == dependency and not ModManifest.is_version_at_least(loaded.version, manifest.dependency_versions[dependency]):

@@ -97,6 +97,13 @@ func test_mod_missing_capability_is_skipped() -> void:
 	assert_push_error("provides")
 
 
+func test_mod_depending_on_skipped_mod_is_skipped() -> void:
+	assert_false(ModLoader.load_mod_folders(PackedStringArray([FIXTURE_MODS_DIR + "needs_missing", FIXTURE_MODS_DIR + "needs_dropped"])))
+	assert_push_error("provides")
+	assert_push_error("missing/circular dependency")
+	assert_null(ModLoader.get_manifest("needs_dropped"))
+
+
 func test_mod_in_wrong_folder_is_skipped() -> void:
 	assert_false(ModLoader.load_mod_folders(PackedStringArray([FIXTURE_MODS_DIR + "wrong_folder"])))
 	assert_push_error("folder must be <namespace>/<id>/")
