@@ -1,10 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## [ExplanationZone] tells panel when player enters/leaves, loads its text
-## + marks it read in journal, [method Journal.find_journal_entries] reads it back.
-## Uses real showcase entry FACT_KEY ∵ text lives in journal/ of base mod.
+## [ExplanationZone] signals, text + reading into journal.
 ## Player is driven through body_entered + body_exited ∴ no physics overlap needed.
-## Entry is saved ∴ [GameIsolatedTest].
 extends GameIsolatedTest
 
 const FACT_KEY: String = "journal.base:showcase_wall_jump"
@@ -13,7 +10,7 @@ var _body: PlayerBody
 
 
 #region Setup/Teardown
-# body not in tree ∴ it wires ∅, only carries api zone looks for
+# not in tree ∴ body wires ∅, only carries api
 func before_each() -> void:
 	super()
 	_body = autofree(PlayerBody.new())
@@ -90,7 +87,7 @@ func test_walk_in_w_option_off_opens_nothing_and_counts_nothing() -> void:
 
 
 #region Helpers
-# shape + player layer ∴ zone passes its own load check, id + group = FACT_KEY
+# shape + player layer ∴ zone passes its own load check. real entry ∵ text lives in journal/ of base mod
 func _add_zone() -> ExplanationZone:
 	var zone: ExplanationZone = ExplanationZone.new()
 	zone.collision_mask = PlayerZone.PLAYER_LAYER

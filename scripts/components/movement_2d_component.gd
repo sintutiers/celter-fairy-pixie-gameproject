@@ -1,11 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## [PlatformerMovementBase] for side scrolling [CharacterBody2D].
-## Horizontal movement is x axis, vertical is along [member CharacterBody2D.up_direction].
-## Only x of move input is used, up + down do ∅.
-## Dependencies (body, collision_shape) are injected by body.
-## [b]Note:[/b] [MovementProfile] values are in world units. Defaults are tuned for 3D
-## meters, 2D game in pixels needs its own profile.
+## [PlatformerMovementBase] for side scrolling [CharacterBody2D], only x of move input is used.
+## ⚠ [MovementProfile] defaults are tuned for 3D metres, 2D game in pixels needs its own profile.
 class_name Movement2DComponent
 extends PlatformerMovementBase
 
@@ -35,7 +31,7 @@ func _on_setup() -> void:
 		)
 		_shape = null
 		return
-	# own copy: height changes at runtime + scene shape resource is shared by every instance
+	# scene shape resource is shared by every instance
 	_shape = _shape.duplicate()
 	collision_shape.shape = _shape
 	_standing_height = _get_collision_shape_height()
@@ -99,7 +95,7 @@ func _is_on_ceiling() -> bool:
 	return body.is_on_ceiling()
 
 
-# resizes shape, not scaling node ∴ bottom stays at feet
+# resizes shape, not node ∴ bottom stays at feet
 func _set_collision_shape_crouched(crouched: bool) -> void:
 	if not _shape:
 		return
@@ -112,7 +108,7 @@ func _set_collision_shape_crouched(crouched: bool) -> void:
 			_get_minimum_collision_shape_height(width),
 		)
 	_set_shape_size(_shape, width, height)
-	# 2D y points down ∴ move shape down by half lost height to keep bottom at feet
+	# half lost height, 2D y points down
 	collision_shape.position.y = _standing_shape_position.y + (_standing_height - height) * 0.5
 
 
@@ -137,14 +133,14 @@ func _set_shape_size(shape: Shape2D, width: float, height: float) -> void:
 		(shape as RectangleShape2D).size = Vector2(width, height)
 
 
-# capsule cannot be shorter than its two caps
+# two caps
 func _get_minimum_collision_shape_height(width: float) -> float:
 	if _shape is CapsuleShape2D:
 		return width
 	return 0.0
 
 
-# standing shape query, shrunk by SKIN ∴ floor + walls touching crouched shape dont block
+# shrunk by SKIN ∴ floor + walls touching crouched shape dont block
 func _has_room_to_stand() -> bool:
 	if not _shape:
 		return true

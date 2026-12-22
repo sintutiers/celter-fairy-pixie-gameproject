@@ -1,17 +1,15 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Abilities per zone answer (FDD Movement: which abilities stay per zone, tie to level design?):
-## inside, player moves w/ copy of own [MovementProfile] w/ overrides set, own one back on exit.
-## Grants (double jump, dash)/takes (speed, jump height) only here ∴ level design decides, not progression.
+## While player is inside, its [MovementProfile] has overrides set (FDD Movement: which abilities stay per zone?).
 ## Needs [CollisionShape3D] child + mask on physics layer 2 ("player"), see [PlayerZone].
 ## @experimental: Prototype for FDD questions, see showcase 23_Quicksand.
 class_name MovementZone
 extends PlayerZone
 
-## [MovementProfile] property name > value inside, e.g. [code]{ &"max_dashes": 1 }[/code].
+## [MovementProfile] property > value, e.g. [code]{ &"max_dashes": 1 }[/code].
 @export var overrides: Dictionary[StringName, Variant] = { }
 
-# own profile of each movement inside, back on exit
+# back on exit
 var _own_profiles: Dictionary[PlatformerMovementBase, MovementProfile] = { }
 
 
@@ -29,7 +27,7 @@ func _on_player_entered(body: Node3D, _api: PlayerApi) -> void:
 		Log.error("%s: %s has no movement component, zone does nothing" % [name, body.name])
 		return
 	_own_profiles[movement] = movement.profile
-	# own copy: profile resource is shared, see TDD rule 15
+	# profile resource is shared, see TDD rule 15
 	var zone_profile: MovementProfile = movement.profile.duplicate()
 	for property: StringName in overrides:
 		zone_profile.set(property, overrides[property])

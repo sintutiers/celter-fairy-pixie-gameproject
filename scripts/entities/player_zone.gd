@@ -1,11 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Area player walks into + out of. Checks on ready it has shape + player layer 2 in mask, else
-## player never enters. Hands only player bodies (body w/ [PlayerApi] [code]api[/code]) to
-## _on_player_entered + _on_player_exited, other bodies are ignored.
-## Subclass overrides those 2 + calls [code]super()[/code] first in its _ready.
-## Tool script only ∵ tool subclass ([ExplanationZone]) needs tool base (Godot docs "Running code in the editor"),
-## subclass w/o @tool stays game only.
+## Area player walks into + out of, other bodies are ignored.
+## Subclass overrides _on_player_entered + _on_player_exited, calls [code]super()[/code] first in its _ready.
+## Tool script only ∵ tool subclass ([ExplanationZone]) needs tool base.
 @tool
 class_name PlayerZone
 extends Area3D
@@ -15,7 +12,7 @@ const PLAYER_LAYER: int = 1 << 1
 
 
 func _ready() -> void:
-	# w/o shape/player layer player never enters + zone does ∅
+	# else player never enters + zone does ∅
 	if not get_children().any(func(child: Node) -> bool: return child is CollisionShape3D or child is CollisionPolygon3D):
 		Log.error("%s: no CollisionShape3D child, player never enters" % name)
 	if collision_mask & PLAYER_LAYER == 0:
@@ -24,17 +21,15 @@ func _ready() -> void:
 	body_exited.connect(_on_body_exited)
 
 
-## Player body walked in, api is its [PlayerApi]. Does ∅ here.
 func _on_player_entered(_body: Node3D, _api: PlayerApi) -> void:
 	pass
 
 
-## Player body walked out, api is its [PlayerApi]. Does ∅ here.
 func _on_player_exited(_body: Node3D, _api: PlayerApi) -> void:
 	pass
 
 
-# through api like PlayerApi.find_local_player_api ∴ body can be any player body
+# through api ∴ body can be any player body
 func _on_body_entered(body: Node3D) -> void:
 	var api: PlayerApi = body.get(&"api") as PlayerApi
 	if api:

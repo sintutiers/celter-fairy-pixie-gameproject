@@ -1,7 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## [method DebugCommands.get_collision_purpose] picks color group by area shape belongs to.
-## Areas stay out of tree ∴ their load checks dont run.
+## [method DebugCommands.get_collision_purpose]. Areas stay out of tree ∴ their load checks dont run.
 extends GutTest
 
 

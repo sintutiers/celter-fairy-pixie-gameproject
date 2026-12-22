@@ -1,14 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 // SPDX-License-Identifier: EUPL-1.2
-// threat vignette + damage flash, set by ThreatFeedbackComponent. draws color only, no screen read
+// threat vignette + damage flash, set by ThreatFeedbackComponent
 shader_type canvas_item;
 
-// edge darkness 0-1, pulse already in
+// edge darkness, pulse already in
 uniform float vignette : hint_range(0.0, 1.0) = 0.0;
 uniform vec4 vignette_color : source_color = vec4(0.35, 0.0, 0.04, 1.0);
-// distance from center (0 = middle, 1 = corner) where edges start
+// where edges start, 0 = middle, 1 = corner
 uniform float vignette_start : hint_range(0.0, 1.0) = 0.35;
-// whole screen cover 0-1
+// whole screen cover
 uniform float flash : hint_range(0.0, 1.0) = 0.0;
 uniform vec4 flash_color : source_color = vec4(0.8, 0.05, 0.05, 1.0);
 

@@ -1,20 +1,18 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Zone under roofs: while player is inside, roofs dissolve in dither dots ∴ camera sees room below.
-## Shape it to space under roofs. On ready each roof gets own material w/ roof_dither.gdshader
-## (albedo from its [StandardMaterial3D]) + moves to ROOF_LAYER: player still bumps it, camera spring arm
-## (mask = world only) never does ∴ camera doesnt snap close under low roof.
+## Shape it to space under roofs: while player is inside, roofs dissolve in dither dots ∴ camera sees room below.
+## Moves roofs to ROOF_LAYER ∴ camera spring arm never bumps them, player still does.
 class_name RoofZone
 extends PlayerZone
 
-## Physics layer 6 ("roof"). Player body has it in mask, camera spring arm not.
+## Physics layer 6 ("roof"), in mask of player body, not of camera spring arm.
 const ROOF_LAYER: int = 1 << 5
 const ROOF_SHADER: Shader = preload("res://scripts/entities/roof_dither.gdshader")
 
 @export var roofs: Array[CSGPrimitive3D] = []
-## Seconds roof takes to dissolve/come back, 0 = pops instantly.
+## 0 = pops instantly.
 @export var fade_seconds: float = 0.3
-## Off = shadow dissolves w/ roof ∴ light falls into room.
+## Off = light falls into room.
 @export var keeps_shadow: bool = true
 
 var _roof_fade: float = 0.0

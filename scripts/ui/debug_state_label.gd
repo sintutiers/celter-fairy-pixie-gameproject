@@ -1,8 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Shows sanity numbers, inventory slots + every fact as text. Developer view, hidden in hud.tscn, show it w/ Editable Children.
-## Rewritten on [signal GameStateEvents.fact_changed], [signal SanityComponent.changed] +
-## [signal InventoryComponent.changed], only while shown.
+## Shows sanity numbers, inventory slots + every fact. Developer view, hidden in hud.tscn, show it w/ Editable Children.
 class_name DebugStateLabel
 extends Label
 
@@ -14,7 +12,7 @@ func _notification(what: int) -> void:
 		_refresh_debug_state()
 
 
-# player made its api in _enter_tree, which runs before any _ready, see PlayerSpawner
+# player made its api in _enter_tree, see PlayerSpawner
 func _ready() -> void:
 	GameState.events.fact_changed.connect(_refresh_debug_state.unbind(2))
 	_api = PlayerApi.find_local_player_api(get_tree())
@@ -29,17 +27,16 @@ func _ready() -> void:
 func _refresh_debug_state() -> void:
 	if not is_visible_in_tree():
 		return
-	var api: PlayerApi = _api
-	if not api:
+	if not _api:
 		text = "no player"
 		return
 	var lines: PackedStringArray = PackedStringArray()
-	if api.sanity:
-		lines.append("Sanity %.0f / %.0f (zone %d)" % [api.sanity.value, api.sanity.max_sanity, api.sanity.zone])
-	if api.inventory:
-		lines.append("Inventory %d / %d slots" % [api.inventory.get_used_slot_count(), api.inventory.profile.max_slots])
-		for item: ItemData in api.inventory.items:
-			lines.append("  %s x%d" % [item.get_display_label(), api.inventory.items[item]])
+	if _api.sanity:
+		lines.append("Sanity %.0f / %.0f (zone %d)" % [_api.sanity.value, _api.sanity.max_sanity, _api.sanity.zone])
+	if _api.inventory:
+		lines.append("Inventory %d / %d slots" % [_api.inventory.get_used_slot_count(), _api.inventory.profile.max_slots])
+		for item: ItemData in _api.inventory.items:
+			lines.append("  %s x%d" % [item.get_display_label(), _api.inventory.items[item]])
 	if not GameState.has_game_state():
 		lines.append("No save data: flags, facts and pickups reset. Start from the main menu to keep them.")
 	else:

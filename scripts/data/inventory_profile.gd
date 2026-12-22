@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Tuning for [InventoryComponent]. Base game default = base:inventory.
+## Tuning for [InventoryComponent].
 class_name InventoryProfile
 extends Profile
 

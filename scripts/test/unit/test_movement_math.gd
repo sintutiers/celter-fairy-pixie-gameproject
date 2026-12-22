@@ -1,7 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Static movement math of [PlatformerMovementBase], w/o body/scene + its chart load check.
-## Uses [MovementProfile] defaults ∴ tuning player scene profile changes ∅ here.
+## Static movement math of [PlatformerMovementBase] w/ [MovementProfile] defaults ∴ tuning player profile changes ∅ here.
 extends GutTest
 
 const DELTA: float = 1.0 / 60.0
@@ -19,7 +18,7 @@ func before_each() -> void:
 #region Jump
 func test_jump_velocity_reaches_jump_height() -> void:
 	var velocity: float = PlatformerMovementBase.get_jump_velocity(_profile, false, GRAVITY)
-	# v² / 2g = height under rise gravity
+	# v² / 2g = height
 	assert_almost_eq(velocity * velocity / (2.0 * _profile.jump_gravity), _profile.jump_height, 0.001)
 
 
@@ -35,7 +34,7 @@ func test_jump_without_jump_gravity_uses_base_gravity() -> void:
 	assert_almost_eq(velocity, sqrt(2.0 * GRAVITY * _profile.jump_height), 0.001)
 
 
-# frame by frame like air state ∴ catches gravity/apex hang drifting from jump_height
+# frame by frame ∴ catches gravity/apex hang drifting from jump_height
 func test_simulated_jump_peaks_at_jump_height() -> void:
 	_profile.apex_hang_gravity_multiplier = 1.0
 	# discrete steps land < 1 frame of rise off
@@ -123,7 +122,7 @@ func test_disabled_wall_jump_is_never_allowed() -> void:
 
 
 #region Fail loudly
-# states are found by name in injected chart ∴ renamed/missing state must error, not crash on connect
+# states are found by name ∴ renamed one must error, not crash on connect
 func test_movement_chart_without_states_errors() -> void:
 	var movement: Movement3DComponent = Movement3DComponent.new()
 	movement.name = "Movement"
@@ -131,19 +130,17 @@ func test_movement_chart_without_states_errors() -> void:
 	add_child_autofree(movement)
 	await wait_process_frames(2)
 	assert_push_error("Ground state")
-	# rest of wiring is missing too, body check runs after chart check
+	# rest of wiring is missing too
 	assert_push_error("missing required dependencies: body")
 #endregion
 
 
 #region Helpers
-# one frame from horizontal speed from_x toward move_speed in direction
 func _accelerate_to_move_speed(from_x: float, direction: Vector2) -> Vector2:
 	var velocity: Vector2 = Vector2(from_x, 0.0)
 	return PlatformerMovementBase.get_accelerated_horizontal_velocity(velocity, direction, _profile.move_speed, _profile, DELTA)
 
 
-# height gained until vertical velocity turns downward
 func _simulate_jump_peak() -> float:
 	var vertical: float = PlatformerMovementBase.get_jump_velocity(_profile, false, GRAVITY)
 	var height: float = 0.0

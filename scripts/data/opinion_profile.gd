@@ -1,16 +1,16 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Tuning for [OpinionBehavior]. Base game default = base:opinion.
+## Tuning for [OpinionBehavior].
 class_name OpinionProfile
 extends Profile
 
-## Opinion it starts following at.
+## Follows from this opinion up.
 @export var likes_at: int = 1
-## Opinion it starts avoiding at.
+## Avoids from this opinion down.
 @export var dislikes_at: int = -1
-## Follow stops this close, in metres.
+## Stops this close, in metres.
 @export var follow_distance: float = 2.5
-## Keeps at least this far when avoiding, in metres.
+## Metres.
 @export var avoid_distance: float = 6.0
 ## Metres /second.
 @export var speed: float = 2.0

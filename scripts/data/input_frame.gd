@@ -1,11 +1,10 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## One physics frame of input. Built by [InputComponent].
-## [code]_pressed[/code] + [code]_released[/code] fields are true for that frame only.
+## One physics frame of input, [code]_pressed[/code] + [code]_released[/code] are true for that frame only.
 class_name InputFrame
 extends RefCounted
 
-## Movement axes, length <= 1.
+## Length <= 1.
 var move: Vector2
 var run: bool
 var jump_pressed: bool
@@ -15,7 +14,7 @@ var dash_pressed: bool
 var interact_pressed: bool
 
 
-## Reads what to_dictionary wrote. Missing key keeps default.
+## Missing key keeps default.
 static func from_dictionary(data: Dictionary) -> InputFrame:
 	var frame: InputFrame = InputFrame.new()
 	var saved_move: Array = data.get("move", [0.0, 0.0])
@@ -31,7 +30,7 @@ static func from_dictionary(data: Dictionary) -> InputFrame:
 	return frame
 
 
-## Plain data for [InputReplay] file. Only fields that are set ∴ idle frame is [code]{}[/code].
+## Only fields that are set ∴ idle frame is [code]{}[/code].
 func to_dictionary() -> Dictionary:
 	var data: Dictionary = { }
 	if not move.is_zero_approx():
@@ -52,6 +51,6 @@ func to_dictionary() -> Dictionary:
 	return data
 
 
-## [code]Log.pr(this)[/code] prints to_dictionary instead of object id.
+## Used by [code]Log.pr(this)[/code].
 func to_pretty() -> Dictionary:
 	return to_dictionary()

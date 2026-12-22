@@ -1,12 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Lights up thing interact press would run, see [method InteractionComponent.find_nearest_interactable].
-## Glow + outline go on its meshes/CSG as material_overlay, sprites get brighter instead ∵
-## overlay on sprite quad lights whole rectangle. Label3D stays as is. Pulse scales its visuals
-## around thing origin, not root ∴ interaction zone + bodies keep their size.
-## Outline = invisible overlay w/ stencil outline preset: every part writes stencil ∴ only
-## outer silhouette gets line, not eyes + other parts on top of body.
-## Style can change at runtime (remote inspector). HUD widget, works alone.
+## Lights up + pulses thing interact press would run, see [member InteractionComponent.nearest_interactable].
+## Meshes/CSG get glow + stencil outline as material_overlay. Sprites get brighter ∵ overlay on
+## sprite quad lights whole rectangle. Only visuals scale ∴ interaction zone + bodies keep their size.
 ## @experimental: Placeholder look until art direction is decided.
 class_name InteractHighlight
 extends Node
@@ -20,7 +16,7 @@ enum Style { NONE, GLOW, OUTLINE, PULSE }
 		_light_target()
 @export var glow_material: Material
 @export var outline_material: Material
-## Sprite color multiplier while lit, > 1 = brighter.
+## Sprite color multiplier while lit.
 @export var sprite_brightness: float = 1.6
 ## Extra scale at pulse peak, 0.08 = 8% bigger.
 @export var pulse_scale: float = 0.08
@@ -30,9 +26,8 @@ enum Style { NONE, GLOW, OUTLINE, PULSE }
 var _interaction: InteractionComponent
 var _target: InteractableThing
 var _pulse_time: float = 0.0
-# visual transforms relative to target, taken when lit
+# relative to target, taken when lit
 var _pulse_offsets: Dictionary[GeometryInstance3D, Transform3D] = {}
-# restored when target changes
 var _original_overlays: Dictionary[GeometryInstance3D, Material] = {}
 var _original_modulates: Dictionary[SpriteBase3D, Color] = {}
 
@@ -45,26 +40,28 @@ func _ready() -> void:
 		return
 	if not glow_material or not outline_material:
 		Log.error("%s: needs glow_material + outline_material" % name)
+	_interaction.nearest_interactable_changed.connect(_on_nearest_interactable_changed)
+	_on_nearest_interactable_changed(_interaction.nearest_interactable)
 
 
+# only runs while thing pulses
 func _process(delta: float) -> void:
-	var target: InteractableThing = null
-	if not _interaction.is_locked and _interaction.is_enabled:
-		target = _interaction.find_nearest_interactable()
-	if target != _target:
-		_unlight_target()
-		_target = target
-		_light_target()
-	if _target and style == Style.PULSE:
-		_pulse_time += delta
-		var wave: float = 0.5 + 0.5 * sin(_pulse_time * TAU * pulse_speed)
-		_scale_target_visuals(1.0 + pulse_scale * wave)
+	_pulse_time += delta
+	var wave: float = 0.5 + 0.5 * sin(_pulse_time * TAU * pulse_speed)
+	_scale_target_visuals(1.0 + pulse_scale * wave)
+
+
+func _on_nearest_interactable_changed(thing: InteractableThing) -> void:
+	_unlight_target()
+	_target = thing
+	_light_target()
 
 
 func _light_target() -> void:
+	set_process(_target != null and style == Style.PULSE)
 	if not _target:
 		return
-	# freed thing (free_after) never gets unlit, forget it instead
+	# freed thing (free_after) never gets unlit
 	_target.tree_exiting.connect(_forget_target)
 	match style:
 		Style.GLOW:
@@ -112,6 +109,7 @@ func _forget_target() -> void:
 	_original_modulates.clear()
 	_pulse_offsets.clear()
 	_target = null
+	set_process(false)
 
 
 # parents come before children ∴ child is placed after its scaled parent moved

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 // SPDX-License-Identifier: EUPL-1.2
-// Rot that climbs from roots up: eats holes w/ glowing edges below ragged front, set by TreeRot.
-// color only, no textures. 1 material /part, rot_line /mesh instance ∴ whole tree shares 1 front.
+// rot climbs from roots up: holes w/ glowing edges below ragged front, set by TreeRot
+// 1 material /part, rot_line /mesh instance ∴ whole tree shares 1 front
 // cull_disabled ∴ inside of part shows through holes
 shader_type spatial;
 render_mode cull_disabled;
@@ -11,17 +11,17 @@ uniform vec4 albedo : source_color = vec4(0.2, 0.17, 0.13, 1.0);
 uniform vec4 rot_color : source_color = vec4(0.05, 0.045, 0.04, 1.0);
 uniform vec4 edge_color : source_color = vec4(0.45, 0.5, 0.08, 1.0);
 uniform float edge_emission : hint_range(0.0, 10.0) = 2.0;
-// width of glowing rim around holes, in noise units
+// rim around holes, in noise units
 uniform float edge_thickness : hint_range(0.0, 0.3) = 0.06;
-// share of fully rotten surface that is hole
+// share of fully rotten surface
 uniform float hole_amount : hint_range(0.0, 1.0) = 0.55;
-// holes /metre, higher = smaller holes
+// /metre, higher = smaller holes
 uniform float hole_scale = 2.2;
-// rot patches /metre, shapes front
+// rot patches /metre
 uniform float noise_scale = 1.4;
-// how far tongues of rot reach above/below front, in metres
+// how far rot reaches above/below front, in metres
 uniform float front_raggedness = 1.2;
-// rot front height in world space, metres. below = rotten. default = healthy
+// front height in world space, metres. default = healthy
 instance uniform float rot_line = -1000.0;
 
 varying vec3 world_position;

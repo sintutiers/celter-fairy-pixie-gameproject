@@ -1,9 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## [SanityComponent] meter: clamping, zones, depleted, hits + drain w/ nested pauses + wrong use errors.
-## Bare components, not in tree (except load test) ∴ ∅ saved value/drain option is read.
-## Drain is stepped w/ [method GutTest.simulate], not real physics frames.
-## Sanity reads + writes save ∴ [GameIsolatedTest].
+## [SanityComponent] clamping, zones, hits, drain + wrong use errors.
+## Not in tree (except load tests) ∴ ∅ saved value/drain option is read + drain is stepped w/ [method GutTest.simulate].
 extends GameIsolatedTest
 
 const MAX_SANITY: float = 100.0
@@ -101,8 +99,6 @@ func test_thresholds_out_of_order_error() -> void:
 	var sanity: SanityComponent = SanityComponent.new()
 	sanity.profile.thresholds = PackedFloat32Array([0.5, 0.25])
 	add_child_autofree(sanity)
-	# check is in _on_setup, which is deferred, 1 frame can be flaky (GUT Awaiting docs)
-	await wait_process_frames(2)
 	assert_push_error("thresholds must be ascending")
 
 
@@ -115,7 +111,7 @@ func test_zero_max_sanity_errors() -> void:
 
 
 #region Helpers
-# starts full, value is only set in _on_ready otherwise
+# value is only set in _on_ready otherwise
 func _make_draining_sanity() -> SanityComponent:
 	var sanity: SanityComponent = autofree(SanityComponent.new())
 	sanity.profile.max_sanity = MAX_SANITY

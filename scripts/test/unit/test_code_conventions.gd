@@ -1,27 +1,24 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## TDD conventions grep can check, on every .gd w/ SPDX header outside [constant ContentChecks.EXCLUDED_DIRECTORIES].
-## Writing voice (no em dash/apostrophe) also on DOC_FILES + .dialogue files.
-## Maaack template scripts have no header ∴ they are left alone.
-## Judgment rules (abstraction, naming quality, comment tone) stay review work, regex gets them wrong.
+## TDD conventions grep can check, on every .gd w/ SPDX header (Maaack template scripts have ∅).
+## Judgment rules (abstraction, naming quality, comment tone) stay review work.
 extends GutTest
 
 const SPDX_HEADER: String = "# SPDX-FileCopyrightText:"
-## Only these read [Input], rest gets [InputFrame] through [InputComponent] ∴ replays + tests drive it.
+## Rest gets [InputFrame] through [InputComponent] ∴ replays + tests drive it.
 const INPUT_READING_SCRIPTS: Array[String] = ["res://scripts/components/player_input_component.gd"]
-## Only these touch [Input] for output (gamepad rumble, mouse capture), never to read it.
+## Gamepad rumble, mouse capture. Never to read it.
 const INPUT_OUTPUT_SCRIPTS: Array[String] = [
 	"res://scripts/components/threat_feedback_component.gd",
 	"res://scripts/autoload/debug_commands.gd",
 ]
-## Sounds on this bus (music) may overlap, see test_same_sound_never_overlaps.
+## Sounds on it may overlap, see test_same_sound_never_overlaps.
 const MUSIC_BUS: String = "Music"
-## Docs w/ same writing voice as code comments. Design docs (GDD/FDD/TDD) are not checked.
+## Same writing voice as code comments. Design docs (GDD/FDD/TDD) are not checked.
 const DOC_FILES: Array[String] = ["res://README.md"]
-## Core + general mods live here, engine core may not point into it.
 const MODS_DIR: String = "res://mods/"
 
-# path > source of every script w/ SPDX header, read once
+# path > source
 var _sources: Dictionary[String, String] = {}
 
 
@@ -49,7 +46,7 @@ func test_one_class_per_file_named_after_it() -> void:
 	var violations: PackedStringArray = PackedStringArray()
 	for path: String in _sources:
 		var found: RegExMatch = class_name_pattern.search(_sources[path])
-		# PlayerBody2D = player_body_2d.gd ∴ compared w/o case + underscores
+		# PlayerBody2D = player_body_2d.gd
 		if found and found.get_string(1).to_lower() != path.get_file().get_basename().replace("_", "").to_lower():
 			violations.append("%s: class_name %s" % [path, found.get_string(1)])
 		if inner_class_pattern.search(_sources[path]):
@@ -83,17 +80,17 @@ func test_shared_names_are_constants() -> void:
 
 # members only need ## when name + types + tags dont give contract, regex cant judge that
 func test_classes_have_doc_comment() -> void:
-	var member_pattern: RegEx = RegEx.create_from_string("^class_name ")
-	# annotations + their # why comments that may sit between doc comment + class_name
+	var class_pattern: RegEx = RegEx.create_from_string("^class_name ")
+	# may sit between doc comment + class_name
 	var annotation_pattern: RegEx = RegEx.create_from_string("^(@(icon|tool|abstract)\\b|# )")
 	var violations: PackedStringArray = PackedStringArray()
 	for path: String in _sources:
-		# test names are the docs
+		# test names = docs
 		if path.begins_with("res://scripts/test/"):
 			continue
 		var lines: PackedStringArray = _sources[path].split("\n")
 		for index: int in lines.size():
-			if not member_pattern.search(lines[index]):
+			if not class_pattern.search(lines[index]):
 				continue
 			var above: int = index - 1
 			while above >= 0 and annotation_pattern.search(lines[above]):
@@ -103,7 +100,7 @@ func test_classes_have_doc_comment() -> void:
 	_assert_no_violations(violations, "class_name w/o ## doc comment above it (API DOCS)")
 
 
-# project only warns (Maaack template scripts are untyped) ∴ rule 14 is enforced here for our code
+# project only warns ∵ Maaack template scripts are untyped
 func test_everything_is_typed() -> void:
 	var violations: PackedStringArray = _find_code_lines(
 		# var x = / var x := , for x in , func x(): w/o return type
@@ -156,11 +153,11 @@ func test_components_extend_component() -> void:
 	_assert_no_violations(violations, "script in scripts/components/ does not extend Component (Components)")
 
 
-# writing voice: dont/isnt + no em dash (AI tell). Comments + strings count, both are read
+# also in strings
 func test_no_em_dashes_or_apostrophes() -> void:
-	# letter + apostrophe + letter = contraction/possessive, quoting like '%s' passes
+	# contraction/possessive, quoting like '%s' passes
 	var pattern: RegEx = RegEx.create_from_string("\u2014|\u2019|[A-Za-z]'[A-Za-z]")
-	# markdown link target is file name, cant be renamed from here
+	# link target is file name, cant be renamed from here
 	var link_target_pattern: RegEx = RegEx.create_from_string("\\(<[^>]*>\\)")
 	var texts: Dictionary[String, String] = _sources.duplicate()
 	for path: String in DOC_FILES:
@@ -177,7 +174,6 @@ func test_no_em_dashes_or_apostrophes() -> void:
 	_assert_no_violations(violations, "em dash or apostrophe, write dont/isnt (writing voice)")
 
 
-# fix warning instead of hiding it
 func test_no_warning_ignore() -> void:
 	var violations: PackedStringArray = _find_code_lines(
 		RegEx.create_from_string("^\\s*@warning_ignore"),
@@ -186,29 +182,27 @@ func test_no_warning_ignore() -> void:
 	_assert_no_violations(violations, "@warning_ignore hides warning, fix it instead")
 
 
-# same file twice at once restarts it: SoundManager.stop_sound right before play_sound, or 1 player
-# /sound w/ max_polyphony 1, play() again cuts old sound (Godot docs AudioStreamPlayer.max_polyphony).
+# restart instead: SoundManager.stop_sound right before play_sound/1 player /sound w/ max_polyphony 1
 # Music + Maaack UI sounds left out
 func test_same_sound_never_overlaps() -> void:
 	var violations: PackedStringArray = _find_unstopped_sound_manager_plays()
 	violations.append_array(_find_code_lines(
 		RegEx.create_from_string("max_polyphony\\s*=\\s*(?!1\\b)"),
-		# test folder skipped: regex in this file matches itself
+		# regex in this file matches itself
 		func(path: String) -> bool: return not path.begins_with("res://scripts/test/"),
 	))
 	violations.append_array(_find_overlapping_scene_players())
 	_assert_no_violations(violations, "same audio file can play twice at once, stop_sound it first/1 player w/ max_polyphony 1")
 
 
-# rule above leans on this default
+# test above leans on this default
 func test_audio_players_restart_by_default() -> void:
 	for player: Node in [AudioStreamPlayer.new(), AudioStreamPlayer2D.new(), AudioStreamPlayer3D.new()]:
 		assert_eq(player.get(&"max_polyphony"), 1, "%s plays overlapping by default" % player.get_class())
 		player.free()
 
 
-# Maaack owns music (blending between scenes), UI sounds + bus volumes (options menu saves them)
-# ∴ SoundManager only plays game sound effects, else 2 tracks play/volume fights options
+# Maaack owns music, UI sounds + bus volumes ∴ else 2 tracks play/volume fights options
 func test_sound_manager_only_plays_sound_effects() -> void:
 	var violations: PackedStringArray = _find_code_lines(
 		RegEx.create_from_string("SoundManager\\.(play_music\\w*|stop_music|pause_music|resume_music|play_ui_sound\\w*|stop_ui_sound|set_\\w*volume)\\("),
@@ -217,7 +211,7 @@ func test_sound_manager_only_plays_sound_effects() -> void:
 	_assert_no_violations(violations, "SoundManager music/UI sound/volume call, Maaack does those")
 
 
-# member init runs before node is in tree, _ready adds child ∴ scene never in tree leaves it orphaned
+# made in member init = orphaned when scene never enters tree
 func test_child_nodes_made_in_ready() -> void:
 	var member_new_pattern: RegEx = RegEx.create_from_string("^(static\\s+)?var\\s+\\w+\\s*:\\s*\\w+\\s*=\\s*(\\w+)\\.new\\(")
 	var violations: PackedStringArray = PackedStringArray()
@@ -230,8 +224,7 @@ func test_child_nodes_made_in_ready() -> void:
 	_assert_no_violations(violations, "node made on member init, make it in _ready")
 
 
-# mods can be disabled/replaced ∴ code outside them reaches them only through ModLoader content ids.
-# loader finds mods ∴ may name folder, tests skipped ∵ they may load fixture mods
+# mods can be disabled/replaced ∴ only through ModLoader content ids. tests may load fixture mods
 func test_engine_core_never_points_at_mods() -> void:
 	var allowed_folders: Array[String] = [MODS_DIR, "res://scripts/mods/", "res://scripts/test/"]
 	var violations: PackedStringArray = _find_code_lines(
@@ -241,7 +234,7 @@ func test_engine_core_never_points_at_mods() -> void:
 	_assert_no_violations(violations, "mod path outside mods, use ModApi capability/id")
 
 
-# profile saved inside scene ("New XProfile" in inspector) = own copy ∴ mod patches + tuning file miss it
+# = own copy ∴ mod patches + tuning file miss it
 func test_scenes_never_embed_profiles() -> void:
 	var profile_scripts: PackedStringArray = _find_profile_script_paths()
 	var ext_pattern: RegEx = RegEx.create_from_string("^\\[ext_resource .*path=\"([^\"]+)\" id=\"([^\"]+)\"")
@@ -266,7 +259,7 @@ func test_scenes_never_embed_profiles() -> void:
 
 
 #region Helpers
-# SoundManager pool hands each call own player ∴ play_sound w/o stop_sound of same stream on line above overlaps
+# play_sound w/o stop_sound of same stream on line above ∵ SoundManager hands each call own player
 func _find_unstopped_sound_manager_plays() -> PackedStringArray:
 	var play_pattern: RegEx = RegEx.create_from_string("SoundManager\\.play_sound\\(\\s*([^,)]+)")
 	var found_lines: PackedStringArray = PackedStringArray()
@@ -282,8 +275,7 @@ func _find_unstopped_sound_manager_plays() -> PackedStringArray:
 	return found_lines
 
 
-# "path: node" for audio players in own scenes that overlap: max_polyphony > 1 or
-# 2 players w/ same stream in 1 scene, music bus left out
+# "path: node" for max_polyphony > 1/several players w/ same stream in 1 scene, music bus left out
 func _find_overlapping_scene_players() -> PackedStringArray:
 	var player_pattern: RegEx = RegEx.create_from_string("^\\[node name=\"([^\"]+)\" type=\"AudioStreamPlayer(2D|3D)?\"")
 	var stream_pattern: RegEx = RegEx.create_from_string("(?m)^stream = (\\w+\\(\"[^\"]+\"\\))")
@@ -291,7 +283,7 @@ func _find_overlapping_scene_players() -> PackedStringArray:
 	var music_pattern: RegEx = RegEx.create_from_string("(?m)^bus = &\"%s\"" % MUSIC_BUS)
 	var found: PackedStringArray = PackedStringArray()
 	for path: String in ContentChecks.find_files("res://", "tscn"):
-		# stream > node names playing it
+		# stream > node names
 		var players: Dictionary[String, Array] = {}
 		for block: String in FileAccess.get_file_as_string(path).split("\n["):
 			var player: RegExMatch = player_pattern.search("[" + block)
@@ -311,7 +303,7 @@ func _find_overlapping_scene_players() -> PackedStringArray:
 	return found
 
 
-# """ blocks hold other languages (js for web export) ∴ blanked, line numbers stay
+# """ blocks hold other languages (js for web export). line numbers stay
 func _blank_string_blocks(source: String) -> String:
 	var parts: PackedStringArray = source.split('"""')
 	for index: int in range(1, parts.size(), 2):
@@ -319,7 +311,7 @@ func _blank_string_blocks(source: String) -> String:
 	return '"""'.join(parts)
 
 
-# "path:line: code" for every non comment line matching pattern in scripts is_checked accepts
+# "path:line: code", comment lines skipped
 func _find_code_lines(pattern: RegEx, is_checked: Callable) -> PackedStringArray:
 	var found_lines: PackedStringArray = PackedStringArray()
 	for path: String in _sources:
@@ -332,7 +324,7 @@ func _find_code_lines(pattern: RegEx, is_checked: Callable) -> PackedStringArray
 	return found_lines
 
 
-# "path:line: code" for every parameter w/o type, also in signatures over several lines
+# "path:line: code", also in signatures over several lines
 func _find_untyped_parameters() -> PackedStringArray:
 	var signature_start_pattern: RegEx = RegEx.create_from_string("\\bfunc\\s*\\w*\\(")
 	var found_lines: PackedStringArray = PackedStringArray()
@@ -347,14 +339,14 @@ func _find_untyped_parameters() -> PackedStringArray:
 			var signature_line: int = index
 			var parameters: String = _read_parameters(lines, index, start.get_end())
 			for parameter: String in _split_top_level(parameters):
-				# name: Type = default, only part before = matters
+				# name: Type = default
 				if parameter.strip_edges() != "" and ":" not in parameter.get_slice("=", 0):
 					found_lines.append("%s:%d: %s" % [path, signature_line + 1, parameter.strip_edges()])
 			index += 1
 	return found_lines
 
 
-# text between "(" at column + its matching ")", may span lines
+# text between "(" at column + its matching ")"
 func _read_parameters(lines: PackedStringArray, line_index: int, column: int) -> String:
 	var depth: int = 1
 	var parameters: String = ""
@@ -376,7 +368,7 @@ func _read_parameters(lines: PackedStringArray, line_index: int, column: int) ->
 	return parameters
 
 
-# commas inside default values (Vector2(1, 2)) are not parameter breaks
+# commas inside default values (Vector2(1, 2)) dont split
 func _split_top_level(parameters: String) -> PackedStringArray:
 	var parts: PackedStringArray = PackedStringArray()
 	var depth: int = 0
@@ -395,7 +387,7 @@ func _split_top_level(parameters: String) -> PackedStringArray:
 	return parts
 
 
-# engine class or class_name script whose base chain reaches Node
+# engine class/class_name script
 func _is_node_type(type_name: String) -> bool:
 	if ClassDB.class_exists(type_name):
 		return ClassDB.is_parent_class(type_name, &"Node")
@@ -405,7 +397,6 @@ func _is_node_type(type_name: String) -> bool:
 	return false
 
 
-# script paths of every global class that extends Profile
 func _find_profile_script_paths() -> PackedStringArray:
 	var base_by_class: Dictionary[String, String] = {}
 	var path_by_class: Dictionary[String, String] = {}

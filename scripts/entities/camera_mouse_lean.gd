@@ -1,15 +1,12 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Leans third person camera slightly toward mouse cursor. Camera keeps facing forward,
-## cursor at screen edge turns it by <= max_degrees.
-## Must be child of [PhantomCamera3D] in third person follow mode. Turns it through
-## [method PhantomCamera3D.set_third_person_rotation_degrees], same as addon docs do for mouse look.
-## While [member DebugCommands.is_free_looking] mouse turns it all the way around instead.
+## Leans third person camera slightly toward mouse cursor. Must be child of [PhantomCamera3D] in third person follow mode.
+## While [member DebugCommands.is_free_looking] mouse turns it full circle instead.
 class_name CameraMouseLean
 extends Node
 
 const DEFAULT_PROFILE_ID: String = "base:camera_lean"
-## Numbers, shared by everything w/ same profile. ∅ = DEFAULT_PROFILE_ID.
+## ∅ = DEFAULT_PROFILE_ID.
 @export var profile: CameraLeanProfile:
 	get:
 		if not profile:
@@ -19,8 +16,7 @@ const DEFAULT_PROFILE_ID: String = "base:camera_lean"
 var _lean: Vector2 = Vector2.ZERO
 
 @onready var _camera: PhantomCamera3D = get_parent() as PhantomCamera3D
-# forward direction lean is added to: camera rotation in level scene
-# read here ∵ addon reparents camera under its spring arm after ready
+# forward = camera rotation in level scene, read here ∵ addon reparents camera under its spring arm after ready
 @onready var _base_degrees: Vector3 = _camera.global_rotation_degrees if _camera else Vector3.ZERO
 
 
@@ -46,7 +42,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
-	# free look owns rotation, lean snaps back to forward once it is off
+	# lean snaps back to forward once it is off
 	if DebugCommands.is_free_looking:
 		return
 	var viewport: Viewport = get_viewport()

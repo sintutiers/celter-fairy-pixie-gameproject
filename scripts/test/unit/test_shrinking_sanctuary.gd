@@ -1,13 +1,11 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## [ShrinkingSanctuary] size from tree quest stage ∴ watered roots stay watered after reload,
-## regrow wins room back but last root still kills it. Quest + regrow are facts ∴ [GameIsolatedTest].
+## [ShrinkingSanctuary] size survives reload, regrow wins room back but last task still kills it.
 extends GameIsolatedTest
 
 const QUEST_ID: String = "feed_tree"
 const START_RADIUS: float = 6.0
 const TASKS: int = 3
-# quest stage while 0 tasks are done
 const FIRST_STAGE: int = 1
 
 
@@ -55,7 +53,7 @@ func test_task_wo_setup_errors_instead_of_crash() -> void:
 
 
 #region Helpers
-# has_disc false = broken setup
+# false = broken setup
 func _add_sanctuary(has_disc: bool = true) -> ShrinkingSanctuary:
 	var sanctuary: ShrinkingSanctuary = ShrinkingSanctuary.new()
 	sanctuary.collision_mask = PlayerZone.PLAYER_LAYER

@@ -1,14 +1,12 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Camera answer (FDD: camera changes per zone or low sanity?): inside, camera takes over w/
-## own angle + distance, level camera again on exit. Low sanity side = fov, see [SanityVisualsComponent].
-## Level camera needs priority >= 1, camera sits at 0 outside.
+## While player is inside, its camera takes over (FDD: camera changes per zone/low sanity?).
+## ⚠ Level camera needs priority >= 1, this one sits at 0 outside.
 ## Needs [CollisionShape3D] child + mask on physics layer 2 ("player"), see [PlayerZone].
 ## @experimental: Prototype for FDD questions, in showcase 18_Seeing.
 class_name CameraZone
 extends PlayerZone
 
-## Follows player while inside.
 @export var camera: PhantomCamera3D
 @export var active_priority: int = 10
 

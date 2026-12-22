@@ -1,7 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## [InputFrame] + [InputReplay] survive JSON ∴ replay recorded today plays same input later.
-## New [InputFrame] field missing in [method InputFrame.to_dictionary]/[method InputFrame.from_dictionary] fails here.
+## [InputFrame] + [InputReplay] survive JSON, new [InputFrame] field missing there fails here.
 extends GutTest
 
 const TEST_REPLAY_PATH: String = "user://test_replay.json"
@@ -44,7 +43,7 @@ func test_other_replay_version_is_refused() -> void:
 
 
 #region Helpers
-# from script property list ∴ new field is covered w/o touching this file
+# from script ∴ new field is covered w/o touching this file
 func _get_input_frame_fields() -> PackedStringArray:
 	var fields: PackedStringArray = PackedStringArray()
 	var frame_script: Script = InputFrame
@@ -56,7 +55,7 @@ func _get_input_frame_fields() -> PackedStringArray:
 	return fields
 
 
-# every field off its default ∴ dropped field shows as default after round trip
+# ∴ dropped field shows as default after round trip
 func _make_frame_with_every_field_set() -> InputFrame:
 	var frame: InputFrame = InputFrame.new()
 	for field: String in _get_input_frame_fields():

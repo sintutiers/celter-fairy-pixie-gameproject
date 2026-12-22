@@ -1,33 +1,24 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Finds closest [InteractableThing] in range + runs it on interact press.
-## Things w/ [member InteractableThing.auto] run once when player walks into their
-## radius (again after leaving + re-entering) + never lock.
-## In range = inside thing zone: [Area3D] sensor on body scans
-## [constant InteractableThing.ZONE_LAYER], see [method InteractableThing.get_interactable_from_zone].
-## W/ [member InteractableThing.locks_player] lock lasts until [method InteractableThing.execute_interaction_for_actor]
-## returns. ∅ new starts while one is running.
-## Lock lives here, not in state chart. Movement + sanity react to
-## interact_started + interact_ended.
-## Dependencies (input_component, body, api) are injected by body.
+## Runs closest [InteractableThing] in range on interact press.
+## [member InteractableThing.auto] things run once when player walks in, again after re-entering.
+## [member InteractableThing.locks_player] locks until interaction is done, ∅ other starts meanwhile.
 class_name InteractionComponent
 extends Component
 
-## Emitted when locking interaction starts.
 signal interact_started
-## Emitted when locking interaction ends.
 signal interact_ended
+## Null = ∅ in reach/locked/disabled.
+signal nearest_interactable_changed(thing: InteractableThing)
 
-## Radius of player sensor in metres, added to every thing zone ∴ reach = zone radius + this.
-## Auto things trigger this much earlier too.
+## Metres, added to every thing zone ∴ reach = zone radius + this, auto things trigger earlier too.
 const SENSOR_RADIUS: float = 0.75
 
 var input_component: InputComponent
 var body: Node3D
-## Passed to [method InteractableThing.execute_interaction_for_actor].
 var api: PlayerApi
 
-## True while locking interaction runs. Change emits interact_started/interact_ended.
+## Change emits interact_started/interact_ended.
 var is_locked: bool = false:
 	set(value):
 		if value == is_locked:
@@ -37,20 +28,30 @@ var is_locked: bool = false:
 			interact_started.emit()
 		else:
 			interact_ended.emit()
-## False = interact presses + auto things do ∅. [MovementRecorder] turns it off
-## ∵ dialogue input is not in [InputFrame] ∴ replay would stand in open dialogue.
+## Turned off by [MovementRecorder] ∵ dialogue input is not in [InputFrame] ∴ replay would stand in open dialogue.
 var is_enabled: bool = true
+## What interact press would run, updated /physics frame. Skips auto + disabled things, null while locked/disabled.
+var nearest_interactable: InteractableThing:
+	get:
+		# freed thing stays here until next physics frame
+		return nearest_interactable if is_instance_valid(nearest_interactable) else null
+	set(value):
+		if value == nearest_interactable:
+			return
+		nearest_interactable = value
+		nearest_interactable_changed.emit(value)
 
 var _is_busy: bool = false
 var _sensor: Area3D
 
 
 func _physics_process(_delta: float) -> void:
-	# no sensor until _on_setup, which is deferred
-	if not is_enabled or is_locked or _is_busy or not _sensor:
+	# sensor is made in deferred _on_setup
+	if not _sensor:
 		return
-	if input_component.get_frame().interact_pressed:
-		await _interact_with_nearest_interactable()
+	nearest_interactable = _find_nearest_interactable() if is_enabled and not is_locked else null
+	if nearest_interactable and not _is_busy and input_component.get_frame().interact_pressed:
+		await execute_interaction_with_thing(nearest_interactable)
 
 
 func _on_setup() -> void:
@@ -60,7 +61,7 @@ func _on_setup() -> void:
 	_add_interaction_sensor()
 
 
-# child of body, not this component: plain Node has no transform to follow
+# child of body ∵ plain Node has no transform to follow
 func _add_interaction_sensor() -> void:
 	var shape: SphereShape3D = SphereShape3D.new()
 	shape.radius = SENSOR_RADIUS
@@ -77,22 +78,15 @@ func _add_interaction_sensor() -> void:
 
 
 #region Interaction
-func _interact_with_nearest_interactable() -> void:
-	var target: InteractableThing = find_nearest_interactable()
-	if target:
-		await execute_interaction_with_thing(target)
-
-
-## Runs target for player like interact press, w/ lock when [member InteractableThing.locks_player].
-## For things that come to player (debt called in). ∅ while disabled, locked/another interaction runs.
+## Like interact press, for things that come to player (debt called in). ∅ while disabled/locked/busy.
 func execute_interaction_with_thing(target: InteractableThing) -> void:
 	if not is_enabled or is_locked or _is_busy:
 		return
 	_is_busy = true
 	is_locked = target.locks_player
 	await target.execute_interaction_for_actor(api)
-	# press that closed dialogue can still be latched, wait it out ∴ it doesnt restart interaction
-	# out of tree = interaction changed level (door) ∴ ∅ to wait for + get_tree() is null
+	# press that closed dialogue can still be latched ∴ would restart interaction
+	# out of tree = interaction changed level (door)
 	for _frame: int in 2:
 		if not is_inside_tree():
 			break
@@ -101,12 +95,7 @@ func execute_interaction_with_thing(target: InteractableThing) -> void:
 	_is_busy = false
 
 
-## Closest press-to-interact thing in range = what interact press would run/null.
-## Skips [member InteractableThing.auto] + disabled things.
-func find_nearest_interactable() -> InteractableThing:
-	# sensor is built in deferred _on_setup
-	if not _sensor:
-		return null
+func _find_nearest_interactable() -> InteractableThing:
 	var closest: InteractableThing = null
 	var closest_distance_squared: float = INF
 	var origin: Vector3 = body.global_position
@@ -126,6 +115,6 @@ func _on_interaction_zone_entered(zone: Area3D) -> void:
 		return
 	var thing: InteractableThing = InteractableThing.get_interactable_from_zone(zone)
 	if thing and thing.enabled and thing.auto:
-		# auto things never lock ∴ waiting here blocks ∅
+		# auto things never lock ∴ blocks ∅
 		await thing.execute_interaction_for_actor(api)
 #endregion

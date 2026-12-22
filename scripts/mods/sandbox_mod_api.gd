@@ -1,8 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Game side of [code]GameApi[/code] trait ([constant SandboxMods.API_TRAIT]), 1 /sandboxed mod.
-## Signatures match trait exactly ∵ SgdModLoader refuses mod otherwise ∴ change both together.
-## Only id + plain value methods of [ModApi], sandbox lets mod call nothing else.
+## Plain value methods of [ModApi] for sandboxed mods, 1 /mod.
+## ⚠ Signatures must match [code]GameApi[/code] trait ([constant SandboxMods.API_TRAIT]), else SgdModLoader refuses mod.
 class_name SandboxModApi
 extends RefCounted
 

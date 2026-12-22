@@ -1,21 +1,16 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Real-time combat (FDD Combat option C), showcase 16_Combat: floats at player, touch = sanity hit,
-## interact press near it = branch swing, hits swings kill it.
-## is_fake = looks same, ∅ damage + gone on first swing/touch ∴ player cant tell
-## them apart before hitting. Interaction is swing for now ∵ no attack input yet.
-## Equipment = carried items, see weakness_item + reveal_item. Low sanity = faster.
-## Weak to iron nail from fairy quest stump ∴ keeping it vs giving it to fairy is a choice.
-## Joins enemy group ∴ [ThreatFeedbackComponent] plays heartbeat + vignette near it.
+## Real-time combat prototype (FDD Combat option C), showcase 16_Combat: floats at player, touch = sanity hit,
+## interact press near it = branch swing. Low sanity = faster.
+## Weak to iron nail from fairy quest ∴ keeping it vs giving it to fairy = choice.
 ## @experimental: Prototype until FDD combat decision.
 class_name Wisp
 extends InteractableThing
 
-## Numbers, shared by every wisp w/ same profile. Wisp scene uses core_wisp:wisp.
 @export var profile: WispProfile = WispProfile.new()
-## Fake: ∅ damage, gone on first swing/touch.
+## Looks same until hit: ∅ damage, gone on first swing/touch.
 @export var is_fake: bool = false
-## Sits on player layer 2, see [constant PlayerZone.PLAYER_LAYER].
+## Must mask [constant PlayerZone.PLAYER_LAYER].
 @export var touch_area: Area3D
 ## Hidden on fake while player carries reveal_item.
 @export var eyes: Node3D
@@ -32,7 +27,7 @@ var _is_revealed: bool = false
 
 
 func _enter_tree() -> void:
-	# fakes too: they look same ∴ player fears them same, see ThreatFeedbackComponent
+	# fakes too ∴ player fears them same
 	add_to_group(ThreatFeedbackComponent.ENEMY_GROUP_DEFAULT)
 
 

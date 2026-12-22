@@ -1,23 +1,20 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
 ## Picks sprite animation from [PlatformerMovementBase] signals.
-## Dependencies (sprite, movement_component) are injected by body, all required.
-## Sprite can be [AnimatedSprite3D]/[AnimatedSprite2D].
 class_name AnimationComponent
 extends Component
 
 @export_group("Flip")
-## Seconds for full turn squash.
+## Seconds.
 @export var flip_duration: float = 0.1
 
-## [AnimatedSprite3D]/[AnimatedSprite2D]. Typed [Node] ∵ they share no base class.
+## [AnimatedSprite3D]/[AnimatedSprite2D], they share no base class.
 var sprite: Node
 var movement_component: PlatformerMovementBase
 
 var _is_airborne: bool = false
-# ground motion changes wait until landing animation ends
 var _is_landing: bool = false
-# tumbling (airspin) must not be replaced by falling loop
+# airspin, falling loop must not replace it
 var _is_tumbling: bool = false
 var _pending_ground_motion: StringName = Animations.IDLE
 var _flip_tween: Tween
@@ -43,7 +40,7 @@ func _on_setup() -> void:
 	set_sprite_flip_h(sprite, not movement_component.default_facing_right)
 
 
-# missing animation only shows once that move happens (wall slide) ∴ all checked on load
+# missing animation only shows once that move happens ∴ all checked on load
 func _check_sprite_animations() -> void:
 	var sprite_frames: SpriteFrames = get_sprite_frames(sprite)
 	if not sprite_frames:
@@ -63,7 +60,7 @@ func _play_airborne_animation(animation: StringName, tumbling: bool = false) -> 
 
 func _on_ground_motion_changed(motion: StringName) -> void:
 	if _is_landing:
-		# moving cuts landing short, anything else waits for it
+		# moving cuts landing short
 		if motion == Animations.WALK or motion == Animations.RUN:
 			_is_landing = false
 			play_sprite_animation(sprite, motion)
@@ -99,7 +96,7 @@ func _on_landed(motion: StringName) -> void:
 	_is_airborne = false
 	_is_tumbling = false
 	_pending_ground_motion = motion
-	# already moving on touchdown: motion wont change during landing to cut it short ∴ skip it
+	# motion wont change during landing ∴ ∅ would cut it short
 	if motion == Animations.WALK or motion == Animations.RUN:
 		_is_landing = false
 		play_sprite_animation(sprite, motion)
@@ -133,10 +130,8 @@ func _on_facing_flipped(new_facing_x: float) -> void:
 
 
 #region Sprite access
-# AnimatedSprite2D + 3D share no base class ∴ sprite is Node. These are only unsafe access
-# to it in project, both types have these members. RemotePlayer + NetSyncComponent use them too
+# only unsafe access to sprite in project, both types have these members
 
-## Plays animation on [AnimatedSprite3D]/[AnimatedSprite2D] sprite.
 static func play_sprite_animation(sprite: Node, animation: StringName) -> void:
 	sprite.play(animation)
 

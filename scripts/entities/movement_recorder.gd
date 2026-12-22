@@ -1,14 +1,10 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
 ## Records + replays player movement in level it is placed in, see [InputReplay].
-## Record: run level from editor (F6/through game scene), press R (RECORD_KEY) > level restarts + records,
-## play, press R again > saved.
-## Replay lands in REPLAY_DIRECTORY as replay_<date>.json, rename it to what it tests.
-## test_movement_replay.gd plays every replay there on each test run.
-## Leaving level/closing window while recording saves too. R is off in export + tests.
+## Run level from editor, press R > level restarts + records, press R again/leave level > saved in REPLAY_DIRECTORY.
+## Rename file to what it tests, test_movement_replay.gd plays every one.
 ## ⚠ Moving player spawner/geometry player touches in level breaks replays that pass there.
-## ⚠ Replay only holds [InputFrame] ∴ dialogue/UI input is not replayed. Interaction is off
-## while recording + replaying ∴ both stay movement only, see [member InteractionComponent.is_enabled].
+## ⚠ [InputFrame] holds ∅ dialogue/UI input ∴ interaction is off while recording + replaying.
 class_name MovementRecorder
 extends Node
 
@@ -16,11 +12,11 @@ const REPLAY_DIRECTORY: String = "res://scripts/test/replays/"
 ## Not in input map ∴ never moves player.
 const RECORD_KEY: Key = KEY_R
 
-# survive level restart ∴ recording starts on fresh level + saved message stays visible
+# static ∴ survives level restart
 static var _should_record_on_ready: bool = false
 static var _last_saved_message: String = ""
 
-## Player global position after each physics frame while recording/replaying.
+## Player global position after each physics frame.
 var positions: PackedVector3Array = PackedVector3Array()
 var player: PlayerBody
 
@@ -29,14 +25,13 @@ var _is_replaying: bool = false
 var _recorded_frames: Array[InputFrame] = []
 var _input: InputComponent
 var _status_label: Label
-# set when game scene loaded this level, null when level runs on its own (F6)
+# null when level runs on its own (F6)
 var _level_manager: LevelManager
 
 
 func _ready() -> void:
-	# after movement (1) + PlayerInputComponent edge reset (100) ∴ position is after move
+	# after movement (1) + PlayerInputComponent edge reset (100)
 	process_physics_priority = 200
-	# spawned in PlayerSpawner._enter_tree ∴ exists before any _ready
 	var api: PlayerApi = PlayerApi.find_local_player_api(get_tree())
 	player = api.body as PlayerBody if api else null
 	if not player:
@@ -58,8 +53,7 @@ func _ready() -> void:
 	_update_status_label()
 
 
-# asks input every frame ∴ it builds exactly one frame /physics frame, also when
-# active state skips input (dash) + replay stays in step w/ recording
+# asks every frame, also when active state skips input (dash) ∴ replay stays in step w/ recording
 func _physics_process(_delta: float) -> void:
 	if not _input or not (_is_recording or _is_replaying):
 		return
@@ -88,22 +82,21 @@ func _exit_tree() -> void:
 		_save_replay()
 
 
-## Plays frames as player input from next physics frame on. Call right after level enters tree.
+## Starts next physics frame. Call right after level enters tree.
 func use_replay_input(frames: Array[InputFrame]) -> void:
 	_is_replaying = true
 	_input.frames = frames
 	_disable_interaction()
 
 
-# same in recording + replay ∴ interact press in take does ∅ in both
 func _disable_interaction() -> void:
 	var interaction: InteractionComponent = Component.find_descendant_of_type(player, InteractionComponent)
 	if interaction:
 		interaction.is_enabled = false
 
 
-# fresh level ∴ every take + its replay start from same spot
-# reload_current_scene in game scene would restart whole game ∴ LevelManager loads level again
+# fresh level ∴ take + replay start from same spot
+# reload_current_scene in game scene would restart whole game
 func _restart_level() -> void:
 	if _level_manager:
 		_level_manager.load_level(_level_manager.current_level_path)
@@ -129,7 +122,7 @@ func _save_replay() -> void:
 	Log.pr(_last_saved_message)
 
 
-# top center ∴ stays clear of HUD in top left corner
+# top center ∵ HUD is in top left corner
 func _add_status_label() -> void:
 	var layer: CanvasLayer = CanvasLayer.new()
 	_status_label = Label.new()

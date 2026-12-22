@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Floating specks behind menus. Keeps emission area covering whole screen when window resizes.
+## Floating specks behind menus, cover whole screen when window resizes too.
 class_name PixieDust
 extends CPUParticles2D
 

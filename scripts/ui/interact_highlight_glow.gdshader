@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 // SPDX-License-Identifier: EUPL-1.2
-// rim glow on thing in reach, material_overlay set by InteractHighlight. additive ∴ only lights, never darkens
+// rim glow, set by InteractHighlight. additive ∴ never darkens
 shader_type spatial;
 render_mode unshaded, blend_add, depth_draw_never;
 

@@ -1,7 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## [ModLoader] registers mod content by namespaced id, applies [code][patch][/code] sections (scene ones /instance),
-## runs [ModMain] phases + checks requires/replaces. Fixture mods load once /session ∴ tests load only when missing.
+## [ModLoader] content ids, patches, phases, requires + replaces. Fixture mods stay loaded all session ∴ load once.
 extends GutTest
 
 const FIXTURE_MODS_DIR: String = "res://scripts/test/fixtures/mods/test/"

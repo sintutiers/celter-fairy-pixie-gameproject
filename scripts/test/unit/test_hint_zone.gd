@@ -1,7 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## [HintZone] saves hint learned /label + only its own actions count as learning it.
-## Learned is saved ∴ [GameIsolatedTest].
+## [HintZone] saves hint learned /label + only its own actions count.
 extends GameIsolatedTest
 
 

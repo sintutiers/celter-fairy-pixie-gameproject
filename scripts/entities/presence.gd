@@ -1,18 +1,14 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Parent exists only from min_zone to max_zone ([member SanityComponent.zone])
-## + w/ needs_bad_standing only while player is bankrupt (total debt >= bankrupt_at)
-## or a dick (total opinion <= dick_at), summed over npcs.
-## Outside: hidden + PROCESS_MODE_DISABLED ∴ its bodies + areas leave physics
-## ([member CollisionObject3D.disable_mode]): ∅ touch, ∅ interact, walls let player through.
-## For things only low sanity sees (fake enemies + items), things it takes away (false wall)
-## + paths for bad standing (GDD: debt bankruptcy = soft fail forward, FDD: different world when your a dick?).
+## Parent only exists in some sanity zones/w/ bad standing, see [PresenceProfile].
+## Outside: hidden + PROCESS_MODE_DISABLED ∴ ∅ touch, ∅ interact, walls let player through.
+## For things only low sanity sees (fake enemies), things it takes away (false wall) + paths for bad standing.
 ## @experimental: Prototype for FDD questions, see showcase.
 class_name Presence
 extends ThingBehavior
 
 const DEFAULT_PROFILE_ID: String = "base:presence"
-## Numbers, shared by everything w/ same profile. ∅ = DEFAULT_PROFILE_ID.
+## ∅ = DEFAULT_PROFILE_ID.
 @export var profile: PresenceProfile:
 	get:
 		if not profile:
@@ -36,7 +32,7 @@ func _update_presence() -> void:
 	var zone: int = _api.sanity.zone
 	var exists: bool = zone >= profile.min_zone and zone <= profile.max_zone and (not profile.needs_bad_standing or _has_bad_standing())
 	_parent.visible = exists
-	# deferred: zone changes during physics step, bodies leave space after it
+	# zone changes during physics step, bodies leave space after it
 	_parent.set_deferred(&"process_mode", PROCESS_MODE_INHERIT if exists else PROCESS_MODE_DISABLED)
 
 

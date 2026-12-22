@@ -1,16 +1,12 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Loads every level game lists (SceneLister in game.tscn) + runs it for RUN_FRAMES.
-## Load checks (rule 3: [method Component._require_dependencies], state chart events, cues,
-## sanity thresholds, ETC) push error + GUT fails test on any push_error ∴ broken scene fails CI.
-## Also checks every [member InteractableThing.requires_flag] + every fact level listens for is set somewhere.
-## New level in SceneLister is tested w/o touching this file. 2D levels (2D player = prototype) are skipped.
-## Level + [SanityComponent] read + write save ∴ [GameIsolatedTest], ∅ save also keeps tutorials closed.
+## Loads every level game lists + runs it for RUN_FRAMES. GUT fails test on any push_error ∴ load checks of broken scene fail CI.
+## 2D levels (2D player = prototype) are skipped.
 extends GameIsolatedTest
 
 const GAME_SCENE_PATH: String = "res://scenes/game/game.tscn"
 const PLAYER_2D_SCENE_PATH: String = "res://scenes/game/player_2d.tscn"
-# _on_setup is deferred + spawned player drops onto floor in these
+# deferred _on_setup runs + spawned player drops onto floor in these
 const RUN_FRAMES: int = 30
 
 var _level_paths: Array[String] = _read_level_paths()
@@ -33,7 +29,7 @@ func test_required_flags_are_set_somewhere(level_path: String = use_parameters(_
 	assert_not_null(level_scene, "%s loads as scene" % level_path)
 	if not level_scene:
 		return
-	# not in tree ∴ ∅ runs, only exported values are read
+	# not in tree ∴ ∅ runs
 	var level: Node = autofree(level_scene.instantiate())
 	var nodes: Array[Node] = level.find_children("*", "", true, false)
 	var set_flags: PackedStringArray = _find_flags_set_in_dialogue()
@@ -50,14 +46,13 @@ func test_required_flags_are_set_somewhere(level_path: String = use_parameters(_
 	assert_eq(never_set.size(), 0, "requires_flag nothing sets, thing stays locked:\n%s" % "\n".join(never_set))
 
 
-# facts are plain strings ∴ typo in win_fact/end_facts/regrow_fact = level never reacts, ∅ error.
-# set somewhere = finished_fact of thing in level/set_fact in .dialogue
+# typo in win_fact/end_facts/regrow_fact = level never reacts, ∅ error
 func test_listened_facts_are_set_somewhere(level_path: String = use_parameters(_level_paths)) -> void:
 	var level_scene: PackedScene = load(level_path) as PackedScene
 	assert_not_null(level_scene, "%s loads as scene" % level_path)
 	if not level_scene:
 		return
-	# not in tree ∴ ∅ runs. Resolved ∵ things are placeholders, their facts live in entity scenes
+	# not in tree ∴ ∅ runs. resolved ∵ things are placeholders, their facts live in entity scenes
 	var level: Node = autofree(level_scene.instantiate())
 	PlaceholderResolver.resolve_placeholders(level)
 	var nodes: Array[Node] = level.find_children("*", "", true, false)
@@ -83,7 +78,7 @@ func test_listened_facts_are_set_somewhere(level_path: String = use_parameters(_
 
 
 #region Helpers
-# same list LevelManager + console level use, read w/o running game.tscn
+# list LevelManager + console level use, read w/o running game.tscn
 func _read_level_paths() -> Array[String]:
 	var level_paths: Array[String] = []
 	var game_scene_state: SceneState = (load(GAME_SCENE_PATH) as PackedScene).get_state()
@@ -99,7 +94,7 @@ func _read_level_paths() -> Array[String]:
 	return level_paths
 
 
-# dependencies are "uid::type::path" strings
+# "uid::type::path"
 func _is_2d_level(level_path: String) -> bool:
 	for dependency: String in ResourceLoader.get_dependencies(level_path):
 		if dependency.ends_with(PLAYER_2D_SCENE_PATH):

@@ -1,30 +1,26 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Hub sanctuary (GDD hub structure C): shrinks /task done + dies after last ∴ safe zone
-## gets smaller as player does more themselves. Dying tree = only scripted way safe becomes unsafe.
-## regrow = hub upgrade (GDD: upgrade your hub world?), wins back room of 1 task.
-## Death counts tasks, not room ∴ last task kills it even after regrow.
-## W/ task_quest_id done tasks come from quest stage + regrows from fact ∴ size
-## survives reload. Showcase tree uses it, see tree.dialogue.
+## Sanctuary that shrinks /task done + dies after last (GDD hub structure C).
+## regrow wins back room of 1 task, but death counts tasks ∴ last one kills it anyway.
 ## Needs [CylinderShape3D] in first [CollisionShape3D] child.
 class_name ShrinkingSanctuary
 extends SanityArea
 
-## Emitted when last task shrank it to ∅ + it stopped being safe. Also on load when already dead.
+## Also on load when already dead.
 signal died
 
 const SHRINK_PROFILE_ID: String = "base:shrinking_sanctuary"
-## Numbers, shared by everything w/ same profile. ∅ = SHRINK_PROFILE_ID.
+## ∅ = SHRINK_PROFILE_ID.
 @export var shrink_profile: ShrinkingSanctuaryProfile:
 	get:
 		if not shrink_profile:
 			shrink_profile = Profile.load_by_id(SHRINK_PROFILE_ID)
 		return shrink_profile
-## Floor disc that shrinks w/ it.
+## Shrinks w/ it.
 @export var disc: CSGCylinder3D
 ## Quest whose stage counts done tasks, e.g. feed_tree. ∅ = not saved, full again on reload.
 @export var task_quest_id: String = ""
-## Quest stage while 0 tasks are done, 1 task done = this + 1.
+## Stage w/ 0 tasks done.
 @export var task_quest_first_stage: int = 1
 ## Each set of this fact regrows, e.g. [member InteractableThing.finished_fact] of offering. ∅ = only regrow().
 @export var regrow_fact: String = ""
@@ -32,9 +28,9 @@ const SHRINK_PROFILE_ID: String = "base:shrinking_sanctuary"
 var _shape: CylinderShape3D
 var _start_radius: float
 var _tasks_done: int = 0
-# room won back by regrow, never more than tasks done
+# tasks, never more than done ones
 var _regrown: int = 0
-# killed by next shrink/regrow ∴ 2 tweens never fight over radius
+# killed by next shrink/regrow ∴ 2 tweens never fight
 var _radius_tween: Tween
 
 
@@ -44,7 +40,7 @@ func _ready() -> void:
 	if not collision or not (collision.shape is CylinderShape3D) or not disc:
 		Log.error("%s: needs CollisionShape3D w/ CylinderShape3D + disc" % name)
 		return
-	# own copy: radius changes at runtime + scene shape resource is shared by every instance
+	# scene shape resource is shared by every instance
 	_shape = collision.shape.duplicate() as CylinderShape3D
 	collision.shape = _shape
 	_start_radius = _shape.radius
@@ -53,7 +49,7 @@ func _ready() -> void:
 	GameState.events.fact_changed.connect(_on_fact_changed)
 
 
-## Shrinks by 1 task, dies at tasks. Also runs when task_quest_id advances.
+## Also runs when task_quest_id advances.
 func complete_task() -> void:
 	if not _shape:
 		Log.error("%s: complete_task() ignored, not set up (see error on load)" % name)
@@ -68,8 +64,7 @@ func complete_task() -> void:
 	_kill_sanctuary()
 
 
-## Wins back room of 1 done task. ∅ before first task + after death ∵ death is scripted end.
-## Also runs on regrow_fact.
+## ∅ before first task + after death ∵ death is scripted end. Also runs on regrow_fact.
 func regrow() -> void:
 	if not _shape:
 		Log.error("%s: regrow() ignored, not set up (see error on load)" % name)
@@ -82,12 +77,12 @@ func regrow() -> void:
 	_tween_to_task_radius()
 
 
-## Fact holding regrow count, see task_quest_id.
+## Holds regrow count.
 func get_regrown_fact_key() -> String:
 	return SaveKeys.SANCTUARY_REGROWN_FACT % task_quest_id
 
 
-# facts, not signals from task things ∴ those can be placeholders/replaced by mods
+# ∅ signals from task things ∴ those can be placeholders/replaced by mods
 func _on_fact_changed(key: String, _value: Variant) -> void:
 	if key == regrow_fact:
 		regrow()

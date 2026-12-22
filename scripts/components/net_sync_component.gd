@@ -1,12 +1,10 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Publishes local player position, facing + animation through [code]Net[/code].
-## Works for 3D body w/ [AnimatedSprite3D] + 2D body w/ [AnimatedSprite2D],
-## 2D position is sent w/ z = 0. Dependencies (body, sprite) are injected by body.
+## Publishes position, facing + animation of local player through [code]Net[/code]. 2D position is sent w/ z = 0.
 class_name NetSyncComponent
 extends Component
 
-## Seconds between updates.
+## Seconds.
 @export var send_interval: float = 0.1
 
 var body: Node
@@ -18,7 +16,7 @@ func _on_setup() -> void:
 		return
 	var timer: Timer = Timer.new()
 	timer.wait_time = send_interval
-	# sampled in physics step, where body has moved
+	# body moves in physics step
 	timer.process_callback = Timer.TIMER_PROCESS_PHYSICS
 	timer.autostart = true
 	timer.timeout.connect(_send_local_player_state)

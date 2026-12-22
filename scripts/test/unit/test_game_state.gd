@@ -1,10 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Save round trip + migration of old saves, see [GameState].
-## Old save layout gets fixture in res://scripts/test/fixtures/ when [constant GameState.SAVE_VERSION] is bumped.
+## Save round trip + migration of old saves. ⚠ [constant GameState.SAVE_VERSION] bump needs fixture of old layout.
 extends GameIsolatedTest
 
-const SAVE_V1_FIXTURE_PATH: String = "res://scripts/test/fixtures/save_v1.json"
 const SAVE_FIXTURE_PATH_FORMAT: String = "res://scripts/test/fixtures/save_v%d.json"
 # uid:// key is used as is ∴ needs no real level scene
 const LEVEL_PATH: String = "uid://test_level"
@@ -32,7 +30,7 @@ func test_saved_state_reads_back_after_restart() -> void:
 	assert_eq(GameState.get_levels_reached(), 1)
 	assert_true(GameState.get_level_flag(LEVEL_PATH, "thing.box_01"))
 	assert_eq(GameState.get_fact("choice.helped_teto"), true)
-	# JSON has one number type, quest stage 2 must not come back as 2.0
+	# JSON has one number type
 	assert_typeof(GameState.get_fact("quest.find_key"), TYPE_INT)
 	assert_eq(GameState.get_fact("opinion.teto"), 0.5)
 	assert_eq(GameState.get_fact("name.pixie"), "Pip")
@@ -40,7 +38,7 @@ func test_saved_state_reads_back_after_restart() -> void:
 	assert_eq(GameState.get_saved_sanity(100.0), 42.5)
 
 
-# ⚠ known side effect of _convert_whole_number_to_int, float fact w/o fraction comes back as int
+# ⚠ known side effect of _convert_whole_number_to_int
 func test_whole_float_fact_comes_back_as_int() -> void:
 	GameState.start_game()
 	GameState.set_fact("opinion.teto", 1.0)
@@ -113,14 +111,14 @@ func test_no_game_state_returns_defaults() -> void:
 
 
 #region Migration
-# bumped SAVE_VERSION w/o fixture = migration step nothing tests
+# else migration step nothing tests
 func test_every_old_save_version_has_fixture() -> void:
 	for version: int in range(1, GameState.SAVE_VERSION):
 		assert_file_exists(SAVE_FIXTURE_PATH_FORMAT % version)
 
 
 func test_v1_save_loads() -> void:
-	assert_eq(DirAccess.copy_absolute(SAVE_V1_FIXTURE_PATH, TEST_SAVE_PATH), OK)
+	assert_eq(DirAccess.copy_absolute(SAVE_FIXTURE_PATH_FORMAT % 1, TEST_SAVE_PATH), OK)
 	assert_eq(GameState.get_or_create_state().total_games_played, 3)
 	assert_eq(GameState.get_checkpoint_level_path(), LEVEL_PATH)
 	assert_true(GameState.get_level_flag(LEVEL_PATH, "thing.box_01"))
@@ -162,7 +160,7 @@ func test_v5_journal_keys_lose_group() -> void:
 
 
 func test_v1_never_saved_sanity_is_dropped() -> void:
-	assert_eq(DirAccess.copy_absolute(SAVE_V1_FIXTURE_PATH, TEST_SAVE_PATH), OK)
+	assert_eq(DirAccess.copy_absolute(SAVE_FIXTURE_PATH_FORMAT % 1, TEST_SAVE_PATH), OK)
 	assert_eq(GameState.get_saved_sanity(100.0), 100.0, "v1 wrote -1 for never saved sanity")
 	var written: Dictionary = _read_test_save()
 	assert_does_not_have(written, "sanity", "migrated save is written back w/o it")
@@ -190,7 +188,7 @@ func test_broken_save_is_kept_aside() -> void:
 
 func test_import_v1_save_backs_up_current_one() -> void:
 	GameState.start_game()
-	assert_true(GameState.import_save(SAVE_V1_FIXTURE_PATH))
+	assert_true(GameState.import_save(SAVE_FIXTURE_PATH_FORMAT % 1))
 	assert_eq(GameState.get_or_create_state().total_games_played, 3)
 	assert_eq(GameState.get_saved_sanity(100.0), 100.0)
 	assert_file_exists(TEST_SAVE_PATH + ".backup")
@@ -220,7 +218,6 @@ func _write_test_save(contents: String) -> void:
 	file.close()
 
 
-# not JSON object > runtime error fails test
 func _read_test_save() -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string(TEST_SAVE_PATH))
 #endregion

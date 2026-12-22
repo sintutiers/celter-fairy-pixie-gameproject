@@ -1,9 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Sprite animation names, must match animations in player sprite frames.
-## Ground motions (IDLE to CROUCH_IDLE) are also what
-## [signal PlatformerMovementBase.ground_motion_changed] reports +
-## [AnimationComponent] plays them as is.
+## Must match animations in player sprite frames. IDLE to CROUCH_IDLE are also ground motions,
+## see [signal PlatformerMovementBase.ground_motion_changed].
 class_name Animations
 extends RefCounted
 

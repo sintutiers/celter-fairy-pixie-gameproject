@@ -6,11 +6,11 @@ extends RefCounted
 
 var color: Color
 var tutorial_read: bool = false
-## Per-level flags, e.g. "thing.box_01" for pickup that is gone for good.
+## E.g. "thing.box_01" for pickup that is gone for good, see [SaveKeys].
 var flags: Dictionary[String, bool] = { }
 
 
-## Reads what to_dictionary wrote. Missing key keeps default.
+## Missing key keeps default.
 static func from_dictionary(data: Dictionary) -> LevelState:
 	var level_state: LevelState = LevelState.new()
 	var saved_color: String = data.get("color", "")
@@ -21,6 +21,5 @@ static func from_dictionary(data: Dictionary) -> LevelState:
 	return level_state
 
 
-## Plain data for save file, see [method GameState.save].
 func to_dictionary() -> Dictionary:
 	return { "color": color.to_html(), "tutorial_read": tutorial_read, "flags": flags }

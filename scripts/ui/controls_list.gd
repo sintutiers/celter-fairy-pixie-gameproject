@@ -1,15 +1,14 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Key icons /action, one line each: maaack InputHint ∴ follows last used device + remaps at once.
-## Line w/ keys of [HintZone] player stands in lights up until learned/player walks out.
+## Key icons /action, 1 line each. Line w/ keys of [HintZone] player stands in lights up until learned.
 class_name ControlsList
 extends VBoxContainer
 
 const INPUT_HINT_SCENE: PackedScene = preload("res://addons/maaacks_game_template/base/nodes/input_hint/input_hint.tscn")
 const LINE_THEME_TYPE: StringName = &"HudLabel"
 
-## Space separated input actions to what they do. Keys of several actions are joined: "WASD move".
-## Same action string as [member HintZone.actions] ∴ that line lights up in its zone.
+## Space separated input actions > what they do, keys are shown joined: "WASD move".
+## ⚠ Must be same string as [member HintZone.actions] ∴ line lights up in its zone.
 @export var actions: Dictionary[String, String] = {
 	"move_up move_left move_down move_right": "move",
 	"run": "run",
@@ -22,11 +21,10 @@ const LINE_THEME_TYPE: StringName = &"HudLabel"
 	"controls": "controls",
 	"ui_cancel": "pause",
 }
-## Alpha of lines that are not lit.
+## Of lines that are not lit.
 @export_range(0.0, 1.0, 0.05) var dim_alpha: float = 0.6
-## Off = lines stay dim, hint zones are ignored.
+## Off = hint zones are ignored.
 @export var highlights_hint_keys: bool = true
-## Color of lit line. Only color changes ∴ other lines never move.
 @export var highlight_color: Color = Color(1.0, 0.85, 0.55, 1.0)
 @export var icon_size: Vector2 = Vector2(44, 44)
 @export var icon_mapper: InputIconMapper
@@ -57,8 +55,8 @@ func _ready() -> void:
 		zone.learned.connect(_on_hint_zone_left)
 
 
-## Adds 1 maaack InputHint /space separated action to row. Unknown action = error + left out.
-## Headless = ∅ hints, see [method is_headless].
+## Adds 1 maaack InputHint /space separated action to row, it follows last used device + remaps.
+## Unknown action = error + left out. Headless = ∅ hints, see is_headless.
 static func add_key_hints(row: Container, action_names: String, mapper: InputIconMapper, size: Vector2) -> void:
 	if is_headless():
 		return
@@ -67,7 +65,7 @@ static func add_key_hints(row: Container, action_names: String, mapper: InputIco
 			Log.error("no input action '%s'" % action_name)
 			continue
 		var hint: Control = INPUT_HINT_SCENE.instantiate() as Control
-		# set() ∵ input_hint.gd has no class_name to type hint with
+		# input_hint.gd has no class_name
 		hint.set(&"action_name", action_name)
 		hint.set(&"input_icon_mapper", mapper)
 		hint.set(&"expand_mode", TextureRect.EXPAND_IGNORE_SIZE)
@@ -76,13 +74,12 @@ static func add_key_hints(row: Container, action_names: String, mapper: InputIco
 		row.add_child(hint)
 
 
-## Headless (CI, tests) has no keyboard layout ∴ maaack InputEventHelper.get_text errors on linux
-## (keyboard_get_keycode_from_physical). Nobody sees keys there anyway.
+## Headless (CI, tests) has no keyboard layout ∴ maaack InputEventHelper.get_text errors on linux.
 static func is_headless() -> bool:
 	return DisplayServer.get_name() == "headless"
 
 
-## Keyboard key of action_name as text. Headless = action name, see [method is_headless].
+## Headless = action name, see is_headless.
 static func get_keyboard_key_text(action_name: String) -> String:
 	if is_headless():
 		return action_name

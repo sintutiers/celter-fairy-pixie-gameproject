@@ -1,9 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## While console [code]explain[/code] is on ([member DebugCommands.is_explaining]) shows what just happened:
-## every sanity, inventory + ledger change ([signal GameLog.wrote]), design notes written as
-## [code]##[/code] doc comments above dialogue lines + options, + condition of every locked option.
-## ∴ .dialogue files hold only dialogue, logic + notes.
+## While console [code]explain[/code] is on, shows sanity, inventory + ledger changes, condition of every locked option
+## + design notes = [code]##[/code] doc comments above dialogue lines + options:
 ## [codeblock]
 ## ## 3 ways to open gate: bread, jar, debt.
 ## Tree: Bread. Table. Behind you.
@@ -11,12 +9,11 @@
 class_name ExplainFeed
 extends Label
 
-## Only these channels are shown, rest is not something dialogue does.
+## What dialogue can change.
 const CHANNELS: Array[StringName] = [&"sanity", &"inventory", &"ledger"]
 
-## Oldest lines drop off past this.
 @export var max_lines: int = 8
-## Seconds after last new line until feed has faded out.
+## Seconds after last new line.
 @export var fade_time: float = 8.0
 
 var _lines: PackedStringArray = []
@@ -47,7 +44,7 @@ func _on_got_dialogue(line: DialogueLine) -> void:
 		_add_feed_line("note: " + notes)
 
 
-## Adds lock condition + notes of option to button text, called by [DialogueBalloon] /option.
+## Adds lock condition + notes to button text, called by [DialogueBalloon].
 static func annotate_response_button(button: Button, resource: DialogueResource) -> void:
 	if not button.has_meta(&"response"):
 		return
@@ -59,7 +56,7 @@ static func annotate_response_button(button: Button, resource: DialogueResource)
 		button.text += "  (%s)" % notes
 
 
-## Design notes above line/option id, "" when it has none.
+## "" when it has none.
 static func get_dialogue_notes(resource: DialogueResource, id: String) -> String:
 	if not resource or not resource.lines.has(id):
 		return ""
@@ -76,5 +73,5 @@ func _add_feed_line(feed_line: String) -> void:
 		_tween.kill()
 	_tween = create_tween()
 	_tween.tween_property(self, "modulate:a", 0.0, fade_time)
-	# faded feed starts ∅, else old lines come back w/ next one
+	# else old lines come back w/ next one
 	_tween.tween_callback(func() -> void: _lines.clear())

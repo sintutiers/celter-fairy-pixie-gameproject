@@ -1,37 +1,32 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
 ## Mods of player in USER_MODS_DIR: .zip w/ every file under [code]mods/<namespace>/<id>/[/code],
-## + in debug builds loose folders [code]<namespace>/<id>/[/code] (dev mode, ∅ zipping while making mod).
-## Data mod = only DATA_EXTENSIONS ∴ ∅ code runs, mounted like code mods (only raw files in own folder).
-## Sandboxed mod = DATA_EXTENSIONS + SANDBOX_EXTENSIONS w/ entry: code runs in sandbox ([SandboxMods]).
-## Code mod = anything else: mounted as pack (zip) + loaded like core mod. Runs code on players computer.
-## New/updated mods start off. ENABLED_FILE holds choice /mod + version + [code][config][/code] values,
-## outside mod managers may write it too. Read by [ModLoader] (same batch as core mods), set in Settings > Mods ([ModsOptionsMenu]).
-## Mod set = named copy of ENABLED_FILE in MOD_SETS_DIR ∴ player switches between mod lists + settings.
+## in debug builds loose folders [code]<namespace>/<id>/[/code] too ∴ ∅ zipping while making mod.
+## Data mod = only DATA_EXTENSIONS ∴ ∅ code runs.
+## Sandboxed mod = those + SANDBOX_EXTENSIONS, code runs in sandbox ([SandboxMods]).
+## Code mod = anything else, runs code on players computer.
+## New/updated mods start off. ENABLED_FILE = choice /mod + version + settings, mod managers may write it too.
 class_name GeneralMods
 extends RefCounted
 
 const USER_MODS_DIR: String = "user://mods/"
 const ENABLED_FILE: String = "user://mods/mods.cfg"
 const MOD_SETS_DIR: String = "user://mods/sets/"
-## Raw files a data mod may hold. Anything else (.gd, .tscn, .tres, .dialogue ...) = code mod.
 const DATA_EXTENSIONS: PackedStringArray = ["cfg", "png", "jpg", "jpeg", "webp", "svg", "ogg", "mp3", "wav", "ttf", "otf", "md", "txt"]
-## Code files sandboxed mod may hold on top of DATA_EXTENSIONS: SafeGDScript source + compiled program.
 const SANDBOX_EXTENSIONS: PackedStringArray = ["sgd", "elf"]
-## Folders Godot export puts imported/converted files of mod in, outside mod folder. Names hold
-## hash of source path ∴ ∅ clash w/ game, + replace_files off ∴ never overwrite game files.
+## Where Godot export puts imported/converted files of mod. Names hold hash of source path ∴ ∅ clash w/ game.
 const GODOT_EXPORT_FOLDERS: PackedStringArray = [".godot/imported/", ".godot/exported/"]
-## Files every Godot export zip has. Game has own at same path ∴ ignored after mounting.
+## In every Godot export zip. Game has own at same path ∴ ignored after mounting.
 const GLOBAL_CLASS_CACHE: String = ".godot/global_script_class_cache.cfg"
 const GODOT_EXPORT_FILES: PackedStringArray = ["project.binary", ".godot/uid_cache.bin", GLOBAL_CLASS_CACHE]
-## Thunderstore files at zip root (modexport writes them), ignored by game.
+## At zip root, ignored by game.
 const THUNDERSTORE_FILES: PackedStringArray = ["manifest.json", "README.md", "icon.png", "CHANGELOG.md"]
 
-## On = general mods are not loaded this session ("launch vanilla"). Set before first content lookup.
+## Skips general mods this session ("launch vanilla"). Set before first content lookup.
 static var is_vanilla: bool = false
 
 
-## Every mod in USER_MODS_DIR, broken ones left out (error says why).
+## Broken ones are left out + logged.
 static func find_mods() -> Array[ModManifest]:
 	var found: Array[ModManifest] = []
 	if not DirAccess.dir_exists_absolute(USER_MODS_DIR):
@@ -50,7 +45,7 @@ static func find_mods() -> Array[ModManifest]:
 	return found
 
 
-## Mods never chosen on/off in this version, [ModsWindow] asks about them on start.
+## Never chosen on/off in their current version.
 static func find_new_mods() -> Array[ModManifest]:
 	var enabled_file: ConfigFile = _read_enabled_file()
 	var new_mods: Array[ModManifest] = []
@@ -65,7 +60,7 @@ static func is_enabled(manifest: ModManifest) -> bool:
 	return enabled_file.get_value(manifest.get_key(), "version", "") == manifest.version and enabled_file.get_value(manifest.get_key(), "enabled", false)
 
 
-## Saves on/off for this version of mod. Takes effect on next start.
+## Takes effect on next start.
 static func set_enabled(manifest: ModManifest, enabled: bool) -> void:
 	var enabled_file: ConfigFile = _read_enabled_file()
 	enabled_file.set_value(manifest.get_key(), "version", manifest.version)
@@ -73,7 +68,7 @@ static func set_enabled(manifest: ModManifest, enabled: bool) -> void:
 	_write_enabled_file(enabled_file)
 
 
-## Setting key of mod w/ id: players value/default from its [code][config][/code].
+## Value player set, else default from mod.cfg.
 static func get_config_value(manifest: ModManifest, key: String) -> Variant:
 	var default: Variant = manifest.get_config_default(key)
 	if default == null:
@@ -87,7 +82,6 @@ static func set_config_value(manifest: ModManifest, key: String, value: Variant)
 	_write_enabled_file(enabled_file)
 
 
-## Names of saved mod sets.
 static func get_mod_sets() -> PackedStringArray:
 	var names: PackedStringArray = []
 	if not DirAccess.dir_exists_absolute(MOD_SETS_DIR):
@@ -98,7 +92,7 @@ static func get_mod_sets() -> PackedStringArray:
 	return names
 
 
-## Saves current on/off choices + settings as set w/ name, overwrites set w/ same name.
+## Set = named copy of ENABLED_FILE, overwrites one w/ same name.
 static func save_mod_set(set_name: String) -> bool:
 	if not set_name.is_valid_filename():
 		Log.error("mod set name \"%s\" cant be a file name" % set_name)
@@ -110,7 +104,7 @@ static func save_mod_set(set_name: String) -> bool:
 	return true
 
 
-## Makes set w/ name current choices + settings. Takes effect on next start.
+## Takes effect on next start.
 static func load_mod_set(set_name: String) -> bool:
 	var mod_set: ConfigFile = ConfigFile.new()
 	if mod_set.load(_get_mod_set_path(set_name)) != OK:
@@ -120,7 +114,7 @@ static func load_mod_set(set_name: String) -> bool:
 	return true
 
 
-## Mods [ModLoader] loads w/ core mods: enabled ones, zips mounted first.
+## Mounts their zips too.
 static func get_enabled_mods() -> Array[ModManifest]:
 	var enabled: Array[ModManifest] = []
 	if is_vanilla or Engine.is_editor_hint():
@@ -128,15 +122,15 @@ static func get_enabled_mods() -> Array[ModManifest]:
 	for manifest: ModManifest in find_mods():
 		if not is_enabled(manifest):
 			continue
-		# web build = playtest build, code of strangers stays off there
+		# web = playtest build, code of strangers stays off there
 		if OS.has_feature("web") and not manifest.is_data:
 			Log.warn("%s runs code, code mods are off on web" % manifest.id)
 			continue
-		# sandboxed code is built against SDK traits, not engine
+		# sandboxed code is built against SDK, not engine
 		if not manifest.is_data and not manifest.is_sandboxed and manifest.engine != ModManifest.get_running_engine():
 			Log.error("%s: made for Godot \"%s\", game runs %s, set engine in mod.cfg + export w/ that version" % [manifest.id, manifest.engine, ModManifest.get_running_engine()])
 			continue
-		# replace_files off ∴ pack can only add, never overwrite game/other mod files
+		# replace_files off ∴ pack can only add files
 		if manifest.zip_path != "" and not ProjectSettings.load_resource_pack(manifest.zip_path, false):
 			Log.error("%s: could not mount %s" % [manifest.id, manifest.zip_path])
 			continue
@@ -144,14 +138,13 @@ static func get_enabled_mods() -> Array[ModManifest]:
 	return enabled
 
 
-## Path in zip every file of mod must start w/: mods/<namespace>/<id>/ ∴ mounted it lands in own res:// folder.
+## Every file of mod must start w/ it ∴ mounted it lands in own res:// folder.
 static func get_zip_prefix(manifest: ModManifest) -> String:
 	return "mods/%s/%s/" % [manifest.mod_namespace, manifest.id]
 
 
-## Reads mod zip w/o loading it: mod.cfg checked, every file under get_zip_prefix (or Godot export
-## files, see GODOT_EXPORT_FOLDERS), data/code decided. Zip from Godot "Export PCK/ZIP" w/ only mod
-## folder selected works ∴ code mods can hold imported textures, sounds + models. Null + error when broken.
+## Reads zip w/o mounting it. Zip from Godot "Export PCK/ZIP" w/ only mod folder selected works too
+## ∴ code mods can hold imported textures, sounds + models. Null + error when broken.
 static func read_zip_mod(zip_path: String) -> ModManifest:
 	var zip: ZIPReader = ZIPReader.new()
 	if zip.open(zip_path) != OK:
@@ -209,7 +202,7 @@ static func _read_folder(folder: String) -> ModManifest:
 	return manifest
 
 
-## Every file below folder (ends w/ "/"), w/ folder in front.
+## folder ends w/ "/", paths include it.
 static func list_files(folder: String) -> PackedStringArray:
 	var files: PackedStringArray = []
 	for subfolder: String in DirAccess.get_directories_at(folder):
@@ -225,7 +218,7 @@ static func _get_mod_set_path(set_name: String) -> String:
 
 static func _read_enabled_file() -> ConfigFile:
 	var enabled_file: ConfigFile = ConfigFile.new()
-	# ∅ file = ∅ chosen yet, not error
+	# ∅ file = ∅ chosen yet
 	if FileAccess.file_exists(ENABLED_FILE):
 		enabled_file.load(ENABLED_FILE)
 	return enabled_file

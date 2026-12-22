@@ -1,14 +1,12 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Puts [CameraProfile] on parent [PhantomCamera3D] through its setters ∴ spring arm + camera host
-## get change too. Again on every profile change ∴ mod patches + console [code]profile[/code] show live.
-## Child of player camera in level_rig.tscn. Runs before cameras own _ready (child first) ∴
-## spring arm is made w/ profile length.
+## Puts [CameraProfile] on parent [PhantomCamera3D], again on every profile change ∴ mod patches + console show live.
+## Must be child ∴ runs before cameras own _ready + spring arm is made w/ profile length.
 class_name PlayerCameraTuning
 extends Node
 
 const DEFAULT_PROFILE_ID: String = "base:camera"
-## Numbers, shared by everything w/ same profile. ∅ = DEFAULT_PROFILE_ID.
+## ∅ = DEFAULT_PROFILE_ID.
 @export var profile: CameraProfile:
 	get:
 		if not profile:

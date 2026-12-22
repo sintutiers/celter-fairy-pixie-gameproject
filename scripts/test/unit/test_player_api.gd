@@ -1,7 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## [PlayerApi] contract .dialogue files rely on: items by id, quest stages, opinion + ledger facts, level flags.
-## Inventory + sanity are bare components, not in tree.
+## [PlayerApi] contract .dialogue files rely on.
 extends GameIsolatedTest
 
 # any quest works, stage count is read from it
@@ -30,7 +29,7 @@ func test_given_item_is_carried() -> void:
 
 func test_given_item_is_saved_by_id() -> void:
 	_api.add_item(ITEM_ID, 2)
-	# save holds full id ∴ bare dialogue id + base: id are same item
+	# save holds full id
 	assert_eq(GameState.get_or_create_state().inventory.get(ModLoader.get_full_content_id(ITEM_ID)), 2)
 
 

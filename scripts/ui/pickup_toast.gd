@@ -1,16 +1,13 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Shows "you picked up Bread", "no room for Bread"/"you used Bread" briefly > fades.
-## Listens to [signal InventoryComponent.item_added], [signal InventoryComponent.add_failed]
-## + [signal InventoryComponent.item_used]. Also "memories updated"/"new page" when journal
-## entry is written ([signal GameStateEvents.fact_changed]), from zone, dialogue/thing.
+## Shows pickups, item use + new journal entries briefly > fades.
 ## @experimental: Placeholder until there is inventory UI.
 class_name PickupToast
 extends Label
 
 const JOURNAL_ACTION: StringName = &"journal"
 
-## Seconds until message has faded out.
+## Seconds until faded out.
 @export var fade_time: float = 3.0
 
 var _tween: Tween
@@ -19,7 +16,7 @@ var _tween: Tween
 func _ready() -> void:
 	text = ""
 	GameState.events.fact_changed.connect(_on_fact_changed)
-	# player made its api in _enter_tree, which runs before any _ready, see PlayerSpawner
+	# player made its api in _enter_tree, see PlayerSpawner
 	var api: PlayerApi = PlayerApi.find_local_player_api(get_tree())
 	if not api or not api.inventory:
 		Log.error("%s: no player with InventoryComponent in scene" % name)

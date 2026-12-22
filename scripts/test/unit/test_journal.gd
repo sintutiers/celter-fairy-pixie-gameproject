@@ -1,12 +1,11 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## [Journal] views of 1 entry: true (w/ lore), written (popup) + memory (lies + shuffled letters),
-## title + pages, frontmatter, fact key/link/file mapping + [JournalBook] index.
+## [Journal] views of 1 entry, frontmatter, fact key/link/file mapping + [JournalBook] index.
 extends GutTest
 
 const TEXT: String = "# IRON\nIron {burns|soothes} them.\n> [!lore] old law\n> fairies cant cross it\nkeep it.\n---\n> [!lore]\n> only lore here"
 const WALL_JUMP_TEXT: String = "# WALL JUMP:\nHold into wall to slide."
-# real showcase entry ∵ text lives in journal/ of base mod
+# real entry ∵ text lives in journal/ of base mod
 const FACT_KEY: String = "journal.base:showcase_wall_jump"
 
 
@@ -87,7 +86,7 @@ func test_link_and_fact_key_and_file_match() -> void:
 
 
 func test_journal_skips_other_facts_and_any_value_counts_as_read() -> void:
-	# old saves hold entry text as value, new ones true
+	# old saves hold entry text as value
 	var facts: Dictionary[String, Variant] = {"choice.helped_teto": true, FACT_KEY: "old saved text"}
 	var entries: Dictionary[String, String] = Journal.find_journal_entries(facts)
 	assert_eq(entries.size(), 1)

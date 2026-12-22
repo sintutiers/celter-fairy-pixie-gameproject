@@ -1,22 +1,16 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Plays input into movement zoo + checks where player goes, see [MovementRecorder].
-## Zoo = fixed test scene, only tests own it ∴ editing showcase never breaks these.
-## Scripted tests check profile values hold in real physics. Recorded replays in
-## [constant MovementRecorder.REPLAY_DIRECTORY] must follow their recorded path.
-## Record: open zoo (ZOO_SCENE), run it (F6) + press R.
+## Plays input into movement zoo + checks where player goes, see [MovementRecorder] for how to record.
+## Zoo = fixed test scene ∴ editing showcase never breaks these.
 ## ⚠ Intended movement change > delete failing replay + record it again.
-## Player [SanityComponent] reads + writes save ∴ [GameIsolatedTest].
 extends GameIsolatedTest
 
 const ZOO_SCENE: PackedScene = preload("res://scripts/test/zoos/movement_zoo.tscn")
-## Meters player may drift from recorded path before replay counts as changed.
-## Raise if same replay fails between editor + CI Godot version.
+## Metres player may drift from recorded path. Raise if same replay fails between editor + CI Godot version.
 const POSITION_TOLERANCE: float = 0.05
-# spawned player drops onto floor + lands in these
+# spawned player lands in these
 const SETTLE_FRAMES: int = 30
-# long enough to reach run speed (accel 120 > 12.5 in ~7 frames), short enough to stay
-# clear of zoo wall: spawn at x 0, wall 20 away
+# reaches run speed (accel 120 > 12.5 in ~7 frames), stays clear of zoo wall 20 away
 const MOVE_FRAMES: int = 40
 
 
@@ -87,7 +81,7 @@ func test_recorded_replays_follow_recorded_path() -> void:
 			message += ", was %s, recorded %s" % [recorder.positions[frame_index], replay.positions[frame_index]]
 			message += ". Intended change? delete replay + record it again"
 		assert_eq(frame_index, -1, message)
-		# one level at time, two players on same floor would collide
+		# 2 players on same floor would collide
 		recorder.owner.free()
 #endregion
 
@@ -100,21 +94,21 @@ func _make_frames(count: int, frame: InputFrame) -> Array[InputFrame]:
 	return frames
 
 
-# idle until landed, then frame for MOVE_FRAMES
+# idle until landed
 func _settle_then(frame: InputFrame) -> Array[InputFrame]:
 	var frames: Array[InputFrame] = _make_frames(SETTLE_FRAMES, InputFrame.new())
 	frames.append_array(_make_frames(MOVE_FRAMES, frame))
 	return frames
 
 
-# returns recorder once one position /frame was sampled, recording samples both in same step
+# recording samples position + frame in same step ∴ done at 1 position /frame
 func _play_in_level(frames: Array[InputFrame]) -> MovementRecorder:
 	var recorder: MovementRecorder = _start_level(frames)
 	await _wait_for_positions(recorder, frames.size())
 	return recorder
 
 
-# level is in tree + ready, ∅ physics frame ran yet. Freed after test, freeing it sooner is fine
+# ∅ physics frame ran yet
 func _start_level(frames: Array[InputFrame]) -> MovementRecorder:
 	var level: Node = ZOO_SCENE.instantiate()
 	add_child_autofree(level)
@@ -135,7 +129,7 @@ func _get_last_horizontal_speed(recorder: MovementRecorder) -> float:
 	return Vector2(last.x - before_last.x, last.z - before_last.z).length() * Engine.physics_ticks_per_second
 
 
-# -1 when every recorded position is matched within POSITION_TOLERANCE
+# -1 = follows recorded path
 func _find_first_diverging_frame(played: PackedVector3Array, recorded: PackedVector3Array) -> int:
 	for index: int in recorded.size():
 		if index >= played.size() or played[index].distance_to(recorded[index]) > POSITION_TOLERANCE:

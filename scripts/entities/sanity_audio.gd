@@ -1,11 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Sound answer (GDD Presentation, sanity changes audio): lower sanity zone muffles all sound
-## (low pass on Master), detunes music (pitch shift on Music bus) + plays whispers from
-## random spot near player at/below whisper_zone. 1 warped theme, not 1 /zone.
-## W/ Subtitles option on, subtitle says where each whisper came from (GDD: subtitles for important sounds).
+## Lower sanity zone muffles all sound, detunes music + plays whispers near player (GDD Presentation).
 ## Low pass + pitch shift sit off in default_bus_layout.tres, on only while this is in tree.
-## Works alone, finds player itself.
 ## @experimental: Prototype for FDD questions, in showcase 18_Seeing.
 class_name SanityAudio
 extends Node
@@ -14,13 +10,13 @@ const MASTER_BUS: StringName = &"Master"
 const MUSIC_BUS: StringName = &"Music"
 
 const DEFAULT_PROFILE_ID: String = "base:sanity_audio"
-## Numbers, shared by everything w/ same profile. ∅ = DEFAULT_PROFILE_ID.
+## ∅ = DEFAULT_PROFILE_ID.
 @export var profile: SanityAudioProfile:
 	get:
 		if not profile:
 			profile = Profile.load_by_id(DEFAULT_PROFILE_ID)
 		return profile
-## Caption for whispers, hidden between them. ∅ = no captions.
+## Says where each whisper came from, w/ Subtitles option on. ∅ = no captions.
 @export var subtitle: Label
 
 var _api: PlayerApi
@@ -59,7 +55,7 @@ func _ready() -> void:
 	add_child(timer)
 
 
-# bus effects outlive scenes ∴ off here, else menu stays muffled
+# bus effects outlive scenes ∴ menu would stay muffled
 func _exit_tree() -> void:
 	_disable_bus_effect(MASTER_BUS, _low_pass)
 	_disable_bus_effect(MUSIC_BUS, _pitch_shift)
@@ -87,7 +83,7 @@ func _play_whisper() -> void:
 		get_tree().create_timer(profile.subtitle_time).timeout.connect(subtitle.hide)
 
 
-# relative to camera, not player: camera is what screen + ears follow
+# relative to camera ∵ that is what screen + ears follow
 func _get_direction_name(offset: Vector3) -> String:
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	if not camera:
@@ -99,7 +95,7 @@ func _get_direction_name(offset: Vector3) -> String:
 	return "ahead" if front > 0.0 else "behind you"
 
 
-# first effect of type on bus, turned on/null + error
+# null + error when bus has ∅ of type
 func _enable_bus_effect(bus: StringName, type: Variant) -> AudioEffect:
 	var bus_index: int = AudioServer.get_bus_index(bus)
 	for effect_index: int in AudioServer.get_bus_effect_count(bus_index) if bus_index != -1 else 0:

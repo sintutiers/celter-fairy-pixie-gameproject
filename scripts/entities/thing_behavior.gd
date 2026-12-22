@@ -1,9 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Base for node that drives its [Node3D] parent from player state. Sits on world things, not on
-## player body ∴ not [Component] + finds player itself, like HUD widgets.
-## Finds parent, local 3D player + its [PlayerApi] in _ready, then runs
-## _on_behavior_ready. Missing one = 1 error, processing off + hook never runs.
+## Base for node that drives its [Node3D] parent from player state. Not [Component] ∵ it sits on world things.
+## Missing parent/player/api = 1 error, processing off + _on_behavior_ready never runs.
 class_name ThingBehavior
 extends Node
 
@@ -12,8 +10,7 @@ var _player: Node3D
 var _api: PlayerApi
 
 
-## Turns node to face target_position on ground plane, front = +Z.
-## is_turned_away = back faces it. ∅ while target is straight above/below node.
+## Front = +Z, is_turned_away = back faces target. ∅ while target is straight above/below node.
 static func face_horizontally(node: Node3D, target_position: Vector3, is_turned_away: bool = false) -> void:
 	var to_target: Vector3 = target_position - node.global_position
 	to_target.y = 0.0
@@ -35,6 +32,6 @@ func _ready() -> void:
 	_on_behavior_ready()
 
 
-## Runs once parent, player + api are found. Check own needs here. Does ∅ here.
+## Parent, player + api are set. Check own needs here.
 func _on_behavior_ready() -> void:
 	pass

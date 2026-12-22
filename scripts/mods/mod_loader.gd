@@ -1,15 +1,11 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Loads mods + holds content they register. Core mods = folders in CORE_MODS_DIR, loaded
-## once on first content lookup. Engine core reaches mod content only through here (content ids),
-## never by mod path, see test_engine_core_never_points_at_mods.
-## Content id = [code]"<mod id>:<name>"[/code], name = .tres/.tscn file name in the mods CONTENT_FOLDERS.
-## Bare name = DEFAULT_NAMESPACE ∴ dialogue keeps [code]add_item("bread")[/code] for base game.
-## Load order: dependencies first, then mod id. Phases, each done by every mod before next:
-## register (content folders + [method ModMain.register]) > [code][new][/code] + [code][spawn][/code] sections > patch ([code][patch][/code] sections +
-## [method ModMain.patch] + [code][asset][/code] swaps) > final ([method ModMain.final]).
-## Enabled general mods ([GeneralMods]) load in same batch as core mods ∴ they can replace them.
-## Conflicts: core vs core = error, rest = warning.
+## Loads mods + holds content they register. Engine core reaches mod content only through here
+## (content ids), never by mod path.
+## Content id = [code]"<mod id>:<file name>"[/code], bare name = DEFAULT_NAMESPACE.
+## Load order: dependencies first > mod id. Phases, each done by every mod before next:
+## register > [code][new][/code] + [code][spawn][/code] > patch ([code][patch][/code], [code][asset][/code], [method ModMain.patch]) > final.
+## Core + enabled general mods ([GeneralMods]) load in 1 batch ∴ general ones can replace core ones.
 # tool ∵ Journal + ExplanationZone (tool) find journal folder through it in editor inspector
 @tool
 class_name ModLoader
@@ -17,26 +13,83 @@ extends RefCounted
 
 const MODS_DIR: String = "res://mods/"
 const CORE_MODS_DIR: String = "res://mods/core/"
-## Mod id of base game content, used for bare names.
 const DEFAULT_NAMESPACE: String = "base"
-## Content kind > folder in mod. Every .tres/.tscn there is registered as [code]<mod id>:<file name>[/code].
+## Content kind > folder in mod. Every .tres/.tscn there gets registered.
 const CONTENT_FOLDERS: Dictionary[StringName, String] = {
 	&"item": "items", &"quest": "quests", &"scene": "entities", &"profile": "profiles", &"level": "levels",
 }
-## Kind of level scenes, order comes from [CampaignProfile].
 const LEVEL_KIND: StringName = &"level"
-## Kind of [Profile]s, resolved (based_on, user tuning, check_values) after patch phase.
 const PROFILE_KIND: StringName = &"profile"
-## Kinds whose resources extend [Profile] ∴ based_on works: new item/quest from existing one.
+## Kinds whose resources extend [Profile] ∴ based_on works.
 const INHERITING_KINDS: Array[StringName] = [&"profile", &"item", &"quest"]
-## Players own tuning: [code][patch profile <id>][/code] sections only, applied after every mod ∴ wins.
-## [code]profile dump[/code] writes every current value commented out to USER_TUNING_DEFAULTS_FILE.
+## Players own tuning: [code][patch profile <id>][/code] sections only, applied after every mod.
 const USER_TUNING_FILE: String = "user://tuning.cfg"
 const USER_TUNING_DEFAULTS_FILE: String = "user://tuning_defaults.cfg"
-## Mod id of user tuning file + console tweaks, last layer ∴ never reported as conflict.
+## Mod id of USER_TUNING_FILE + console tweaks, never reported as conflict.
 const USER_LAYER_ID: String = "user"
-## Path of level to load for path/uid level manager has (saved/door/campaign): mod that replaced
-## its level wins. Level of no mod = path itself.
+const SCENE_KIND: StringName = &"scene"
+## Some loaded mod must provide these, else game cant run. Replaceable, not removable.
+const REQUIRED_CAPABILITIES: Array[String] = ["player"]
+const PROJECT_THEME_SETTING: String = "gui/theme/custom"
+
+static var _mods: Dictionary[String, ModManifest] = {}
+static var _mod_scripts: Dictionary[String, ModMain] = {}
+# kind > content id > path
+static var _content_paths: Dictionary[StringName, Dictionary] = {}
+static var _content_ids_by_path: Dictionary[String, String] = {}
+# "<kind> <id>.<property>" > mod id that patched it, for conflicts
+static var _patched_by: Dictionary[String, String] = {}
+# held ∵ cache drops patched resource once ∅ uses it
+static var _patched_resources: Array[Resource] = []
+# scene id > [{node, property, value}] ∵ PackedScene has ∅ fields to set
+static var _scene_patches: Dictionary[String, Array] = {}
+# scene id > [replacement scene id, mod id]
+static var _scene_replacements: Dictionary[String, PackedStringArray] = {}
+# scene id > node path > [script, mod id]
+static var _script_replacements: Dictionary[String, Dictionary] = {}
+# level id > [{mod, name, scene, parent, values}]
+static var _level_spawns: Dictionary[String, Array] = {}
+# profile w/ based_on > fields it still takes from parent
+static var _inherited_fields: Dictionary[Profile, Array] = {}
+static var _is_loaded: bool = false
+static var _is_started: bool = false
+static var _is_project_theme_swapped: bool = false
+static var _is_watching_editor_files: bool = false
+
+
+## "bread" > "base:bread".
+static func get_full_content_id(id: String) -> String:
+	return id if ":" in id else "%s:%s" % [DEFAULT_NAMESPACE, id]
+
+
+## "" when ∅ registered it.
+static func get_content_path(kind: StringName, id: String) -> String:
+	_ensure_core_mods_loaded()
+	return _content_paths.get(kind, {}).get(get_full_content_id(id), "")
+
+
+## In load order.
+static func get_content_ids(kind: StringName) -> Array[String]:
+	_ensure_core_mods_loaded()
+	var ids: Array[String] = []
+	ids.assign(_content_paths.get(kind, {}).keys())
+	return ids
+
+
+## "" when path is not content. Mod that is off/replaced still gives its id
+## ∴ [PlaceholderResolver] can find replacement.
+static func get_content_id(path: String) -> String:
+	_ensure_core_mods_loaded()
+	if _content_ids_by_path.has(path):
+		return _content_ids_by_path[path]
+	# res://mods/<namespace>/<id>/<content folder>/<name>.tscn
+	var parts: PackedStringArray = path.trim_prefix(MODS_DIR).split("/")
+	if not path.begins_with(MODS_DIR) or parts.size() != 4 or parts[2] not in CONTENT_FOLDERS.values():
+		return ""
+	return "%s:%s" % [parts[1], parts[3].get_basename()]
+
+
+## Path/uid of level > path to load: mod that replaced level wins, level of no mod = path itself.
 static func get_level_path(level_path: String) -> String:
 	var path: String = ResourceUID.ensure_path(level_path)
 	var level_id: String = get_content_id(path)
@@ -49,79 +102,14 @@ static func get_level_path(level_path: String) -> String:
 	return active_path
 
 
-## Kind of entity scenes, patched per instance by apply_scene_patches, not on cached resource.
-const SCENE_KIND: StringName = &"scene"
-## Capabilities some loaded mod must provide, else game cant run. Replaceable (other mod provides it), not removable.
-const REQUIRED_CAPABILITIES: Array[String] = ["player"]
-## Project theme loads before any autoload ∴ asset swaps of its fonts/images refresh it after.
-const PROJECT_THEME_SETTING: String = "gui/theme/custom"
-
-static var _mods: Dictionary[String, ModManifest] = {}
-static var _mod_scripts: Dictionary[String, ModMain] = {}
-# kind > content id > path
-static var _content_paths: Dictionary[StringName, Dictionary] = {}
-static var _content_ids_by_path: Dictionary[String, String] = {}
-# "<kind> <id>.<property>" > mod id that patched it, for conflicts
-static var _patched_by: Dictionary[String, String] = {}
-# patches live on cached resource, cache drops it when ∅ holds it ∴ held here
-static var _patched_resources: Array[Resource] = []
-# scene id > [{node, property, value}] ∵ PackedScene has ∅ fields to set, applied on each instance
-static var _scene_patches: Dictionary[String, Array] = {}
-# scene id > [scene id that replaces it, mod id that did it]
-static var _scene_replacements: Dictionary[String, PackedStringArray] = {}
-# scene id > node path > [script, mod id] that replaces script of that node, see replace_node_script
-static var _script_replacements: Dictionary[String, Dictionary] = {}
-# level id > [{mod, name, scene, parent, values}] from [spawn] sections, see spawn_level_additions
-static var _level_spawns: Dictionary[String, Array] = {}
-# profile w/ based_on > fields it still takes from parent, own patch/tuning of field drops it
-static var _inherited_fields: Dictionary[Profile, Array] = {}
-static var _is_loaded: bool = false
-static var _is_started: bool = false
-static var _is_project_theme_swapped: bool = false
-static var _is_watching_editor_files: bool = false
-
-
-## Id w/ DEFAULT_NAMESPACE added when it has none: "bread" > "base:bread".
-static func get_full_content_id(id: String) -> String:
-	return id if ":" in id else "%s:%s" % [DEFAULT_NAMESPACE, id]
-
-
-## Path of content w/ kind (CONTENT_FOLDERS key) + id/"" when ∅ registered it.
-static func get_content_path(kind: StringName, id: String) -> String:
-	_ensure_core_mods_loaded()
-	return _content_paths.get(kind, {}).get(get_full_content_id(id), "")
-
-
-## Every registered id of kind, in load order.
-static func get_content_ids(kind: StringName) -> Array[String]:
-	_ensure_core_mods_loaded()
-	var ids: Array[String] = []
-	ids.assign(_content_paths.get(kind, {}).keys())
-	return ids
-
-
-## Content id of resource at path/"" when it is not content. File in content folder of mod that is
-## not loaded (off/replaced) still gives its id ∴ [PlaceholderResolver] finds replacement/skips it.
-static func get_content_id(path: String) -> String:
-	_ensure_core_mods_loaded()
-	if _content_ids_by_path.has(path):
-		return _content_ids_by_path[path]
-	# res://mods/<namespace>/<id>/<content folder>/<name>.tscn
-	var parts: PackedStringArray = path.trim_prefix(MODS_DIR).split("/")
-	if not path.begins_with(MODS_DIR) or parts.size() != 4 or parts[2] not in CONTENT_FOLDERS.values():
-		return ""
-	return "%s:%s" % [parts[1], parts[3].get_basename()]
-
-
-## Scene id that spawns for scene_id: replacement of a mod (see replace_scene)/scene_id itself.
+## scene_id itself when ∅ replaced it.
 static func get_active_scene_id(scene_id: String) -> String:
 	_ensure_core_mods_loaded()
 	var full_id: String = get_full_content_id(scene_id)
 	return _scene_replacements[full_id][0] if _scene_replacements.has(full_id) else full_id
 
 
-## Fresh instance of scene id as mods want it: active scene (replace_scene), node scripts swapped,
-## scene patches set. Null + error when ∅ loaded mod has it. For code that spawns content at runtime.
+## Fresh instance w/ replacements + patches of mods. Null + error when ∅ loaded mod has scene.
 static func instantiate_scene(scene_id: String) -> Node:
 	var active_id: String = get_active_scene_id(scene_id)
 	var path: String = get_content_path(SCENE_KIND, active_id)
@@ -134,8 +122,8 @@ static func instantiate_scene(scene_id: String) -> Node:
 	return instance
 
 
-## Swaps node scripts of fresh instance (not in tree yet) like mods asked, see replace_node_script.
-## Values node had keep when new script has same field. Call before level edits + apply_scene_patches.
+## Swaps node scripts like mods asked, fields new script also has keep their value.
+## instance must not be in tree yet, call before apply_scene_patches.
 static func apply_scene_scripts(scene_id: String, instance: Node) -> void:
 	_ensure_core_mods_loaded()
 	var replacements: Dictionary = _script_replacements.get(get_full_content_id(scene_id), {})
@@ -144,7 +132,7 @@ static func apply_scene_scripts(scene_id: String, instance: Node) -> void:
 		if not node:
 			Log.error("%s: node %s w/ replaced script is gone" % [scene_id, node_path])
 			continue
-		# set_script resets fields ∴ copied over
+		# set_script resets fields
 		var kept: Dictionary = {}
 		for property: Dictionary in node.get_property_list():
 			if property["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE and property["usage"] & PROPERTY_USAGE_STORAGE:
@@ -155,8 +143,7 @@ static func apply_scene_scripts(scene_id: String, instance: Node) -> void:
 				node.set(field, kept[field])
 
 
-## Sets [code][patch scene <id>/<node path>][/code] values on fresh instance of scene id.
-## [PlaceholderResolver] calls it ∴ only placeholder instances get scene patches.
+## Sets [code][patch scene <id>/<node path>][/code] values, instance must not be in tree yet.
 static func apply_scene_patches(scene_id: String, instance: Node) -> void:
 	_ensure_core_mods_loaded()
 	for patch: Dictionary in _scene_patches.get(get_full_content_id(scene_id), []):
@@ -167,8 +154,8 @@ static func apply_scene_patches(scene_id: String, instance: Node) -> void:
 			Log.error("%s: patched node %s is gone" % [scene_id, patch["node"]])
 
 
-## Puts [code][spawn <level id> <node name>][/code] things of mods into fresh level (not in tree
-## yet). Level calls it after resolving its placeholders.
+## Adds [code][spawn <level id> <node name>][/code] things to level, which must not be in tree yet.
+## Resolve its placeholders first ∴ parent can be one.
 static func spawn_level_additions(level: Node) -> void:
 	_ensure_core_mods_loaded()
 	for spawn: Dictionary in _level_spawns.get(get_content_id(level.scene_file_path), []):
@@ -186,7 +173,7 @@ static func spawn_level_additions(level: Node) -> void:
 		instance.owner = level
 
 
-## Loaded mods as sorted "id@version" list ([code]a@1.0.0,b@0.2.0[/code]), [code]Net[/code] compares it w/ other players.
+## Sorted [code]a@1.0.0,b@0.2.0[/code], [code]Net[/code] compares it w/ other players.
 static func get_mod_list_key() -> String:
 	var mods: PackedStringArray = []
 	for manifest: ModManifest in get_loaded_mods():
@@ -195,30 +182,27 @@ static func get_mod_list_key() -> String:
 	return ",".join(mods)
 
 
-## Loaded mod w/ id/null.
+## Null when not loaded.
 static func get_manifest(mod_id: String) -> ModManifest:
 	_ensure_core_mods_loaded()
 	return _mods.get(mod_id)
 
 
-## True for loaded mod inside game (not from player).
 static func is_core_mod(mod_id: String) -> bool:
 	var manifest: ModManifest = get_manifest(mod_id)
 	return manifest != null and not manifest.is_general
 
 
-## GameLog channel of mod, see [method ModApi.write_log].
 static func get_log_channel(mod_id: String) -> StringName:
 	return StringName("mod_" + mod_id)
 
 
-## Loads every mod now if not done yet. [code]ModBoot[/code] (first autoload) calls it ∴ asset swaps
-## happen before menu, music + theme load anything.
+## [code]ModBoot[/code] calls it early ∴ asset swaps happen before menu, music + theme load anything.
 static func load_mods() -> void:
 	_ensure_core_mods_loaded()
 
 
-## Every loaded mod, in load order.
+## In load order.
 static func get_loaded_mods() -> Array[ModManifest]:
 	_ensure_core_mods_loaded()
 	var loaded: Array[ModManifest] = []
@@ -226,7 +210,7 @@ static func get_loaded_mods() -> Array[ModManifest]:
 	return loaded
 
 
-## Folder of loaded mod w/ id, ends w/ "/". "" + error when ∅ loaded it.
+## Ends w/ "/". "" + error when not loaded.
 static func get_mod_folder(mod_id: String) -> String:
 	_ensure_core_mods_loaded()
 	if not _mods.has(mod_id):
@@ -235,21 +219,19 @@ static func get_mod_folder(mod_id: String) -> String:
 	return _mods[mod_id].folder
 
 
-## Loads mods in folders ([code].../<namespace>/<id>/[/code]) after core mods: checks mod.cfg,
-## dependencies, capabilities + replaces, then runs phases. Returns false + pushes error when one is skipped.
-## Tests + later general mods call it, core mods load through it on first lookup.
+## Loads mods on top of ones already loaded, for tests. False + error when one is skipped.
 static func load_mod_folders(folder_paths: PackedStringArray) -> bool:
 	_ensure_core_mods_loaded()
 	return _load_manifests(folder_paths)
 
 
-## Sets values (property > value) on content, see [method ModApi.patch]. False + error when one cant go on.
+## See [method ModApi.patch]. False + error when value cant go on.
 static func patch_content(mod_id: String, kind: StringName, id: String, values: Dictionary) -> bool:
 	var label: String = "%s %s" % [kind, id]
 	if not CONTENT_FOLDERS.has(kind):
 		Log.error("%s: patch of unknown kind %s, kinds: %s" % [mod_id, kind, CONTENT_FOLDERS.keys()])
 		return false
-	# scene id may end in /<node path>: "base:wisp/Presence"
+	# "base:wisp/Presence" = node in scene
 	var id_and_node: PackedStringArray = id.split("/", true, 1) if kind == SCENE_KIND else PackedStringArray([id])
 	var full_id: String = get_full_content_id(id_and_node[0])
 	var path: String = _content_paths[kind].get(full_id, "")
@@ -267,7 +249,7 @@ static func patch_content(mod_id: String, kind: StringName, id: String, values: 
 	return is_patched
 
 
-## Placeholders of scene_id spawn with_scene_id instead, see [method ModApi.replace_scene].
+## See [method ModApi.replace_scene].
 static func replace_scene(mod_id: String, scene_id: String, with_scene_id: String) -> bool:
 	var full_id: String = get_full_content_id(scene_id)
 	var full_with_id: String = get_full_content_id(with_scene_id)
@@ -281,8 +263,7 @@ static func replace_scene(mod_id: String, scene_id: String, with_scene_id: Strin
 	return true
 
 
-## Node at node_path in scene_id gets script instead, see [method ModApi.replace_node_script].
-## Script must extend scene node script (or its class when it has none) ∴ every caller of old one still works.
+## See [method ModApi.replace_node_script].
 static func replace_node_script(mod_id: String, scene_id: String, node_path: String, script: Script) -> bool:
 	var full_id: String = get_full_content_id(scene_id)
 	var path: String = get_content_path(SCENE_KIND, full_id)
@@ -304,7 +285,7 @@ static func replace_node_script(mod_id: String, scene_id: String, node_path: Str
 	return true
 
 
-## Mod id of loaded mod that provides capability ([code]provides[/code] in mod.cfg)/"".
+## Mod id, "" when ∅ loaded mod provides it.
 static func get_capability_provider(capability: String) -> String:
 	_ensure_core_mods_loaded()
 	for manifest: ModManifest in _mods.values():
@@ -313,19 +294,19 @@ static func get_capability_provider(capability: String) -> String:
 	return ""
 
 
-## Object a mod handed out for capability (see provide_capability)/null.
+## Null until mod handed it out, see provide_capability.
 static func get_capability(capability: String) -> Object:
 	_ensure_core_mods_loaded()
 	return Engine.get_singleton(capability) if Engine.has_singleton(capability) else null
 
 
-## Hands out object for capability mod provides, others get it w/ get_capability. Last one wins.
+## Last one wins.
 static func provide_capability(mod_id: String, capability: String, object: Object) -> bool:
 	var manifest: ModManifest = get_manifest(mod_id)
 	if not manifest or capability not in manifest.provides:
 		Log.error("%s: provides %s only when its mod.cfg [load] provides lists it" % [mod_id, capability])
 		return false
-	# Engine singleton registry ∴ ∅ own one. Capability names are lowercase, engine ones PascalCase
+	# engine singletons = ready registry. Capability names are lowercase, engine ones PascalCase ∴ ∅ clash
 	if Engine.has_singleton(capability):
 		Engine.unregister_singleton(capability)
 	Engine.register_singleton(capability, object)
@@ -350,13 +331,12 @@ static func _ensure_core_mods_loaded() -> void:
 	_is_loaded = true
 	_watch_editor_files()
 	var manifests: Array[ModManifest] = []
-	# list_directory ∵ DirAccess lists PCK contents in export
+	# DirAccess lists raw PCK contents in export
 	for entry: String in ResourceLoader.list_directory(CORE_MODS_DIR):
 		var manifest: ModManifest = ModManifest.load_from_folder(CORE_MODS_DIR + entry) if entry.ends_with("/") else null
 		if manifest:
 			manifests.append(manifest)
-	# 1 batch w/ core ∴ mod of player can replace core mod (total conversion).
-	# GeneralMods is no tool script ∴ not touched in editor
+	# GeneralMods is no tool script
 	if not Engine.is_editor_hint():
 		manifests.append_array(GeneralMods.get_enabled_mods())
 	_load_manifest_list(manifests)
@@ -365,8 +345,8 @@ static func _ensure_core_mods_loaded() -> void:
 			Log.error("∅ loaded mod provides %s, game cant run w/o it" % capability)
 
 
-# editor keeps static vars all session ∴ new/renamed content would stay unknown until restart.
-# EditorInterface through Engine ∵ class does not exist in exported game
+# editor keeps static vars all session ∴ new content would stay unknown until restart
+# through Engine ∵ EditorInterface class does not exist in export
 static func _watch_editor_files() -> void:
 	if not Engine.is_editor_hint() or _is_watching_editor_files or not Engine.has_singleton(&"EditorInterface"):
 		return
@@ -375,8 +355,8 @@ static func _watch_editor_files() -> void:
 	file_system.connect(&"filesystem_changed", func() -> void: forget_loaded_mods())
 
 
-## Drops loaded mods + resources held for them, next lookup loads again. Patches stay ∴ editor + exit only
-## (ModBoot, else static vars hold resources past engine cleanup = leak error).
+## Next lookup loads again. Patches stay on resources ∴ only for editor + exit
+## (static vars holding resources past engine cleanup = leak error).
 static func forget_loaded_mods() -> void:
 	_is_loaded = false
 	for state: Variant in [_mods, _mod_scripts, _content_paths, _content_ids_by_path, _patched_by, _patched_resources,
@@ -398,7 +378,7 @@ static func _load_manifests(folder_paths: PackedStringArray) -> bool:
 
 static func _load_manifest_list(manifests: Array[ModManifest]) -> bool:
 	var ordered: Array[ModManifest] = _sort_by_dependencies(_drop_replaced_mods(manifests))
-	# others may need the dropped mod ∴ again until ∅ drops
+	# others may need dropped mod ∴ again until ∅ drops
 	var previous_size: int = -1
 	while ordered.size() != previous_size:
 		previous_size = ordered.size()
@@ -406,7 +386,7 @@ static func _load_manifest_list(manifests: Array[ModManifest]) -> bool:
 	for manifest: ModManifest in ordered:
 		_register_mod(manifest)
 		_call_mod_script(manifest, &"register")
-	# after every register ∴ based_on/scene can be content of any loaded mod
+	# after every register ∴ based_on/scene can point at any loaded mod
 	for manifest: ModManifest in ordered:
 		_add_new_content(manifest)
 		_add_level_spawns(manifest)
@@ -418,31 +398,28 @@ static func _load_manifest_list(manifests: Array[ModManifest]) -> bool:
 	_resolve_profiles()
 	for manifest: ModManifest in ordered:
 		_call_mod_script(manifest, &"final")
-	# loaded after start (load_mod_folders) ∴ started right away
+	# loaded after start_mods ∴ missed it
 	if _is_started:
 		for manifest: ModManifest in ordered:
 			_call_mod_script(manifest, &"started")
 	return ordered.size() == manifests.size()
 
 
-## Runs [method ModMain.started] of every loaded mod in load order, once. [ModBoot] calls it.
+## Runs [method ModMain.started] once.
 static func start_mods() -> void:
 	if _is_started:
 		return
 	_is_started = true
-	# insertion order = load order
 	for mod_id: String in _mods:
 		_call_mod_script(_mods[mod_id], &"started")
 
 
-## Sets field of profile w/ id, see console [code]profile[/code]. Emits [signal Resource.changed]
-## ∴ users that cache values can reread. False + error when field/type is wrong.
+## Emits [signal Resource.changed]. False + error when field/type is wrong.
 static func set_profile_value(id: String, property: String, value: Variant) -> bool:
 	return patch_content(USER_LAYER_ID, PROFILE_KIND, id, { property: value })
 
 
-## Writes [code][patch profile <id>][/code] w/ every field of every profile, commented out, to path.
-## Uncomment + change lines, save as USER_TUNING_FILE ∴ like a dotfile w/ all defaults listed.
+## Writes every field of every profile as [code][patch profile <id>][/code] lines, copy from it into USER_TUNING_FILE.
 static func write_profile_values(path: String, is_commented: bool) -> bool:
 	_ensure_core_mods_loaded()
 	var lines: PackedStringArray = PackedStringArray(["; every profile value, file: %s" % path])
@@ -450,7 +427,7 @@ static func write_profile_values(path: String, is_commented: bool) -> bool:
 		var profile: Profile = load(get_content_path(PROFILE_KIND, id)) as Profile
 		lines.append("\n[%s%s %s]" % [ModManifest.PATCH_SECTION_PREFIX, PROFILE_KIND, id])
 		for property: Dictionary in profile.get_property_list():
-			# objects (sounds, textures) cant go in tuning file, see ModManifest.FORBIDDEN_GENERAL_TEXT
+			# objects cant go in tuning file, see ModManifest.FORBIDDEN_GENERAL_TEXT
 			var is_plain_value: bool = typeof(profile.get(property["name"])) != TYPE_OBJECT
 			if is_plain_value and property["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE and property["usage"] & PROPERTY_USAGE_STORAGE:
 				lines.append("%s%s = %s" % ["; " if is_commented else "", property["name"], var_to_str(profile.get(property["name"]))])
@@ -462,7 +439,7 @@ static func write_profile_values(path: String, is_commented: bool) -> bool:
 	return true
 
 
-# after patches: based_on reads patched parents, user tuning comes last ∴ wins, then every profile checks itself
+# after patches ∴ based_on reads patched parents. user tuning last ∴ wins
 static func _resolve_profiles() -> void:
 	if Engine.is_editor_hint():
 		return
@@ -481,7 +458,7 @@ static func _resolve_profiles() -> void:
 		(load(get_content_path(PROFILE_KIND, id)) as Profile).check_values()
 
 
-# parent first ∴ chain a > b > c reads resolved values. chain = ids on the way, catches loops
+# parent first ∴ chain a > b > c reads resolved values
 static func _inherit_profile_values(kind: StringName, id: String, chain: PackedStringArray) -> void:
 	var profile: Profile = load(get_content_path(kind, id)) as Profile
 	if not profile or profile.based_on == "" or _inherited_fields.has(profile):
@@ -496,7 +473,7 @@ static func _inherit_profile_values(kind: StringName, id: String, chain: PackedS
 		Log.error("%s: based_on %s is no loaded profile of same type" % [id, profile.based_on])
 		return
 	_inherit_profile_values(kind, parent_id, chain + PackedStringArray([id]))
-	# fresh instance ∵ Script.get_property_default_value = null outside editor builds
+	# fresh instance ∵ Script.get_property_default_value = null in export
 	var defaults: Profile = (profile.get_script() as GDScript).new()
 	var fields: Array[String] = []
 	for property: Dictionary in profile.get_property_list():
@@ -507,15 +484,15 @@ static func _inherit_profile_values(kind: StringName, id: String, chain: PackedS
 			fields.append(name)
 	_inherited_fields[profile] = fields
 	_copy_inherited_values(profile, parent)
-	# patch/console/tuning on parent emits changed ∴ variants follow, their own changed reaches their variants.
-	# 1 connection /parent ∵ connect ignores bound args. bound to ids ∵ callable holding parent = parent holds itself = leak
+	# own changed of variant reaches its variants in turn
+	# 1 connection /parent ∵ connect ignores bound args. binds ids ∵ parent in callable = holds itself = leak
 	if not parent.changed.is_connected(_on_inherited_parent_changed):
 		parent.changed.connect(_on_inherited_parent_changed.bind(kind, parent_id))
 
 
 static func _on_inherited_parent_changed(kind: StringName, parent_id: String) -> void:
 	var parent: Profile = load(get_content_path(kind, parent_id)) as Profile
-	# same id may be item + quest ∴ type must match too, like when based_on was resolved
+	# item + quest can share id ∴ type must match too
 	for profile: Profile in _inherited_fields:
 		if get_full_content_id(profile.based_on) == parent_id and is_instance_of(profile, parent.get_script()):
 			_copy_inherited_values(profile, parent)
@@ -530,7 +507,7 @@ static func _copy_inherited_values(profile: Profile, parent: Profile) -> void:
 static func _apply_user_tuning() -> void:
 	if not FileAccess.file_exists(USER_TUNING_FILE):
 		return
-	# same checks as mod of player ∴ file cant build objects/load scripts
+	# checked like mod of player ∴ file cant build objects/load scripts
 	var manifest: ModManifest = ModManifest.load_from_text(
 		"[mod]\nnamespace=\"%s\"\nid=\"%s\"\nversion=\"1.0.0\"\n" % [USER_LAYER_ID, USER_LAYER_ID] + FileAccess.get_file_as_string(USER_TUNING_FILE),
 		"user://%s/%s" % [USER_LAYER_ID, USER_LAYER_ID], true,
@@ -541,7 +518,7 @@ static func _apply_user_tuning() -> void:
 	_apply_mod_patches(manifest)
 
 
-# replaced mod is only skipped: replacer takes its place in dependencies, see _check_mod
+# replacer takes its place in dependencies, see _sort_by_dependencies
 static func _drop_replaced_mods(manifests: Array[ModManifest]) -> Array[ModManifest]:
 	var replaced_by: Dictionary[String, String] = {}
 	for manifest: ModManifest in manifests:
@@ -556,12 +533,12 @@ static func _drop_replaced_mods(manifests: Array[ModManifest]) -> Array[ModManif
 	return kept
 
 
-# dependencies first, mod id breaks ties ∴ same order on every machine
+# mod id breaks ties ∴ same order on every machine
 static func _sort_by_dependencies(manifests: Array[ModManifest]) -> Array[ModManifest]:
 	var pending: Array[ModManifest] = manifests.duplicate()
 	pending.sort_custom(func(a: ModManifest, b: ModManifest) -> bool: return a.id < b.id)
 	var ordered: Array[ModManifest] = []
-	# mod id/replaced mod id > mod that answers to it
+	# also has replaced mod ids > their replacer
 	var placed: Dictionary[String, ModManifest] = {}
 	placed.assign(_mods)
 	var progressed: bool = true
@@ -581,14 +558,13 @@ static func _sort_by_dependencies(manifests: Array[ModManifest]) -> Array[ModMan
 	return ordered
 
 
-# placed = mods loaded/ordered before this one
 static func _check_mod(manifest: ModManifest, placed: Dictionary[String, ModManifest]) -> bool:
 	if placed.has(manifest.id):
 		Log.error("mod %s in %s skipped: id already loaded from %s" % [manifest.id, manifest.folder, placed[manifest.id].folder])
 		return false
 	for dependency: String in manifest.dependency_ids:
 		var loaded: ModManifest = placed[dependency]
-		# replacer has own version numbers ∴ only real mod is version checked
+		# replacer has own version numbers
 		if loaded.id == dependency and not ModManifest.is_version_at_least(loaded.version, manifest.dependency_versions[dependency]):
 			Log.error("mod %s skipped: needs %s >= %s, has %s" % [manifest.id, dependency, manifest.dependency_versions[dependency], loaded.version])
 			return false
@@ -613,7 +589,6 @@ static func _drop_mods_missing_capabilities(ordered: Array[ModManifest]) -> Arra
 
 static func _register_mod(manifest: ModManifest) -> void:
 	_mods[manifest.id] = manifest
-	# data mod has ∅ content folders, only patches + assets
 	if manifest.is_data:
 		return
 	if manifest.is_general:
@@ -628,15 +603,14 @@ static func _register_mod(manifest: ModManifest) -> void:
 			var content_id: String = "%s:%s" % [manifest.id, file.get_basename()]
 			_content_paths[kind][content_id] = directory + file
 			_content_ids_by_path[directory + file] = content_id
-			# replacer answers to ids of replaced mod w/ same file name: base:x > my_mod:x
+			# base:x > my_mod:x
 			for replaced: String in manifest.replaces:
 				var replaced_id: String = "%s:%s" % [replaced, file.get_basename()]
 				if not _content_paths[kind].has(replaced_id):
 					_content_paths[kind][replaced_id] = directory + file
 
 
-# game uid cache only knows game files ∴ uid:// refs inside mod would fall back to path w/ warning.
-# Uid comes from file itself (.tscn/.tres header, .import, .gd.uid)
+# game uid cache only knows game files ∴ uid:// refs inside mod would fall back to path w/ warning
 static func _register_mod_uids(manifest: ModManifest) -> void:
 	var paths: PackedStringArray = []
 	if manifest.zip_files.is_empty():
@@ -657,8 +631,8 @@ static func _register_mod_uids(manifest: ModManifest) -> void:
 			Log.error("%s: %s has uid of %s, refs to it go there" % [manifest.id, path, ResourceUID.get_id_path(uid)])
 
 
-# zip mod = its file list ∵ load_resource_pack docs: DirAccess does not see packs mounted at runtime.
-# Godot export zip has x.tres.remap for converted x.tres, loading x.tres follows remap
+# zip = its own file list ∵ DirAccess does not see packs mounted at runtime
+# Godot export has x.tres.remap for converted x.tres, load follows it
 static func _list_content_files(manifest: ModManifest, folder_name: String) -> PackedStringArray:
 	var files: PackedStringArray = []
 	if not manifest.zip_files.is_empty():
@@ -672,7 +646,7 @@ static func _list_content_files(manifest: ModManifest, folder_name: String) -> P
 	return files
 
 
-# mod code is game code ∴ never runs in editor, would also leak patches into saved files there
+# never in editor: would leak patches into saved files
 static func _call_mod_script(manifest: ModManifest, phase: StringName) -> void:
 	if Engine.is_editor_hint():
 		return
@@ -689,12 +663,12 @@ static func _call_mod_script(manifest: ModManifest, phase: StringName) -> void:
 	_mod_scripts[manifest.id].call(phase, ModApi.new(manifest.id))
 
 
-# [new <kind> <name>]: data mods have ∅ .tres ∴ made from based_on parent script + own fields,
-# rest inherited in _resolve_profiles. Lives only in cache at path in mods content folder ∴ load(path) + ids work like files
+# made from script of parent, rest inherited in _resolve_profiles. Lives only in cache,
+# at path in mods content folder ∴ load(path) + ids work like files
 static func _add_new_content(manifest: ModManifest) -> void:
 	if Engine.is_editor_hint():
 		return
-	for section: String in manifest.get_new_sections():
+	for section: String in manifest.get_sections_starting_with(ModManifest.NEW_SECTION_PREFIX):
 		var target: PackedStringArray = section.trim_prefix(ModManifest.NEW_SECTION_PREFIX).split(" ", false)
 		if target.size() != 2 or StringName(target[0]) not in INHERITING_KINDS:
 			Log.error("%s: [%s] must be [new <%s> <name>]" % [manifest.id, section, "|".join(PackedStringArray(INHERITING_KINDS))])
@@ -714,17 +688,15 @@ static func _add_new_content(manifest: ModManifest) -> void:
 		var path: String = "%s%s/%s.tres" % [manifest.folder, CONTENT_FOLDERS[kind], target[1]]
 		content.take_over_path(path)
 		_patched_resources.append(content)
-		if not _content_paths.has(kind):
-			_content_paths[kind] = {}
 		_content_paths[kind][content_id] = path
 		_content_ids_by_path[path] = content_id
 
 
-# [spawn <level id> <node name>]: checked on throwaway instance now ∴ typo fails on load, not in level
+# tried on throwaway instance ∴ typo fails on load, not in level
 static func _add_level_spawns(manifest: ModManifest) -> void:
 	if Engine.is_editor_hint():
 		return
-	for section: String in manifest.get_spawn_sections():
+	for section: String in manifest.get_sections_starting_with(ModManifest.SPAWN_SECTION_PREFIX):
 		var target: PackedStringArray = section.trim_prefix(ModManifest.SPAWN_SECTION_PREFIX).split(" ", false)
 		var scene_id: String = str(manifest.config.get_value(section, "scene", ""))
 		if target.size() != 2 or get_content_path(LEVEL_KIND, target[0]) == "" or get_content_path(SCENE_KIND, scene_id) == "":
@@ -752,8 +724,7 @@ static func _add_level_spawns(manifest: ModManifest) -> void:
 		})
 
 
-# file name on object field (texture, sound, font) = file in mod ∵ mod.cfg + sandbox cant hold objects.
-# ∅ loaded mod w/ id (user layer) = value as is
+# file name on object field (texture, sound, font) = file in mod ∵ mod.cfg + sandbox cant hold objects
 static func _read_mod_value(mod_id: String, target_object: Object, property: String, value: Variant) -> Variant:
 	if not value is String or not _mods.has(mod_id):
 		return value
@@ -763,13 +734,12 @@ static func _read_mod_value(mod_id: String, target_object: Object, property: Str
 	return value
 
 
-# patch = sets fields on shared cached resource ∴ everything using it sees it, timing ∅ matters
+# sets fields on cached resource ∴ users that loaded it before see it too
 static func _apply_mod_patches(manifest: ModManifest) -> void:
-	# editor saving patched .tres would write patch into base file
+	# editor would save patch into base file
 	if Engine.is_editor_hint():
 		return
-	for section: String in manifest.get_patch_sections():
-		# "patch item base:bread"
+	for section: String in manifest.get_sections_starting_with(ModManifest.PATCH_SECTION_PREFIX):
 		var target: PackedStringArray = section.trim_prefix(ModManifest.PATCH_SECTION_PREFIX).split(" ", false)
 		if target.size() != 2:
 			Log.error("%s: [%s] must be [patch <%s> <id>]" % [manifest.id, section, "|".join(PackedStringArray(CONTENT_FOLDERS.keys()))])
@@ -780,12 +750,12 @@ static func _apply_mod_patches(manifest: ModManifest) -> void:
 		patch_content(manifest.id, StringName(target[0]), target[1], values)
 
 
-# swaps whole asset ∴ only before anything loaded it, else users keep old one. Project theme deps
-# are loaded before ModBoot but theme gets refreshed, see _refresh_project_theme
+# swaps whole asset ∴ only works before anything loaded it. Project theme = exception,
+# it loads before ModBoot, see _refresh_project_theme
 static func _apply_mod_assets(manifest: ModManifest) -> void:
 	if Engine.is_editor_hint():
 		return
-	for section: String in manifest.get_asset_sections():
+	for section: String in manifest.get_sections_starting_with(ModManifest.ASSET_SECTION_PREFIX):
 		var target: String = section.trim_prefix(ModManifest.ASSET_SECTION_PREFIX).strip_edges()
 		var file: String = manifest.config.get_value(section, "file", "")
 		if not ResourceLoader.exists(target):
@@ -817,7 +787,7 @@ static func _is_project_theme_dependency(path: String) -> bool:
 	return false
 
 
-# REPLACE refreshes cached theme ThemeDB holds in place, its deps come from cache = swapped ones
+# REPLACE refreshes theme ThemeDB holds in place, its deps come from cache = swapped ones
 static func _refresh_project_theme() -> void:
 	if not _is_project_theme_swapped:
 		return
@@ -825,9 +795,8 @@ static func _refresh_project_theme() -> void:
 	ResourceLoader.load(ProjectSettings.get_setting(PROJECT_THEME_SETTING), "", ResourceLoader.CACHE_MODE_REPLACE)
 
 
-# raw file > resource w/o import ∵ data mods hold no imported files
+# raw files ∵ data mods hold no imported ones
 static func _build_asset(manifest: ModManifest, file: String) -> Resource:
-	# own folder only
 	if file.is_absolute_path() or ".." in file.replace("\\", "/").split("/"):
 		Log.error("%s: %s must be a path inside mod folder" % [manifest.id, file])
 		return null
@@ -852,7 +821,7 @@ static func _build_asset(manifest: ModManifest, file: String) -> Resource:
 	return null
 
 
-# core mods are 1 game ∴ 2 of them clashing = bug. w/ mod of player = load order decides, last wins
+# core mods are 1 game ∴ clash = bug. w/ mod of player load order decides
 static func _report_conflict(first_mod_id: String, second_mod_id: String, what: String) -> void:
 	var message: String = "%s + %s both %s, %s wins" % [first_mod_id, second_mod_id, what, second_mod_id]
 	if is_core_mod(first_mod_id) and is_core_mod(second_mod_id):
@@ -861,7 +830,7 @@ static func _report_conflict(first_mod_id: String, second_mod_id: String, what: 
 		Log.warn(message)
 
 
-# checked on 1 throwaway instance now ∴ typo fails on load, not when scene is placed
+# tried on throwaway instance ∴ typo fails on load, not when scene is placed
 static func _store_scene_patch(mod_id: String, label: String, path: String, scene_id: String, node_path: String, values: Dictionary) -> bool:
 	var instance: Node = (load(path) as PackedScene).instantiate()
 	var node: Node = instance.get_node_or_null(node_path)
@@ -881,8 +850,8 @@ static func _store_scene_patch(mod_id: String, label: String, path: String, scen
 	return is_patched
 
 
-# saved = what .tres/.tscn could set too ∴ ∅ script swap, ∅ internal state (rule 15), ∅ resource_path
-# editor-only counts ∵ Node3D position/rotation/scale are stored through transform
+# what .tres/.tscn could set too ∴ ∅ script swap, ∅ internal state
+# EDITOR counts ∵ Node3D position/rotation/scale are stored through transform
 static func _is_saved_field(target_object: Object, property: String) -> bool:
 	if property in ["script", "resource_path"]:
 		return false
@@ -892,7 +861,6 @@ static func _is_saved_field(target_object: Object, property: String) -> bool:
 	return false
 
 
-# returns false + error when value cant go on property
 static func _patch_property(mod_id: String, label: String, target_object: Object, property: String, value: Variant) -> bool:
 	# cfg reads 40 as int, float field wants 40.0
 	if typeof(target_object.get(property)) == TYPE_FLOAT and typeof(value) == TYPE_INT:
@@ -904,7 +872,7 @@ static func _patch_property(mod_id: String, label: String, target_object: Object
 		Log.error("%s: %s.%s is no saved field (export/node property), only those can be patched" % [mod_id, label, property])
 		return false
 	var file_value: Variant = _read_mod_value(mod_id, target_object, property, value)
-	# null = file missing/outside mod, error already logged
+	# error already logged
 	if value is String and file_value == null:
 		return false
 	value = file_value
@@ -916,7 +884,7 @@ static func _patch_property(mod_id: String, label: String, target_object: Object
 	if _patched_by.has(key) and _patched_by[key] != mod_id and mod_id != USER_LAYER_ID:
 		_report_conflict(_patched_by[key], mod_id, "patch " + key)
 	_patched_by[key] = mod_id
-	# own value now ∴ parent changes stop reaching it
+	# own value now ∴ parent stops reaching it
 	var profile: Profile = target_object as Profile
 	if profile and _inherited_fields.has(profile):
 		_inherited_fields[profile].erase(property)

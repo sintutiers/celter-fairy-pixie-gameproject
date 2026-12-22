@@ -1,23 +1,20 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Player inventory, [ItemData] to count. Stack of [member ItemData.max_stack]
-## takes one slot, max_slots limits slots used in total.
-## Saved in [member GameState.inventory] on every change + loaded on ready,
-## ∴ it survives level changes + restarts. W/o game state ∅ is saved.
-## Dependencies (api, optional sanity_component) are injected by body.
+## Player inventory, saved in [member GameState.inventory] on every change.
+## Stack of [member ItemData.max_stack] takes one slot.
 class_name InventoryComponent
 extends Component
 
-## Emitted after items changed for any reason, also after saved inventory loaded.
+## Also after saved inventory loaded.
 signal changed
 signal item_added(item: ItemData, count: int)
-## Emitted when add_inventory_item found no room.
+## ∅ room.
 signal add_failed(item: ItemData)
-## Emitted after item was used. consumed = one was removed by that use.
+## consumed = one was removed by that use.
 signal item_used(item: ItemData, consumed: bool)
 
 const DEFAULT_PROFILE_ID: String = "base:inventory"
-## Numbers, shared by everything w/ same profile. ∅ = DEFAULT_PROFILE_ID.
+## ∅ = DEFAULT_PROFILE_ID.
 @export var profile: InventoryProfile:
 	get:
 		if not profile:
@@ -25,15 +22,13 @@ const DEFAULT_PROFILE_ID: String = "base:inventory"
 		return profile
 
 var sanity_component: SanityComponent
-## Passed to item use dialogues as extra game state.
+## Extra game state of item use dialogues.
 var api: PlayerApi
-## Item to count. Read only, change it through add_inventory_item + remove_inventory_item.
-## Order = last added last, kept in save.
+## Item > count, last added last. ⚠ Read only, change it through add_inventory_item + remove_inventory_item.
 var items: Dictionary[ItemData, int] = { }
 
-# item use dialogues are skipped while another dialogue is open
 var _is_in_dialogue: bool = false
-# saved items of mod not loaded now (turned off/removed), written back unchanged ∴ turning mod on again returns them
+# items of mod that is off now, written back unchanged ∴ turning it on again returns them
 var _unloaded_mod_items: Dictionary[String, int] = { }
 
 
@@ -54,8 +49,7 @@ func can_carry_item(item: ItemData, count: int = 1) -> bool:
 	return get_used_slot_count() + extra <= profile.max_slots
 
 
-## All/∅. Returns false when there is no room + ∅ was added.
-## Pushes error when item is null/count is below 1.
+## All/∅, false when there is no room.
 func add_inventory_item(item: ItemData, count: int = 1) -> bool:
 	if not item:
 		Log.error("%s: add_inventory_item got null item" % name)
@@ -68,7 +62,7 @@ func add_inventory_item(item: ItemData, count: int = 1) -> bool:
 		add_failed.emit(item)
 		return false
 	var carried: int = items.get(item, 0)
-	# erase first ∴ key moves to end: order = last added last, also for restacked item
+	# erase first ∴ restacked item moves to end too
 	items.erase(item)
 	items[item] = carried + count
 	_save_inventory()
@@ -78,8 +72,7 @@ func add_inventory_item(item: ItemData, count: int = 1) -> bool:
 	return true
 
 
-## Returns false when fewer than count are carried + ∅ was removed.
-## Pushes error when item is null/count is below 1.
+## All/∅, false when fewer than count are carried.
 func remove_inventory_item(item: ItemData, count: int = 1) -> bool:
 	if not item:
 		Log.error("%s: remove_inventory_item got null item" % name)
@@ -98,9 +91,7 @@ func remove_inventory_item(item: ItemData, count: int = 1) -> bool:
 	return true
 
 
-## Applies item effects + consumes it if [member ItemData.consumed_on_use].
-## Its use dialogue only shows when no dialogue is open.
-## Returns false if item not carried, pushes error when it is null.
+## Use dialogue only shows when no dialogue is open. False when item is not carried.
 func use_inventory_item(item: ItemData) -> bool:
 	if not item:
 		Log.error("%s: use_inventory_item got null item" % name)
@@ -135,8 +126,8 @@ func _on_setup() -> void:
 	_require_dependencies({ "api": api })
 
 
-# only changed: ∅ was picked up, pickup toast must stay quiet
-# item of core mod that is gone = error + dropped on next save, of players mod = kept aside + warning
+# only changed: ∅ was picked up ∴ pickup toast stays quiet
+# gone item of core mod = error + dropped on next save, of players mod = kept aside + warning
 func _load_saved_inventory() -> void:
 	if not GameState.has_game_state():
 		return
@@ -153,7 +144,7 @@ func _load_saved_inventory() -> void:
 	changed.emit()
 
 
-# saved by id, not resource: renaming item file breaks saves that hold it
+# by id ∴ renaming item file breaks saves that hold it
 func _save_inventory() -> void:
 	if not GameState.has_game_state():
 		return

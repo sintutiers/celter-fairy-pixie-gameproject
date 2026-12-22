@@ -1,10 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Signals of [GameState] ∵ static class cant have own signals. Only instance is
-## [member GameState.events], lives as long as game ∴ connections survive new game + import.
+## Signals of [GameState] ∵ static class cant have own ones, see [member GameState.events].
+## Lives as long as game ∴ connections survive new game + import.
 class_name GameStateEvents
 extends RefCounted
 
-## Emitted after [method GameState.set_fact] saved value under key. Every fact
-## write passes there: dialogue + [PlayerApi] (opinion, favor, debt, quest), journal, console.
+## Emitted after value is saved, for every fact write.
 signal fact_changed(key: String, value: Variant)

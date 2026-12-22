@@ -1,49 +1,41 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Sanity meter. Changes through add_sanity/flat drain_per_second.
-## Flat drain is scaled by Sanity Drain option, see [method GameSettings.get_sanity_drain_scale].
-## Drain stops through pause_sanity_drain: locking interactions pause it
-## ([signal InteractionComponent.interact_started], wired by [PlayerBody]),
-## [SanityArea] while player is inside.
-## Value is kept in save, see [method GameState.mirror_sanity] ∴ it survives level changes + restarts.
-## W/o game state it starts at max_sanity every time.
+## Sanity meter, saved through [method GameState.mirror_sanity].
+## Flat drain is scaled by Sanity Drain option + stops during locking interactions/inside [SanityArea].
 class_name SanityComponent
 extends Component
 
-## Emitted on every change, also after saved value loaded.
+## Also after saved value loaded.
 signal changed(value: float, ratio: float)
-## Emitted when ratio crosses one of thresholds, up/down.
+## Ratio crossed one of thresholds.
 signal zone_changed(zone: int)
 signal depleted
-## Emitted on hit, see take_sanity_damage. Not on slow drain ∴ effects react to hits only.
+## Only from take_sanity_damage ∴ effects react to hits, not to drain.
 signal damaged(amount: float)
 
-## Numbers, shared by every player w/ same profile. Player scene uses base:sanity.
+## Player scene uses base:sanity.
 @export var profile: SanityProfile = SanityProfile.new()
 
-## Read only from profile, see [member SanityProfile.max_sanity].
 var max_sanity: float:
 	get:
 		return profile.max_sanity
-## Drain now: [member SanityProfile.drain_per_second] + what areas added (add_extra_drain). Read only.
+## [member SanityProfile.drain_per_second] + add_extra_drain.
 var drain_per_second: float:
 	get:
 		return profile.drain_per_second + _extra_drain_per_second
-## Read only from profile, see [member SanityProfile.thresholds].
 var thresholds: PackedFloat32Array:
 	get:
 		return profile.thresholds
 
-## Clamped to 0 + max_sanity. Change mirrors it into save + emits changed +
-## zone_changed + depleted when they apply. Same value does ∅.
+## Clamped to 0 + max_sanity. Change is saved + emits changed, zone_changed + depleted when they apply.
 var value: float:
 	set(new_value):
 		new_value = clampf(new_value, 0.0, max_sanity)
-		# exact on purpose: is_equal_approx scales w/ value + swallows slow drain
+		# is_equal_approx scales w/ value + would swallow slow drain
 		if new_value == value:
 			return
 		value = new_value
-		# only mirrored: drain changes it every physics frame, file written in _exit_tree
+		# changes every physics frame ∴ file is only written in _exit_tree
 		GameState.mirror_sanity(value)
 		changed.emit(value, get_current_sanity_ratio())
 		var new_zone: int = _get_sanity_zone_for_ratio(get_current_sanity_ratio())
@@ -54,12 +46,12 @@ var value: float:
 		if value <= 0.0:
 			GameLog.write(&"sanity", "depleted")
 			depleted.emit()
-## Number of thresholds ratio is at/above. 0 = lowest zone.
+## Number of thresholds ratio is at/above, 0 = lowest.
 var zone: int = 0
 
 var _pause_count: int = 0
 var _drain_scale: float = 1.0
-# from drain areas player stands in, own ∵ profile is shared by every player
+# not in profile ∵ that is shared by every player
 var _extra_drain_per_second: float = 0.0
 
 
@@ -73,8 +65,7 @@ func get_zone_count() -> int:
 	return thresholds.size() + 1
 
 
-## True when value_count = get_zone_count, else error naming user +
-## values_name. For exports w/ 1 value /zone, index = zone.
+## Pushes error naming user + values_name when not. For exports w/ 1 value /zone.
 func has_one_value_per_zone(value_count: int, user: Node, values_name: String) -> bool:
 	if value_count == get_zone_count():
 		return true
@@ -86,8 +77,7 @@ func get_current_sanity_ratio() -> float:
 	return value / max_sanity
 
 
-## Loses amount sanity in one hit (enemy touch etc.) + emits damaged.
-## Drain + dialogue costs use add_sanity ∴ they play ∅ hit effects.
+## 1 hit (enemy touch etc.). Drain + dialogue costs use add_sanity ∴ play ∅ hit effects.
 func take_sanity_damage(amount: float) -> void:
 	if amount <= 0.0:
 		Log.error("take_sanity_damage(%s): amount must be above 0, use add_sanity to restore" % amount)
@@ -96,23 +86,22 @@ func take_sanity_damage(amount: float) -> void:
 	damaged.emit(amount)
 
 
-## Adds amount (negative drains), clamped to 0 + max_sanity.
+## Negative drains.
 func add_sanity(amount: float) -> void:
 	value += amount
 
 
-## Drain on top of profile while player stands in area, negative = less. Undo w/ -amount on leaving.
+## On top of profile, negative = less. Undo w/ -amount on leaving.
 func add_extra_drain(amount: float) -> void:
 	_extra_drain_per_second += amount
 
 
-## Balance w/ resume_sanity_drain, safe to nest.
+## Nests, balance w/ resume_sanity_drain.
 func pause_sanity_drain() -> void:
 	_pause_count += 1
 
 
-## Resumes drain once every caller has called resume_sanity_drain.
-## Pushes error when called more often than pause_sanity_drain.
+## Drain resumes once every pause is undone, more calls than pauses = error.
 func resume_sanity_drain() -> void:
 	if _pause_count == 0:
 		Log.error("%s: resume_sanity_drain without matching pause_sanity_drain" % name)
@@ -121,15 +110,15 @@ func resume_sanity_drain() -> void:
 
 
 func _on_ready() -> void:
-	# here, not _on_setup: ratio in value setter divides by it
+	# before _on_setup ∵ value setter divides by max_sanity
 	profile.check_values()
 	var saved: float = GameState.get_saved_sanity(max_sanity)
-	# placeholder until FDD decides what sanity 0 does: level lost, restart refills
-	# loading 0 would restart into meter that can never deplete again
+	# placeholder until FDD decides what sanity 0 does: restart refills,
+	# loading 0 would start w/ meter that can never deplete again
 	value = saved if saved > 0.0 else max_sanity
 
 
-# options only change in pause menu ∴ read again on unpause
+# options only change in pause menu
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_UNPAUSED:
 		_drain_scale = GameSettings.get_sanity_drain_scale()
@@ -139,11 +128,11 @@ func _on_setup() -> void:
 	_drain_scale = GameSettings.get_sanity_drain_scale()
 
 
-# level change, restart + quit all free player ∴ this covers them
+# level change, restart + quit all end here
 func _exit_tree() -> void:
 	GameState.save()
 
 
-# index after last threshold at/below ratio ∴ thresholds must be ascending
+# thresholds must be ascending
 func _get_sanity_zone_for_ratio(ratio: float) -> int:
 	return thresholds.bsearch(ratio, false)

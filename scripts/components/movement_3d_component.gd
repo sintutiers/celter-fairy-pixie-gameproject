@@ -1,8 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
 ## [PlatformerMovementBase] for [CharacterBody3D].
-## Horizontal movement is x/z plane, vertical is along [member CharacterBody3D.up_direction].
-## Dependencies (body, collision_shape) are injected by body.
 class_name Movement3DComponent
 extends PlatformerMovementBase
 
@@ -13,7 +11,6 @@ var _standing_shape_position: Vector3
 var _capsule: CapsuleShape3D
 var _standing_height: float
 var _standing_radius: float
-# standing capsule, only checked on demand by _has_room_to_stand
 var _stand_up_cast: ShapeCast3D
 
 
@@ -30,7 +27,7 @@ func _on_setup() -> void:
 	if not _capsule:
 		Log.error("%s: crouch needs a CapsuleShape3D, the shape stays standing size" % name)
 		return
-	# own copy: height changes at runtime + scene shape resource is shared by every instance
+	# scene shape resource is shared by every instance
 	_capsule = _capsule.duplicate()
 	collision_shape.shape = _capsule
 	_standing_height = _capsule.height
@@ -98,8 +95,7 @@ func _is_on_ceiling() -> bool:
 	return body.is_on_ceiling()
 
 
-# resizes capsule, not scaling node: Jolt only scales capsules uniformly,
-# ∴ y scale left bottom below feet + lifted body off floor
+# resizes capsule, not node ∵ Jolt only scales capsules uniformly
 func _set_collision_shape_crouched(crouched: bool) -> void:
 	if not _capsule:
 		return
@@ -107,11 +103,11 @@ func _set_collision_shape_crouched(crouched: bool) -> void:
 	var radius: float = _standing_radius
 	if crouched:
 		radius = _standing_radius * profile.crouch_radius_scale
-		# capsule cannot be shorter than its two caps
+		# two caps
 		height = maxf(_standing_height * profile.crouch_collision_scale, radius * 2.0)
 	_capsule.radius = radius
 	_capsule.height = height
-	# lowered by half lost height ∴ bottom stays at feet
+	# half lost height ∴ bottom stays at feet
 	collision_shape.position.y = _standing_shape_position.y - (_standing_height - height) * 0.5
 
 
@@ -122,10 +118,10 @@ func _has_room_to_stand() -> bool:
 	return not _stand_up_cast.is_colliding()
 
 
-# child of body ∴ follows it + skips it (exclude_parent), zero target = overlap at its spot
-# standing capsule shrunk by SKIN ∴ floor + walls touching crouched capsule dont block
+# standing capsule shrunk by SKIN ∴ floor + walls touching crouched one dont block
+# child of body ∴ follows + skips it, zero target = overlap at its spot
 func _add_stand_up_cast() -> void:
-	# meters, raise if standing up is refused next to walls, lower if low ceilings let you stand
+	# metres, raise if standing up is refused next to walls, lower if low ceilings let you stand
 	const SKIN: float = 0.02
 	var standing: CapsuleShape3D = CapsuleShape3D.new()
 	standing.radius = _standing_radius - SKIN

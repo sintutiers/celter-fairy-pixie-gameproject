@@ -1,24 +1,20 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Sanity of local player as bar, colored /zone. HUD widget, works alone.
-## Shows always/only when low/never as Sanity Bar option says, see [GameSettings].
-## Jolts on hit ([signal SanityComponent.damaged]) w/ meter jolt numbers of player
-## [ThreatFeedbackProfile], ∅ profile/jolt off = ∅ jolt.
+## Sanity bar of player, colored /zone. Jolts on hit w/ numbers of player [ThreatFeedbackProfile].
 class_name SanityMeter
 extends ProgressBar
 
-## When bar shows, GDD HUD question: always, only at/below low_zone/never (world only).
-## Values are saved in options ∴ dont reorder.
+## Sanity Bar option, LOW = only at/below low_zone. ⚠ Saved as int ∴ dont reorder.
 enum ShownWhen { ALWAYS, LOW, NEVER }
 
-## Fill color /[member SanityComponent.zone], 0 = lowest. Needs [member SanityComponent.thresholds] size + 1 entries.
+## Index = [member SanityComponent.zone], 0 = lowest. Needs [member SanityComponent.thresholds] size + 1 entries.
 @export var zone_colors: PackedColorArray = PackedColorArray([
 	Color(0.55, 0.05, 0.12),
 	Color(0.7, 0.35, 0.2),
 	Color(0.7, 0.68, 0.5),
 	Color(0.8, 0.86, 0.92),
 ])
-## Recolored by zone. Own copy /instance, see resource_local_to_scene in scene.
+## Own copy /instance ∵ it gets recolored, see resource_local_to_scene in scene.
 @export var fill_style: StyleBoxFlat
 ## Highest zone bar shows in w/ [constant ShownWhen.LOW].
 @export var low_zone: int = 1
@@ -49,7 +45,7 @@ func _ready() -> void:
 	_on_sanity_zone_changed(api.sanity.zone)
 
 
-# options only change in pause menu ∴ read again on unpause
+# options only change in pause menu
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_UNPAUSED:
 		_shown_when = GameSettings.get_sanity_bar_shown_when()
@@ -64,7 +60,7 @@ func _on_sanity_changed(_value: float, sanity_ratio: float) -> void:
 	value = sanity_ratio
 
 
-# shakes sideways + tints, container puts bar back on next sort ∴ ends w/ queue_sort
+# container puts bar back on next sort ∴ ends w/ queue_sort
 func _on_sanity_damaged(amount: float) -> void:
 	if not _profile or not _profile.meter_jolt_enabled:
 		return
@@ -76,10 +72,10 @@ func _on_sanity_damaged(amount: float) -> void:
 	_jolt_tween.set_parallel(true)
 	modulate = _profile.meter_jolt_color
 	_jolt_tween.tween_property(self, ^"modulate", Color.WHITE, _profile.meter_jolt_time)
-	var shakes: PackedFloat32Array = PackedFloat32Array([1.0, -0.7, 0.4, -0.2, 0.0])
-	var step_time: float = _profile.meter_jolt_time / shakes.size()
-	for index: int in shakes.size():
-		_jolt_tween.tween_property(self, ^"position:x", rest + reach * shakes[index], step_time).set_delay(step_time * index)
+	var steps: PackedFloat32Array = _profile.meter_jolt_steps
+	var step_time: float = _profile.meter_jolt_time / steps.size()
+	for index: int in steps.size():
+		_jolt_tween.tween_property(self, ^"position:x", rest + reach * steps[index], step_time).set_delay(step_time * index)
 	_jolt_tween.chain().tween_callback(_end_damage_jolt)
 
 

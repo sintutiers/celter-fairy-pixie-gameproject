@@ -1,12 +1,11 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## [LevelLoader] that also loads scenes of level placeholders on threads while loading screen
-## is up ∴ [PlaceholderResolver] finds them cached instead of loading each on main thread.
-## load_level is LevelLoader one + _load_placeholder_scenes ∵ it has ∅ hook between load + instance.
+## [LevelLoader] that also loads scenes of level placeholders on threads while loading screen is up
+## ∴ [PlaceholderResolver] finds them cached. load_level is copied ∵ original has ∅ hook between load + instance.
 class_name PreloadingLevelLoader
 extends LevelLoader
 
-# held until next level ∵ cache drops scenes ∅ holds before resolver loads them
+# held until next level, else cache drops them before resolver loads them
 var _placeholder_scenes: Array[PackedScene] = []
 
 

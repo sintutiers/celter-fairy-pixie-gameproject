@@ -1,10 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Sky material w/ overhead_image_sky.gdshader that plays overhead_frames in sky in front of camera,
-## made like frames of [AnimatedSprite3D]: [AtlasTexture] frames, frame durations + fps work. 1 frame = still image.
-## Shaders only see whole sheet of [AtlasTexture] ∴ this passes sheet + region of current frame on.
-## Image sits overhead_image_elevation_degrees above horizon where camera faces + drifts after camera when it turns.
-## Always loops, keeps running while paused. Tool script ∴ editor preview plays it too (facing -Z, ∅ game camera there).
+## Sky material (overhead_image_sky.gdshader) that plays overhead_frames in sky in front of camera, made like frames
+## of [AnimatedSprite3D]. Always loops, also while paused. 1 frame = still image.
+## Shaders only see whole sheet of [AtlasTexture] ∴ this passes region of current frame too.
 @tool
 class_name OverheadImageSkyMaterial
 extends ShaderMaterial
@@ -23,19 +21,19 @@ extends ShaderMaterial
 		_restart_overhead_animation()
 ## Above horizon, camera sees <= half its fov (base:camera = 37.5) above it.
 @export_range(0.0, 90.0) var overhead_image_elevation_degrees: float = 25.0
-## How fast image catches up w/ where camera faces, /second. Low = drifts behind, 0 = stays where level starts.
+## How fast image catches up w/ camera, /second. Low = drifts behind, 0 = stays where level starts.
 @export var overhead_image_follow_speed: float = 1.0
 
 var _animation_start_msec: int = 0
-# -1 = ∅ shown yet ∴ next update always applies
+# -1 = ∅ shown yet
 var _shown_frame: int = -1
 var _last_update_msec: int = 0
-# yaw image is at now, radians, -Z = 0. NAN = ∅ camera seen yet ∴ first one snaps
+# radians, -Z = 0. NAN = ∅ camera seen yet ∴ first one snaps
 var _image_yaw: float = NAN
 
 
 func _init() -> void:
-	# material has no process ∴ steps frames from render loop, connection goes w/ material when freed
+	# material has no process ∴ steps frames from render loop
 	RenderingServer.frame_pre_draw.connect(_update_overhead_image)
 
 
@@ -46,7 +44,7 @@ func _update_overhead_image() -> void:
 	_show_current_overhead_frame()
 
 
-# yaw only ∴ image stays upright + camera lean up/down doesnt move it
+# yaw only ∴ camera lean up/down doesnt move image
 func _follow_camera(delta: float) -> void:
 	var tree: SceneTree = Engine.get_main_loop() as SceneTree
 	var camera: Camera3D = tree.root.get_camera_3d() if tree else null
@@ -83,7 +81,7 @@ func _show_current_overhead_frame() -> void:
 	_show_overhead_texture(overhead_frames.get_frame_texture(overhead_animation, frame))
 
 
-# seconds /frame = relative duration / fps, same as AnimatedSprite3D at speed 1
+# seconds /frame = relative duration / fps, same as AnimatedSprite3D
 func _get_overhead_frame_at(seconds: float) -> int:
 	var frame_count: int = overhead_frames.get_frame_count(overhead_animation)
 	var frames_per_second: float = overhead_frames.get_animation_speed(overhead_animation)

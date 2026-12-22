@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Items local player carries, one line each. HUD widget, works alone. Hidden while empty.
+## Items player carries, 1 line each. Hidden while empty.
 class_name InventoryList
 extends Label
 

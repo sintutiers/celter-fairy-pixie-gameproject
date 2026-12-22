@@ -1,7 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## New mods popup on Maaack confirmation window: [ModsOptionsMenu] w/ only_new. Main menu opens
-## it on start when new/updated mods were found (they start off). Every mod is in Settings > Mods.
+## Main menu opens it on start when new/updated mods were found, those start off.
 class_name ModsWindow
 extends ConfirmationPopupWindowPanel
 
@@ -21,7 +20,7 @@ func _on_confirmed() -> void:
 	_mods_menu.save_choices()
 
 
-# new mods seen = asked once, closing w/o saving keeps them off + stops asking
+# asked once: closing w/o saving keeps them off
 func _on_closed() -> void:
 	if not _is_saved:
 		_mods_menu.save_choices(false)

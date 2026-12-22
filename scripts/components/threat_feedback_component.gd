@@ -1,42 +1,36 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Plays profile: effects that grow w/ nearness of closest enemy (nodes in
-## [member ThreatFeedbackProfile.enemy_group]) + effects on sanity hits ([signal SanityComponent.damaged]).
-## Vignette + flash on own screen layer, camera through [member SanityVisualsComponent.extra_shake_distance]
-## + [member SanityVisualsComponent.extra_fov_scale] ∴ camera has 1 writer.
-## Sanity Effects option scales screen, Camera Shake option scales camera + rumble, see [GameSettings].
-## Sanity meter jolt is drawn by [SanityMeter], it reads profile from here.
-## Dependencies (sanity_component, sanity_visuals, body) are injected by body.
+## Effects that grow w/ nearness of closest enemy + effects on [signal SanityComponent.damaged], see [ThreatFeedbackProfile].
+## Sanity Effects option scales screen, Camera Shake option scales camera + rumble.
 ## @experimental: Placeholder look + sound until art direction is decided.
 class_name ThreatFeedbackComponent
 extends Component
 
-## Default of [member ThreatFeedbackProfile.enemy_group], enemies join it themselves.
+## Default of [member ThreatFeedbackProfile.enemy_group].
 const ENEMY_GROUP_DEFAULT: StringName = &"enemies"
 
-## Full screen rect w/ ShaderMaterial of threat_feedback.gdshader, in ScreenEffects (CanvasLayer 0)
-## of player scene after sanity visuals rect ∴ drawn over it, under HUD (layer 1).
+## Full screen rect w/ material of threat_feedback.gdshader, after sanity visuals rect ∴ drawn over it.
 @export var screen_rect: ColorRect
 @export var profile: ThreatFeedbackProfile
 
 var sanity_component: SanityComponent
-## Optional: ∅ = camera effects do ∅.
+## Optional, camera effects go through it ∴ camera has 1 writer.
 var sanity_visuals: SanityVisualsComponent
 var body: Node3D
 
-# smoothed 0-1
+# 0 to 1
 var _nearness: float = 0.0
-# 0-1 through current heartbeat
+# 0 to 1 through current heartbeat
 var _beat_phase: float = 0.0
 # tweened by damage, 0 at rest
 var _flash: float = 0.0
 var _damage_shake: float = 0.0
-# killed on next hit ∴ 2 fades never fight over same value
+# killed on next hit ∴ 2 fades never fight
 var _flash_tween: Tween
 var _damage_shake_tween: Tween
 var _effects_scale: float = 1.0
 var _camera_scale: float = 1.0
-# checked once in _on_setup, Master when missing
+# missing = Master
 var _heartbeat_bus: StringName
 var _hit_sound_bus: StringName
 var _material: ShaderMaterial
@@ -62,7 +56,7 @@ func _on_setup() -> void:
 	sanity_component.damaged.connect(_on_sanity_damaged)
 
 
-# options only change in pause menu ∴ read again on unpause
+# options only change in pause menu
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_UNPAUSED and profile:
 		_read_feedback_option_scales()
@@ -111,7 +105,7 @@ func _play_heartbeat() -> void:
 		GameLog.write(&"audio", "play", profile.heartbeat_sound.resource_path.get_file(), "%.1f dB" % player.volume_db)
 	if profile.rumble_enabled and _camera_scale > 0.0:
 		var strength: Vector2 = profile.rumble_strength * _nearness * _camera_scale
-		# output only, not input reading, see test_code_conventions
+		# output ∴ allowed outside input component, see test_code_conventions
 		Input.start_joy_vibration(0, strength.x, strength.y, profile.rumble_time)
 
 

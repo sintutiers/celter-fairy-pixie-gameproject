@@ -1,12 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## GUT pre-run hook: cuts whole run off from player once, before any test ∴ no test can forget it
-## + crashed run leaves ∅ behind. Set in [code].gutconfig.json[/code] (CI) + GUT panel Pre-Run Hook (editor).
-## Save > [constant GameIsolatedTest.TEST_SAVE_PATH]. Options > in-memory [PlayerConfig] w/ defaults,
-## only Maaack menus + start up write it to disk + ∅ of them runs in tests. Audio muted.
-## Auto explanations off ∴ ∅ save never opens pausing popup in levels, paused tree stops GUT waits.
-## Global RNG seeded ∴ randf/pick_random (fun value, whispers, lying prompt) give same values every run.
-## Logic test that needs exact values gives that system own seeded RandomNumberGenerator, like [Journal].
+## Cuts whole GUT run off from player once ∴ no test can forget it. Set in [code].gutconfig.json[/code] (CI) + GUT panel Pre-Run Hook (editor).
+## Test save, in-memory [PlayerConfig], muted audio, seeded global RNG.
+## Auto explanations off ∵ pausing popup in levels stops GUT waits.
 ## State charts only report to editor debugger when one listens, headless (CI) has none + errors on every message.
 extends GutHookScript
 

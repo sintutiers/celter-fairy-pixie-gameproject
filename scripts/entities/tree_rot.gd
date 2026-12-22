@@ -1,29 +1,26 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Rot climbing tree ([code]tree_rot.gdshader[/code] on its parts) by stage of quest_id: start_rot before
-## first task, full (dead) after tasks. Glow light fades w/ it. Tweens on change, set at once on load.
-## Reads quest stage fact ∴ works for placeholder/mod replaced task things, same as [ShrinkingSanctuary].
+## Rot climbs tree w/ stage of quest_id, full = dead. Works on parts w/ [code]tree_rot.gdshader[/code].
 class_name TreeRot
 extends Node
 
-## Quest whose stages are tasks, see [ShrinkingSanctuary].
+## Same one as [member ShrinkingSanctuary.task_quest_id].
 @export var quest_id: String = "feed_tree"
-## Stage of first task, earlier stages = start_rot.
+## Earlier stages = start_rot.
 @export var first_task_stage: int = 1
 @export var tasks: int = 3
 ## Parts w/ rot shader under it get rot_line.
 @export var visual: Node3D
-## Light that dims to ∅ as tree rots.
+## Dims to ∅ as tree rots.
 @export var glow: Light3D
-## Height above visual where rot stops when full, in metres.
+## Metres above visual where rot stops when full.
 @export var height: float = 12.5
-## Rot before first task, 0 to 1 ∴ tree already looks sick.
+## Before first task ∴ tree already looks sick.
 @export_range(0.0, 1.0) var start_rot: float = 0.15
-## Seconds rot climbs /task.
+## Seconds /task.
 @export var climb_time: float = 3.0
 
 var _rot: float = 0.0
-# parts w/ ShaderMaterial, eyes etc keep their own
 var _rot_parts: Array[MeshInstance3D] = []
 var _glow_energy: float = 0.0
 var _tween: Tween

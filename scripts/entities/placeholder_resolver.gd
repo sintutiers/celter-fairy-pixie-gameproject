@@ -1,18 +1,15 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Swaps every Load As Placeholder instance under a node for its scene, before any _ready.
-## Keeps stored root edits + groups. Not InstancePlaceholder.create_instance: it needs placeholder
-## inside tree (not yet in _enter_tree of root), drops groups + sets values before scripts are swapped.
-## ⚠ Nothing in level may point at a placeholder (connection, node export): it gets the placeholder,
-## not the thing. Things talk to level through facts + groups instead.
-## Scene that is mod content ([ModLoader] scene kind) spawns as scene mods replaced it w/
-## ([method ModLoader.get_active_scene_id]) + gets its mod scene patches after level edits ∴ mod wins over placement value.
+## Swaps every Load As Placeholder instance under node for its scene, before any _ready ∴ mods can replace it.
+## Keeps stored root edits + groups, mod scene patches win over them.
+## ∅ InstancePlaceholder.create_instance: needs placeholder inside tree, drops groups + sets values before scripts are swapped.
+## ⚠ Nothing in level may point at placeholder (connection, node export), use facts + groups instead.
 ## Unsupported (fails loudly): children under placeholder, edits that are node path arrays.
 class_name PlaceholderResolver
 extends RefCounted
 
 
-## Call from _enter_tree of root. Returns placeholder > its new instance.
+## Call from _enter_tree of root. Returns placeholder > its instance.
 static func resolve_placeholders(root: Node) -> Dictionary:
 	var instances: Dictionary = {}
 	# owned off ∴ spawner + test zoos w/o level owner are found too
@@ -29,8 +26,7 @@ static func resolve_placeholders(root: Node) -> Dictionary:
 	return instances
 
 
-## Scene paths placeholders of scene (+ scenes it instances) spawn, after mod swaps. Loader
-## loads them on threads before instancing level ∴ resolving finds them cached.
+## Paths scene + scenes in it will spawn, after mod swaps. For [PreloadingLevelLoader].
 static func get_placeholder_scene_paths(scene: PackedScene) -> PackedStringArray:
 	var paths: PackedStringArray = []
 	var state: SceneState = scene.get_state()
@@ -46,8 +42,7 @@ static func get_placeholder_scene_paths(scene: PackedScene) -> PackedStringArray
 	return paths
 
 
-# "" for scene outside mods (player) = path itself, else lookup goes through registry ∴ mods can swap it.
-# "" when its mod is off/replaced by one w/o this scene
+# scene outside mods (player) = path itself. "" when its mod is off/replaced by one w/o this scene
 static func _get_spawned_path(path: String) -> String:
 	var scene_id: String = ModLoader.get_content_id(path)
 	if scene_id == "":
@@ -55,7 +50,7 @@ static func _get_spawned_path(path: String) -> String:
 	return ModLoader.get_content_path(ModLoader.SCENE_KIND, ModLoader.get_active_scene_id(scene_id))
 
 
-# node paths are set later ∵ they can point into other placeholders not swapped yet
+# node paths are set later ∵ they can point into placeholders not swapped yet
 static func _replace_placeholder(placeholder: InstancePlaceholder) -> Node:
 	var path: String = placeholder.get_instance_path()
 	if placeholder.get_child_count() > 0:
@@ -65,7 +60,7 @@ static func _replace_placeholder(placeholder: InstancePlaceholder) -> Node:
 	if scene_id != "":
 		scene_id = ModLoader.get_active_scene_id(scene_id)
 	path = _get_spawned_path(path)
-	# its mod is off/replaced by one w/o this scene ∴ thing is gone from level, not broken
+	# ∅ mod has it now ∴ thing is gone from level, not broken
 	if path == "":
 		Log.info("%s: scene %s not loaded by any mod, not spawned" % [placeholder.name, scene_id])
 		return null

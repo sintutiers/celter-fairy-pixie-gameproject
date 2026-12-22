@@ -1,19 +1,18 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Recorded input, one [InputFrame] /physics frame + where body was after it.
-## Played back through [member InputComponent.frames]. Stored as JSON ∴ replay file diffs in git.
+## Recorded input, one [InputFrame] /physics frame. Stored as JSON ∴ diffs in git.
 class_name InputReplay
 extends RefCounted
 
-## Version this game writes. Replay of other version is refused + needs recording again.
+## Replay of other version is refused + needs recording again.
 const VERSION: int = 1
 
 var frames: Array[InputFrame] = []
-## Body global position after each frame, same index as frames.
+## Body global position after each frame.
 var positions: PackedVector3Array = PackedVector3Array()
 
 
-## Returns replay in path, null + error when file ≠ replay of this VERSION.
+## Null + error when file ≠ replay of this VERSION.
 static func load_file(path: String) -> InputReplay:
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if parsed is not Dictionary:
@@ -48,7 +47,7 @@ func save_file(path: String) -> Error:
 	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
 	if not file:
 		return FileAccess.get_open_error()
-	# full precision ∴ replayed positions compare against what was recorded, not rounded copy
+	# full precision ∴ replay compares against what was recorded, not rounded copy
 	if not file.store_string(JSON.stringify(data, "\t", false, true)):
 		return file.get_error()
 	return OK

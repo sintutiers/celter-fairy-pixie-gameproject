@@ -1,9 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
 ## [ExplanationPanel] in explanation zoo, keys sent as real input through [GutInputSender].
-## Walk in = zone signal ∴ no player or physics needed. Input is flushed at once ∴ works while
-## tree is paused, GUT waits stop there. Zoo shows real journal entry basics/showcase_start.
-## Auto open count is saved ∴ [GameIsolatedTest].
+## Input is flushed at once ∴ works while tree is paused, GUT waits stop there.
 extends GameIsolatedTest
 
 const ZOO_SCENE: PackedScene = preload("res://scripts/test/zoos/explanation_zoo.tscn")

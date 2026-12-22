@@ -1,23 +1,20 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Mods tab of settings menu: Tree w/ on/off /mod of player ([GeneralMods]) + its [code][config][/code]
-## settings as editable cells, mod sets, import/open folder, launch vanilla. Saves on every edit like
-## other tabs. Choices take effect on next start ∵ mods load once, before game content is used.
-## [ModsWindow] shows it w/ only_new on start when new/updated mods were found.
+## Mods tab of settings: on/off /mod + its [code][config][/code] settings, mod sets, import, launch vanilla.
+## Saves on every edit, takes effect on next start ∵ mods load once, before game content is used.
 class_name ModsOptionsMenu
 extends MarginContainer
 
-## Numbers settings can take in their cell.
 const SETTING_RANGE: Vector2 = Vector2(-1e9, 1e9)
-## Width of version/type + setting value column.
+## Of version/type + setting value column.
 const VALUE_COLUMN_WIDTH: int = 240
-## Text of code mods, they can do anything a program can.
+## Warning ∵ they can do anything any program can.
 const CODE_MOD_COLOR: Color = Color(0.9, 0.3, 0.4)
 
-## On = only mods never chosen on/off in their version, ∅ sets/folder/vanilla row.
+## Only mods never chosen on/off in their version, ∅ sets/folder/vanilla row. For [ModsWindow].
 @export var only_new: bool = false
 
-# held ∵ browser calls it after picker closes, freed callback = ∅ call
+# held ∵ browser calls it after picker closes
 var _web_import_callback: JavaScriptObject
 
 @onready var _note: Label = %Note
@@ -32,7 +29,7 @@ var _web_import_callback: JavaScriptObject
 
 
 func _ready() -> void:
-	# web has ∅ folder player can reach ∴ browser file picker copies zip into it
+	# web has ∅ folder player can reach
 	_folder_button.text = "Import mod (.zip)" if OS.has_feature("web") else "Open mods folder"
 	_mod_tree.set_column_expand(1, false)
 	_mod_tree.set_column_custom_minimum_width(1, VALUE_COLUMN_WIDTH)
@@ -43,7 +40,6 @@ func _ready() -> void:
 	list_mods()
 
 
-## Fills tree w/ every mod/only new ones, see only_new.
 func list_mods() -> void:
 	_mod_tree.clear()
 	var root: TreeItem = _mod_tree.create_item()
@@ -73,8 +69,7 @@ func list_mods() -> void:
 	_list_mod_sets()
 
 
-## Saves on/off + settings of mods in tree. is_enabling false = every shown mod off
-## (new mods popup closed w/o saving: asked once, stays off).
+## is_enabling false = every shown mod off.
 func save_choices(is_enabling: bool = true) -> void:
 	for mod_item: TreeItem in _mod_tree.get_root().get_children():
 		var manifest: ModManifest = mod_item.get_metadata(0) as ModManifest
@@ -149,8 +144,8 @@ func _on_folder_button_pressed() -> void:
 	OS.shell_open(ProjectSettings.globalize_path(GeneralMods.USER_MODS_DIR))
 
 
-# ∅ built-in web upload (FileDialog cant reach host files on web) ∴ browser file input.
-# zip comes back as base64 ∵ typed arrays dont cross JavaScriptBridge
+# FileDialog cant reach host files on web ∴ browser file input
+# base64 ∵ typed arrays dont cross JavaScriptBridge
 func _import_mod_on_web() -> void:
 	_web_import_callback = JavaScriptBridge.create_callback(_on_web_mod_file_read)
 	JavaScriptBridge.get_interface("window").set("godotModImport", _web_import_callback)

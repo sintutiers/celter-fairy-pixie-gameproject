@@ -1,9 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## [SanityArea] pauses drain only while player is inside + gives first entry bonus once,
-## also after reload w/ [member SanityArea.persistent_id]. Player is driven through
-## body_entered + body_exited ∴ no physics overlap needed. Entry is saved ∴ [GameIsolatedTest].
-## Sanity is bare, not in tree ∴ drain only runs when stepped w/ [method GutTest.simulate].
+## [SanityArea] pauses drain only while player is inside + gives first entry bonus once, also after reload.
+## Player is driven through body_entered + body_exited ∴ no physics overlap needed.
+## Sanity is not in tree ∴ drain only runs when stepped w/ [method GutTest.simulate].
 extends GameIsolatedTest
 
 # uid:// key is used as is ∴ needs no real level scene
@@ -17,7 +16,7 @@ var _body: PlayerBody
 
 
 #region Setup/Teardown
-# body not in tree ∴ it wires ∅, only carries api area looks up
+# not in tree ∴ body wires ∅, only carries api
 func before_each() -> void:
 	super()
 	_sanity = autofree(SanityComponent.new())
@@ -42,7 +41,7 @@ func test_bonus_stays_used_after_reload_with_persistent_id() -> void:
 	var area: SanityArea = _add_area("test_spring")
 	area.body_entered.emit(_body)
 	area.body_exited.emit(_body)
-	# same area in level loaded again, after game restart
+	# like game restart
 	GameState.unload()
 	var reloaded: SanityArea = _add_area("test_spring")
 	reloaded.body_entered.emit(_body)

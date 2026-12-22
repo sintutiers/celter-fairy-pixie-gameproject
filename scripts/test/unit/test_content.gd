@@ -1,8 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Runs [ContentChecks] as tests. They also run on every editor start through [code]DebugCommands[/code],
-## but only print there ∴ here broken .dialogue, .tres + journal .md fail CI.
-## Each problem is own error above failed assert, w/ file + line.
+## Runs [ContentChecks] in CI, each problem is own error above failed assert.
 extends GutTest
 
 

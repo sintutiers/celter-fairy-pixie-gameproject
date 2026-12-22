@@ -1,31 +1,22 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Platformer movement: walk, run, jump, wall slide, dash, crouch.
-## State chart picks active state, this does physics for it + sends
-## events back through _send_state_chart_event. Values come from [MovementProfile].
-## Extend it + implement abstract functions for 2D/3D.
-##
-## Also tracks which way character faces, see facing.
-##
-## Dependencies (profile, input, state chart, optional interaction) are injected
-## by body in _enter_tree ∴ they are set in [method Component._on_ready]
-## + [method Component._on_setup].
+## Platformer movement, extend it + implement abstract functions for 2D/3D. Values come from [MovementProfile].
+## State chart picks active state, this does physics for it + sends events back.
 @abstract
 class_name PlatformerMovementBase
 extends Component
 
-## Emitted when idle, walk, run, push/crouch motion changes on ground.
+## Idle/walk/run/push/crouch.
 signal ground_motion_changed(motion: StringName)
-## jump_count is jumps used this airtime, 1 for first.
+## jump_count = jumps used this airtime, 1 for first.
 signal jumped(jump_count: int)
-## Emitted, not [signal jumped] when jump pushes off wall.
+## Instead of [signal jumped].
 signal wall_jumped
-## motion is ground motion at moment of landing.
+## motion = ground motion at moment of landing.
 signal landed(motion: StringName)
-## Emitted once when vertical velocity turns downward.
 signal started_falling
 signal wall_slid
-## Emitted when wall slide ends by losing wall, not by landing/wall jump.
+## Wall slide ended by losing wall, not by landing/wall jump.
 signal fell_from_wall
 signal dashed
 signal flipped(new_facing_x: float)
@@ -37,11 +28,11 @@ var profile: MovementProfile
 var input_component: InputComponent
 var interaction_component: InteractionComponent
 var state_chart: StateChart
-## Last non-zero horizontal input direction: -1 left, 1 right.
+## Last non-zero horizontal input: -1 left, 1 right.
 var facing: float
 
 var _empty_frame: InputFrame = InputFrame.new()
-# transition sent this frame ∴ post-move check is stale + skipped
+# post-move check is stale afterwards ∴ skipped
 var _has_sent_transition: bool = false
 var _was_grounded_before_move: bool = false
 var _coyote_timer: float = 0.0
@@ -53,13 +44,12 @@ var _dash_cooldown_timer: float = 0.0
 var _dashes_used: int = 0
 var _dash_direction: Vector2 = Vector2.RIGHT
 var _wall_jump_lock_timer: float = 0.0
-# normal of wall last jumped off this airtime, ZERO after landing
+# ZERO after landing
 var _last_wall_jump_normal: Vector2 = Vector2.ZERO
 var _was_falling: bool = false
 # only for GameLog ∴ held direction is logged once
 var _logged_input_direction: Vector2i = Vector2i.ZERO
 
-# found by name in injected state_chart, see _find_state_chart_state
 var _ground_state: StateChartState
 var _air_state: StateChartState
 var _wall_slide_state: StateChartState
@@ -69,7 +59,6 @@ var _crouch_state: StateChartState
 
 #region Abstract
 # horizontal vectors in world space (x/z in 3D), vertical values along up
-# _get_gravity_magnitude returns positive magnitude
 @abstract func _get_gravity_magnitude() -> float
 
 
@@ -115,16 +104,14 @@ var _crouch_state: StateChartState
 @abstract func _set_collision_shape_crouched(crouched: bool) -> void
 
 
-# gates leaving crouch under low ceiling
 @abstract func _has_room_to_stand() -> bool
 #endregion
 
 
 #region Pure math
-# static + only uses parameters ∴ tests can call these w/o body/scene
+# static ∴ tests can call these w/o body/scene
 
-## Horizontal velocity after accelerating toward world_direction * target_speed
-## for delta. Turning against velocity uses [member MovementProfile.turn_acceleration].
+## Accelerates toward world_direction * target_speed.
 static func get_accelerated_horizontal_velocity(
 	velocity: Vector2,
 	world_direction: Vector2,
@@ -137,26 +124,24 @@ static func get_accelerated_horizontal_velocity(
 	return velocity.move_toward(world_direction * target_speed, acceleration * delta)
 
 
-## Upward speed that reaches [member MovementProfile.jump_height], higher when running.
-## base_gravity is rise gravity when [member MovementProfile.jump_gravity] is 0.
+## Upward speed that reaches [member MovementProfile.jump_height].
+## base_gravity = rise gravity when [member MovementProfile.jump_gravity] is 0.
 static func get_jump_velocity(movement_profile: MovementProfile, is_running: bool, base_gravity: float) -> float:
 	var height: float = movement_profile.jump_height * (
 		movement_profile.running_jump_height_multiplier if is_running else 1.0
 	)
 	var rise_gravity: float = movement_profile.jump_gravity if movement_profile.jump_gravity > 0.0 else base_gravity
-	# v = sqrt(2 * g * h) reaches exactly height under rise gravity
+	# v = sqrt(2 * g * h)
 	return sqrt(2.0 * rise_gravity * height)
 
 
-## Horizontal velocity after ground jump: closer to [member MovementProfile.run_speed] = more
-## [member MovementProfile.momentum_jump_distance_multiplier].
+## Horizontal velocity after ground jump, closer to run speed = bigger boost.
 static func get_momentum_jump_velocity(velocity: Vector2, movement_profile: MovementProfile) -> Vector2:
 	var speed_ratio: float = clampf(velocity.length() / movement_profile.run_speed, 0.0, 1.0)
 	return velocity * lerpf(1.0, movement_profile.momentum_jump_distance_multiplier, speed_ratio)
 
 
-## Vertical velocity after delta of air gravity, apex hang included.
-## Never below -[member MovementProfile.max_fall_speed].
+## Apex hang included.
 static func get_air_vertical_velocity(
 	vertical: float,
 	movement_profile: MovementProfile,
@@ -174,7 +159,6 @@ static func get_air_vertical_velocity(
 	return maxf(vertical - gravity * delta, -movement_profile.max_fall_speed)
 
 
-## Vertical velocity after delta of wall slide. Never below -[member MovementProfile.wall_slide_speed].
 static func get_wall_slide_vertical_velocity(
 	vertical: float,
 	movement_profile: MovementProfile,
@@ -185,8 +169,7 @@ static func get_wall_slide_vertical_velocity(
 	return maxf(vertical - gravity * delta, -movement_profile.wall_slide_speed)
 
 
-## True if wall w/ wall_normal can be jumped off. last_wall_jump_normal is ZERO
-## when ∅ was jumped off this airtime.
+## last_wall_jump_normal = ZERO when ∅ was jumped off this airtime.
 static func can_wall_jump_off(
 	movement_profile: MovementProfile,
 	last_wall_jump_normal: Vector2,
@@ -196,15 +179,14 @@ static func can_wall_jump_off(
 		return false
 	if movement_profile.wall_contact_refills_jumps:
 		return true
-	# w/o refill wall jumps are free ∴ same wall twice in a row is blocked
-	# to stop climbing one wall forever, walls facing same way count as same wall
+	# w/o refill wall jumps are free ∴ same wall twice in row is blocked, else you climb it forever
+	# walls facing same way count as same wall
 	return last_wall_jump_normal.dot(wall_normal) < 0.9
 #endregion
 
 
 #region Lifecycle
-# frame order: state chart runs active state physics (priority 0),
-# > this runs move_and_slide + post-move checks (priority 1)
+# state chart runs active state physics first (priority 0) > this (priority 1)
 func _physics_process(delta: float) -> void:
 	if _dash_cooldown_timer > 0.0:
 		_dash_cooldown_timer -= delta
@@ -220,7 +202,7 @@ func _physics_process(delta: float) -> void:
 func _on_ready() -> void:
 	process_physics_priority = 1
 	facing = 1.0 if default_facing_right else -1.0
-	# _on_setup reports missing state chart + states
+	# _on_setup reports it
 	if not state_chart:
 		return
 	state_chart.process_physics_priority = 0
@@ -262,20 +244,19 @@ func _on_setup() -> void:
 
 
 #region Helpers
-# by name ∵ all states share 1 addon type ∴ find_node_of_type cant tell them apart
-# searched in injected chart, not scene ∴ chart can live anywhere under body
+# by name ∵ all states share 1 addon type
 func _find_state_chart_state(state_name: StringName) -> StateChartState:
 	return state_chart.find_child(state_name, true, false) as StateChartState
 
 
-# stops state chart too ∴ no state handler runs on missing dependencies
+# state chart too ∴ no state handler runs on missing dependencies
 func _disable_movement() -> void:
 	set_physics_process(false)
 	if state_chart:
 		state_chart.process_mode = Node.PROCESS_MODE_DISABLED
 
 
-# typo/rename in scene transition only shows as move that never happens ∴ checked on load
+# typo in transition only shows as move that never happens ∴ checked on load
 # empty event = automatic transition, allowed
 func _check_state_chart_events() -> void:
 	var state_events_script: Script = StateEvents
@@ -289,7 +270,7 @@ func _check_state_chart_events() -> void:
 			)
 
 
-# ∅ while locked ∴ states see no input w/o their own check
+# empty while locked
 func _get_input_frame() -> InputFrame:
 	if locks_during_interact and interaction_component and interaction_component.is_locked:
 		return _empty_frame
@@ -334,8 +315,8 @@ func _apply_horizontal_movement(
 	if input_sign != _logged_input_direction:
 		_logged_input_direction = input_sign
 		GameLog.write(&"movement", "input", input_sign)
-	# wall jump lock ignores input, facing included. input away from wall ends it early,
-	# still holding into wall keeps it ∴ slow switch to other wall doesnt pull back to same one
+	# input away from wall ends lock early, holding into wall keeps it
+	# ∴ slow switch to other wall doesnt pull back to same one
 	if _wall_jump_lock_timer > 0.0:
 		if _convert_input_direction_to_world(input_direction).dot(_last_wall_jump_normal) <= 0.0:
 			return
@@ -382,7 +363,7 @@ func _set_current_motion(motion: StringName, on_ground: bool) -> void:
 	if motion == _current_motion:
 		return
 	_current_motion = motion
-	# tracked in air too ∴ landing reports right motion, only emitted on ground
+	# tracked in air too ∴ landing reports right motion
 	if on_ground:
 		GameLog.write(&"movement", str(motion))
 		ground_motion_changed.emit(motion)
@@ -396,7 +377,7 @@ func _update_jump_buffer(delta: float) -> void:
 
 
 func _try_jump(is_running: bool, is_wall_jump: bool = false) -> bool:
-	# wall jump needs no spare jump, wall slide only runs it when wall jump is enabled
+	# wall jump needs no spare jump
 	var can_jump: bool = is_wall_jump or _coyote_timer > 0.0 or _jumps_used < profile.max_jumps
 	if _jump_buffer_timer <= 0.0 or not can_jump:
 		return false
@@ -431,14 +412,13 @@ func _should_start_dash() -> bool:
 	return _get_input_frame().dash_pressed
 
 
-# refills jumps + dashes, whatever state landing came from
+# whatever state landing came from
 func _handle_landing() -> void:
 	_dashes_used = 0
 	_jumps_used = 0
 	_last_wall_jump_normal = Vector2.ZERO
 	_was_falling = false
-	# landed already carries motion, emitting ground_motion_changed here would
-	# replace landing animation same frame, see AnimationComponent._on_ground_motion_changed
+	# ∅ ground_motion_changed here: landed carries motion, emitting it would replace landing animation same frame
 	GameLog.write(&"movement", "landed", str(_current_motion))
 	landed.emit(_current_motion)
 	_send_state_chart_event(StateEvents.LAND)
@@ -492,7 +472,7 @@ func _on_air_state_physics_processing(delta: float) -> void:
 		_was_falling = false
 
 	_coyote_timer -= delta
-	# walking off ledge spends ground jump after grace time, air jumps stay available
+	# walking off ledge spends ground jump after grace time, air jumps stay
 	if _coyote_timer <= 0.0 and _jumps_used == 0:
 		_jumps_used = 1
 	_update_jump_buffer(delta)

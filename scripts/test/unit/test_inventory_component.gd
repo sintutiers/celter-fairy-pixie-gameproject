@@ -1,7 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## [InventoryComponent] slots, stacking + use. Items are made in memory ∴ no content needed.
-## Inventory saves whenever save file exists ∴ [GameIsolatedTest].
+## [InventoryComponent] slots, stacking + use.
 extends GameIsolatedTest
 
 var _inventory: InventoryComponent

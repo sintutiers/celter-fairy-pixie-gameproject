@@ -1,19 +1,16 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## NPC answer (FDD NPC: move or stand, how NPCs show opinion): parent [InteractableThing] shows
-## [method PlayerApi.get_opinion] of npc by what it does, never as number.
-## >= likes_at: follows player. <= dislikes_at: keeps away + turns its back.
-## Between: stands + watches. Stays within home_radius of where it started.
-## Opinion reread on [signal GameStateEvents.fact_changed]. Parent must be [CharacterBody3D] ∴ walls stop it +
-## gravity holds it on floor ([method CharacterBody3D.move_and_slide]).
+## Parent [InteractableThing] shows opinion of npc by what it does, never as number (FDD NPC).
+## Likes player: follows. Dislikes: keeps away + turns its back. Between: stands + watches.
+## Parent must be [CharacterBody3D] ∴ walls stop it + gravity holds it on floor.
 ## @experimental: Prototype for FDD questions, see showcase 19_Npc.
 class_name OpinionBehavior
 extends ThingBehavior
 
-## Opinion key, same as in dialogue [code]add_opinion("<npc>", 1)[/code].
+## Name like in dialogue [code]add_opinion("<npc>", 1)[/code].
 @export var npc: String = ""
 const DEFAULT_PROFILE_ID: String = "base:opinion"
-## Numbers, shared by everything w/ same profile. ∅ = DEFAULT_PROFILE_ID.
+## ∅ = DEFAULT_PROFILE_ID.
 @export var profile: OpinionProfile:
 	get:
 		if not profile:

@@ -1,41 +1,32 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Opens text in [ExplanationPanel] (HUD) when player walks in + marks it read in
-## journal as fact [code]journal.<mod>:<persistent_id>[/code], see [JournalBook].
-## Replaces [Label3D] explanation signs ∵ screen text reads better than text seen at angle.
+## Opens journal entry in [ExplanationPanel] when player walks in + marks it read, see [Journal].
 ## Needs [CollisionShape3D] child + mask on physics layer 2 ("player"), see [PlayerZone].
-## Text is markdown file [code]<persistent_id>.md[/code] anywhere under journal/ of journal_mod, group in its
-## frontmatter, see [Journal]. Shown by MarkdownLabel addon. Fact only marks it read, any value counts (old saves hold text).
-## Tool script ∴ inspector text reads + writes that file (new one in journal/ root), ∅ else runs in editor.
+## Tool script only ∵ inspector text reads + writes journal file.
 @tool
 class_name ExplanationZone
 extends PlayerZone
 
-## Player entered, panel opens text.
 signal player_entered(zone: ExplanationZone)
-## Player left, panel stays open but click outside it no longer reopens it.
+## Panel stays open but click outside it no longer reopens it.
 signal player_exited(zone: ExplanationZone)
 
-## How popup opens on walk in, see register_walk_in.
 enum WalkInOpen { NONE, PAUSING, OPEN }
 
-## Every zone joins it on enter tree ∴ widgets find all of them in their _ready.
 const GROUP: StringName = &"explanation_zones"
 
-## Journal fact key of last zone player walked into, "" before first. J opens journal on it.
+## "" before first one. J opens journal on it.
 static var last_entered_fact_key: String = ""
 
-## Journal entry key, lowercase a-z, 0-9 + _. Unique within level is checked,
-## within game is not: same id in 2 levels = 1 entry. Prefix w/ level, e.g. showcase_wall_jump.
+## File name of entry w/o .md. Same id in 2 levels = 1 entry ∴ prefix w/ level, e.g. showcase_wall_jump.
 ## ⚠ Renaming it breaks saves that already hold it.
 @export var persistent_id: String = ""
-## Mod whose journal/ folder holds entry, base game by default.
+## Mod whose journal/ folder holds entry.
 @export var journal_mod: String = ModLoader.DEFAULT_NAMESPACE
-## Walk ins that open popup by itself (saved), later ones only w/ [constant ExplanationPanel.TOGGLE_ACTION].
+## Walk ins that open popup by itself, later ones only w/ [constant ExplanationPanel.TOGGLE_ACTION].
 @export var auto_open_limit: int = 1
-## Markdown of journal file, not saved in scene. In editor inspector reads + writes whole file w/ frontmatter,
-## in game loaded in _ready w/o it, see [method Journal.load_journal_text].
-## ⚠ Changing persistent_id doesnt rename file, inspector then shows new (empty) one.
+## Whole journal file in editor, w/o frontmatter in game. Not saved in scene.
+## ⚠ Changing persistent_id doesnt rename file, inspector shows new (empty) one after.
 @export_multiline var text: String:
 	get:
 		# file every time ∴ zed/obsidian edits show up too
@@ -66,36 +57,34 @@ func _ready() -> void:
 	text = Journal.load_journal_text(get_journal_fact_key())
 
 
-# text lives in journal file ∴ inspector only, not in .tscn
+# inspector only, not in .tscn
 func _validate_property(property: Dictionary) -> void:
 	if property.name == "text":
 		property.usage &= ~PROPERTY_USAGE_STORAGE
 
 
-## Fact that marks this zones entry read: [code]journal.<journal_mod>:<persistent_id>[/code].
+## Set = entry read.
 func get_journal_fact_key() -> String:
 	return "%s%s:%s" % [SaveKeys.JOURNAL_FACT_PREFIX, journal_mod, persistent_id]
 
 
-## Fact counting walk ins that opened popup by itself, see auto_open_limit.
 func get_auto_open_fact_key() -> String:
 	return SaveKeys.AUTO_OPENS_FACT % persistent_id
 
 
-## Times popup opened by itself for this zone, saved. 0 w/o game state.
+## 0 w/o game state.
 func get_auto_open_count() -> int:
 	return GameState.get_fact(get_auto_open_fact_key(), 0)
 
 
-## Counts 1 more popup that opened by itself. ∅ w/o game state.
+## ∅ w/o game state.
 func add_auto_open_count() -> void:
 	if GameState.has_game_state():
 		GameState.set_fact(get_auto_open_fact_key(), get_auto_open_count() + 1)
 
 
-## Decides + counts how popup opens for this walk in. is_auto_open_on = Auto Explanations
-## option ([method GameSettings.has_auto_explanations]). PAUSING = first auto open (game pauses
-## while reading), OPEN = later ones up to auto_open_limit, NONE after that/option off.
+## Counts too when popup opens. is_auto_open_on = Auto Explanations option.
+## PAUSING = first time, OPEN = later ones up to auto_open_limit, NONE after that/option off.
 func register_walk_in(is_auto_open_on: bool) -> WalkInOpen:
 	var count: int = get_auto_open_count()
 	if not is_auto_open_on or count >= auto_open_limit:
@@ -105,7 +94,7 @@ func register_walk_in(is_auto_open_on: bool) -> WalkInOpen:
 
 
 func _write_journal_file(journal_text: String) -> void:
-	# editor also sets it on script reload (back from parse error w/ "") ∴ "" never overwrites + same text ∅ write
+	# editor also sets it on script reload, w/ "" after parse error ∴ "" never overwrites
 	if journal_text == "" or journal_text == text:
 		return
 	if not SaveKeys.is_valid_id(persistent_id):
@@ -124,7 +113,7 @@ func _write_journal_file(journal_text: String) -> void:
 
 func _on_player_entered(_body: Node3D, _api: PlayerApi) -> void:
 	last_entered_fact_key = get_journal_fact_key()
-	# only first time ∵ set_fact writes save file every call
+	# once ∵ set_fact writes save file every call
 	if GameState.has_game_state() and GameState.get_fact(get_journal_fact_key(), null) == null:
 		GameState.set_fact(get_journal_fact_key())
 	player_entered.emit(self)

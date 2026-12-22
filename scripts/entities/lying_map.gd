@@ -1,22 +1,20 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Map answer (FDD Map + Journal): board shows where player is as marker,
-## room_rect (world x/z) scaled onto board_size (local x/y, board faces +z).
-## At/below lying_zone marker sits mirrored ∴ map lies.
+## Board that shows where player is as marker, at/below lying_zone it sits mirrored ∴ map lies (FDD Map + Journal).
 ## @experimental: Prototype for FDD questions, in showcase 18_Seeing.
 class_name LyingMap
 extends Node3D
 
-## Part of world map covers: position = far left corner (min x, min z), size in metres.
+## World x/z it covers in metres: position = far left corner (min x, min z).
 @export var room_rect: Rect2 = Rect2(-15, -35, 30, 40)
 const DEFAULT_PROFILE_ID: String = "base:lying_map"
-## Numbers, shared by everything w/ same profile. ∅ = DEFAULT_PROFILE_ID.
+## ∅ = DEFAULT_PROFILE_ID.
 @export var profile: LyingMapProfile:
 	get:
 		if not profile:
 			profile = Profile.load_by_id(DEFAULT_PROFILE_ID)
 		return profile
-## Moves over board face.
+## Moves over board face, local x/y. Board faces +z.
 @export var marker: Node3D
 
 var _player: Node3D
@@ -31,7 +29,6 @@ func _ready() -> void:
 		set_process(false)
 
 
-# player moves every frame ∴ ∅ signal to wait for
 func _process(_delta: float) -> void:
 	var ratio: Vector2 = (Vector2(_player.global_position.x, _player.global_position.z) - room_rect.position) / room_rect.size
 	ratio = ratio.clamp(Vector2.ZERO, Vector2.ONE)

@@ -1,15 +1,13 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Keys + what they do for [HintZone] player is in, e.g. "Ctrl  crouch". Hides when player presses
-## one of them (zone saves it learned)/walks out, learned zones show ∅. HUD widget, works alone.
-## Keys = icons, see [method ControlsList.add_key_hints].
+## Keys + what they do for [HintZone] player is in, until player presses one of them/walks out.
 ## @experimental: Placeholder look until art direction is decided.
 class_name KeyHint
 extends HBoxContainer
 
 @export var icon_size: Vector2 = Vector2(56, 56)
 @export var icon_mapper: InputIconMapper
-## Icons of current zone go here, label after them.
+## Icons go here.
 @export var keys: HBoxContainer
 @export var label: Label
 

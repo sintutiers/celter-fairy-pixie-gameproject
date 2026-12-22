@@ -1,12 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 // SPDX-License-Identifier: EUPL-1.2
-// Night sky with slow violet fog drifting over it, darker at edges. Background for menus.
+// night sky w/ slow violet fog, darker at edges
 shader_type canvas_item;
 
 uniform vec4 sky_top : source_color = vec4(0.004, 0.086, 0.153, 1.0);
 uniform vec4 sky_bottom : source_color = vec4(0.105, 0.07, 0.16, 1.0);
 uniform vec4 fog_color : source_color = vec4(0.63, 0.525, 0.62, 1.0);
-// 0 = no fog, 1 = fog fully covers sky where it is thickest.
+// 1 = sky fully covered where fog is thickest
 uniform float fog_strength : hint_range(0.0, 1.0) = 0.22;
 uniform float fog_speed : hint_range(0.0, 0.2) = 0.02;
 uniform float vignette_strength : hint_range(0.0, 1.0) = 0.75;
@@ -26,7 +26,7 @@ float noise(vec2 p) {
 	);
 }
 
-// Layered noise, each layer smaller + fainter.
+// layered noise, each layer smaller + fainter
 float fbm(vec2 p) {
 	float value = 0.0;
 	float amplitude = 0.5;
@@ -41,11 +41,10 @@ float fbm(vec2 p) {
 void fragment() {
 	vec2 uv = UV;
 	vec3 sky = mix(sky_top.rgb, sky_bottom.rgb, uv.y);
-	// Two fog layers drift opposite ways, so it churns instead of scrolling.
+	// 2 layers drift opposite ways ∴ it churns, not scrolls
 	vec2 fog_uv = uv * vec2(3.0, 2.0);
 	float fog = fbm(fog_uv + vec2(TIME * fog_speed, 0.0));
 	fog = fbm(fog_uv + fog + vec2(-TIME * fog_speed * 0.7, TIME * fog_speed * 0.3));
-	// Fog sits low, like it rises from the ground.
 	fog *= smoothstep(0.1, 1.0, uv.y);
 	vec3 color = mix(sky, fog_color.rgb, fog * fog_strength);
 	float vignette = smoothstep(0.35, 0.95, distance(uv, vec2(0.5)));

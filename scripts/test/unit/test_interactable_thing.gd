@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
 ## [InteractableThing] gates in order flag > item > room, + used pickup stays gone after reload.
-## Things have no dialogue ∴ interaction ends at once. Flags + pickups are saved ∴ [GameIsolatedTest].
+## Things have no dialogue ∴ interaction ends at once.
 extends GameIsolatedTest
 
 # uid:// key is used as is ∴ needs no real level scene
@@ -67,7 +67,7 @@ func test_pickup_gives_items_and_stays_gone_after_reload() -> void:
 	await thing.execute_interaction_for_actor(_api)
 	assert_true(_api.has_item(ITEM_ID, 2))
 	assert_true(thing.is_queued_for_deletion())
-	# same pickup in level loaded again, after game restart
+	# like game restart
 	GameState.unload()
 	var reloaded: InteractableThing = _make_pickup()
 	add_child_autofree(reloaded)

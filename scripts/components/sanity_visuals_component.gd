@@ -1,46 +1,41 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Shows sanity loss on screen: tints, tilts, splits colors, darkens + warps view /sanity zone
-## + shakes 3D camera + narrows its view. Grain + light vignette stay on at full sanity, see shader.
-## All of it scaled by Sanity Effects option, 0 = off, see [method GameSettings.get_sanity_effects_scale].
-## View narrows through [method PhantomCamera3D.set_fov] of active pcam ∴ addon blends it on camera
-## switch. Every pcam needs [Camera3DResource], w/o one fov stays + error.
-## Listens to [signal SanityComponent.zone_changed] ∴ meter knows ∅ about visuals.
-## Sound + enemy reactions belong in their own listeners, not here.
+## Shows sanity loss on screen: distorts view /sanity zone, shakes 3D camera + narrows its view.
+## Scaled by Sanity Effects option. Grain + light vignette stay on at full sanity.
+## ⚠ Every pcam needs [Camera3DResource], w/o one fov stays + error.
 ## @experimental: Placeholder look until art direction is decided.
 class_name SanityVisualsComponent
 extends Component
 
-## Full screen rect w/ ShaderMaterial of sanity_visuals.gdshader, in ScreenEffects (CanvasLayer 0)
-## of player scene: over world, under HUD (layer 1) + dialogue balloon (layer 100).
+## Full screen rect w/ material of sanity_visuals.gdshader, over world + under HUD.
 @export var screen_rect: ColorRect
 const DEFAULT_PROFILE_ID: String = "base:sanity_visuals"
-## Numbers, shared by everything w/ same profile. ∅ = DEFAULT_PROFILE_ID.
+## ∅ = DEFAULT_PROFILE_ID.
 @export var profile: SanityVisualsProfile:
 	get:
 		if not profile:
 			profile = Profile.load_by_id(DEFAULT_PROFILE_ID)
 		return profile
-## Camera FOV multiplier at full strength. < 1 = view closes in. 1 = off.
+## At full strength, < 1 = view closes in.
 @export_range(0.5, 1.0, 0.01) var fov_scale: float = 0.9
 
 var sanity_component: SanityComponent
-## Sway added on top of zone sway, in metres. Set by [ThreatFeedbackComponent]. 0 = none.
+## Metres on top of zone sway, set by [ThreatFeedbackComponent].
 var extra_shake_distance: float = 0.0:
 	set(value):
 		extra_shake_distance = value
 		if value > 0.0:
 			set_process(true)
-## FOV multiplier on top of zone fov. Set by [ThreatFeedbackComponent]. 1 = none.
+## Multiplier on top of zone fov, set by [ThreatFeedbackComponent].
 var extra_fov_scale: float = 1.0:
 	set(value):
 		extra_fov_scale = value
 		if value != 1.0:
 			set_process(true)
 
-# fov of own resource copy before scaling, also holds pcams w/o resource ∴ they error once
+# before scaling, also holds pcams w/o resource ∴ they error once
 var _base_fov_per_pcam: Dictionary[PhantomCamera3D, float] = { }
-# last fov this wrote /pcam, other value there = [PlayerCameraTuning]/patch wrote new base
+# other value on pcam = [PlayerCameraTuning]/patch wrote new base
 var _written_fov_per_pcam: Dictionary[PhantomCamera3D, float] = { }
 
 var _material: ShaderMaterial
@@ -63,7 +58,7 @@ func _on_setup() -> void:
 	sanity_component.zone_changed.connect(_on_sanity_zone_changed)
 
 
-# options only change in pause menu ∴ read again on unpause
+# options only change in pause menu
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_UNPAUSED and sanity_component:
 		_read_sanity_effects_scale()
@@ -72,30 +67,29 @@ func _notification(what: int) -> void:
 
 func _read_sanity_effects_scale() -> void:
 	_effects_scale = GameSettings.get_sanity_effects_scale()
-	# 0 also drops grain + base vignette, not only zone strength
+	# 0 drops grain + base vignette too
 	screen_rect.visible = _effects_scale > 0.0
 
 
-# through camera offsets, not transform: camera addon owns transform
-# + only writes offsets while blending between cameras
+# camera offsets ∵ addon owns transform + only writes offsets while blending between cameras
 func _process(_delta: float) -> void:
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	if not camera:
 		return
 	var strength: float = _material.get_shader_parameter(&"strength")
-	# before offsets: resource change makes addon write all camera fields, offsets included
+	# before offsets ∵ resource change makes addon write all camera fields
 	_scale_active_pcam_fov(camera, lerpf(1.0, fov_scale, strength) * extra_fov_scale)
 	var reach: float = profile.shake_distance * strength + extra_shake_distance
 	var time: float = Time.get_ticks_msec() / 1000.0 * profile.shake_speed
 	# two speeds that never line up ∴ sway doesnt visibly repeat
 	camera.h_offset = sin(time) * reach
 	camera.v_offset = sin(time * 1.3) * reach
-	# sleeps at full sanity once offsets + fov are back, zone change wakes it
+	# sleeps once offsets + fov are back, zone change wakes it
 	var has_extras: bool = extra_shake_distance > 0.0 or extra_fov_scale != 1.0
 	set_process(strength > 0.0 or has_extras or (_tween != null and _tween.is_running()))
 
 
-# through pcam, not camera: addon writes camera fov on switch + blends to live pcam fov
+# through pcam ∵ addon writes camera fov on switch + blends to live pcam fov
 func _scale_active_pcam_fov(camera: Camera3D, fov_multiplier: float) -> void:
 	var pcam: PhantomCamera3D = _get_active_pcam(camera)
 	if not pcam:
@@ -103,7 +97,7 @@ func _scale_active_pcam_fov(camera: Camera3D, fov_multiplier: float) -> void:
 	if not pcam in _base_fov_per_pcam:
 		_base_fov_per_pcam[pcam] = camera.fov
 		if pcam.camera_3d_resource:
-			# own copy: fov changes at runtime + resource can be shared by every instance
+			# scene resource is shared by every instance
 			pcam.camera_3d_resource = pcam.camera_3d_resource.duplicate()
 			_base_fov_per_pcam[pcam] = pcam.get_fov()
 		else:
@@ -115,7 +109,7 @@ func _scale_active_pcam_fov(camera: Camera3D, fov_multiplier: float) -> void:
 		pcam.set_fov(_written_fov_per_pcam[pcam])
 
 
-# ∅ when camera has no PhantomCameraHost
+# null when camera has no PhantomCameraHost
 func _get_active_pcam(camera: Camera3D) -> PhantomCamera3D:
 	for host: PhantomCameraHost in PhantomCameraManager.get_phantom_camera_hosts():
 		if host.camera_3d == camera:

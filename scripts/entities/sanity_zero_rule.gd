@@ -1,13 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Sanity 0 answers (FDD Sanity): rule decides what sanity 0 does, stones change it
-## while playing through [constant SaveKeys.SANITY_ZERO_RULE_FACT] (stone finished_fact). Level needs [code]loses_on_sanity_zero[/code] off.
-## FAIL_FORWARD = wake in last [SanityArea] of WAKE_GROUP entered, newest item gone, world counts
-## it in [constant SaveKeys.SANITY_ZERO_TIMES_FACT]. RELOAD = level restarts w/ reload_sanity.
-## ENDING = sanity 0 is ending, dialogue > end credits.
-## BELOW_ZERO = game goes on past 0 (FDD: sanity goes in minus? reverse options):
-## reverse_stone dialogue options read same but do opposite while sanity <= 0 (dialogue checks it).
-## Finds things through group + dialogue, not node references ∴ they can be placeholders/swapped by mods.
+## What sanity 0 does (FDD Sanity), stones pick rule through [constant SaveKeys.SANITY_ZERO_RULE_FACT].
+## ⚠ Level needs [code]loses_on_sanity_zero[/code] off.
+## FAIL_FORWARD = wake in last sanctuary of WAKE_GROUP, newest item gone. RELOAD = level restarts.
+## ENDING = dialogue > end credits. BELOW_ZERO = game goes on, reverse_stone dialogue options do opposite.
 ## @experimental: Prototype for FDD questions, see showcase 20_SanityZero.
 class_name SanityZeroRule
 extends Node
@@ -16,15 +12,14 @@ const FAIL_FORWARD: String = "fail_forward"
 const RELOAD: String = "reload"
 const ENDING: String = "ending"
 const BELOW_ZERO: String = "below_zero"
-## Group of sanctuaries fail forward wakes player in, set on them in level. Only own level counts.
-## First in tree when ∅ entered yet.
+## Sanctuaries player can wake in, set on them in level. First in tree when ∅ entered yet.
 const WAKE_GROUP: StringName = &"sanity_zero_wake"
 
-## What sanity 0 does until a stone picks another rule. Saved pick wins over it.
+## Until stone picks another one, saved pick wins.
 @export_enum("ending", "fail_forward", "reload", "below_zero") var rule: String = ENDING
-## Sanity after waking up in sanctuary.
+## After FAIL_FORWARD.
 @export var wake_sanity: float = 30.0
-## Sanity level restarts w/.
+## After RELOAD.
 @export var reload_sanity: float = 25.0
 @export var rule_label: Label3D
 ## Has cues [code]sanity_zero_woke[/code] + [code]sanity_zero_ending[/code].
@@ -48,7 +43,7 @@ func _ready() -> void:
 	if not owner or not owner.has_method(&"change_level_to"):
 		Log.error("%s: owner must be level (change_level_to) for reload rule" % name)
 		return
-	# fact ∴ pick survives reload rule restarting level
+	# fact ∴ pick survives RELOAD
 	rule = GameState.get_fact(SaveKeys.SANITY_ZERO_RULE_FACT, rule)
 	GameState.events.fact_changed.connect(_on_fact_changed)
 	_api.sanity.depleted.connect(_on_sanity_depleted)
@@ -58,7 +53,7 @@ func _ready() -> void:
 	_update_rule_label()
 
 
-## Sets what sanity 0 does, picked = 1 of rule constants.
+## picked = 1 of rule constants.
 func pick_rule(picked: String) -> void:
 	rule = picked
 	_update_rule_label()
@@ -87,7 +82,7 @@ func _on_sanity_depleted() -> void:
 			_api.add_sanity(reload_sanity - _api.sanity.value)
 			owner.change_level_to(owner.scene_file_path)
 		BELOW_ZERO:
-			# game goes on, reverse_stone dialogue flips itself
+			# reverse_stone dialogue flips itself
 			pass
 		ENDING:
 			DialogueManager.show_dialogue_balloon(dialogue, "sanity_zero_ending", [_api])
@@ -99,7 +94,7 @@ func _on_sanity_depleted() -> void:
 
 func _wake_in_last_sanctuary() -> void:
 	_api.set_fact(SaveKeys.SANITY_ZERO_TIMES_FACT, _api.get_fact(SaveKeys.SANITY_ZERO_TIMES_FACT, 0) + 1)
-	# insertion order ∴ last key = newest pickup
+	# last key = newest pickup
 	if not _api.inventory.items.is_empty():
 		var newest: ItemData = _api.inventory.items.keys().back()
 		_api.remove_item(newest.get_item_id(), _api.inventory.items[newest])

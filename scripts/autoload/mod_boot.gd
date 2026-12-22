@@ -1,8 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## First autoload: loads mods before any other autoload/main menu loads content ∴ [code][asset][/code]
-## swaps of mods reach menu music + theme too. [ModLoader] is static, this only starts it early
-## + runs [method ModMain.started] once rest exists.
+## First autoload ∴ mods load before anything else loads content + their asset swaps reach menu music + theme too.
 extends Node
 
 
@@ -11,11 +9,11 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	# deferred ∴ every autoload + main scene are added first
+	# every autoload + main scene exist first
 	_start_mods.call_deferred()
 
 
-# 1st autoload ∴ exits last, after everything that looks up content
+# first in = last out ∴ ∅ looks up content after it
 func _exit_tree() -> void:
 	ModLoader.forget_loaded_mods()
 

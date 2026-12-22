@@ -1,11 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Sets which [code]GameLog[/code] channels are on when game scene starts ∴ they can be
-## changed in inspector of [code]game.tscn[/code]. Level run on its own keeps
-## defaults in [member GameLog.channels].
+## Sets [member GameLog.channels] when game scene starts ∴ they can be changed in inspector of [code]game.tscn[/code].
 extends Node
 
-## Channel to on. Channel left out keeps its default, unknown channel is error.
+## Channel left out keeps its default, unknown one is error.
 @export var channels: Dictionary[StringName, bool] = {}
 
 

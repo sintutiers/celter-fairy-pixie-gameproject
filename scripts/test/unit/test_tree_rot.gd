@@ -1,7 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## [TreeRot] reads rot from tree quest stage on load ∴ rotten tree stays rotten after reload.
-## Glow is checked ∵ rot_line lives in renderer. Quest is fact ∴ [GameIsolatedTest].
+## [TreeRot] stays rotten after reload. Glow is checked ∵ rot_line lives in renderer.
 extends GameIsolatedTest
 
 const QUEST_ID: String = "feed_tree"

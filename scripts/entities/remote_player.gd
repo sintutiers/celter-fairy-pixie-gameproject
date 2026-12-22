@@ -1,24 +1,21 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Another player, shown from net_player row. Display only, no physics/input.
-## Root of remote_player.tscn ([Node3D] w/ [AnimatedSprite3D] child) + remote_player_2d.tscn
-## ([Node2D] w/ [AnimatedSprite2D] child, uses x + y of row, z ignored).
-## Sprite animations must match [Animations]. Hidden while row is in other level.
+## Another player, shown from net_player row. Display only, hidden while row is in other level.
+## Root is [Node3D] w/ [AnimatedSprite3D] child/[Node2D] w/ [AnimatedSprite2D] child, animations must match [Animations].
 class_name RemotePlayer
 extends Node
 
-## Seconds to ease toward latest position. Keep it above send interval of
-## [NetSyncComponent], else motion stutters between updates.
+## Seconds to latest position. Keep it above send interval of [NetSyncComponent], else motion stutters.
 @export var smoothing: float = 0.15
 
 # 1 of both is set, by root type
 var _root_3d: Node3D
 var _root_2d: Node2D
-# AnimatedSprite3D + 2D share no base class ∴ Node, accessed through AnimationComponent
+# AnimatedSprite3D + 2D share no base class
 var _sprite: Node
 var _target_position: Vector3
 var _is_placed: bool = false
-# last animation reported missing, row repeats every update ∴ its logged once
+# row repeats every update ∴ logged once
 var _missing_animation: String = ""
 
 
@@ -39,7 +36,7 @@ func _process(delta: float) -> void:
 	_move_toward_target_position(1.0 - exp(-delta / smoothing))
 
 
-## Applies latest row. First call snaps to position, not easing from origin.
+## First call snaps to position.
 func apply_net_player_row(row: FaerieNetPlayer) -> void:
 	_target_position = Vector3(row.x, row.y, row.z)
 	var is_in_level: bool = row.level == GameState.get_current_level_path()

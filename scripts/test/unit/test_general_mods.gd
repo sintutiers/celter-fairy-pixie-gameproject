@@ -1,7 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Mods of player: zips read by [GeneralMods] (data vs code, own folder only) + [ModManifest]
-## checks that keep their mod.cfg from running code or posing as core mod.
+## Mods of player: zips read by [GeneralMods] + [ModManifest] checks that keep mod.cfg from running code/posing as core mod.
 extends GutTest
 
 const ZIPS_DIR: String = "res://scripts/test/fixtures/mod_zips/"
@@ -58,7 +57,7 @@ func test_thunderstore_manifest_from_mod_cfg() -> void:
 
 func test_mod_set_brings_back_saved_choices() -> void:
 	var manifest: ModManifest = GeneralMods.read_zip_mod(ZIPS_DIR + "data_mod.zip")
-	# players real choices put back after ∵ ENABLED_FILE is shared w/ game
+	# put back after ∵ ENABLED_FILE is shared w/ game
 	var players_choices: String = FileAccess.get_file_as_string(GeneralMods.ENABLED_FILE)
 	GeneralMods.set_enabled(manifest, true)
 	assert_true(GeneralMods.save_mod_set("gut_test_set"))

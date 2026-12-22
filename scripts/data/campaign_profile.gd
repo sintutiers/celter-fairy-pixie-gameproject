@@ -1,14 +1,13 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Level order of the game: [LevelAndStateManager] fills its level list from it on start.
-## Base game = base:campaign. Mod adds levels w/ [code][patch profile base:campaign][/code],
-## total conversion replaces it (own campaign + levels).
+## Level order of game, see [LevelAndStateManager]. Mod adds levels by patching base:campaign,
+## total conversion replaces it.
 class_name CampaignProfile
 extends Profile
 
-## Level ids (content kind level, [code]<mod id>:<file name>[/code]) in play order.
+## Level ids in play order.
 @export var levels: Array[String] = []
-## Level id new game starts in. ∅ = first of levels.
+## Level id, ∅ = first of levels.
 @export var start_level: String = ""
 
 
