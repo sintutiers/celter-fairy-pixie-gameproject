@@ -4,7 +4,7 @@
 shader_type spatial;
 render_mode unshaded, blend_add, depth_draw_never;
 
-uniform vec4 glow_color : source_color = vec4(1.0, 0.85, 0.55, 1.0);
+uniform vec4 glow_color : source_color = vec4(0.88, 0.85, 0.78, 1.0);
 // higher = thinner rim
 uniform float rim_power : hint_range(0.5, 8.0) = 2.5;
 // light on faces looking at camera, 0 = only rim

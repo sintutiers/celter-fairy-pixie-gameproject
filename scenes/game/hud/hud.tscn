@@ -44,9 +44,13 @@ visible = false
 layout_mode = 2
 
 [node name="ControlsList" parent="Margin" instance=ExtResource("5_controls")]
+editor_description = "rest is in controls popup, KeyHint shows keys where they are needed"
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 0
+actions = Dictionary[String, String]({
+"controls": "controls"
+})
 
 [node name="Bottom" type="VBoxContainer" parent="Margin"]
 layout_mode = 2

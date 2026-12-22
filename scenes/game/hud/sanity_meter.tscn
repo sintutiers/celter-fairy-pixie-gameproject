@@ -1,18 +1,22 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/sanity_meter.gd" id="1_meter"]
+[ext_resource type="Texture2D" uid="uid://de0lbndqydfuc" path="res://The Amazing Art and Sound Folder/sun.png" id="2_sun"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fill"]
-resource_local_to_scene = true
-bg_color = Color(0.8, 0.86, 0.92, 1)
+[sub_resource type="AtlasTexture" id="AtlasTexture_sun"]
+atlas = ExtResource("2_sun")
+region = Rect2(0, 0, 85, 65)
 
-[node name="SanityMeter" type="ProgressBar"]
+[node name="SanityMeter" type="TextureProgressBar"]
 accessibility_name = "Sanity"
 accessibility_description = "Drains over time, safe places stop it. At 0 the level is lost."
-custom_minimum_size = Vector2(367, 20)
-theme_override_styles/fill = SubResource("StyleBoxFlat_fill")
+texture_filter = 1
+custom_minimum_size = Vector2(255, 195)
 max_value = 1.0
 step = 0.001
-show_percentage = false
+fill_mode = 3
+nine_patch_stretch = true
+texture_under = SubResource("AtlasTexture_sun")
+texture_progress = SubResource("AtlasTexture_sun")
+tint_under = Color(0.16, 0.13, 0.12, 0.85)
 script = ExtResource("1_meter")
-fill_style = SubResource("StyleBoxFlat_fill")

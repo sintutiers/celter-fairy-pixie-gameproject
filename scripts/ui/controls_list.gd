@@ -25,7 +25,7 @@ const LINE_THEME_TYPE: StringName = &"HudLabel"
 @export_range(0.0, 1.0, 0.05) var dim_alpha: float = 0.6
 ## Off = hint zones are ignored.
 @export var highlights_hint_keys: bool = true
-@export var highlight_color: Color = Color(1.0, 0.85, 0.55, 1.0)
+@export var highlight_color: Color = Color(0.97, 0.94, 0.86, 1.0)
 @export var icon_size: Vector2 = Vector2(44, 44)
 @export var icon_mapper: InputIconMapper
 

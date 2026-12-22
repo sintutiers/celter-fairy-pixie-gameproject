@@ -1,21 +1,19 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Sanity bar of player, colored /zone. Jolts on hit w/ numbers of player [ThreatFeedbackProfile].
+## Sanity of player as sun that empties from top, tinted /zone. Jolts on hit w/ numbers of player [ThreatFeedbackProfile].
 class_name SanityMeter
-extends ProgressBar
+extends TextureProgressBar
 
 ## Sanity Bar option, LOW = only at/below low_zone. ⚠ Saved as int ∴ dont reorder.
 enum ShownWhen { ALWAYS, LOW, NEVER }
 
 ## Index = [member SanityComponent.zone], 0 = lowest. Needs [member SanityComponent.thresholds] size + 1 entries.
 @export var zone_colors: PackedColorArray = PackedColorArray([
-	Color(0.55, 0.05, 0.12),
-	Color(0.7, 0.35, 0.2),
-	Color(0.7, 0.68, 0.5),
-	Color(0.8, 0.86, 0.92),
+	Color(1.0, 0.45, 0.4),
+	Color(0.85, 0.75, 0.7),
+	Color(0.95, 0.92, 0.88),
+	Color(1.0, 1.0, 1.0),
 ])
-## Own copy /instance ∵ it gets recolored, see resource_local_to_scene in scene.
-@export var fill_style: StyleBoxFlat
 ## Highest zone bar shows in w/ [constant ShownWhen.LOW].
 @export var low_zone: int = 1
 
@@ -88,6 +86,5 @@ func _end_damage_jolt() -> void:
 func _on_sanity_zone_changed(zone: int) -> void:
 	_zone = zone
 	_update_bar_visibility()
-	if not _has_zone_colors or not fill_style:
-		return
-	fill_style.bg_color = zone_colors[zone]
+	if _has_zone_colors:
+		tint_progress = zone_colors[zone]
