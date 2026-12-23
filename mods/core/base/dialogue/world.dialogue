@@ -823,3 +823,21 @@ else
 ~ mirror_used
 You look into the mirror. The crack goes right through your face.
 => END
+
+
+~ your_coat
+## showcase 24_Cutscene, runs on walk in. figure back first ∵ scene can run again.
+$> stage.move_thing("Figure", "WhereItStood")
+$> stage.look_at("FigureHead", 1.2)
+$> wait(0.6)
+It has your coat on.
+$> stage.move_camera("FigureShot", 2.0)
+Figure: I kept it warm for you.
+$> stage.fade_out(0.4)
+$> stage.return_camera()
+$> stage.move_player("WhereItStood")
+$> stage.move_thing("Figure", "WhereYouStood")
+$> wait(1.2)
+Figure: Stand here a minute.
+$> stage.fade_in(0.4)
+=> END

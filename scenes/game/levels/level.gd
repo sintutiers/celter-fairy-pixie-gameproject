@@ -16,6 +16,9 @@ signal level_changed(level_path : String)
 ## Fact > fact that blocks it (∅ = never). Set = end credits, e.g. finished_fact of door.
 @export var end_facts : Dictionary[String, String] = {}
 
+## Cutscene player spawns in: starts black, tutorials wait until it finished. ∅ = none.
+@export var intro : InteractableThing
+
 var level_state : LevelState
 
 ## Wins the level. Connect any signal to it in the level scene, such as
@@ -53,13 +56,21 @@ func _enter_tree() -> void:
 func _ready() -> void:
 	# Null without a game state, e.g. when the level is run straight from the editor.
 	level_state = GameState.get_or_create_level_state(scene_file_path)
+	# freed = played in earlier visit
+	var plays_intro : bool = intro and intro.enabled and not intro.is_queued_for_deletion()
 	if level_state and not level_state.tutorial_read:
-		open_tutorials()
+		if plays_intro:
+			intro.finished.connect(open_tutorials.unbind(1), CONNECT_ONE_SHOT)
+		else:
+			open_tutorials()
 	# Placeholder rule until the FDD decides what sanity 0 does: the level is lost.
 	# A player placed in the level scene is ready before this runs.
 	var player: PlayerApi = PlayerApi.find_local_player_api(get_tree())
 	if loses_on_sanity_zero and player and player.sanity:
 		player.sanity.depleted.connect(level_lost.emit)
+	# else level shows for few frames before intro starts
+	if plays_intro and player and player.stage:
+		player.stage.fade_out(0.0)
 	GameState.events.fact_changed.connect(_on_fact_changed)
 
 # facts, not signals from chest/door ∴ those can be placeholders/replaced by mods

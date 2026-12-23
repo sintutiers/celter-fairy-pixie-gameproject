@@ -19,6 +19,9 @@
 [ext_resource type="Script" uid="uid://jxo52cntqh65" path="res://scripts/entities/sanity_zero_rule.gd" id="517_zero_rule"]
 [ext_resource type="Script" uid="uid://cnnywxxrgmqk" path="res://scripts/entities/movement_zone.gd" id="525_movement_zone"]
 [ext_resource type="Script" path="res://scripts/entities/roof_zone.gd" id="30_roof_zone"]
+[ext_resource type="Script" uid="uid://dq5r7n4mxqqoa" path="res://scripts/entities/interactable_thing.gd" id="700_thing"]
+[ext_resource type="Script" path="res://scripts/entities/loop_zone.gd" id="701_loop_zone"]
+[ext_resource type="PackedScene" path="res://mods/core/base/entities/block_label.tscn" id="702_label"]
 [ext_resource type="Shader" uid="uid://c4mw8ortgp2xe" path="res://scripts/entities/ground_patch.gdshader" id="600_patch"]
 
 [sub_resource type="BoxShape3D" id="Shape_roof_zone_7_Room"]
@@ -175,6 +178,21 @@ albedo_color = Color(0.15, 0.1, 0.06, 1)
 [sub_resource type="BoxMesh" id="Mesh_quicksand_mud"]
 material = SubResource("Mat_quicksand_mud")
 size = Vector3(6, 0.04, 6)
+
+[sub_resource type="BoxShape3D" id="Shape_explain_cutscene"]
+size = Vector3(6, 7.5, 14)
+
+[sub_resource type="BoxShape3D" id="Shape_cutscene"]
+size = Vector3(4, 4, 6)
+
+[sub_resource type="BoxShape3D" id="Shape_explain_loop"]
+size = Vector3(6, 7.5, 4)
+
+[sub_resource type="BoxShape3D" id="Shape_loop"]
+size = Vector3(5, 4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_explain_linked_doors"]
+size = Vector3(6, 7.5, 5)
 
 [sub_resource type="Resource" id="Resource_g5ona"]
 script = ExtResource("4_tween")
@@ -924,6 +942,180 @@ shape = SubResource("Shape_quicksand_mud")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.48, 0)
 cast_shadow = 0
 mesh = SubResource("Mesh_quicksand_mud")
+
+[node name="24_Cutscene" type="Node3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 0, -2)
+
+[node name="Explanation" type="Area3D" parent="World/24_Cutscene"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 4.25, 0)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("400_explanation")
+persistent_id = "showcase_cutscene"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/24_Cutscene/Explanation"]
+shape = SubResource("Shape_explain_cutscene")
+
+[node name="Scene" type="Node3D" parent="World/24_Cutscene"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
+script = ExtResource("700_thing")
+auto = true
+dialogue = ExtResource("8_dialogue")
+dialogue_cue = "your_coat"
+
+[node name="Zone" type="Area3D" parent="World/24_Cutscene/Scene"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/24_Cutscene/Scene/Zone"]
+shape = SubResource("Shape_cutscene")
+
+[node name="Figure" type="Node3D" parent="World/24_Cutscene"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.5, -5)
+
+[node name="Body" type="CSGBox3D" parent="World/24_Cutscene/Figure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+size = Vector3(0.8, 1.8, 0.8)
+material = SubResource("Mat_block")
+
+[node name="FigureHead" type="Marker3D" parent="World/24_Cutscene/Figure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+
+[node name="Label" parent="World/24_Cutscene/Figure" instance=ExtResource("702_label")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 0)
+text = "figure"
+
+[node name="WhereItStood" type="Marker3D" parent="World/24_Cutscene"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.5, -5)
+
+[node name="WhereYouStood" type="Marker3D" parent="World/24_Cutscene"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+
+[node name="FigureShot" type="Marker3D" parent="World/24_Cutscene"]
+transform = Transform3D(0.8575, 0, 0.5145, 0, 1, 0, -0.5145, 0, 0.8575, -2.5, 2, -2.5)
+
+[node name="25_Loop" type="Node3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.5, 0, -72)
+
+[node name="Explanation" type="Area3D" parent="World/25_Loop"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 4.25, 16.5)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("400_explanation")
+persistent_id = "showcase_loop"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/25_Loop/Explanation"]
+shape = SubResource("Shape_explain_loop")
+
+[node name="WallLeft" type="CSGBox3D" parent="World/25_Loop"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.75, 2.5, -1)
+use_collision = true
+size = Vector3(0.5, 4, 32)
+material = SubResource("Mat_block")
+
+[node name="WallRight" type="CSGBox3D" parent="World/25_Loop"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.75, 2.5, -1)
+use_collision = true
+size = Vector3(0.5, 4, 32)
+material = SubResource("Mat_block")
+
+[node name="Corner1" type="CSGBox3D" parent="World/25_Loop"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 2.5, 10)
+use_collision = true
+size = Vector3(3, 4, 0.5)
+material = SubResource("Mat_block")
+
+[node name="Corner2" type="CSGBox3D" parent="World/25_Loop"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 2.5, 6)
+use_collision = true
+size = Vector3(3, 4, 0.5)
+material = SubResource("Mat_block")
+
+[node name="Corner3" type="CSGBox3D" parent="World/25_Loop"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 2.5, 2)
+use_collision = true
+size = Vector3(3, 4, 0.5)
+material = SubResource("Mat_block")
+
+[node name="Corner4" type="CSGBox3D" parent="World/25_Loop"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 2.5, -2)
+use_collision = true
+size = Vector3(3, 4, 0.5)
+material = SubResource("Mat_block")
+
+[node name="Corner5" type="CSGBox3D" parent="World/25_Loop"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 2.5, -6)
+use_collision = true
+size = Vector3(3, 4, 0.5)
+material = SubResource("Mat_block")
+
+[node name="Corner6" type="CSGBox3D" parent="World/25_Loop"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 2.5, -10)
+use_collision = true
+size = Vector3(3, 4, 0.5)
+material = SubResource("Mat_block")
+
+[node name="Corner7" type="CSGBox3D" parent="World/25_Loop"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 2.5, -14)
+use_collision = true
+size = Vector3(3, 4, 0.5)
+material = SubResource("Mat_block")
+
+[node name="Label" parent="World/25_Loop" instance=ExtResource("702_label")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 15)
+text = "corridor"
+
+[node name="LoopZone" type="Area3D" parent="World/25_Loop" node_paths=PackedStringArray("target")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -8)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("701_loop_zone")
+target = NodePath("../LoopTarget")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/25_Loop/LoopZone"]
+shape = SubResource("Shape_loop")
+
+[node name="LoopTarget" type="Marker3D" parent="World/25_Loop"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
+
+[node name="26_LinkedDoors" type="Node3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23, 0.5, -62)
+
+[node name="Explanation" type="Area3D" parent="World/26_LinkedDoors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.75, 5)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("400_explanation")
+persistent_id = "showcase_linked_doors"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/26_LinkedDoors/Explanation"]
+shape = SubResource("Shape_explain_linked_doors")
+
+[node name="DoorA" parent="World/26_LinkedDoors" node_paths=PackedStringArray("target", "low_sanity_target") instance_placeholder="res://mods/core/base/entities/linked_door.tscn"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+target = NodePath("../ByDoorB")
+low_sanity_target = NodePath("../InCorridor")
+low_sanity_stage = 2
+
+[node name="LabelA" parent="World/26_LinkedDoors" instance=ExtResource("702_label")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+text = "door a"
+
+[node name="DoorB" parent="World/26_LinkedDoors" node_paths=PackedStringArray("target") instance_placeholder="res://mods/core/base/entities/linked_door.tscn"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -12)
+target = NodePath("../ByDoorA")
+
+[node name="LabelB" parent="World/26_LinkedDoors" instance=ExtResource("702_label")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, -12)
+text = "door b"
+
+[node name="ByDoorA" type="Marker3D" parent="World/26_LinkedDoors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3)
+
+[node name="ByDoorB" type="Marker3D" parent="World/26_LinkedDoors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -9)
+
+[node name="InCorridor" type="Marker3D" parent="World/26_LinkedDoors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, -10)
 
 [node name="ZoneCamera" type="Node3D" parent="." unique_id=195503707]
 transform = Transform3D(1, 0, 0, 0, 0.6427876, 0.76604444, 0, -0.76604444, 0.6427876, 38.5, 8, -78.5)

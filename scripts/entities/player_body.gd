@@ -30,6 +30,9 @@ static func wire_player_components(body: Node, profile: MovementProfile) -> Play
 	var sprite: Node = Component.find_node_of_type(descendants, AnimatedSprite3D if body is Node3D else AnimatedSprite2D, body)
 	var api: PlayerApi = PlayerApi.new(inventory, sanity)
 	api.body = body
+	# 3D only: camera + spots are 3D
+	if body is CharacterBody3D:
+		api.stage = Stage.new(body as CharacterBody3D)
 	body.add_to_group(PlayerApi.GROUP)
 
 	if sanity and interaction:

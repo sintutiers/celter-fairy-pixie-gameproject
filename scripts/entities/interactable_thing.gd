@@ -43,8 +43,9 @@ const FULL: StringName = &"full"
 @export var requires_item: ItemData
 ## See [method PlayerApi.set_level_flag]. Checked before requires_item.
 @export var requires_flag: String = ""
-## Runs when player walks into zone, not on interact press. Never locks ∴ give it no dialogue.
-## Entering while disabled/during locking interaction does not count, walk out + back in.
+## Runs when player walks into zone, not on interact press. W/ dialogue = cutscene, see [Stage]:
+## locks_player counts, once /save = free_after + persistent_id. W/o dialogue it never locks.
+## Entering while disabled/during other interaction does not count, walk out + back in.
 @export var auto: bool = false
 ## Metres, only used when sphere is built.
 @export var auto_radius: float = 1.0
@@ -74,8 +75,6 @@ static func get_interactable_from_zone(zone: Area3D) -> InteractableThing:
 
 func _ready() -> void:
 	GameState.check_persistent_id(self, persistent_id)
-	if auto and dialogue:
-		Log.error("%s: auto things must not have a dialogue" % name)
 	if persistent_id != "" and not free_after:
 		Log.warn("%s: persistent_id does nothing without free_after" % name)
 	_check_dialogue_cues()

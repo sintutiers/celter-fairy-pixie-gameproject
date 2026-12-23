@@ -18,6 +18,7 @@
 [ext_resource type="Script" uid="uid://c033eqb1717bg" path="res://scripts/entities/roof_zone.gd" id="30_roof_zone"]
 [ext_resource type="Shader" uid="uid://c4mw8ortgp2xe" path="res://scripts/entities/ground_patch.gdshader" id="600_patch"]
 [ext_resource type="PackedScene" path="res://mods/core/base/entities/block_label.tscn" id="700_label"]
+[ext_resource type="Script" uid="uid://dq5r7n4mxqqoa" path="res://scripts/entities/interactable_thing.gd" id="701_thing"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_sun_1"]
 atlas = ExtResource("25_sun")
@@ -146,9 +147,10 @@ size = Vector3(6, 4, 5)
 [sub_resource type="BoxShape3D" id="Shape_roof_zone_5_Gate"]
 size = Vector3(8, 4, 9)
 
-[node name="Tutorial" type="Node3D" unique_id=981477686]
+[node name="Tutorial" type="Node3D" unique_id=981477686 node_paths=PackedStringArray("intro")]
 script = ExtResource("1_level")
 win_fact = "tutorial.left_forest"
+intro = NodePath("World/0_Wake/Intro")
 
 [node name="LevelRig" parent="." unique_id=1869167398 instance=ExtResource("2_rig")]
 
@@ -277,6 +279,26 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8371, 0.55, 0.7692)
 text = "root"
 
 [node name="0_Wake" type="Node3D" parent="World" unique_id=1031693763]
+
+[node name="Intro" type="Node3D" parent="World/0_Wake"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 4)
+script = ExtResource("701_thing")
+free_after = true
+persistent_id = "forest_intro"
+auto = true
+dialogue = ExtResource("20_dialogue")
+dialogue_cue = "forest_intro"
+
+[node name="Zone" type="Area3D" parent="World/0_Wake/Intro"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/0_Wake/Intro/Zone"]
+shape = SubResource("Shape_interact")
+
+[node name="SunShot" type="Marker3D" parent="World/0_Wake"]
+transform = Transform3D(1, 0, 0, 0, 0.8192, -0.5736, 0, 0.5736, 0.8192, 0, 4, 6)
+
+[node name="PlayerShot" type="Marker3D" parent="World/0_Wake"]
+transform = Transform3D(1, 0, 0, 0, 0.9781, -0.2079, 0, 0.2079, 0.9781, 0, 0.9, 7.5)
 
 [node name="HintMove" type="Area3D" parent="World/0_Wake" unique_id=1362662844]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 3)

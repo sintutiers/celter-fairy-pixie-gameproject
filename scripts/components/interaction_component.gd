@@ -78,7 +78,7 @@ func _add_interaction_sensor() -> void:
 
 
 #region Interaction
-## Like interact press, for things that come to player (debt called in). ∅ while disabled/locked/busy.
+## Like interact press, for things that come to player (debt called in, cutscene on walk in). ∅ while disabled/locked/busy.
 func execute_interaction_with_thing(target: InteractableThing) -> void:
 	if not is_enabled or is_locked or _is_busy:
 		return
@@ -114,7 +114,11 @@ func _on_interaction_zone_entered(zone: Area3D) -> void:
 	if not is_enabled or is_locked:
 		return
 	var thing: InteractableThing = InteractableThing.get_interactable_from_zone(zone)
-	if thing and thing.enabled and thing.auto:
-		# auto things never lock ∴ blocks ∅
+	if not thing or not thing.enabled or not thing.auto:
+		return
+	if thing.dialogue:
+		await execute_interaction_with_thing(thing)
+	else:
+		# never locks/waits ∴ 2 pickups at once both count
 		await thing.execute_interaction_for_actor(api)
 #endregion

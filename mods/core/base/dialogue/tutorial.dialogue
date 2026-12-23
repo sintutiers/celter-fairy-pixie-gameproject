@@ -1,3 +1,19 @@
+~ forest_intro
+## once /save, before controls popup. sun follows camera yaw ∴ both shots look same way.
+$> stage.hide_hud()
+$> stage.fade_out(0.0)
+$> stage.move_camera("SunShot", 0.0)
+$> stage.show_title("You had a name.", 1.5)
+$> stage.fade_in(2.0)
+$> stage.show_title("Someone here took it.", 1.5)
+$>> stage.move_camera("PlayerShot", 4.0)
+$> stage.show_title("Find your name.", 3.0)
+## player says it, not the game ∴ only 1 answer.
+Nobody is around to hear you.
+- No matter the cost.
+=> END
+
+
 ~ forest_gate_open
 ## last root watered = tree dead + gate flag set, see dry_root in world.dialogue. unpaid tree debt collected here, 20 sanity each.
 $> advance_quest("feed_tree")

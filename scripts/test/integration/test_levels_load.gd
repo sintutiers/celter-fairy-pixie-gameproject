@@ -18,7 +18,11 @@ func test_level_runs_without_errors(level_path: String = use_parameters(_level_p
 	assert_not_null(level_scene, "%s loads as scene" % level_path)
 	if not level_scene:
 		return
-	add_child_autofree(level_scene.instantiate())
+	var level: Node = level_scene.instantiate()
+	# its balloon would outlive level + run into next test
+	if level.get("intro"):
+		(level.get("intro") as InteractableThing).enabled = false
+	add_child_autofree(level)
 	await wait_physics_frames(RUN_FRAMES)
 	assert_not_null(PlayerApi.find_local_player_api(get_tree()), "%s has player" % level_path)
 
@@ -74,10 +78,48 @@ func test_listened_facts_are_set_somewhere(level_path: String = use_parameters(_
 		if fact != "" and fact not in set_facts:
 			never_set.append("%s: %s" % [listened[fact], fact])
 	assert_eq(never_set.size(), 0, "%s listens for facts nothing sets:\n%s" % [level_path, "\n".join(never_set)])
+
+
+# only errors once scene gets there. cue itself only, not cues it jumps to
+func test_stage_directions_name_nodes_in_level(level_path: String = use_parameters(_level_paths)) -> void:
+	var level_scene: PackedScene = load(level_path) as PackedScene
+	assert_not_null(level_scene, "%s loads as scene" % level_path)
+	if not level_scene:
+		return
+	# not in tree ∴ ∅ runs
+	var level: Node = autofree(level_scene.instantiate())
+	PlaceholderResolver.resolve_placeholders(level)
+	var wrong: PackedStringArray = PackedStringArray()
+	for node: Node in level.find_children("*", "", true, false):
+		var thing: InteractableThing = node as InteractableThing
+		if not thing or not thing.dialogue:
+			continue
+		for node_name: String in _find_stage_names_in_cue(thing.dialogue.resource_path, thing.dialogue_cue):
+			var count: int = level.find_children(node_name, "Node3D", true, false).size()
+			if count != 1:
+				wrong.append("%s ~ %s: %d nodes named %s" % [level.get_path_to(thing), thing.dialogue_cue, count, node_name])
+	assert_eq(wrong.size(), 0, "stage direction needs exactly 1 node w/ that name:\n%s" % "\n".join(wrong))
 #endregion
 
 
 #region Helpers
+func _find_stage_names_in_cue(dialogue_path: String, cue: String) -> PackedStringArray:
+	# show_title takes text, not node name
+	var direction_pattern: RegEx = RegEx.create_from_string("\\bstage\\.(?!show_title)\\w+\\(([^)]*)\\)")
+	var string_pattern: RegEx = RegEx.create_from_string("\"([^\"]*)\"")
+	var names: PackedStringArray = PackedStringArray()
+	var is_in_cue: bool = false
+	for line: String in FileAccess.get_file_as_string(dialogue_path).split("\n"):
+		if line.begins_with("~ "):
+			is_in_cue = line.trim_prefix("~ ").strip_edges() == cue
+		var direction: RegExMatch = direction_pattern.search(line) if is_in_cue else null
+		if not direction:
+			continue
+		for found: RegExMatch in string_pattern.search_all(direction.get_string(1)):
+			names.append(found.get_string(1))
+	return names
+
+
 # list LevelManager + console level use, read w/o running game.tscn
 func _read_level_paths() -> Array[String]:
 	var level_paths: Array[String] = []

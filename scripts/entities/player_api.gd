@@ -27,6 +27,8 @@ var body: Node
 var inventory: InventoryComponent
 ## Null when player has ∅, sanity methods > push error.
 var sanity: SanityComponent
+## Cutscene directions, [code]$> stage.fade_out(0.5)[/code]. Null for 2D player.
+var stage: Stage
 
 
 func _init(inventory_: InventoryComponent, sanity_: SanityComponent) -> void:
