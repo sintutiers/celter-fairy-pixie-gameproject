@@ -3,6 +3,7 @@
 ## Sky material (overhead_image_sky.gdshader) that plays overhead_frames in sky in front of camera, made like frames
 ## of [AnimatedSprite3D]. Always loops, also while paused. 1 frame = still image.
 ## Shaders only see whole sheet of [AtlasTexture] ∴ this passes region of current frame too.
+## ⚠ TIME + changed parameters rebake sky lighting every frame ∴ set its [Sky] to incremental + radiance size 128.
 @tool
 class_name OverheadImageSkyMaterial
 extends ShaderMaterial

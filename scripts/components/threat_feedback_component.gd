@@ -65,6 +65,9 @@ func _notification(what: int) -> void:
 func _physics_process(delta: float) -> void:
 	var target: float = profile.get_nearness(_find_nearest_enemy_distance())
 	_nearness = lerpf(_nearness, target, 1.0 - exp(-delta / maxf(profile.nearness_smoothing, 0.001)))
+	# lerp never gets to 0 by itself ∴ effects would never sleep
+	if target == 0.0 and _nearness < 0.001:
+		_nearness = 0.0
 	_beat_phase += delta * lerpf(profile.heartbeat_bpm.x, profile.heartbeat_bpm.y, _nearness) / 60.0
 	if _beat_phase >= 1.0:
 		_beat_phase -= 1.0
@@ -115,6 +118,10 @@ func _update_screen_effects() -> void:
 		# sharp at beat, fades till next one
 		var pulse: float = exp(-_beat_phase * 6.0)
 		vignette = profile.vignette_strength * _nearness * (1.0 - profile.vignette_pulse + profile.vignette_pulse * pulse)
+	# transparent rect still costs full screen pass
+	screen_rect.visible = _effects_scale > 0.0 and (vignette > 0.0 or _flash > 0.0)
+	if not screen_rect.visible:
+		return
 	_material.set_shader_parameter(&"vignette", vignette * _effects_scale)
 	_material.set_shader_parameter(&"flash", _flash * _effects_scale)
 

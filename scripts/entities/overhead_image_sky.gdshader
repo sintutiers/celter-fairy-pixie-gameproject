@@ -78,7 +78,7 @@ void sky() {
 		float height = 1.0 - vertical_angle / (PI * 0.5);
 		COLOR = mix(sky_horizon_color, sky_top_color, clamp(1.0 - pow(1.0 - height, 1.0 / sky_curve), 0.0, 1.0)) * sky_energy;
 	}
-	// not in radiance cubemap ∴ image never lights level + animation doesnt rebake lighting
+	// not in radiance cubemap ∴ image never lights level. cubemap is still rebaked, see OverheadImageSkyMaterial
 	if (!AT_CUBEMAP_PASS) {
 		vec2 uv = get_overhead_image_uv(EYEDIR);
 		uv += overhead_image_wobble * vec2(sin(uv.y * 23.0 + TIME * 1.3), cos(uv.x * 19.0 + TIME * 1.1));

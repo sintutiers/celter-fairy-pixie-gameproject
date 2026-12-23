@@ -65,6 +65,8 @@ shader_parameter/overhead_image_flicker = 0.05
 
 [sub_resource type="Sky" id="Sky"]
 sky_material = SubResource("SkyMaterial")
+process_mode = 2
+radiance_size = 2
 
 [sub_resource type="Gradient" id="Gradient_grade"]
 offsets = PackedFloat32Array(0, 0.5, 1)
@@ -79,6 +81,7 @@ sky = SubResource("Sky")
 ambient_light_source = 2
 ambient_light_color = Color(0.45, 0.52, 0.5, 1)
 ambient_light_energy = 0.8
+reflected_light_source = 1
 tonemap_mode = 2
 ssao_enabled = true
 glow_enabled = true
@@ -132,6 +135,8 @@ light_color = Color(0.66, 0.68, 0.66, 1)
 light_energy = 0.45
 shadow_enabled = true
 shadow_blur = 3.0
+directional_shadow_mode = 1
+directional_shadow_split_1 = 0.3
 directional_shadow_blend_splits = true
 directional_shadow_max_distance = 60.0
 

@@ -7,6 +7,8 @@
 class_name SanityVisualsComponent
 extends Component
 
+const GRAIN_SHADER: Shader = preload("res://scripts/components/sanity_grain.gdshader")
+
 ## Full screen rect w/ material of sanity_visuals.gdshader, over world + under HUD.
 @export var screen_rect: ColorRect
 const DEFAULT_PROFILE_ID: String = "base:sanity_visuals"
@@ -39,6 +41,8 @@ var _base_fov_per_pcam: Dictionary[PhantomCamera3D, float] = { }
 var _written_fov_per_pcam: Dictionary[PhantomCamera3D, float] = { }
 
 var _material: ShaderMaterial
+# replaces _material at strength 0 ∵ that one copies whole screen every frame
+var _grain_material: ShaderMaterial = ShaderMaterial.new()
 var _tween: Tween
 var _effects_scale: float = 1.0
 
@@ -55,6 +59,9 @@ func _on_setup() -> void:
 		return
 	_read_sanity_effects_scale()
 	_material.set_shader_parameter(&"strength", profile.strength_per_zone[sanity_component.zone])
+	_grain_material.shader = GRAIN_SHADER
+	_grain_material.set_shader_parameter(&"grain", _material.get_shader_parameter(&"grain"))
+	_use_cheapest_screen_material()
 	sanity_component.zone_changed.connect(_on_sanity_zone_changed)
 
 
@@ -70,6 +77,11 @@ func _read_sanity_effects_scale() -> void:
 	_material.set_shader_parameter(&"effects_scale", _effects_scale)
 	# 0 drops grain too
 	screen_rect.visible = _effects_scale > 0.0
+
+
+func _use_cheapest_screen_material() -> void:
+	var strength: float = _material.get_shader_parameter(&"strength")
+	screen_rect.material = _material if strength > 0.0 else _grain_material
 
 
 # camera offsets ∵ addon owns transform + only writes offsets while blending between cameras
@@ -121,6 +133,7 @@ func _get_active_pcam(camera: Camera3D) -> PhantomCamera3D:
 func _on_sanity_zone_changed(zone: int) -> void:
 	if _tween:
 		_tween.kill()
+	screen_rect.material = _material
 	_tween = create_tween()
 	_tween.tween_property(
 		_material,
@@ -128,4 +141,5 @@ func _on_sanity_zone_changed(zone: int) -> void:
 		profile.strength_per_zone[zone],
 		profile.fade_time,
 	)
+	_tween.tween_callback(_use_cheapest_screen_material)
 	set_process(true)

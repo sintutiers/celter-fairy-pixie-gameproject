@@ -13,6 +13,8 @@ metadata/_custom_type_script = "uid://dq5r7n4mxqqoa"
 
 [node name="AnimatedSprite3D" type="AnimatedSprite3D" parent="."]
 transform = Transform3D(0.3, 0, 0, 0, 0.3, 0, 0, 0, 0.3, 0, 1.5, 0)
+offset = Vector2(56, 28)
 modulate = Color(1.033, 1.058, 1.262, 1)
+pixel_size = 0.0375
 sprite_frames = ExtResource("9_frames")
 autoplay = "default"

@@ -71,6 +71,8 @@ overhead_image_follow_speed = 0.3
 
 [sub_resource type="Sky" id="Sky"]
 sky_material = SubResource("SkyMaterial")
+process_mode = 2
+radiance_size = 2
 
 [sub_resource type="Gradient" id="Gradient_grade"]
 offsets = PackedFloat32Array(0, 0.5, 1)
@@ -171,6 +173,8 @@ light_energy = 0.6
 shadow_enabled = true
 shadow_opacity = 0.4
 shadow_blur = 10.0
+directional_shadow_mode = 1
+directional_shadow_split_1 = 0.3
 directional_shadow_blend_splits = true
 directional_shadow_max_distance = 60.0
 
