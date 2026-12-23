@@ -242,9 +242,9 @@ options (picked C, A for encounters):
 	- [ ] turn-based Undertale/Omori like. input = choices + maybe timed minigame
 	- [ ] fire emblem or cadence of hyrule like (sanity can be way more challenging there)
 - C) real time
-	- [ ] real time combat, you have button to swing weapon to deal damage
-	- [ ] enemy touch/hit = lose sanity
-	- [ ] enemy dies after few hits
+	- [x] real time combat, you have button to swing weapon to deal damage
+	- [x] enemy touch/hit = lose sanity
+	- [x] enemy dies after few hits
 - combat/interaction:
 	- you have like a branch, almost always moving
 
@@ -259,7 +259,7 @@ keyboard for now, gamepad + touchscreen later
 
 abilities per zone: zones give/take abilities (quicksand = slow legs, short jumps), not upgrades ∴ level design decides.
 
-actions: move, run, jump, crouch, dash, interact (E/left click), hide text, memories (J), pause (Esc). WASD also moves focus in menus.
+actions: move, run, jump, crouch, dash, interact (E/left click), hide text, book (Tab), memories (J), controls (F1), pause (Esc). WASD also moves focus in menus.
 
 #### Movement + Control Questions
 - [x] which abilities stay per zone 
@@ -340,6 +340,8 @@ actions: move, run, jump, crouch, dash, interact (E/left click), hide text, memo
 - story: see Tutorial in [GDD](<./GDD.md>)
 - teach by doing: movement, interact, talk, choice, sanity drain, sanctuary, sanity restore
 - no text popups if tree can say it
+- book: tree tells you to write down what it wants > Tab hint after that talk, first memory = what tree wants
+- mirror: first water from spring opens book on mirror, once
 - done when: new player leaves forest w/o asking us
 
 #### Tutorial + Onboarding Questions
@@ -353,7 +355,9 @@ actions: move, run, jump, crouch, dash, interact (E/left click), hide text, memo
 
 - map = board in world, not menu. red dot = you. stage 2+: lies, dot mirrored + shows exit that isnt there
 - journal book = in world, your handwriting. can be trusted, gets shakier + says more at low sanity. only place next step is written
-- memories = journal tab in pause menu (J, or Esc > tab). every explanation you read, grouped, index + links between entries. not to be trusted
+- book = what you carry, own window (Tab), pauses game. tabs: memories, journal, mirror. opens on last tab or newest memory
+- mirror = tab in book: you as you are now. part you traded away = hole, 1 arm gets darker /open debt
+- memories = tab in book (J goes straight there). every explanation you read, grouped, index + links between entries. not to be trusted
 - explanations: walk into zone > popup w/ pages. opens by itself first 2 times (first one pauses game), after that key. option to turn auto open off. first read > entry in memories + "memories updated" toast
 
 #### Map + Journal Questions
@@ -361,7 +365,7 @@ actions: move, run, jump, crouch, dash, interact (E/left click), hide text, memo
 - [x] if yes, lies at low sanity?
 - [x] journal UI, exists at all? helps, but fits badly with lost/hopeless vibe. maybe diary unreliable at low sanity
 - [x] next objective shown or nothing
-- [ ] memories: how unreliable? lies/fades at low sanity?
+- [x] memories: how unreliable? lies/fades at low sanity?
 
 ---
 
@@ -378,14 +382,14 @@ actions: move, run, jump, crouch, dash, interact (E/left click), hide text, memo
 
 **Menus + Settings:**
 - main menu, pause, options
-- pause menu = settings + memories tabs in 1 menu. Esc = last tab, J = memories
+- pause menu (Esc) = settings, restart, main menu, exit. things you carry are in book, see [Map + Journal](<#Map + Journal>)
 - settings:
 	- game: sanity effects (0 = off), sanity drain (0 = only events drain, easy mode), subtitles, auto explanations, sanity bar (always / when low / never), export + import save
 	- video: UI scale (auto or slider), text size, camera shake
 	- audio, controls (key rebind)
 
 #### Save + Menus Questions
-- [ ] old saves after updates add/change items/quests
+- [x] old saves after updates add/change items/quests
 - [x] web saves: browser storage, can get wiped. warn player? print warning that player should clear cache? perhaps player can export json file with save?
 - [x] settings: volume, fullscreen + accessibility toggles (list in [GDD](<./GDD.md>))
 - [ ] art style, wait for Erin
@@ -405,7 +409,7 @@ actions: move, run, jump, crouch, dash, interact (E/left click), hide text, memo
 - [ ] load time target, web (max first download size?)
 - [ ] sanity visuals must hold 45 fps
 - [ ] languages: english
-- [ ] save compatibility between versions
+- [x] save compatibility between versions
 
 ### Accessibility
 see accessibility list in [GDD](<./GDD.md>). every thing gets line

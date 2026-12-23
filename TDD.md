@@ -1,7 +1,7 @@
 ---
 uid: 4um2r409vhplswwy95ul8
 title: Technical Design Document
-modified: Thursday, November 26th 2026, 10:52 am
+modified: Thursday, December 10th 2026, 5:04 pm
 created: Thursday, October 8th 2026, 2:31 pm
 author:
   - "[Dean](https://deanlemans.github.io/)"
@@ -48,27 +48,26 @@ easy to read, safe to rewrite, honest about what it does.)
 
 ## Technical Stack
 
-Godot 4.8, GDScript. Godot compatibility renderer(openGL), if more advanced features we use that then, not sooner. CI builds w/ 4.7.2, see [Tests and CI](<#Tests and CI>).
-### Addons
-- [Dialogue Manager 4.2.0](https://github.com/nathanhoad/godot_dialogue_manager/releases/tag/v4.2.0) - dialogue + choices : `DialogueManager` (autoload)
+Godot 4.8, GDScript. Godot compatibility renderer(openGL), if more advanced features we use that then, not sooner. CI builds w/ 4.8, see [Tests and CI](<#Tests and CI>).
+### Addons (using plug.gd)
+- [Dialogue Manager LATEST GIT](https://github.com/nathanhoad/godot_dialogue_manager/) - dialogue + choices : `DialogueManager` (autoload)
 - [Antzs Debug Menu 1.3.0](https://github.com/antzGames/Antz-Debug-Menu/releases/tag/v1.3.0) - debug : `DebugMenu` (autoload)
-- [Maaacks Game Template Addon 1.8.0](https://github.com/Maaack/Godot-Game-Template/releases/tag/v1.8.0) - level loading (`LevelManager`)
-	- [Godot-UI-Sound-Controller 1.8.0](https://github.com/Maaack/Godot-UI-Sound-Controller/releases/tag/v1.8.0) : `ProjectUISoundController` (autoload)
-	- [Godot-Scene-Loader 1.8.0](https://github.com/Maaack/Godot-Scene-Loader/releases/tag/v1.8.0) : `SceneLoader` (autoload)
-	- [Godot-Music-Controller 1.8.0](https://github.com/Maaack/Godot-Music-Controller/releases/tag/v1.8.0) : `ProjectMusicController` (autoload)
+- [Maaacks Game Template Addon 1.8.1](https://github.com/Maaack/Godot-Game-Template/releases/tag/v1.8.1) - level loading (`LevelManager`)
+	- [Godot-UI-Sound-Controller 1.8.1](https://github.com/Maaack/Godot-UI-Sound-Controller/releases/tag/v1.8.1) : `ProjectUISoundController` (autoload)
+	- [Godot-Scene-Loader 1.8.1](https://github.com/Maaack/Godot-Scene-Loader/releases/tag/v1.8.1) : `SceneLoader` (autoload)
+	- [Godot-Music-Controller 1.8.1](https://github.com/Maaack/Godot-Music-Controller/releases/tag/v1.8.1) : `ProjectMusicController` (autoload)
 - [phantom camera 0.11.0.4](https://github.com/ramokz/phantom-camera/releases/tag/v0.11.0.4) - camera : `PhantomCameraManager` (autoload)
-- [sound manager 2.6.2](https://github.com/nathanhoad/godot_sound_manager/releases/tag/v2.6.2) - sound : `SoundManager` (autoload)
+- [sound manager LATEST GIT](https://github.com/nathanhoad/godot_sound_manager/) - sound : `SoundManager` (autoload)
 - [LimboConsole 0.8.0](https://github.com/limbonaut/limbo_console/releases/tag/v0.8.0) - debug : `LimboConsole` (autoload), `DebugCommands` (autoload)
-- [Log.gd 0.3.0](https://github.com/russmatney/log.gd) - logging : `Log` (static class, no autoload), `GameLog` (autoload)
+- [Log.gd 0.3.1](https://github.com/russmatney/log.gd) - logging : `Log` (static class, no autoload), `GameLog` (autoload)
 	- Reload Current Scene 0.1.0 - tool, came w/ Log.gd (no autoload)
-- [SpacetimeDB Client SDK 0.3.3](https://github.com/flametime/Godot-SpacetimeDB-SDK/releases/tag/v0.3.3) - multiplayer : `SpacetimeDB` (autoload)
-- [GDScript Formatter 0.28.0](https://github.com/GDQuest/GDScript-formatter/releases/tag/0.28.0) - tool (no autoload)
+- [SpacetimeDB Client SDK LATEST GIT](https://github.com/flametime/Godot-SpacetimeDB-SDK/) - multiplayer : `SpacetimeDB` (autoload)
+- [GDScript Formatter LATEST GIT](https://github.com/GDQuest/GDScript-formatter/) - tool (no autoload)
 - [Godot State Charts 0.22.5](https://github.com/derkork/godot-statecharts/releases/tag/v0.22.5) - movement states (no autoload)
-- [Script-IDE 2.2.5](https://github.com/Maran23/script-ide/releases/tag/v2.2.5) - tool (no autoload)
+- [Script-IDE LATEST GIT](https://github.com/Maran23/script-ide/) - tool (no autoload)
 - [Plugin Updater 0.5.1](https://github.com/Maaack/Godot-Plugin-Updater/releases/tag/v0.5.1) - tool (no autoload)
-- [Project Time Tracker 3.0.1](https://github.com/Fifut/project-time-tracker/releases/tag/v3.0.1) - tool (no autoload)
 - [GUT 9.7.1](https://github.com/bitwes/Gut/releases/tag/v9.7.1) - unit tests (no autoload)
-- [MarkdownLabel 1.4.0](https://github.com/daenvil/MarkdownLabel/releases/tag/v1.4.0) - journal + explanation text as markdown, `RichTextLabel` that turns md into bbcode (no autoload)
+- [MarkdownLabel 1.4.0](https://github.com/daenvil/MarkdownLabel/releases/tag/v1.4.0) - text as markdown, `RichTextLabel` that turns md into bbcode (no autoload)
 - [godot-sandbox 0.60](https://github.com/libriscv/godot-sandbox/releases/tag/v0.60) - sandboxed mods (`.sgd`/`.elf`), GDExtension, installed through gd-plug from release zip (no autoload)
 
 only `ModBoot`, `GameLog`, `DebugCommands`, `UIScale` + `Net` autoloads are ours. `ModBoot` stays 1st ∵ mods must load before anything loads content.
@@ -466,7 +465,10 @@ Quest stage, NPC opinion, favors and debts are "just": `quest.<full quest id>` (
 - Explanations + journal:
 	- `ExplanationZone` (`PlayerZone`) = text from `<persistent_id>.md` under `journal/` of `journal_mod` (base by default). walk in > `ExplanationPanel` popup, zone decides if it opens by itself (first `auto_open_limit` walk ins, count saved), panel only shows. first read writes fact `journal.<mod>:<id>` = read, any value counts (old saves hold text). dialogue + `InteractableThing.journal_entry` write entries too (`PlayerApi.add_journal_entry`).
 	- zone = `@tool` ∴ its `text` in inspector reads + writes `.md`, never saved in `.tscn`. setter skips empty/same text ∵ editor sets it on script reload too.
-	- pause menu = `GameMenuTabs` (settings, Memories + Journal = `JournalBook`), `game_menu_controller.gd` in `game.tscn`: Esc = last tab, J = memories on last zone walked into.
+	- `game_menu_controller.gd` in `game.tscn` opens both menus: Esc = pause menu (settings), Tab = `PlayerBook`, J = its memories on last zone walked into. ∅ in level run alone (F6).
+	- `PlayerBook` = Memories + Journal (`JournalBook`) + Mirror (`MirrorPage`). goes to newest memory on `journal.` fact. closes itself in `_input` ∵ GUI uses Tab to move focus.
+	- dialogue opens mirror w/ `PlayerApi.look_in_mirror` (`GameState.events.mirror_requested`), book waits until dialogue ended.
+	- `HintZone.waits_for_fact` = key hint shows after dialogue that set fact, not on walk in.
 	- Journal tab = real journal, hidden until `real_journal.found` (`real_journal.tscn` under hedge). only `pages` group (torn pages of last human), always true text. Memories = rest.
 	- popup + journal text = `MarkdownLabel`, set `markdown_text`. `assume_https_links` off ∴ `[title](id)` comes in as `unhandled_link_clicked`. pages split on `---` before label ∴ md horizontal rule cant be used.
 	- `.md` = not a resource ∴ exported through `include_filter` `mods/*/journal/*` in `export_presets.cfg`.
