@@ -13,6 +13,7 @@
 [ext_resource type="Script" uid="uid://ci473ncusnsbc" path="res://scripts/ui/game_log_settings.gd" id="11_glset"]
 [ext_resource type="Script" uid="uid://dcfts64u1gjqa" path="res://scenes/game/scripts/tutorial_manager.gd" id="90_tutorial_manager"]
 [ext_resource type="PackedScene" uid="uid://donqi00tgqoon" path="res://scenes/game/tutorials/tutorial_3.tscn" id="91_controls_popup"]
+[ext_resource type="PackedScene" path="res://scenes/windows/player_book.tscn" id="92_player_book"]
 
 [node name="Game" type="Node" unique_id=1262092417]
 
@@ -39,6 +40,7 @@ script = ExtResource("1_4j704")
 [node name="GameMenuController" type="Node" parent="." unique_id=1685173287 node_paths=PackedStringArray("controls_tutorial_manager")]
 script = ExtResource("2_kp23o")
 pause_menu_packed = ExtResource("3_5jirj")
+player_book_scene = ExtResource("92_player_book")
 controls_tutorial_manager = NodePath("ControlsTutorialManager")
 
 [node name="ControlsTutorialManager" type="Node" parent="GameMenuController" unique_id=1739004213]

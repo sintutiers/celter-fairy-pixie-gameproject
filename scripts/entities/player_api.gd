@@ -121,6 +121,11 @@ func set_fact(key: String, value: Variant = true) -> void:
 	GameState.set_fact(key, value)
 
 
+## Opens [PlayerBook] on [MirrorPage] once dialogue ended. ∅ happens when level runs alone (F6).
+func look_in_mirror() -> void:
+	GameState.events.mirror_requested.emit()
+
+
 ## Link = [code]id[/code]/[code]mod:id[/code]. Only once ∴ toast shows once. Missing entry file = error + ∅.
 func add_journal_entry(link: String) -> void:
 	var fact_key: String = Journal.get_journal_fact_key_from_link(link)

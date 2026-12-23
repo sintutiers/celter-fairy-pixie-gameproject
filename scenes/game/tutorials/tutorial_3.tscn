@@ -138,6 +138,21 @@ input_icon_mapper = NodePath("../../../../../../../InputIconMapper")
 layout_mode = 2
 text = "hide text"
 
+[node name="KeysBook" type="HBoxContainer" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer/Actions"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+
+[node name="InputHint" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer/Actions/KeysBook" node_paths=PackedStringArray("input_icon_mapper") instance=ExtResource("2_l7mn5")]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+action_name = &"book"
+expand_mode = 1
+input_icon_mapper = NodePath("../../../../../../../InputIconMapper")
+
+[node name="DoesBook" type="Label" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer/Actions"]
+layout_mode = 2
+text = "book"
+
 [node name="Keys8" type="HBoxContainer" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer/Actions" unique_id=1875651415]
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2

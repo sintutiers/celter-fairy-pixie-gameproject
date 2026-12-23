@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://dq5r7n4mxqqoa" path="res://scripts/entities/interactable_thing.gd" id="5_thing"]
+[ext_resource type="Resource" uid="uid://xyndj6m2nwcq" path="res://mods/core/base/dialogue/world.dialogue" id="8_dialogue"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_cover"]
+shading_mode = 0
+albedo_color = Color(0.45, 0.16, 0.12, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_book"]
+material = SubResource("Mat_cover")
+size = Vector3(0.4, 0.1, 0.52)
+
+[node name="PlayerBook" type="Node3D" unique_id=1377204861]
+script = ExtResource("5_thing")
+free_after = true
+interact_radius = 1.4
+dialogue = ExtResource("8_dialogue")
+dialogue_cue = "book_found"
+finished_fact = "book.found"
+metadata/_custom_type_script = "uid://dq5r7n4mxqqoa"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1377204862]
+transform = Transform3D(0.9659258, 0, 0.25881904, 0, 1, 0, -0.25881904, 0, 0.9659258, 0, 0.05, 0)
+mesh = SubResource("Mesh_book")

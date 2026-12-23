@@ -40,6 +40,14 @@ func test_removing_more_than_carried_removes_nothing() -> void:
 #endregion
 
 
+#region Mirror
+func test_look_in_mirror_asks_menu_for_it() -> void:
+	watch_signals(GameState.events)
+	_api.look_in_mirror()
+	assert_signal_emitted(GameState.events, "mirror_requested")
+#endregion
+
+
 #region Quests
 func test_quest_goes_from_not_started_through_stages_to_done() -> void:
 	assert_eq(_api.get_quest_stage(QUEST_ID), -1, "not started")

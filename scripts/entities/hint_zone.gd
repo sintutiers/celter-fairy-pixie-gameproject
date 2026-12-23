@@ -17,6 +17,10 @@ const GROUP: StringName = &"hint_zones"
 @export var actions: String = ""
 ## What keys do: "crouch". Lowercase letters, 0-9 + spaces ∵ it names learned fact.
 @export var label: String = ""
+## Hint waits until fact is set + dialogue that set it ended. ∅ = shows on walk in.
+@export var waits_for_fact: String = ""
+
+var _is_player_inside: bool = false
 
 
 func _enter_tree() -> void:
@@ -27,6 +31,8 @@ func _ready() -> void:
 	super()
 	if actions == "" or not SaveKeys.is_valid_id(label.replace(" ", "_")):
 		Log.error("%s: needs actions + label of lowercase a-z, 0-9 + spaces" % name)
+	if waits_for_fact != "":
+		DialogueManager.dialogue_ended.connect(_on_dialogue_ended)
 
 
 func get_done_fact_key() -> String:
@@ -52,8 +58,20 @@ func is_hint_event(event: InputEvent) -> bool:
 
 
 func _on_player_entered(_body: Node3D, _api: PlayerApi) -> void:
-	player_entered.emit(self)
+	_is_player_inside = true
+	_show_when_ready()
 
 
 func _on_player_exited(_body: Node3D, _api: PlayerApi) -> void:
+	_is_player_inside = false
 	player_exited.emit(self)
+
+
+func _on_dialogue_ended(_resource: DialogueResource) -> void:
+	if _is_player_inside:
+		_show_when_ready()
+
+
+func _show_when_ready() -> void:
+	if waits_for_fact == "" or GameState.get_fact(waits_for_fact):
+		player_entered.emit(self)

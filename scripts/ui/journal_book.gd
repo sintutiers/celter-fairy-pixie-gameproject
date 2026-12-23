@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Journal tab of pause menu, shown to player as Memories: every entry player read as they remember it at current
+## Journal tab of [PlayerBook], shown to player as Memories: every entry player read as they remember it at current
 ## sanity zone ([method Journal.get_memory_text]) ∴ not to be trusted. Console [code]explain[/code] on = true text.
 ## is_real_journal = other tab: only torn pages ([constant Journal.PAGES_GROUP]), always true text.
 ## @experimental: Placeholder look, FDD journal questions (lies at low sanity) still open.
@@ -104,7 +104,7 @@ static func _group_fact_keys(entries: Dictionary[String, String]) -> Dictionary[
 func _on_visibility_changed() -> void:
 	if not is_visible_in_tree():
 		return
-	# pause menu is ready before level spawns player
+	# book is ready before level spawns player
 	if not _sanity:
 		_find_player_sanity()
 	_reload_entries()

@@ -5,7 +5,7 @@
 class_name PickupToast
 extends Label
 
-const JOURNAL_ACTION: StringName = &"journal"
+const BOOK_ACTION: StringName = &"book"
 
 ## Seconds until faded out.
 @export var fade_time: float = 3.0
@@ -33,8 +33,8 @@ func _on_fact_changed(key: String, _value: Variant) -> void:
 	var title: String = Journal.get_title(Journal.load_journal_text(key))
 	if Journal.is_page(key):
 		_show_toast_message("new page: %s" % title)
-	else:
-		_show_toast_message("memories updated: %s  (%s)" % [title, ControlsList.get_keyboard_key_text(JOURNAL_ACTION)])
+	elif GameState.get_fact(SaveKeys.BOOK_FACT):
+		_show_toast_message("memories updated: %s  (%s)" % [title, ControlsList.get_keyboard_key_text(BOOK_ACTION)])
 
 
 func _on_item_added(item: ItemData, count: int) -> void:

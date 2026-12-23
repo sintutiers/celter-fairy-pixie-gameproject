@@ -7,3 +7,5 @@ extends RefCounted
 
 ## Emitted after value is saved, for every fact write.
 signal fact_changed(key: String, value: Variant)
+## See [method PlayerApi.look_in_mirror].
+signal mirror_requested

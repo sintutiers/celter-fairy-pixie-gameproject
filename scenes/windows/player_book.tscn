@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://6gdbfi0172ji" path="res://addons/maaacks_game_template/base/nodes/windows/popup_window_panel.tscn" id="1_window"]
+[ext_resource type="Script" path="res://scripts/ui/player_book.gd" id="2_book"]
+[ext_resource type="PackedScene" path="res://scenes/windows/journal_book.tscn" id="3_journal"]
+[ext_resource type="PackedScene" path="res://scenes/windows/mirror_page.tscn" id="4_mirror"]
+
+[node name="PlayerBook" instance=ExtResource("1_window")]
+process_mode = 3
+anchors_preset = 15
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 60.0
+offset_top = 40.0
+offset_right = -60.0
+offset_bottom = -40.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 1
+size_flags_vertical = 1
+script = ExtResource("2_book")
+pauses_game = true
+
+[node name="TitleLabel" parent="ContentContainer/BoxContainer/TitleMargin/BoxContainer" parent_id_path=PackedInt32Array(1788474031) index="0" unique_id=1049966061]
+text = "Book"
+theme_type_variation = &"DialogueTitle"
+
+[node name="BodyMargin" parent="ContentContainer/BoxContainer" parent_id_path=PackedInt32Array(394030069) index="1" unique_id=590613964]
+size_flags_vertical = 3
+
+[node name="Tabs" type="TabContainer" parent="ContentContainer/BoxContainer/BodyMargin" parent_id_path=PackedInt32Array(590613964)]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Memories" parent="ContentContainer/BoxContainer/BodyMargin/Tabs" instance=ExtResource("3_journal")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Journal" parent="ContentContainer/BoxContainer/BodyMargin/Tabs" instance=ExtResource("3_journal")]
+unique_name_in_owner = true
+layout_mode = 2
+is_real_journal = true
+end_text = "end of journal"
+
+[node name="Mirror" parent="ContentContainer/BoxContainer/BodyMargin/Tabs" instance=ExtResource("4_mirror")]
+unique_name_in_owner = true
+layout_mode = 2

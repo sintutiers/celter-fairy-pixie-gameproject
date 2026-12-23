@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Mirror tab of pause menu: player as they are now, w/ hole where a part was traded away.
+## Mirror tab of [PlayerBook]: player as they are now, w/ hole where a part was traded away.
 ## 1 arm gets darker /open debt, whoever it is to.
 ## Dialogue takes part w/ [code]set_fact("lost.<part>")[/code], see part_colors for parts.
 class_name MirrorPage

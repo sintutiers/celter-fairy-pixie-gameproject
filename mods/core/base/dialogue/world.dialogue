@@ -73,6 +73,14 @@ if get_debt_to("fairy") > 0
 => END
 
 
+~ book_found
+## tab/J do nothing before this, see game_menu_controller.gd.
+A small book in the grass. The cover is worn where your thumb goes.
+- Feels familiar.
+	Most pages are ripped out. The rest is your handwriting.
+=> END
+
+
 ~ spring
 ## +10 once /level. water for roots as often as needed, 1 at a time.
 if not get_level_flag("spring.drunk")
@@ -83,10 +91,18 @@ elif get_quest_stage("feed_tree") < 1 or get_quest_stage("feed_tree") > 3
 	Cold, clean water.
 if get_quest_stage("feed_tree") >= 1 and get_quest_stage("feed_tree") <= 3
 	if has_item("water")
-		Your hands are full already.
+		You are holding water already.
 	else
 		if add_item("water")
-			You fill your hands. It leaks between your fingers.
+			You scoop up some water. It leaks between your fingers.
+			## shows what mirror is for, once /save.
+			if try_use("spring.looked")
+				$> add_journal_entry("forest_mirror")
+				if get_fact("lost.hand")
+					The water shows you wrong. You take out the mirror to be sure.
+				else
+					The water shows you a bit late. You take out the mirror to compare.
+				$> look_in_mirror()
 		else
 			You carry too much to hold water.
 => END
@@ -288,7 +304,7 @@ else
 
 
 ~ real_journal
-## last humans journal. finding it shows Journal tab in pause menu w/ their torn pages, see GameMenuTabs + journal_page.
+## last humans journal. finding it shows Journal tab in book w/ their torn pages, see PlayerBook + journal_page.
 A journal pushed under the roots. Not your handwriting.
 The name on the first page is scratched out until the paper tore.
 You have been to every place in it.
@@ -824,7 +840,8 @@ if get_fact("choice.grey_debt")
 
 
 ~ keeper_took_part
-## for good. lost.* = hole in mirror tab of pause menu, see MirrorPage.
+## for good. lost.* = hole in mirror tab of book, see MirrorPage.
+$> set_fact("mirror.found")
 $> set_fact("ending.name_back")
 The keeper opens one jar and closes another. You know your name again.
 Keeper: There is a mirror in the back of your book. I would not look today.

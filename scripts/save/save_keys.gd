@@ -24,7 +24,11 @@ const FAVOR_FACT_PREFIX: String = "favor."
 const DEBT_FACT_PREFIX: String = "debt."
 ## + part of player that was traded away, see [MirrorPage].
 const LOST_FACT_PREFIX: String = "lost."
-## Unlocks real journal tab in pause menu, see [GameMenuTabs].
+## Player picked up [PlayerBook], it doesnt open before.
+const BOOK_FACT: String = "book.found"
+## Unlocks mirror tab, see [PlayerBook].
+const MIRROR_FACT: String = "mirror.found"
+## Unlocks real journal tab, see [PlayerBook].
 const REAL_JOURNAL_FACT: String = "real_journal.found"
 ## + key, times one-off reward/limited trade was used, see [method PlayerApi.can_use].
 const USES_FACT_PREFIX: String = "uses."

@@ -5,4 +5,4 @@
 [resource]
 script = ExtResource("1_item")
 display_name = "Water"
-description = "In your hands. It leaks."
+description = "Held in a hand. It leaks."

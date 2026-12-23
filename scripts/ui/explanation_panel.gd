@@ -3,15 +3,16 @@
 ## Popup of [ExplanationZone] player walked into, next zone replaces it. Hidden during dialogue.
 ## Zone decides if walk in opens it ([method ExplanationZone.register_walk_in]), after that TOGGLE_ACTION does.
 ## While open it takes every key: left/right + accept turn pages, TOGGLE_ACTION/cancel close,
-## JOURNAL_ACTION closes + opens journal on this entry. Click on box turns page, outside closes/reopens.
+## JOURNAL_ACTION closes + opens journal on this entry, BOOK_ACTION on last tab. Click on box turns page, outside closes/reopens.
 ## @experimental: Placeholder look until art direction is decided.
 class_name ExplanationPanel
 extends Control
 
 ## Closes/reopens text of last zone.
 const TOGGLE_ACTION: StringName = &"explanation_toggle"
-## Opens journal in pause menu, see game_menu_controller.gd.
+## Opens memories in [PlayerBook], see game_menu_controller.gd.
 const JOURNAL_ACTION: StringName = &"journal"
+const BOOK_ACTION: StringName = &"book"
 
 var _last_entered_zone: ExplanationZone
 var _zones_inside: Array[ExplanationZone] = []
@@ -47,7 +48,7 @@ func _ready() -> void:
 	_box.gui_input.connect(_on_box_gui_input)
 	_interaction = Component.find_local_player_component(get_tree(), InteractionComponent) as InteractionComponent
 	_player_input = Component.find_local_player_component(get_tree(), PlayerInputComponent) as PlayerInputComponent
-	for action: StringName in [TOGGLE_ACTION, JOURNAL_ACTION]:
+	for action: StringName in [TOGGLE_ACTION, JOURNAL_ACTION, BOOK_ACTION]:
 		if not InputMap.has_action(action):
 			Log.error("%s: no input action '%s'" % [name, action])
 
@@ -75,7 +76,7 @@ func _input(event: InputEvent) -> void:
 	# console stays reachable for debugging
 	if event.is_action(&"limbo_console_toggle"):
 		return
-	if event.is_action_pressed(JOURNAL_ACTION):
+	if event.is_action_pressed(JOURNAL_ACTION) or event.is_action_pressed(BOOK_ACTION):
 		# not handled ∴ menu controller sees it next
 		_set_popup_open(false)
 		return

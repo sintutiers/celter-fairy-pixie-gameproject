@@ -1,4 +1,9 @@
 ~ tree
+## book lies where player woke up. dead tree cant send anyone.
+if not get_fact("book.found") and get_quest_stage("feed_tree") < 4 and not is_quest_done("feed_tree")
+	Tree: You dropped your book where you woke up. Go get it.
+	Tree: People forget things here. You did already.
+	=> END
 ## last root killed it, see dry_root in world.dialogue.
 $> add_journal_entry("forest_tree")
 if get_quest_stage("feed_tree") >= 4 or is_quest_done("feed_tree")
@@ -32,6 +37,7 @@ if not is_quest_started("feed_tree")
 		$> set_fact("choice.tree_helped")
 		$> add_opinion("tree", 1)
 		Tree: Water my roots and I owe you one. Then you can ask me who has your name.
+		Tree: Write that down in your book, before you forget me too.
 		=> tree_hungry
 	- No [ID:cjkrh3hqpi5wh_592919]
 		$> set_fact("choice.tree_helped", false)
@@ -87,7 +93,12 @@ Tree: I have to eat first. There is a loaf on a table, out past the green. [ID:c
 	$> add_opinion("tree", -1)
 	Tree: Still hungry. [ID:cjkrh3hqpi5wh_4eb734]
 	=> END
-Tree: The spring still runs. Carry the water to them.
+## every deal ends here. unlocks mirror tab of book.
+$> set_fact("mirror.found")
+Tree: Take this mirror too. The one before you left it here.
+Tree: Check yourself now and then. Most of you do not notice when something is gone.
+You put the mirror in the back of your book.
+Tree: The spring still runs. Carry the water to my roots.
 => END
 
 
