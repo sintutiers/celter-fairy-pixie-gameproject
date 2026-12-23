@@ -16,7 +16,7 @@ const SHRINK_PROFILE_ID: String = "base:shrinking_sanctuary"
 		if not shrink_profile:
 			shrink_profile = Profile.load_by_id(SHRINK_PROFILE_ID)
 		return shrink_profile
-## Shrinks w/ it, material = ground_patch.gdshader.
+## Shrinks w/ it.
 @export var disc: CSGCylinder3D
 ## Quest whose stage counts done tasks, e.g. feed_tree. ∅ = not saved, full again on reload.
 @export var task_quest_id: String = ""
@@ -123,4 +123,3 @@ func _tween_to_task_radius() -> Tween:
 func _set_sanctuary_radius(radius: float) -> void:
 	_shape.radius = radius
 	disc.radius = radius
-	disc.set_instance_shader_parameter(&"patch_radius", radius)

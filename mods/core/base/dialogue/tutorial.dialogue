@@ -15,16 +15,31 @@ Nobody is around to hear you.
 
 
 ~ forest_gate_open
-## last root watered = tree dead + gate flag set, see dry_root in world.dialogue. unpaid tree debt collected here, 20 sanity each.
+## last root watered = tree dead + gate flag set, see dry_root in world.dialogue. unpaid tree debt = hand is gone for good.
 $> advance_quest("feed_tree")
 $> add_journal_entry("forest_gate")
 The roots let go of the gate one at a time.
 if get_debt_to("tree") > 0
-	$> add_sanity(-20 * get_debt_to("tree"))
 	$> set_fact("debt.tree", 0)
-	Something under the gate closes around your ankle.
-	It lets go when it has what you owed.
+	One of them has your hand in it. It does not let go of that.
+	You never brought the bread.
 $> set_fact("tutorial.left_forest")
+=> END
+
+
+~ sanity_zero_woke
+## see SanityZeroRule, wakes on safe point by candle.
+if get_fact("sanity_zero.times", 0) == 1
+	You wake up on a small patch of green. You did not walk here.
+	Your head is quiet again. Your pockets are lighter.
+else
+	The same patch of green. Something else is missing.
+=> END
+
+
+~ sanity_zero_ending
+## only when ending rule was picked in showcase.
+You sit down between the roots. They make room for you.
 => END
 
 

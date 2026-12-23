@@ -108,21 +108,6 @@ input_icon_mapper = NodePath("../../../../../../../InputIconMapper")
 layout_mode = 2
 text = "crouch"
 
-[node name="Keys5" type="HBoxContainer" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer/Actions" unique_id=284570285]
-custom_minimum_size = Vector2(0, 44)
-layout_mode = 2
-
-[node name="InputHint" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer/Actions/Keys5" unique_id=1031247021 node_paths=PackedStringArray("input_icon_mapper") instance=ExtResource("2_l7mn5")]
-custom_minimum_size = Vector2(44, 44)
-layout_mode = 2
-action_name = &"dash"
-expand_mode = 1
-input_icon_mapper = NodePath("../../../../../../../InputIconMapper")
-
-[node name="Does5" type="Label" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer/Actions" unique_id=998017869]
-layout_mode = 2
-text = "dash"
-
 [node name="Keys6" type="HBoxContainer" parent="ContentContainer/BoxContainer/BodyMargin/BoxContainer/Actions" unique_id=250013383]
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2

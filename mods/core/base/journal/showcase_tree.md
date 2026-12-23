@@ -19,7 +19,7 @@ Credit: max 3 debts. She collects at gate.
 SANCTUARY
 Sanity does not drain in green circle.
 First time: +10 sanity. Once.
-Spring: +10 more. Once.
+Spring: +10 more. Once. Also water for the roots.
 ---
 TREE = HUB
 Each watered root shrinks green circle. Last one kills tree + circle.

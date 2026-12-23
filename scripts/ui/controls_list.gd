@@ -14,7 +14,6 @@ const LINE_THEME_TYPE: StringName = &"HudLabel"
 	"run": "run",
 	"jump": "jump",
 	"crouch": "crouch",
-	"dash": "dash",
 	"interact": "interact",
 	"explanation_toggle": "hide text",
 	"journal": "memories",

@@ -74,19 +74,30 @@ if get_debt_to("fairy") > 0
 
 
 ~ spring
-$> add_sanity(10)
-## once.
-Cold, clean water. Your reflection is a bit late. You feel calmer anyway. [ID:xyndj6m2nwcq_57878a]
+## +10 once /level. water for roots as often as needed, 1 at a time.
+if not get_level_flag("spring.drunk")
+	$> set_level_flag("spring.drunk")
+	$> add_sanity(10)
+	Cold, clean water. Your reflection is a bit late. You feel calmer anyway. [ID:xyndj6m2nwcq_57878a]
+elif get_quest_stage("feed_tree") < 1 or get_quest_stage("feed_tree") > 3
+	Cold, clean water.
+if get_quest_stage("feed_tree") >= 1 and get_quest_stage("feed_tree") <= 3
+	if has_item("water")
+		Your hands are full already.
+	else
+		if add_item("water")
+			You fill your hands. It leaks between your fingers.
+		else
+			You carry too much to hold water.
 => END
 
 
 ~ final_chest
 End of the showcase. [ID:xyndj6m2nwcq_9a43c6]
 if get_debt_to("tree") > 0
-	$> add_sanity(-20 * get_debt_to("tree"))
+	## it keeps hand, see tree_hungry in tree.dialogue.
 	$> set_fact("debt.tree", 0)
 	$> add_opinion("tree", -1)
-	## 20 sanity per tree debt.
 	Roots come up around the chest. The tree takes what you owed it. [ID:xyndj6m2nwcq_73a71e]
 if get_favor_from("fairy") + get_favor_from("cassie") > 0
 	The fairy still owes you {{get_favor_from("fairy")}} and Cassie {{get_favor_from("cassie")}}. You can go back and spend it. [ID:xyndj6m2nwcq_dc1743]
@@ -210,20 +221,29 @@ Something with antlers blocks the path. Its eyes are too low on its face.
 
 ~ dry_root
 ## tree quest stage 1 to 3. each root shrinks green circle around tree, last one kills it.
+$> remove_item("water")
 $> advance_quest("feed_tree")
 $> add_journal_entry("forest_roots")
 if get_quest_stage("feed_tree") == 4
 	$> set_level_flag("showcase.gate_open")
 	The root takes all of it. Behind you something big goes quiet.
 	Far off, roots pull back from a gate.
+	if get_favor_from("tree") > 0
+		$> add_favor_from("tree", -1)
+		It still owed you one.
 else
 	% A dry root. You pour until the water is gone.
 	% The root drinks. Behind you the grass goes grey.
+	if get_quest_stage("feed_tree") == 2
+		$> add_favor_from("tree", 1)
+		The tree owes you one now.
 => END
 
 
 ~ dry_root_wait
 A dry root, cracked open. It runs back to the big tree.
+if get_quest_stage("feed_tree") >= 1
+	You have nothing to pour.
 => END
 
 
@@ -770,6 +790,8 @@ if get_fact("ending.name_back")
 	=> END
 Keeper: Your name is in one of these jars. I can find it. Not for free.
 Keeper: The others did not want theirs back.
+if get_fact("lost.hand")
+	Keeper: Somebody already had a piece of you. Do not look at me, I pay better.
 if get_fact("choice.tree_knocked")
 	Keeper: The one in the tree told you about the wall. They tell everyone. I should have used a thicker tree.
 if get_fact("choice.grey_debt")
@@ -787,7 +809,7 @@ if get_fact("choice.grey_debt")
 	- My face
 		$> set_fact("lost.face")
 		=> keeper_took_part
-	- My right hand
+	- My right hand [if not get_fact("lost.hand") /]
 		$> set_fact("lost.hand")
 		=> keeper_took_part
 	- How my mother sounds

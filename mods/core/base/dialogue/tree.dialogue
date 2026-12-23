@@ -9,30 +9,30 @@ if get_quest_stage("feed_tree") >= 4 or is_quest_done("feed_tree")
 ## low sanity only, 1 chance: how to reach keeper in hollow.
 if get_sanity_stage() >= 2 and can_use("tree.knocking")
 	=>< tree_knocking
+if get_favor_from("tree") > 0
+	=> tree_owes
 if get_debt_to("tree") > 0
-	Tree: You still owe me bread. [ID:cjkrh3hqpi5wh_674083]
-	Tree: I would wait if I could. The roots will not. [ID:cjkrh3hqpi5wh_64fe77]
-	- Pay with bread [if has_item("bread") /] [ID:cjkrh3hqpi5wh_f98899]
-		$> remove_item("bread")
-		$> add_debt_to("tree", -1)
-		$> add_opinion("tree", 1)
-		Tree: Thank you. The roots will leave you alone now. [ID:cjkrh3hqpi5wh_ca44f3]
-	- Not yet [ID:cjkrh3hqpi5wh_8b5687]
-		$> add_opinion("tree", -1)
-		## unpaid tree debt is collected at the last chest.
-		Tree: They will come up for it. I cannot stop them. [ID:cjkrh3hqpi5wh_4fe7fe]
-	=> END
+	=> tree_debt
 if get_sanity_stage() == 3
 	% Tree: [#sanity_glitch] Stand still. I cannot see you properly. [ID:cjkrh3hqpi5wh_6ba1c6]
 	% Tree: [#sanity_glitch] I said bread. Did I say bread? [ID:cjkrh3hqpi5wh_dfd80d]
 	% Tree: [#sanity_glitch] You were taller before. [ID:cjkrh3hqpi5wh_525c57]
 if not is_quest_started("feed_tree")
+	if try_use("tree.asked_name")
+		Tree: Somebody new. What do they call you?
+		- My name is
+			You open your mouth. Nothing comes.
+		- I do not know.
+			Tree: No. You would not.
+		Tree: It gets taken from most of you on the way in. I know who keeps them.
+		Tree: Stay on the green when your head gets loud. It is quiet here.
 	Tree: I am dying. It started in the roots. Would you help me? [ID:cjkrh3hqpi5wh_584a13]
 	- Yes [ID:cjkrh3hqpi5wh_50ed47]
 		$> advance_quest("feed_tree")
 		$> set_fact("choice.tree_helped")
 		$> add_opinion("tree", 1)
-		Tree: There is a loaf on the table behind you. Could you bring it? [ID:cjkrh3hqpi5wh_4789bd]
+		Tree: Water my roots and I owe you one. Then you can ask me who has your name.
+		=> tree_hungry
 	- No [ID:cjkrh3hqpi5wh_592919]
 		$> set_fact("choice.tree_helped", false)
 		$> add_opinion("tree", -1)
@@ -42,36 +42,88 @@ if not is_quest_started("feed_tree")
 		Tree: I do not know. Something in the soil. It came up around when the last one of you was here. [ID:cjkrh3hqpi5wh_ef21d6]
 	=> END
 if get_quest_stage("feed_tree") == 0
-	## 3 ways to start the roots: bread, jar, debt. last root opens gate.
-	Tree: The bread is on the table behind you. Please hurry. [ID:cjkrh3hqpi5wh_85b112]
-	- Give the bread [if has_item("bread") /] [ID:cjkrh3hqpi5wh_f1a98b]
-		$> remove_item("bread")
-		$> set_level_flag("showcase.roots_wanted")
-		$> advance_quest("feed_tree")
-		$> add_sanity(20)
-		Tree: That is better. A bit. Three of my roots went dry out there, could you water them? The gate opens when they drink. [ID:cjkrh3hqpi5wh_698687]
-	- Give the jar [if has_item("jar") /] [ID:cjkrh3hqpi5wh_18d9b1]
-		$> remove_item("jar")
-		$> advance_quest("jar")
-		$> set_fact("choice.jar", "tree")
-		$> set_level_flag("showcase.roots_wanted")
-		$> advance_quest("feed_tree")
-		Tree: That was not bread. It will do. Three of my roots are dry, could you water them? [ID:cjkrh3hqpi5wh_434900]
-	- I will owe you the bread. [ID:cjkrh3hqpi5wh_d196fc]
-		$> add_debt_to("tree", 1)
-		$> set_level_flag("showcase.roots_wanted")
-		$> advance_quest("feed_tree")
-		## pay the debt here with bread.
-		Tree: Then owe me. Go water my roots, three of them are dry. [ID:cjkrh3hqpi5wh_c86bef]
-	- Nothing for you [ID:cjkrh3hqpi5wh_eabfe1]
-		$> add_opinion("tree", -1)
-		Tree: Still hungry. [ID:cjkrh3hqpi5wh_4eb734]
-	=> END
+	=> tree_hungry
 ## stage 1 to 3 = roots left, each one shrinks green circle.
 if get_quest_stage("feed_tree") == 3
 	Tree: One left. You do not have to come back here after. [ID:cjkrh3hqpi5wh_d575a7]
 else
 	Tree: My roots are still dry. Do not worry about the grass, I need less room every time one drinks.
+=> END
+
+
+~ tree_hungry
+## 3 ways to start the roots: bread, jar, debt. last root opens gate.
+Tree: I have to eat first. There is a loaf on a table, out past the green. [ID:cjkrh3hqpi5wh_85b112]
+- Give the bread [if has_item("bread") /] [ID:cjkrh3hqpi5wh_f1a98b]
+	$> remove_item("bread")
+	$> set_level_flag("showcase.roots_wanted")
+	$> advance_quest("feed_tree")
+	$> add_sanity(20)
+	Tree: That is better. A bit. Three of my roots went dry out there, could you water them? The gate opens when they drink. [ID:cjkrh3hqpi5wh_698687]
+- Give the jar [if has_item("jar") /] [ID:cjkrh3hqpi5wh_18d9b1]
+	$> remove_item("jar")
+	$> advance_quest("jar")
+	$> set_fact("choice.jar", "tree")
+	$> set_level_flag("showcase.roots_wanted")
+	$> advance_quest("feed_tree")
+	Tree: That was not bread. It will do. Three of my roots are dry, could you water them? [ID:cjkrh3hqpi5wh_434900]
+- I will owe you the bread. [if not get_fact("lost.hand") /] [ID:cjkrh3hqpi5wh_d196fc]
+	Tree: Then leave your hand with me. You get it back for the bread.
+	- Take it
+		$> set_fact("lost.hand")
+		$> add_debt_to("tree", 1)
+		$> set_level_flag("showcase.roots_wanted")
+		$> advance_quest("feed_tree")
+		Bark closes around your wrist. It does not hurt. That is the bad part.
+		## pay the debt here with bread, hand comes back.
+		Tree: Now you owe me. Go water my roots, three of them are dry. [ID:cjkrh3hqpi5wh_c86bef]
+	- I need my hand
+		Tree: Then I need the bread.
+		=> END
+- I will go get it. [if not has_item("bread") /]
+	Tree: Please hurry.
+	=> END
+- Nothing for you [ID:cjkrh3hqpi5wh_eabfe1]
+	$> add_opinion("tree", -1)
+	Tree: Still hungry. [ID:cjkrh3hqpi5wh_4eb734]
+	=> END
+Tree: The spring still runs. Carry the water to them.
+=> END
+
+
+~ tree_owes
+## from first root. spend it before last one, see dry_root in world.dialogue.
+Tree: You did water it. I owe you one. Ask.
+- Who has my name?
+	$> add_favor_from("tree", -1)
+	$> add_journal_entry("forest_name")
+	Tree: One with jars. Past the hedges and then down. It takes favors for them. Or pieces of you, when you have none.
+	Tree: That was the one I owed you.
+- Forget about the bread [if get_debt_to("tree") > 0 /]
+	$> add_favor_from("tree", -1)
+	$> add_debt_to("tree", -1)
+	$> set_fact("lost.hand", false)
+	Tree: One for one. Here is your hand.
+- Not yet
+	if get_debt_to("tree") > 0
+		=> tree_debt
+	Tree: Do not wait until the last root.
+=> END
+
+
+~ tree_debt
+Tree: You still owe me bread. [ID:cjkrh3hqpi5wh_674083]
+Tree: I would wait if I could. The roots will not. [ID:cjkrh3hqpi5wh_64fe77]
+- Pay with bread [if has_item("bread") /] [ID:cjkrh3hqpi5wh_f98899]
+	$> remove_item("bread")
+	$> add_debt_to("tree", -1)
+	$> add_opinion("tree", 1)
+	$> set_fact("lost.hand", false)
+	Tree: Thank you. Here is your hand. It got a bit cold. [ID:cjkrh3hqpi5wh_ca44f3]
+- Not yet [ID:cjkrh3hqpi5wh_8b5687]
+	$> add_opinion("tree", -1)
+	## tree dead before bread = hand is gone for good, debt is settled at gate/last chest.
+	Tree: Then it goes with me. I cannot stop that. [ID:cjkrh3hqpi5wh_4fe7fe]
 => END
 
 

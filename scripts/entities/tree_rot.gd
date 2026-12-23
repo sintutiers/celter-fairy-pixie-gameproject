@@ -9,7 +9,7 @@ extends Node
 ## Earlier stages = start_rot.
 @export var first_task_stage: int = 1
 @export var tasks: int = 3
-## Parts w/ rot shader under it get rot_line.
+## Parts w/ rot shader under it get rot_line + rot.
 @export var visual: Node3D
 ## Dims to ∅ as tree rots.
 @export var glow: Light3D
@@ -62,3 +62,4 @@ func _set_rot(rot: float) -> void:
 	var rot_line: float = visual.global_position.y + rot * height
 	for part: MeshInstance3D in _rot_parts:
 		part.set_instance_shader_parameter(&"rot_line", rot_line)
+		part.set_instance_shader_parameter(&"rot", rot)

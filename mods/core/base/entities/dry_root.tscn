@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dq5r7n4mxqqoa" path="res://scripts/entities/interactable_thing.gd" id="5_thing"]
 [ext_resource type="Resource" uid="uid://xyndj6m2nwcq" path="res://mods/core/base/dialogue/world.dialogue" id="8_dialogue"]
+[ext_resource type="Resource" path="res://mods/core/base/items/water.tres" id="9_water"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_root"]
 albedo_color = Color(0.25, 0.18, 0.1, 1)
@@ -17,6 +18,7 @@ rings = 1
 [node name="DryRoot" type="Node3D" unique_id=682036425]
 script = ExtResource("5_thing")
 free_after = true
+requires_item = ExtResource("9_water")
 requires_flag = "showcase.roots_wanted"
 dialogue = ExtResource("8_dialogue")
 dialogue_cue = "dry_root"

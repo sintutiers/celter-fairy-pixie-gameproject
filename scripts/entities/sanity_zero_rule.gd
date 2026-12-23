@@ -21,6 +21,7 @@ const WAKE_GROUP: StringName = &"sanity_zero_wake"
 @export var wake_sanity: float = 30.0
 ## After RELOAD.
 @export var reload_sanity: float = 25.0
+## ∅ = rule is not shown.
 @export var rule_label: Label3D
 ## Has cues [code]sanity_zero_woke[/code] + [code]sanity_zero_ending[/code].
 @export var dialogue: DialogueResource
@@ -37,8 +38,8 @@ func _ready() -> void:
 	sanctuaries.assign(get_tree().get_nodes_in_group(WAKE_GROUP).filter(
 		func(node: Node) -> bool: return node is SanityArea and (not owner or owner.is_ancestor_of(node))
 	))
-	if not _player or not _api.sanity or not _api.inventory or sanctuaries.is_empty() or not rule_label or not dialogue:
-		Log.error("%s: needs 3D player w/ sanity + inventory, >= 1 SanityArea in group %s, rule_label + dialogue" % [name, WAKE_GROUP])
+	if not _player or not _api.sanity or not _api.inventory or sanctuaries.is_empty() or not dialogue:
+		Log.error("%s: needs 3D player w/ sanity + inventory, >= 1 SanityArea in group %s + dialogue" % [name, WAKE_GROUP])
 		return
 	if not owner or not owner.has_method(&"change_level_to"):
 		Log.error("%s: owner must be level (change_level_to) for reload rule" % name)
@@ -65,6 +66,8 @@ func _on_fact_changed(key: String, value: Variant) -> void:
 
 
 func _update_rule_label() -> void:
+	if not rule_label:
+		return
 	rule_label.text = "AT SANITY 0: %s" % rule.replace("_", " ").to_upper()
 
 
