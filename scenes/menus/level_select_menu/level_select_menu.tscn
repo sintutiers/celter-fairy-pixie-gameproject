@@ -4,46 +4,44 @@
 [ext_resource type="Script" uid="uid://1nf36h0gms3q" path="res://addons/maaacks_game_template/base/nodes/utilities/capture_focus.gd" id="2_tjb7s"]
 [ext_resource type="Script" uid="uid://wjq7li836lwj" path="res://addons/maaacks_game_template/extras/scripts/scene_lister.gd" id="3_le4jx"]
 
-[node name="LevelSelectMenu" type="Control" unique_id=1470024191]
-layout_mode = 3
+[node name="LevelSelectMenu" type="MarginContainer" unique_id=1470024191]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_constants/margin_top = 40
+theme_override_constants/margin_bottom = 40
 script = ExtResource("1_a0tqu")
 
-[node name="Control" type="Control" parent="." unique_id=1541649425]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-script = ExtResource("2_tjb7s")
+[node name="Layout" type="VBoxContainer" parent="." unique_id=1541649425]
+layout_mode = 2
+theme_override_constants/separation = 40
 
-[node name="LevelButtonsContainer" type="ItemList" parent="Control" unique_id=17921809]
-unique_name_in_owner = true
+[node name="DevLabel" type="Label" parent="Layout" unique_id=1541649426]
+layout_mode = 2
+theme_override_constants/line_spacing = -14
+theme_override_font_sizes/font_size = 104
+text = "DEV ONLY LEVEL SELECT SCREEN THINGY"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="LevelScroll" type="ScrollContainer" parent="Layout" unique_id=1541649427]
 custom_minimum_size = Vector2(667, 0)
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -333.0
-offset_top = -29.0
-offset_right = 333.0
-offset_bottom = 29.0
-grow_horizontal = 2
-grow_vertical = 2
-auto_height = true
-item_count = 1
-item_0/text = "1 - ExampleLevel"
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 3
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="LevelButtonsContainer" type="VBoxContainer" parent="Layout/LevelScroll" unique_id=17921809]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("2_tjb7s")
 
 [node name="SceneLister" type="Node" parent="." unique_id=1851760223]
 script = ExtResource("3_le4jx")
 files = Array[String](["res://scenes/game/levels/level_1.tscn", "res://scenes/game/levels/level_2.tscn", "res://scenes/game/levels/level_3.tscn"])
 directory = "res://scenes/game/levels"
-
-[connection signal="item_activated" from="Control/LevelButtonsContainer" to="." method="_on_level_buttons_container_item_activated"]

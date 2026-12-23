@@ -1,34 +1,30 @@
 extends Control
 
-## Loads a simple ItemList node within a margin container. SceneLister updates
-## the available scenes in the directory provided. Activating a level will update
-## the GameState's current_level, and emit a signal. The main menu node will trigger
-## a load action from that signal.
+## Lists levels as buttons. Pressing one makes it the checkpoint level in GameState
+## and emits a signal. The main menu node will trigger a load action from that signal.
 
 signal level_selected
 
-@onready var level_buttons_container: ItemList = %LevelButtonsContainer
+@onready var level_buttons_container: VBoxContainer = %LevelButtonsContainer
 @onready var scene_lister: SceneLister = $SceneLister
-var level_paths : Array[String]
 
 func _ready() -> void:
 	add_levels_to_container()
 	
-## A fresh level list is propgated into the ItemList, and the file names are cleaned
+## Adds a button for each level, with a cleaned up file name as text
 func add_levels_to_container() -> void:
-	level_buttons_container.clear()
-	level_paths.clear()
-	var game_state := GameState.get_or_create_state()
-	for file_path in game_state.level_states.keys():
-		# Keys are uids, see GameState._get_level_state_key.
-		var file_name : String = ResourceUID.ensure_path(file_path).get_file()  # e.g., "level_1.tscn"
+	# temporary for dev: every level of every loaded mod, player version: only reached ones (GameState.level_states)
+	for level_id: String in ModLoader.get_content_ids(ModLoader.LEVEL_KIND):
+		var file_path: String = ModLoader.get_content_path(ModLoader.LEVEL_KIND, level_id)
+		var file_name : String = file_path.get_file()  # e.g., "level_1.tscn"
 		file_name = file_name.trim_suffix(".tscn")  # Remove the ".tscn" extension
 		file_name = file_name.replace("_", " ")  # Replace underscores with spaces
 		file_name = file_name.capitalize()  # Convert to proper case
-		var button_name := str(file_name)
-		level_buttons_container.add_item(button_name)
-		level_paths.append(file_path)
+		var level_button := Button.new()
+		level_button.text = file_name
+		level_button.pressed.connect(_on_level_button_pressed.bind(file_path))
+		level_buttons_container.add_child(level_button)
 
-func _on_level_buttons_container_item_activated(index: int) -> void:
-	GameState.set_checkpoint_level_path(level_paths[index])
+func _on_level_button_pressed(level_path: String) -> void:
+	GameState.set_checkpoint_level_path(level_path)
 	level_selected.emit()

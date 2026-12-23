@@ -8,6 +8,8 @@ extends "res://addons/maaacks_game_template/base/nodes/menus/options_menu/pagina
 ## to get a float of the desired mouse sensitivity and apply it to the camera motion.
 ## Refer to the documentation on Options Menu Setup for more.
 @export var show_input_sensitivity := false
+## Shows the tab for general mods.
+@export var show_mods := false
 
 
 func _ready():
@@ -18,4 +20,7 @@ func _ready():
 			continue
 		if get("tab_%d/title" % iter) == "Inputs":
 			set("tab_%d/hidden" % iter, not show_input_sensitivity)
+			continue
+		if get("tab_%d/title" % iter) == "Mods":
+			set("tab_%d/hidden" % iter, not show_mods)
 			continue

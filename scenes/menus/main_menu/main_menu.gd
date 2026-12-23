@@ -26,7 +26,8 @@ func new_game() -> void:
 
 func _add_level_select_if_set() -> void: 
 	if level_select_packed_scene == null: return
-	if GameState.get_levels_reached() <= 1 : return
+	# temporary dev button, player version: if GameState.get_levels_reached() <= 1: return
+	if not OS.is_debug_build(): return
 	level_select_button.show()
 
 func _show_continue_if_set() -> void:
@@ -45,9 +46,14 @@ func _on_continue_game_button_pressed() -> void:
 	load_game_scene()
 
 func _on_level_select_button_pressed() -> void:
-	var level_select_scene := _open_sub_menu(level_select_packed_scene)
-	if level_select_scene.has_signal("level_selected"):
-		level_select_scene.connect("level_selected", load_game_scene)
+	var window: PopupWindowSceneContainer = _open_sub_menu(level_select_packed_scene)
+	window.instance.connect("level_selected", _on_level_selected.bind(window))
+
+func _on_level_selected(window: PopupWindowSceneContainer) -> void:
+	await window.close()
+	# close resumes inside tree_entered of window, scene change in there crashes engine
+	await get_tree().process_frame
+	load_game_scene()
 
 func _on_new_game_confirmation_confirmed() -> void:
 	# popup moves back under menu deferred while closing, scene change before that = owner warning
