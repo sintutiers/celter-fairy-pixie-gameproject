@@ -20,6 +20,7 @@
 [ext_resource type="Script" uid="uid://dq5r7n4mxqqoa" path="res://scripts/entities/interactable_thing.gd" id="701_thing"]
 [ext_resource type="Script" uid="uid://jxo52cntqh65" path="res://scripts/entities/sanity_zero_rule.gd" id="702_zero_rule"]
 [ext_resource type="Resource" path="res://mods/core/base/profiles/tutorial_walk_drain.tres" id="703_walk_drain"]
+[ext_resource type="Script" path="res://scripts/entities/level_border.gd" id="800_border"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_sun_1"]
 atlas = ExtResource("25_sun")
@@ -202,6 +203,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.5, -55.5)
 use_collision = true
 size = Vector3(38, 12, 1)
 material = SubResource("Mat_treeline")
+
+[node name="Border" type="Node3D" parent="World" node_paths=PackedStringArray("ground", "walls", "runs_on", "world_environment")]
+script = ExtResource("800_border")
+ground = NodePath("../Floor")
+walls = [NodePath("../BoundaryWest"), NodePath("../BoundaryEast"), NodePath("../BoundarySouth"), NodePath("../BoundaryNorth")]
+runs_on = [NodePath("../Forest/RidgeWest"), NodePath("../Forest/RidgeEast"), NodePath("../0_Wake/Log")]
+world_environment = NodePath("../WorldEnvironment")
+block_material = SubResource("Mat_treeline")
 
 [node name="Mist" parent="World" unique_id=420663152 instance_placeholder="res://mods/core/base/entities/mist.tscn"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 1, -38)
@@ -470,6 +479,16 @@ material = SubResource("Mat_bark")
 [node name="Label" parent="World/2_RootLeft/FallenTrunk" instance=ExtResource("700_label")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 1.75)
 text = "fallen trunk, crouch"
+
+[node name="WallBack" type="CSGBox3D" parent="World/2_RootLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.5, 2.5, 0)
+use_collision = true
+size = Vector3(0.98, 4, 13)
+material = SubResource("Mat_treeline")
+
+[node name="Label" parent="World/2_RootLeft/WallBack" instance=ExtResource("700_label")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, -0.2, 0)
+text = "trees"
 
 [node name="Roof" type="CSGBox3D" parent="World/2_RootLeft" unique_id=1331910847]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.5, 4.75, 0)

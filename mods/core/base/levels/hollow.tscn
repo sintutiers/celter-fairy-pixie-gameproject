@@ -11,6 +11,7 @@
 [ext_resource type="Shader" uid="uid://dpa5k4oc13no1" path="res://scripts/entities/overhead_image_sky.gdshader" id="23_sky"]
 [ext_resource type="Script" uid="uid://2rwyouf1o3k4" path="res://scripts/entities/overhead_image_sky_material.gd" id="24_sky_material"]
 [ext_resource type="PackedScene" path="res://mods/core/base/entities/block_label.tscn" id="700_label"]
+[ext_resource type="Script" path="res://scripts/entities/level_border.gd" id="800_border"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_28nqq"]
 atlas = ExtResource("4_y75r4")
@@ -161,6 +162,17 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.5, -70.5)
 use_collision = true
 size = Vector3(62, 12, 1)
 material = SubResource("Mat_rock")
+
+[node name="Border" type="Node3D" parent="World" node_paths=PackedStringArray("ground", "walls", "runs_on", "world_environment")]
+script = ExtResource("800_border")
+style = 4
+ground = NodePath("../Floor")
+walls = [NodePath("../BoundaryWest"), NodePath("../BoundaryEast"), NodePath("../BoundarySouth"), NodePath("../BoundaryNorth")]
+runs_on = [NodePath("../Roots/EntryWest"), NodePath("../Roots/EntryEast"), NodePath("../Roots/TableBack"), NodePath("../Roots/WrenBack"), NodePath("../Roots/KeeperBack"), NodePath("../Roots/HedgeBack")]
+world_environment = NodePath("../WorldEnvironment")
+block_material = SubResource("Mat_rock")
+block_size = Vector3(4, 9, 4)
+blocks_per_repeat = 2
 
 [node name="Mist" parent="World" unique_id=284666121 instance_placeholder="res://mods/core/base/entities/mist.tscn"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -50)
@@ -328,6 +340,16 @@ material = SubResource("Mat_rock")
 
 [node name="Label" parent="World/4_Keeper/AlcoveBack" instance=ExtResource("700_label")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.2, 0.5)
+text = "rock"
+
+[node name="WallBack" type="CSGBox3D" parent="World/4_Keeper"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.5, 3.5, 0)
+use_collision = true
+size = Vector3(0.98, 6, 7)
+material = SubResource("Mat_rock")
+
+[node name="Label" parent="World/4_Keeper/WallBack" instance=ExtResource("700_label")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, -1.2, 0)
 text = "rock"
 
 [node name="FalseWall" parent="World/4_Keeper" unique_id=1122915557 instance_placeholder="res://mods/core/base/entities/false_wall.tscn"]

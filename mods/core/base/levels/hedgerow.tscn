@@ -13,6 +13,7 @@
 [ext_resource type="Texture2D" uid="uid://de0lbndqydfuc" path="res://The Amazing Art and Sound Folder/sun.png" id="25_sun"]
 [ext_resource type="Script" path="res://scripts/entities/roof_zone.gd" id="30_roof_zone"]
 [ext_resource type="PackedScene" path="res://mods/core/base/entities/block_label.tscn" id="700_label"]
+[ext_resource type="Script" path="res://scripts/entities/level_border.gd" id="800_border"]
 
 [sub_resource type="BoxShape3D" id="Shape_roof_zone_2_CassieRoom"]
 size = Vector3(12, 3.5, 9)
@@ -163,6 +164,17 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.5, -90.5)
 use_collision = true
 size = Vector3(72, 12, 1)
 material = SubResource("Mat_hedge")
+
+[node name="Border" type="Node3D" parent="World" node_paths=PackedStringArray("ground", "walls", "runs_on", "world_environment")]
+script = ExtResource("800_border")
+ground = NodePath("../Floor")
+walls = [NodePath("../BoundaryWest"), NodePath("../BoundaryEast"), NodePath("../BoundarySouth"), NodePath("../BoundaryNorth")]
+runs_on = [NodePath("../0_Entry/HedgeRowWest"), NodePath("../0_Entry/HedgeRowEast"), NodePath("../Hedges/CourtBackWest"), NodePath("../Hedges/CourtBackEast"), NodePath("../Hedges/ClearingWest"), NodePath("../Hedges/PocketEast"), NodePath("../Hedges/FunnelWest"), NodePath("../Hedges/FunnelEast")]
+world_environment = NodePath("../WorldEnvironment")
+block_material = SubResource("Mat_hedge")
+block_size = Vector3(5, 5, 1.6)
+block_max_turn_degrees = 12.0
+blocks_per_repeat = 2
 
 [node name="Mist" parent="World" unique_id=1675603527 instance_placeholder="res://mods/core/base/entities/mist.tscn"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -27)
@@ -388,6 +400,16 @@ roofs = [NodePath("../Roof")]
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/2_CassieRoom/RoofZone"]
 shape = SubResource("Shape_roof_zone_2_CassieRoom")
 
+[node name="WallBack" type="CSGBox3D" parent="World/2_CassieRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 2, -0.25)
+use_collision = true
+size = Vector3(0.98, 4, 9)
+material = SubResource("Mat_stone")
+
+[node name="Label" parent="World/2_CassieRoom/WallBack" instance=ExtResource("700_label")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, -0.2, 0)
+text = "cassies room"
+
 [node name="WallSide" type="CSGBox3D" parent="World/2_CassieRoom" unique_id=1902722061]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 2, -0.25)
 use_collision = true
@@ -526,6 +548,16 @@ material = SubResource("Mat_hedge")
 
 [node name="Label" parent="World/6_Under/WallSouth" instance=ExtResource("700_label")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0.75)
+text = "hedge"
+
+[node name="WallBack" type="CSGBox3D" parent="World/6_Under"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.5, 2.5, 0)
+use_collision = true
+size = Vector3(0.98, 4, 13)
+material = SubResource("Mat_hedge")
+
+[node name="Label" parent="World/6_Under/WallBack" instance=ExtResource("700_label")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, -0.2, 0)
 text = "hedge"
 
 [node name="Roof" type="CSGBox3D" parent="World/6_Under" unique_id=681029309]
