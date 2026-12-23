@@ -90,7 +90,8 @@ func _unlight_target() -> void:
 
 func _set_target_overlays(material: Material) -> void:
 	for node: Node in _target.find_children("*", "GeometryInstance3D", true, false):
-		if node is Label3D:
+		# overlay would draw on every particle
+		if node is Label3D or node is CPUParticles3D:
 			continue
 		if node is SpriteBase3D:
 			var sprite: SpriteBase3D = node as SpriteBase3D

@@ -11,7 +11,7 @@ size = Vector3(1.6, 2.6, 0.2)
 
 [sub_resource type="StandardMaterial3D" id="Mat_portal"]
 shading_mode = 0
-albedo_color = Color(0.25, 0.1, 0.35, 1)
+albedo_color = Color(0.008, 0.008, 0.01, 1)
 
 [sub_resource type="BoxMesh" id="Mesh_portal"]
 material = SubResource("Mat_portal")

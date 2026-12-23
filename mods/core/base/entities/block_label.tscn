@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[node name="Label" type="Label3D"]
+visibility_range_end = 16.0
+pixel_size = 0.01
+billboard = 1
+no_depth_test = true
+text = "block"
+font_size = 56

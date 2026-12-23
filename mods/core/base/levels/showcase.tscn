@@ -19,6 +19,7 @@
 [ext_resource type="Script" uid="uid://jxo52cntqh65" path="res://scripts/entities/sanity_zero_rule.gd" id="517_zero_rule"]
 [ext_resource type="Script" uid="uid://cnnywxxrgmqk" path="res://scripts/entities/movement_zone.gd" id="525_movement_zone"]
 [ext_resource type="Script" path="res://scripts/entities/roof_zone.gd" id="30_roof_zone"]
+[ext_resource type="Shader" uid="uid://c4mw8ortgp2xe" path="res://scripts/entities/ground_patch.gdshader" id="600_patch"]
 
 [sub_resource type="BoxShape3D" id="Shape_roof_zone_7_Room"]
 size = Vector3(12, 3.5, 9)
@@ -35,20 +36,33 @@ ground_horizon_color = Color(0.09, 0.17, 0.16, 1)
 [sub_resource type="Sky" id="Sky_sc"]
 sky_material = SubResource("SkyMaterial_sc")
 
+[sub_resource type="Gradient" id="Gradient_grade"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(0.01, 0.012, 0.012, 1, 0.49, 0.5, 0.49, 1, 0.98, 0.97, 0.94, 1)
+
+[sub_resource type="GradientTexture1D" id="GradeTexture"]
+gradient = SubResource("Gradient_grade")
+
 [sub_resource type="Environment" id="Environment_sc"]
 background_mode = 2
 sky = SubResource("Sky_sc")
 tonemap_mode = 2
+ssao_enabled = true
 glow_enabled = true
 glow_intensity = 0.8
-glow_bloom = 0.1
 fog_enabled = true
+fog_mode = 1
 fog_light_color = Color(0.15124997, 0.26495376, 0.24218658, 1)
+fog_density = 0.9
 fog_sky_affect = 0.6
 fog_height = 0.5
 fog_height_density = 0.3
-adjustment_contrast = 1.1
+fog_depth_begin = 0.0
+fog_depth_end = 80.0
+adjustment_enabled = true
+adjustment_contrast = 1.0
 adjustment_saturation = 0.8
+adjustment_color_correction = SubResource("GradeTexture")
 
 [sub_resource type="StandardMaterial3D" id="Mat_floor"]
 albedo_color = Color(0.16, 0.2, 0.19, 1)
@@ -90,8 +104,11 @@ albedo_color = Color(0.7, 0.1, 0.1, 1)
 [sub_resource type="BoxShape3D" id="Shape_explain_drain"]
 size = Vector3(18, 7.5, 7)
 
-[sub_resource type="StandardMaterial3D" id="Mat_safe"]
-albedo_color = Color(0.3, 0.8, 0.4, 1)
+[sub_resource type="ShaderMaterial" id="Mat_safe"]
+render_priority = 0
+shader = ExtResource("600_patch")
+shader_parameter/color = Color(0.13, 0.3, 0.09, 1)
+shader_parameter/patch_color = Color(0.24, 0.36, 0.12, 1)
 
 [sub_resource type="CylinderShape3D" id="Shape_sanctuary"]
 height = 6.0
@@ -243,6 +260,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 7.5, -51.25)
 use_collision = true
 size = Vector3(1, 16, 77.5)
 material = SubResource("Mat_floor")
+
+[node name="Mist" parent="World" unique_id=653768636 instance_placeholder="res://mods/core/base/entities/mist.tscn"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 1, -2)
+amount = 12
+emission_box_extents = Vector3(34, 0.3, 7)
+color = Color(0.28, 0.42, 0.4, 0.15)
 
 [node name="PlayerSpawner" type="Marker3D" parent="World" unique_id=725638130]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
@@ -462,6 +485,7 @@ shape = SubResource("Shape_explain_drain")
 
 [node name="Disc" type="CSGCylinder3D" parent="World/8_Sanctuary" unique_id=1096189508]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.537, -22)
+instance_shader_parameters/patch_radius = 5.0
 radius = 5.0
 height = 0.02
 sides = 32

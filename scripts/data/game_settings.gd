@@ -17,6 +17,8 @@ const AUTO_EXPLANATIONS_KEY: StringName = &"AutoExplanations"
 const SANITY_BAR_KEY: StringName = &"SanityBar"
 ## 0 to 1, scales threat camera effects + rumble. In [constant AppSettings.VIDEO_SECTION] ∵ template put it in video tab.
 const CAMERA_SHAKE_KEY: StringName = &"CameraShake"
+## Darkens corners. Full screen effect ∴ off = faster.
+const AMBIENT_OCCLUSION_KEY: StringName = &"AmbientOcclusion"
 ## Follows window size, see [code]UIScale[/code].
 const UI_SCALE_AUTO_KEY: StringName = &"UIScaleAuto"
 ## Used while auto is off, 1 = 100%.
@@ -38,6 +40,10 @@ static func get_sanity_drain_scale() -> float:
 
 static func get_camera_shake_scale() -> float:
 	return PlayerConfig.get_config(AppSettings.VIDEO_SECTION, CAMERA_SHAKE_KEY, 1.0)
+
+
+static func has_ambient_occlusion() -> bool:
+	return PlayerConfig.get_config(AppSettings.VIDEO_SECTION, AMBIENT_OCCLUSION_KEY, true)
 
 
 static func is_ui_scale_auto() -> bool:

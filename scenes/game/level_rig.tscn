@@ -8,6 +8,7 @@
 [ext_resource type="Script" uid="uid://b8hhnqsugykly" path="res://addons/phantom_camera/scripts/resources/camera_3d_resource.gd" id="20_kk0hi"]
 [ext_resource type="Script" uid="uid://xgapb7hrsejk" path="res://scripts/entities/sanity_audio.gd" id="507_audio"]
 [ext_resource type="Script" path="res://scripts/entities/player_camera_tuning.gd" id="508_tuning"]
+[ext_resource type="Script" uid="uid://gnhj70yf75uh" path="res://scripts/entities/ambient_occlusion_option.gd" id="509_occlusion"]
 
 [sub_resource type="Resource" id="Tween_sc"]
 script = ExtResource("4_tween")
@@ -46,3 +47,6 @@ script = ExtResource("508_tuning")
 [node name="SanityAudio" type="Node" parent="." unique_id=1244392443 node_paths=PackedStringArray("subtitle")]
 script = ExtResource("507_audio")
 subtitle = NodePath("../HUD/Margin/Bottom/Subtitle")
+
+[node name="AmbientOcclusionOption" type="Node" parent="." unique_id=555552998]
+script = ExtResource("509_occlusion")

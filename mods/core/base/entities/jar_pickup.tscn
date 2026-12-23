@@ -18,10 +18,10 @@ radial_segments = 12
 rings = 1
 
 [sub_resource type="StandardMaterial3D" id="Mat_fairy"]
-albedo_color = Color(0.75, 1, 0.85, 1)
+albedo_color = Color(0.96, 0.89, 0.62, 1)
 emission_enabled = true
-emission = Color(2.9841065e-06, 0.71443284, 0.41431287, 1)
-emission_energy_multiplier = 4.0
+emission = Color(0.96, 0.89, 0.62, 1)
+emission_energy_multiplier = 1.5
 
 [sub_resource type="SphereMesh" id="Mesh_mote"]
 material = SubResource("Mat_fairy")

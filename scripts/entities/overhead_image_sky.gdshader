@@ -14,7 +14,7 @@ uniform float sky_energy = 1.0;
 
 group_uniforms overhead_image;
 // set by OverheadImageSkyMaterial from its overhead_frames. ∅ image = plain sky
-uniform sampler2D overhead_image_sheet : source_color, hint_default_transparent, filter_linear, repeat_disable;
+uniform sampler2D overhead_image_sheet : source_color, hint_default_transparent, filter_nearest, repeat_disable;
 // pixels (x, y, width, height) like AtlasTexture region, 0 size = whole sheet
 uniform vec4 overhead_image_region = vec4(0.0);
 // set every frame by OverheadImageSkyMaterial ∴ image follows camera

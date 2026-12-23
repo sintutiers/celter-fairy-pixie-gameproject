@@ -19,7 +19,16 @@ section = "VideoSettings"
 property_type = 2
 default_value = 0
 
-[node name="CameraShakeControl" parent="VBoxContainer" parent_id_path=PackedInt32Array(1251699420) index="4" unique_id=683521251 instance=ExtResource("2_r8snp")]
+[node name="AmbientOcclusionControl" parent="VBoxContainer" parent_id_path=PackedInt32Array(1251699420) index="4" instance=ExtResource("3_toggle")]
+layout_mode = 2
+option_name = "Ambient Occlusion"
+option_section = 3
+key = "AmbientOcclusion"
+section = "VideoSettings"
+property_type = 1
+default_value = true
+
+[node name="CameraShakeControl" parent="VBoxContainer" parent_id_path=PackedInt32Array(1251699420) index="5" unique_id=683521251 instance=ExtResource("2_r8snp")]
 layout_mode = 2
 lock_titles = true
 option_values = [1.0, 0.75, 0.5, 0.0]
@@ -31,7 +40,7 @@ section = "VideoSettings"
 property_type = 3
 default_value = 1.0
 
-[node name="UIScaleAutoControl" parent="VBoxContainer" parent_id_path=PackedInt32Array(1251699420) index="5" instance=ExtResource("3_toggle")]
+[node name="UIScaleAutoControl" parent="VBoxContainer" parent_id_path=PackedInt32Array(1251699420) index="6" instance=ExtResource("3_toggle")]
 layout_mode = 2
 option_name = "UI Scale Auto"
 option_section = 3
@@ -40,7 +49,7 @@ section = "VideoSettings"
 property_type = 1
 default_value = true
 
-[node name="UIScaleControl" parent="VBoxContainer" parent_id_path=PackedInt32Array(1251699420) index="6" instance=ExtResource("4_slider")]
+[node name="UIScaleControl" parent="VBoxContainer" parent_id_path=PackedInt32Array(1251699420) index="7" instance=ExtResource("4_slider")]
 layout_mode = 2
 option_name = "UI Scale"
 option_section = 3
@@ -49,7 +58,7 @@ section = "VideoSettings"
 property_type = 3
 default_value = 1.0
 
-[node name="MenuTextScaleControl" parent="VBoxContainer" parent_id_path=PackedInt32Array(1251699420) index="7" instance=ExtResource("4_slider")]
+[node name="MenuTextScaleControl" parent="VBoxContainer" parent_id_path=PackedInt32Array(1251699420) index="8" instance=ExtResource("4_slider")]
 layout_mode = 2
 option_name = "Menu Text Size"
 option_section = 3
@@ -58,7 +67,7 @@ section = "VideoSettings"
 property_type = 3
 default_value = 1.0
 
-[node name="DialogueTextScaleControl" parent="VBoxContainer" parent_id_path=PackedInt32Array(1251699420) index="8" instance=ExtResource("4_slider")]
+[node name="DialogueTextScaleControl" parent="VBoxContainer" parent_id_path=PackedInt32Array(1251699420) index="9" instance=ExtResource("4_slider")]
 layout_mode = 2
 option_name = "Dialogue Text Size"
 option_section = 3
@@ -67,7 +76,7 @@ section = "VideoSettings"
 property_type = 3
 default_value = 1.0
 
-[node name="HudTextScaleControl" parent="VBoxContainer" parent_id_path=PackedInt32Array(1251699420) index="9" instance=ExtResource("4_slider")]
+[node name="HudTextScaleControl" parent="VBoxContainer" parent_id_path=PackedInt32Array(1251699420) index="10" instance=ExtResource("4_slider")]
 layout_mode = 2
 option_name = "HUD Text Size"
 option_section = 3

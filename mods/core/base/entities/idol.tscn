@@ -4,16 +4,21 @@
 [ext_resource type="Resource" uid="uid://xyndj6m2nwcq" path="res://mods/core/base/dialogue/world.dialogue" id="8_dialogue"]
 [ext_resource type="Script" uid="uid://cetrmxtdyhdgt" path="res://scripts/entities/sanity_area.gd" id="15_sanctuary"]
 [ext_resource type="Resource" path="res://mods/core/base/profiles/drain_area.tres" id="90_profile"]
+[ext_resource type="Shader" uid="uid://c4mw8ortgp2xe" path="res://scripts/entities/ground_patch.gdshader" id="600_patch"]
 
-[sub_resource type="StandardMaterial3D" id="Mat_hate"]
-albedo_color = Color(0.7, 0.1, 0.1, 1)
+[sub_resource type="ShaderMaterial" id="Mat_hate"]
+render_priority = 0
+shader = ExtResource("600_patch")
+shader_parameter/color = Color(0.3, 0.04, 0.03, 1)
+shader_parameter/patch_color = Color(0.14, 0.05, 0.04, 1)
+shader_parameter/raggedness = 0.2
 
 [sub_resource type="StandardMaterial3D" id="Mat_stone"]
 albedo_color = Color(0.2, 0.16, 0.16, 1)
 
 [sub_resource type="StandardMaterial3D" id="Mat_mouth"]
 shading_mode = 0
-albedo_color = Color(1, 0.1, 0.05, 1)
+albedo_color = Color(0.45, 0.04, 0.03, 1)
 
 [sub_resource type="BoxMesh" id="Mesh_idol_mouth"]
 material = SubResource("Mat_mouth")
@@ -54,6 +59,7 @@ mesh = SubResource("Mesh_idol_mouth")
 
 [node name="Disc" type="CSGCylinder3D" parent="." unique_id=1220458131]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0)
+instance_shader_parameters/patch_radius = 4.0
 radius = 4.0
 height = 0.02
 sides = 32
@@ -62,7 +68,7 @@ material = SubResource("Mat_hate")
 [node name="Glow" type="OmniLight3D" parent="." unique_id=1478320762]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0.8)
 light_color = Color(1, 0.1, 0.05, 1)
-light_energy = 2.0
+light_energy = 0.9
 
 [node name="DrainArea" type="Area3D" parent="." unique_id=1835520941]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)

@@ -13,8 +13,8 @@ render_priority = 0
 shader = ExtResource("9_rot_shader")
 shader_parameter/albedo = Color(0.2, 0.17, 0.13, 1)
 shader_parameter/rot_color = Color(0.05, 0.045, 0.04, 1)
-shader_parameter/edge_color = Color(0.45, 0.5, 0.08, 1)
-shader_parameter/edge_emission = 2.0
+shader_parameter/edge_color = Color(0.5, 0.42, 0.26, 1)
+shader_parameter/edge_emission = 0.3
 shader_parameter/edge_thickness = 0.06
 shader_parameter/hole_amount = 0.55
 shader_parameter/hole_scale = 2.2
@@ -34,8 +34,8 @@ render_priority = 0
 shader = ExtResource("9_rot_shader")
 shader_parameter/albedo = Color(0.08, 0.07, 0.06, 1)
 shader_parameter/rot_color = Color(0.05, 0.045, 0.04, 1)
-shader_parameter/edge_color = Color(0.45, 0.5, 0.08, 1)
-shader_parameter/edge_emission = 2.0
+shader_parameter/edge_color = Color(0.5, 0.42, 0.26, 1)
+shader_parameter/edge_emission = 0.3
 shader_parameter/edge_thickness = 0.06
 shader_parameter/hole_amount = 0.55
 shader_parameter/hole_scale = 2.2
@@ -82,8 +82,8 @@ render_priority = 0
 shader = ExtResource("9_rot_shader")
 shader_parameter/albedo = Color(0.24, 0.3, 0.17, 1)
 shader_parameter/rot_color = Color(0.05, 0.045, 0.04, 1)
-shader_parameter/edge_color = Color(0.45, 0.5, 0.08, 1)
-shader_parameter/edge_emission = 2.0
+shader_parameter/edge_color = Color(0.5, 0.42, 0.26, 1)
+shader_parameter/edge_emission = 0.3
 shader_parameter/edge_thickness = 0.06
 shader_parameter/hole_amount = 0.55
 shader_parameter/hole_scale = 2.2
@@ -96,6 +96,22 @@ radius = 1.7
 height = 3.4
 radial_segments = 7
 rings = 4
+
+[sub_resource type="StandardMaterial3D" id="Mat_leaf"]
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="Mesh_leaf"]
+material = SubResource("Mat_leaf")
+size = Vector2(0.13, 0.06)
+
+[sub_resource type="Gradient" id="Gradient_leaf"]
+colors = PackedColorArray(0.24, 0.3, 0.17, 1, 0.3, 0.2, 0.1, 1)
 
 [sub_resource type="CylinderShape3D" id="Shape_trunk"]
 height = 9.0
@@ -137,9 +153,30 @@ shape = SubResource("Shape_tree_zone")
 
 [node name="Glow" type="OmniLight3D" parent="." unique_id=2026181481]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 2)
-light_color = Color(0.65, 1, 0.5, 1)
-light_energy = 1.2
+light_color = Color(0.86, 0.84, 0.62, 1)
+light_energy = 0.8
 omni_range = 10.0
+
+[node name="Leaves" type="CPUParticles3D" parent="." unique_id=447247080]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 7.5, 0)
+cast_shadow = 0
+amount = 7
+lifetime = 11.0
+preprocess = 11.0
+randomness = 1.0
+mesh = SubResource("Mesh_leaf")
+emission_shape = 3
+emission_box_extents = Vector3(1.8, 0.6, 1.6)
+direction = Vector3(0.15, -1, 0)
+spread = 12.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.65
+initial_velocity_max = 0.85
+angular_velocity_min = -70.0
+angular_velocity_max = 70.0
+angle_max = 360.0
+scale_amount_min = 0.6
+color_initial_ramp = SubResource("Gradient_leaf")
 
 [node name="Visual" type="Node3D" parent="." unique_id=940334537]
 transform = Transform3D(1, 0, 0, 0, 0.999, -0.052, 0, 0.052, 0.999, 0, -1.55, 0)
