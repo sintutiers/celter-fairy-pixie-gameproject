@@ -3,6 +3,8 @@
 [ext_resource type="Script" uid="uid://dq5r7n4mxqqoa" path="res://scripts/entities/interactable_thing.gd" id="5_thing"]
 [ext_resource type="Resource" uid="uid://xyndj6m2nwcq" path="res://mods/core/base/dialogue/world.dialogue" id="8_dialogue"]
 [ext_resource type="Resource" path="res://mods/core/base/items/water.tres" id="9_water"]
+[ext_resource type="PackedScene" path="res://mods/core/base/entities/block_label.tscn" id="700_label"]
+[ext_resource type="PackedScene" path="res://mods/core/base/entities/light_beam.tscn" id="701_beam"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_root"]
 albedo_color = Color(0.25, 0.18, 0.1, 1)
@@ -15,11 +17,12 @@ height = 1.6
 radial_segments = 8
 rings = 1
 
-[node name="DryRoot" type="Node3D" unique_id=682036425]
+[node name="DryRoot" type="Node3D" unique_id=682036425 node_paths=PackedStringArray("shown_while_open")]
 script = ExtResource("5_thing")
 free_after = true
 requires_item = ExtResource("9_water")
 requires_flag = "showcase.roots_wanted"
+shown_while_open = NodePath("OpenLight")
 dialogue = ExtResource("8_dialogue")
 dialogue_cue = "dry_root"
 blocked_cue = "dry_root_wait"
@@ -27,3 +30,19 @@ blocked_cue = "dry_root_wait"
 [node name="Mesh" type="MeshInstance3D" parent="." unique_id=1328592858]
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.15, 0)
 mesh = SubResource("Mesh_root")
+
+[node name="OpenLight" type="Node3D" parent="."]
+editor_description = "same green as veins of tree, only on while root is open"
+
+[node name="Beam" parent="OpenLight" instance=ExtResource("701_beam")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 0)
+
+[node name="Glow" type="OmniLight3D" parent="OpenLight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+light_color = Color(0.5, 0.85, 0.68, 1)
+light_energy = 1.5
+omni_range = 4.0
+
+[node name="Label" parent="." instance=ExtResource("700_label")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+text = "dry root"

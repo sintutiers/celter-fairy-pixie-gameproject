@@ -21,10 +21,10 @@ func before_each() -> void:
 	_player = add_test_player()
 
 
-# balloon of woke dialogue
+# balloon of woke dialogue + black behind it
 func after_each() -> void:
 	for balloon: Node in get_tree().root.find_children("*", "CanvasLayer", true, false):
-		if balloon is DialogueBalloon:
+		if balloon is DialogueBalloon or balloon.name == &"StageFade":
 			balloon.free()
 #endregion
 
@@ -36,6 +36,16 @@ func test_fail_forward_wakes_in_last_entered_sanctuary() -> void:
 	_player.api.sanity.value = 0.0
 	assert_eq(_player.global_position, _second_sanctuary.global_position + Vector3.UP)
 	assert_eq(_player.api.sanity.value, rule.wake_sanity)
+
+
+func test_fail_forward_wakes_on_marker_of_sanctuary() -> void:
+	_add_rule(SanityZeroRule.FAIL_FORWARD)
+	var wake_spot: Marker3D = Marker3D.new()
+	wake_spot.position = Vector3(0, 0, 2)
+	_second_sanctuary.add_child(wake_spot)
+	_second_sanctuary.body_entered.emit(_player)
+	_player.api.sanity.value = 0.0
+	assert_eq(_player.global_position, wake_spot.global_position + Vector3.UP)
 
 
 func test_fail_forward_takes_only_newest_item() -> void:

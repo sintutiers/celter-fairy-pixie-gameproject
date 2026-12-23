@@ -13,6 +13,7 @@ const RELOAD: String = "reload"
 const ENDING: String = "ending"
 const BELOW_ZERO: String = "below_zero"
 ## Sanctuaries player can wake in, set on them in level. First in tree when ∅ entered yet.
+## Player stands on their [Marker3D] child, w/o one in middle.
 const WAKE_GROUP: StringName = &"sanity_zero_wake"
 
 ## Until stone picks another one, saved pick wins.
@@ -24,6 +25,7 @@ const WAKE_GROUP: StringName = &"sanity_zero_wake"
 ## ∅ = rule is not shown.
 @export var rule_label: Label3D
 ## Has cues [code]sanity_zero_woke[/code] + [code]sanity_zero_ending[/code].
+## First one gets lost_item: name of item that is gone, "" = pockets were empty.
 @export var dialogue: DialogueResource
 
 var _player: Node3D
@@ -97,10 +99,18 @@ func _on_sanity_depleted() -> void:
 
 func _wake_in_last_sanctuary() -> void:
 	_api.set_fact(SaveKeys.SANITY_ZERO_TIMES_FACT, _api.get_fact(SaveKeys.SANITY_ZERO_TIMES_FACT, 0) + 1)
+	var lost_item: String = ""
 	# last key = newest pickup
 	if not _api.inventory.items.is_empty():
 		var newest: ItemData = _api.inventory.items.keys().back()
+		lost_item = newest.get_display_label().to_lower()
 		_api.remove_item(newest.get_item_id(), _api.inventory.items[newest])
-	_player.global_position = _wake_sanctuary.global_position + Vector3.UP
+	# black until dialogue ended, see Stage
+	_api.stage.fade_out(0.0)
+	var wake_spot: Node3D = Component.find_descendant_of_type(_wake_sanctuary, Marker3D) as Node3D
+	_api.stage.teleport_player_to(wake_spot if wake_spot else _wake_sanctuary)
 	_api.add_sanity(wake_sanity)
-	DialogueManager.show_dialogue_balloon(dialogue, "sanity_zero_woke", [_api])
+	var interaction: InteractionComponent = Component.find_local_player_component(get_tree(), InteractionComponent) as InteractionComponent
+	if interaction:
+		interaction.lock_until_dialogue_ended()
+	DialogueManager.show_dialogue_balloon(dialogue, "sanity_zero_woke", [_api, { "lost_item": lost_item }])

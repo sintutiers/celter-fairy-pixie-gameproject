@@ -70,7 +70,7 @@ func _light_target() -> void:
 			_set_target_overlays(outline_material)
 		Style.PULSE:
 			_pulse_time = 0.0
-			for geometry: GeometryInstance3D in _target.find_children("*", "GeometryInstance3D", true, false):
+			for geometry: GeometryInstance3D in _target.get_visuals():
 				_pulse_offsets[geometry] = _target.global_transform.affine_inverse() * geometry.global_transform
 
 
@@ -89,17 +89,16 @@ func _unlight_target() -> void:
 
 
 func _set_target_overlays(material: Material) -> void:
-	for node: Node in _target.find_children("*", "GeometryInstance3D", true, false):
+	for geometry: GeometryInstance3D in _target.get_visuals():
 		# overlay would draw on every particle
-		if node is Label3D or node is CPUParticles3D:
+		if geometry is Label3D or geometry is CPUParticles3D:
 			continue
-		if node is SpriteBase3D:
-			var sprite: SpriteBase3D = node as SpriteBase3D
+		if geometry is SpriteBase3D:
+			var sprite: SpriteBase3D = geometry as SpriteBase3D
 			var color: Color = sprite.modulate
 			_original_modulates[sprite] = color
 			sprite.modulate = Color(color * sprite_brightness, color.a)
 			continue
-		var geometry: GeometryInstance3D = node as GeometryInstance3D
 		_original_overlays[geometry] = geometry.material_overlay
 		geometry.material_overlay = material
 

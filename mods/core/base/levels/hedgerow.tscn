@@ -116,6 +116,8 @@ albedo_color = Color(0.25, 0.2, 0.16, 1)
 
 [node name="Hedgerow" type="Node3D" unique_id=1958548100]
 script = ExtResource("1_level")
+next_level_path = "res://mods/core/base/levels/hollow.tscn"
+skips_won_screen = true
 win_fact = "hedgerow.left"
 
 [node name="LevelRig" parent="." unique_id=311439263 instance=ExtResource("2_rig")]

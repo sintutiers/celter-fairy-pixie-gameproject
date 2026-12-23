@@ -10,7 +10,7 @@ const JOURNAL_ACTION: StringName = &"journal"
 const CONTROLS_ACTION: StringName = &"controls"
 
 @export var player_book_scene: PackedScene
-## Maaack tutorial_manager.gd w/ controls popup, same one tutorial level opens.
+## Maaack tutorial_manager.gd w/ controls popup, same one showcase opens on load.
 @export var controls_tutorial_manager: Node
 
 var _player_book: PlayerBook

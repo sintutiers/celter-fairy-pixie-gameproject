@@ -4,6 +4,8 @@ group: entities
 # NPC, QUEST AND TRADE
 Talk to tree. takes bread, then wants its 3 dry roots watered. last root opens gate.
 Or start it on debt. Pay with bread, or...
+Tree holds your hand then: running spills water.
+After 2nd root the last one is shut until you talk to tree.
 ---
 FAVOR:
 Fairy in hall BACK wants this nail.

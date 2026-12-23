@@ -7,5 +7,7 @@ extends RefCounted
 
 ## Emitted after value is saved, for every fact write.
 signal fact_changed(key: String, value: Variant)
+## Emitted after flag is saved, for every flag write in any level.
+signal level_flag_changed(level_path: String, flag: String, value: bool)
 ## See [method PlayerApi.look_in_mirror].
 signal mirror_requested

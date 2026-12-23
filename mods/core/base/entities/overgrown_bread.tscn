@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="Resource" path="res://mods/core/base/items/bread.tres" id="1_bread"]
+[ext_resource type="Resource" uid="uid://xyndj6m2nwcq" path="res://mods/core/base/dialogue/world.dialogue" id="2_dialogue"]
+[ext_resource type="PackedScene" uid="uid://bpqkpemvpjrgm" path="res://scenes/game/interactable_thing_prefab.tscn" id="3_thing_prefab"]
+[ext_resource type="PackedScene" path="res://mods/core/base/entities/block_label.tscn" id="4_label"]
+[ext_resource type="PackedScene" path="res://mods/core/base/entities/light_beam.tscn" id="5_beam"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_bread"]
+albedo_color = Color(0.5, 0.38, 0.22, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_root"]
+albedo_color = Color(0.25, 0.18, 0.1, 1)
+
+[node name="OvergrownBread" node_paths=PackedStringArray("shown_while_open", "hidden_while_open") instance=ExtResource("3_thing_prefab")]
+editor_description = "origin = top of table"
+free_after = true
+item = ExtResource("1_bread")
+requires_flag = "tutorial.bread_open"
+shown_while_open = NodePath("OpenLight")
+hidden_while_open = NodePath("Roots")
+dialogue = ExtResource("2_dialogue")
+dialogue_cue = "loaf_table"
+blocked_cue = "loaf_overgrown"
+
+[node name="Bread" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+size = Vector3(0.6, 0.3, 0.3)
+material = SubResource("Mat_bread")
+
+[node name="Roots" type="Node3D" parent="."]
+
+[node name="RootA" type="CSGBox3D" parent="Roots"]
+transform = Transform3D(0.8192, 0, 0.5736, 0, 1, 0, -0.5736, 0, 0.8192, 0, 0.2, 0)
+size = Vector3(2.4, 0.4, 0.4)
+material = SubResource("Mat_root")
+
+[node name="RootB" type="CSGBox3D" parent="Roots"]
+transform = Transform3D(0.766, 0, -0.6428, 0, 1, 0, 0.6428, 0, 0.766, 0, 0.4, 0)
+size = Vector3(2.2, 0.35, 0.35)
+material = SubResource("Mat_root")
+
+[node name="Label" parent="Roots" instance=ExtResource("4_label")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+text = "dry roots"
+
+[node name="OpenLight" type="Node3D" parent="."]
+editor_description = "warm ∴ not mixed up w/ green light of roots"
+
+[node name="Beam" parent="OpenLight" instance=ExtResource("5_beam")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 0)
+instance_shader_parameters/beam_color = Color(1, 0.7, 0.4, 0.6)
+
+[node name="Glow" type="OmniLight3D" parent="OpenLight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 1)
+light_color = Color(1, 0.7, 0.4, 1)
+light_energy = 3.0
+omni_range = 8.0

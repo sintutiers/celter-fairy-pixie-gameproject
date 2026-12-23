@@ -2,6 +2,7 @@
 
 [ext_resource type="Resource" uid="uid://xyndj6m2nwcq" path="res://mods/core/base/dialogue/world.dialogue" id="8_dialogue"]
 [ext_resource type="PackedScene" uid="uid://bpqkpemvpjrgm" path="res://scenes/game/interactable_thing_prefab.tscn" id="99_thing_prefab"]
+[ext_resource type="PackedScene" path="res://mods/core/base/entities/block_label.tscn" id="700_label"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_block"]
 albedo_color = Color(0.3, 0.33, 0.36, 1)
@@ -26,3 +27,14 @@ radius = 0.42
 height = 0.04
 sides = 16
 material = SubResource("Mat_water")
+
+[node name="Label" parent="." instance=ExtResource("700_label")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+text = "spring"
+
+[node name="Glow" type="OmniLight3D" parent="."]
+editor_description = "cold blue ∴ not mixed up w/ green light of roots"
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+light_color = Color(0.5, 0.72, 1, 1)
+light_energy = 2.5
+omni_range = 6.0

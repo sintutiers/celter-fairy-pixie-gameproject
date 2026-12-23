@@ -1,5 +1,7 @@
 ~ forest_intro
-## once /save, before controls popup. sun follows camera yaw ∴ both shots look same way.
+## once /save. sun follows camera yaw ∴ both shots look same way.
+## bread is shut until 1st root drank ∴ hand is 1st deal, see tree_hungry in tree.dialogue.
+$> set_level_flag("tutorial.bread_overgrown")
 $> stage.hide_hud()
 $> stage.fade_out(0.0)
 $> stage.move_camera("SunShot", 0.0)
@@ -15,7 +17,7 @@ Nobody is around to hear you.
 
 
 ~ forest_gate_open
-## last root watered = tree dead + gate flag set, see dry_root in world.dialogue. unpaid tree debt = hand is gone for good.
+## gate sets tutorial.left_forest after this ∴ level ends on black. last root watered = tree dead + gate flag set, see dry_root in world.dialogue. unpaid tree debt = hand is gone for good.
 $> advance_quest("feed_tree")
 $> add_journal_entry("forest_gate")
 The roots let go of the gate one at a time.
@@ -23,17 +25,19 @@ if get_debt_to("tree") > 0
 	$> set_fact("debt.tree", 0)
 	One of them has your hand in it. It does not let go of that.
 	You never brought the bread.
-$> set_fact("tutorial.left_forest")
+$> stage.fade_out(1.5)
 => END
 
 
 ~ sanity_zero_woke
-## see SanityZeroRule, wakes on safe point by candle.
+## see SanityZeroRule, wakes at tree/on safe point by candle.
 if get_fact("sanity_zero.times", 0) == 1
-	You wake up on a small patch of green. You did not walk here.
-	Your head is quiet again. Your pockets are lighter.
+	You wake up in green grass. You did not walk here.
+	Your head is quiet again.
 else
-	The same patch of green. Something else is missing.
+	You wake up somewhere else again. There is dirt under your nails.
+if lost_item != ""
+	The {{lost_item}} is gone.
 => END
 
 

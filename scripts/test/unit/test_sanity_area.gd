@@ -62,6 +62,21 @@ func test_drain_is_paused_only_while_inside() -> void:
 	simulate(_sanity, DRAIN_FRAMES, DELTA)
 	assert_lt(_sanity.value, inside_value, "drains again outside")
 
+
+func test_sound_only_plays_inside() -> void:
+	var profile: SanityAreaProfile = SanityAreaProfile.new()
+	profile.sound = AudioStreamGenerator.new()
+	profile.sound_fade_time = 0.05
+	var area: SanityArea = _add_area("", profile)
+	var player: AudioStreamPlayer = area.find_children("*", "AudioStreamPlayer", false, false)[0]
+	assert_false(player.playing)
+	area.body_entered.emit(_body)
+	assert_true(player.playing)
+	area.body_exited.emit(_body)
+	await wait_seconds(0.2)
+	assert_false(player.playing)
+
+
 func test_area_without_shape_or_player_layer_errors() -> void:
 	add_child_autofree(SanityArea.new())
 	assert_push_error("no CollisionShape3D child")
@@ -71,10 +86,11 @@ func test_area_without_shape_or_player_layer_errors() -> void:
 
 #region Helpers
 # shape + player layer ∴ area passes its own load check
-func _add_area(persistent_id: String) -> SanityArea:
+func _add_area(persistent_id: String, profile: SanityAreaProfile = null) -> SanityArea:
 	var area: SanityArea = SanityArea.new()
 	area.collision_mask = PlayerZone.PLAYER_LAYER
 	area.persistent_id = persistent_id
+	area.profile = profile
 	area.add_child(CollisionShape3D.new())
 	add_child_autofree(area)
 	return area

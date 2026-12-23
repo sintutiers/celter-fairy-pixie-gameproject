@@ -22,6 +22,8 @@ const WORLD_LAYER: int = 1
 const RUNS_ON_REACH: float = 1.5
 ## Meters ground goes on past last place player can see.
 const GROUND_MARGIN: float = 6.0
+## Things w/o fog, need instance uniform mist_amount ∴ they are gone before loop jumps, see light_beam.gdshader.
+const SEEN_THROUGH_MIST_GROUP: StringName = &"seen_through_mist"
 
 @export var style: Style = Style.LOOP
 ## From this sanity stage on you walk out west + come in east (+ other way), see [method PlayerApi.get_sanity_stage]. 0 = never.
@@ -254,6 +256,7 @@ func _set_mist_amount(amount: float) -> void:
 	environment.fog_sky_affect = lerpf(_open_environment.fog_sky_affect, 1.0, amount)
 	environment.fog_depth_begin = lerpf(_open_environment.fog_depth_begin, 0.0, amount)
 	environment.fog_depth_end = lerpf(_open_environment.fog_depth_end, mist_view_distance, amount)
+	get_tree().call_group(SEEN_THROUGH_MIST_GROUP, &"set_instance_shader_parameter", &"mist_amount", amount)
 
 
 func _set_mist_drain(drain_per_second: float) -> void:

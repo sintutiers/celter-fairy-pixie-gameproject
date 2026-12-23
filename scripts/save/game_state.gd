@@ -254,6 +254,7 @@ static func set_level_flag(level_path: String, flag: String, value: bool = true)
 		return
 	level_state.flags[flag] = value
 	save()
+	events.level_flag_changed.emit(level_path, flag, value)
 
 
 ## Facts are global: choices, opinions, quest stages. Per-level state (taken pickups) = get_level_flag.

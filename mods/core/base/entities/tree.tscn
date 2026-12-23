@@ -9,19 +9,43 @@
 [sub_resource type="SphereShape3D" id="Shape_tree_zone"]
 radius = 3.5
 
+[sub_resource type="StandardMaterial3D" id="Mat_leaf"]
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+billboard_mode = 3
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="Mesh_leaf"]
+material = SubResource("Mat_leaf")
+size = Vector2(0.13, 0.06)
+
+[sub_resource type="Gradient" id="Gradient_leaf"]
+colors = PackedColorArray(0.24, 0.3, 0.17, 1, 0.3, 0.2, 0.1, 1)
+
 [sub_resource type="ShaderMaterial" id="Mat_bark"]
 render_priority = 0
 shader = ExtResource("9_rot_shader")
 shader_parameter/albedo = Color(0.24, 0.2, 0.16, 1)
 shader_parameter/crack_depth = 0.8
+shader_parameter/open_amount = 0.0
+shader_parameter/sway = 0.0
 shader_parameter/ground_height = -4.5
+shader_parameter/magic_color = Color(0.5, 0.85, 0.68, 1)
 shader_parameter/vein_emission = 1.1
+shader_parameter/vein_width = 0.045
 shader_parameter/inside_emission = 0.5
+shader_parameter/rim_emission = 0.25
 shader_parameter/has_face = true
 shader_parameter/face_height = -2.1
+shader_parameter/rot_color = Color(0.05, 0.045, 0.04, 1)
 shader_parameter/edge_color = Color(0.5, 0.42, 0.26, 1)
 shader_parameter/edge_emission = 0.2
 shader_parameter/edge_thickness = 0.035
+shader_parameter/hole_amount = 0.55
+shader_parameter/hole_scale = 2.2
+shader_parameter/hole_squash = 1.0
+shader_parameter/noise_scale = 1.4
+shader_parameter/front_raggedness = 1.2
 
 [sub_resource type="BoxMesh" id="Mesh_trunk"]
 material = SubResource("Mat_bark")
@@ -35,14 +59,22 @@ shader_parameter/crack_depth = 0.7
 shader_parameter/open_amount = 0.5
 shader_parameter/sway = 0.2
 shader_parameter/ground_height = -1000.0
+shader_parameter/magic_color = Color(0.5, 0.85, 0.68, 1)
+shader_parameter/vein_emission = 0.0
+shader_parameter/vein_width = 0.045
 shader_parameter/inside_emission = 0.12
 shader_parameter/rim_emission = 0.12
+shader_parameter/has_face = false
+shader_parameter/face_height = -2.1
+shader_parameter/rot_color = Color(0.05, 0.045, 0.04, 1)
 shader_parameter/edge_color = Color(0.5, 0.42, 0.26, 1)
 shader_parameter/edge_emission = 0.25
 shader_parameter/edge_thickness = 0.025
 shader_parameter/hole_amount = 0.68
 shader_parameter/hole_scale = 2.4
 shader_parameter/hole_squash = 0.3
+shader_parameter/noise_scale = 1.4
+shader_parameter/front_raggedness = 1.2
 
 [sub_resource type="SphereMesh" id="Mesh_crown"]
 material = SubResource("Mat_leaves")
@@ -50,22 +82,6 @@ radius = 3.0
 height = 5.0
 radial_segments = 8
 rings = 4
-
-[sub_resource type="StandardMaterial3D" id="Mat_leaf"]
-vertex_color_use_as_albedo = true
-vertex_color_is_srgb = true
-billboard_mode = 3
-billboard_keep_scale = true
-particles_anim_h_frames = 1
-particles_anim_v_frames = 1
-particles_anim_loop = false
-
-[sub_resource type="QuadMesh" id="Mesh_leaf"]
-material = SubResource("Mat_leaf")
-size = Vector2(0.13, 0.06)
-
-[sub_resource type="Gradient" id="Gradient_leaf"]
-colors = PackedColorArray(0.24, 0.3, 0.17, 1, 0.3, 0.2, 0.1, 1)
 
 [sub_resource type="BoxShape3D" id="Shape_trunk"]
 size = Vector3(1.9, 9, 1.9)
@@ -120,7 +136,7 @@ mesh = SubResource("Mesh_trunk")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.3, 0)
 mesh = SubResource("Mesh_crown")
 
-[node name="Label" parent="Visual" instance=ExtResource("11_label")]
+[node name="Label" parent="Visual" unique_id=1376330098 instance=ExtResource("11_label")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 1.2)
 text = "placeholder tree"
 

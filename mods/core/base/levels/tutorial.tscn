@@ -8,7 +8,6 @@
 [ext_resource type="Script" uid="uid://cetrmxtdyhdgt" path="res://scripts/entities/sanity_area.gd" id="6_sanity_area"]
 [ext_resource type="Resource" path="res://mods/core/base/profiles/sanctuary_no_bonus.tres" id="7_no_bonus"]
 [ext_resource type="AudioStream" uid="uid://s2xdor1521oi" path="res://The Amazing Art and Sound Folder/worldMusic1.mp3" id="8_music"]
-[ext_resource type="PackedScene" uid="uid://donqi00tgqoon" path="res://scenes/game/tutorials/tutorial_3.tscn" id="9_tutorial_3d"]
 [ext_resource type="Resource" uid="uid://chxmxwk2fsirw" path="res://mods/core/base/dialogue/tutorial.dialogue" id="20_dialogue"]
 [ext_resource type="Script" uid="uid://ch4v24p2mhd7t" path="res://scripts/entities/shrinking_sanctuary.gd" id="21_shrinking"]
 [ext_resource type="Resource" path="res://mods/core/base/profiles/tutorial_drain.tres" id="22_tutorial_drain"]
@@ -19,8 +18,20 @@
 [ext_resource type="PackedScene" path="res://mods/core/base/entities/block_label.tscn" id="700_label"]
 [ext_resource type="Script" uid="uid://dq5r7n4mxqqoa" path="res://scripts/entities/interactable_thing.gd" id="701_thing"]
 [ext_resource type="Script" uid="uid://jxo52cntqh65" path="res://scripts/entities/sanity_zero_rule.gd" id="702_zero_rule"]
-[ext_resource type="Resource" path="res://mods/core/base/profiles/tutorial_walk_drain.tres" id="703_walk_drain"]
+[ext_resource type="Resource" path="res://mods/core/base/profiles/tutorial_loud.tres" id="703_loud"]
+[ext_resource type="Resource" path="res://mods/core/base/profiles/tutorial_loud_first.tres" id="704_loud_first"]
 [ext_resource type="Script" path="res://scripts/entities/level_border.gd" id="800_border"]
+[ext_resource type="Script" path="res://scripts/entities/sanctuary_call.gd" id="801_call"]
+[ext_resource type="Resource" path="res://mods/core/base/profiles/tutorial_circle.tres" id="802_circle"]
+[ext_resource type="PackedScene" path="res://mods/core/base/entities/light_beam.tscn" id="803_beam"]
+[ext_resource type="Script" path="res://scripts/entities/flagged_sanity_area.gd" id="804_flagged"]
+
+[sub_resource type="Gradient" id="Gradient_grade"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(0.02, 0.022, 0.018, 1, 0.5, 0.5, 0.46, 1, 0.97, 0.95, 0.88, 1)
+
+[sub_resource type="GradientTexture1D" id="GradeTexture"]
+gradient = SubResource("Gradient_grade")
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_sun_1"]
 atlas = ExtResource("25_sun")
@@ -74,13 +85,6 @@ sky_material = SubResource("SkyMaterial")
 process_mode = 2
 radiance_size = 2
 
-[sub_resource type="Gradient" id="Gradient_grade"]
-offsets = PackedFloat32Array(0, 0.5, 1)
-colors = PackedColorArray(0.02, 0.022, 0.018, 1, 0.5, 0.5, 0.46, 1, 0.97, 0.95, 0.88, 1)
-
-[sub_resource type="GradientTexture1D" id="GradeTexture"]
-gradient = SubResource("Gradient_grade")
-
 [sub_resource type="Environment" id="Environment"]
 background_mode = 2
 sky = SubResource("Sky")
@@ -95,7 +99,6 @@ fog_density = 0.9
 fog_sky_affect = 0.6
 fog_height = 0.5
 fog_height_density = 0.3
-fog_depth_begin = 10.0
 fog_depth_end = 65.0
 adjustment_enabled = true
 adjustment_contrast = 1.05
@@ -114,14 +117,14 @@ size = Vector3(36, 20, 16)
 [sub_resource type="BoxShape3D" id="Shape_whole_level"]
 size = Vector3(36, 20, 77)
 
+[sub_resource type="StandardMaterial3D" id="Mat_bark"]
+albedo_color = Color(0.3, 0.2, 0.12, 1)
+
 [sub_resource type="BoxShape3D" id="Shape_2"]
 size = Vector3(12, 4, 8)
 
 [sub_resource type="BoxShape3D" id="Shape_3"]
 size = Vector3(36, 4, 3)
-
-[sub_resource type="StandardMaterial3D" id="Mat_bark"]
-albedo_color = Color(0.3, 0.2, 0.12, 1)
 
 [sub_resource type="StandardMaterial3D" id="Mat_safe"]
 albedo_color = Color(0.16, 0.4, 0.12, 1)
@@ -148,18 +151,38 @@ size = Vector3(36, 4, 4)
 [sub_resource type="BoxShape3D" id="Shape_roof_zone_5_Gate"]
 size = Vector3(8, 4, 9)
 
+[sub_resource type="StandardMaterial3D" id="Mat_loud"]
+albedo_color = Color(0.3, 0.05, 0.05, 1)
+
+[sub_resource type="BoxShape3D" id="Shape_loud_loaf"]
+size = Vector3(3.5, 4, 11)
+
+[sub_resource type="BoxShape3D" id="Shape_loud_left"]
+size = Vector3(4, 4, 11)
+
+[sub_resource type="BoxShape3D" id="Shape_loud_right"]
+size = Vector3(9, 3, 4)
+
+[sub_resource type="BoxShape3D" id="Shape_loud_back"]
+size = Vector3(3.5, 4, 14)
+
 [node name="Tutorial" type="Node3D" unique_id=981477686 node_paths=PackedStringArray("intro")]
 script = ExtResource("1_level")
+next_level_path = "res://mods/core/base/levels/hedgerow.tscn"
+skips_won_screen = true
 loses_on_sanity_zero = false
 win_fact = "tutorial.left_forest"
 intro = NodePath("World/0_Wake/Intro")
 
 [node name="LevelRig" parent="." unique_id=1869167398 instance=ExtResource("2_rig")]
 
+[node name="InteractPrompt" parent="LevelRig/HUD" index="1"]
+editor_description = "never lies here, player just learned to trust it"
+lying_zone = -1
+
 [node name="TutorialManager" type="Node" parent="." unique_id=1212102035]
 unique_name_in_owner = true
 script = ExtResource("4_tutorials")
-tutorial_scenes = Array[PackedScene]([ExtResource("9_tutorial_3d")])
 
 [node name="World" type="Node3D" parent="." unique_id=1850099285]
 
@@ -238,67 +261,102 @@ profile = ExtResource("7_no_bonus")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/CalmStart" unique_id=1109315425]
 shape = SubResource("Shape_1")
 
-[node name="HalfDrain" type="Area3D" parent="World" unique_id=1584203917]
+[node name="NoDrain" type="Area3D" parent="World" unique_id=1584203917]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, -16.5)
 collision_layer = 0
 collision_mask = 2
 script = ExtResource("6_sanity_area")
 profile = ExtResource("22_tutorial_drain")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="World/HalfDrain" unique_id=1584203918]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/NoDrain" unique_id=1584203918]
 shape = SubResource("Shape_whole_level")
 
-[node name="LoudWalk" type="Area3D" parent="World"]
+[node name="LoudWalk" type="Area3D" parent="World" node_paths=PackedStringArray("sanctuary", "disc", "light", "ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, -5)
 collision_layer = 0
 collision_mask = 2
-script = ExtResource("6_sanity_area")
-profile = ExtResource("703_walk_drain")
+script = ExtResource("801_call")
+sanctuary = NodePath("../1_Tree/Sanctuary")
+disc = NodePath("../1_Tree/Disc")
+light = NodePath("../1_Tree/CircleLight")
+ground = NodePath("Ground")
+profile = ExtResource("704_loud_first")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/LoudWalk"]
 shape = SubResource("Shape_1")
 
-[node name="Forest" type="Node3D" parent="World"]
+[node name="Ground" type="CSGBox3D" parent="World/LoudWalk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -9.489, 0)
+size = Vector3(36, 0.02, 16)
+material = SubResource("Mat_loud")
 
-[node name="RidgeWest" type="CSGBox3D" parent="World/Forest"]
+[node name="Label" parent="World/LoudWalk/Ground" instance=ExtResource("700_label")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 4)
+text = "loud ground"
+
+[node name="Forest" type="Node3D" parent="World" unique_id=1587290337]
+
+[node name="RidgeWest" type="CSGBox3D" parent="World/Forest" unique_id=333287659]
 transform = Transform3D(0.9844, 0, -0.1758, 0, 1, 0, 0.1758, 0, 0.9844, -11.5, 1.75, -30.25)
 use_collision = true
 size = Vector3(14.2, 2.5, 2.4)
 material = SubResource("Mat_bark")
 
-[node name="Label" parent="World/Forest/RidgeWest" instance=ExtResource("700_label")]
+[node name="Label" parent="World/Forest/RidgeWest" unique_id=131276899 instance=ExtResource("700_label")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2583, 0.55, 1.4461)
 text = "root"
 
-[node name="RidgeEast" type="CSGBox3D" parent="World/Forest"]
-transform = Transform3D(0.9551, 0, -0.2964, 0, 1, 0, 0.2964, 0, 0.9551, 11.25, 1.75, -37.25)
+[node name="RidgeEast" type="CSGBox3D" parent="World/Forest" unique_id=162082431]
+transform = Transform3D(0.9551, 0, -0.2964, 0, 1, 0, 0.2964, 0, 0.9551, 14.25, 1.75, -36.32)
 use_collision = true
-size = Vector3(15.2, 2.5, 2.8)
+size = Vector3(8.9, 2.5, 2.8)
 material = SubResource("Mat_bark")
 
-[node name="Label" parent="World/Forest/RidgeEast" instance=ExtResource("700_label")]
+[node name="Label" parent="World/Forest/RidgeEast" unique_id=1545536223 instance=ExtResource("700_label")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5086, 0.55, 1.6388)
 text = "root"
 
-[node name="GateRootLeft" type="CSGBox3D" parent="World/Forest"]
+[node name="GateRootLeft" type="CSGBox3D" parent="World/Forest" unique_id=202957247]
 transform = Transform3D(0.6139, 0, -0.7894, 0, 1, 0, 0.7894, 0, 0.6139, -7, 1.75, -46.5)
 use_collision = true
 size = Vector3(11.4, 2.5, 1.5)
 material = SubResource("Mat_bark")
 
-[node name="Label" parent="World/Forest/GateRootLeft" instance=ExtResource("700_label")]
+[node name="Label" parent="World/Forest/GateRootLeft" unique_id=2043962146 instance=ExtResource("700_label")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1616, 0.55, 0.9035)
 text = "root"
 
-[node name="GateRootRight" type="CSGBox3D" parent="World/Forest"]
+[node name="GateRootRight" type="CSGBox3D" parent="World/Forest" unique_id=247266995]
 transform = Transform3D(0.6766, 0, 0.7363, 0, 1, 0, -0.7363, 0, 0.6766, 7.6, 1.75, -46.3)
 use_collision = true
 size = Vector3(10.1, 2.5, 1.2)
 material = SubResource("Mat_bark")
 
-[node name="Label" parent="World/Forest/GateRootRight" instance=ExtResource("700_label")]
+[node name="Label" parent="World/Forest/GateRootRight" unique_id=2084278520 instance=ExtResource("700_label")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8371, 0.55, 0.7692)
 text = "root"
+
+[node name="LoudLoaf" type="Area3D" parent="World/Forest" node_paths=PackedStringArray("ground")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.75, 2.5, -42)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("804_flagged")
+on_flag = "tutorial.bread_open"
+off_flag = "thing.tutorial_loaf"
+ground = NodePath("Ground")
+profile = ExtResource("703_loud")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/Forest/LoudLoaf"]
+shape = SubResource("Shape_loud_loaf")
+
+[node name="Ground" type="CSGBox3D" parent="World/Forest/LoudLoaf"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.989, 0)
+size = Vector3(3.5, 0.02, 11)
+material = SubResource("Mat_loud")
+
+[node name="Label" parent="World/Forest/LoudLoaf/Ground" instance=ExtResource("700_label")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+text = "loud ground"
 
 [node name="0_Wake" type="Node3D" parent="World" unique_id=1031693763]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 12)
@@ -365,6 +423,17 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.52, -6)
 persistent_id = "pages_forest_log"
 journal_entry = "forest_log"
 
+[node name="HintRun" type="Area3D" parent="World/0_Wake" unique_id=1898851399]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -12)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("5_hint")
+actions = "run"
+label = "run"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/0_Wake/HintRun" unique_id=529568668]
+shape = SubResource("Shape_5")
+
 [node name="Writing" type="Label3D" parent="World/0_Wake" unique_id=969051491]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, -7.24)
 pixel_size = 0.01
@@ -378,7 +447,7 @@ use_collision = true
 size = Vector3(36, 1.2, 1.5)
 material = SubResource("Mat_bark")
 
-[node name="Label" parent="World/0_Wake/Log" instance=ExtResource("700_label")]
+[node name="Label" parent="World/0_Wake/Log" unique_id=1423858001 instance=ExtResource("700_label")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 text = "fallen log"
 
@@ -395,22 +464,41 @@ height = 0.02
 sides = 64
 material = SubResource("Mat_safe")
 
-[node name="Sanctuary" type="Area3D" parent="World/1_Tree" unique_id=1748698399 node_paths=PackedStringArray("disc")]
+[node name="CircleLight" type="OmniLight3D" parent="World/1_Tree"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 5)
+light_color = Color(0.45, 1, 0.4, 1)
+light_energy = 3.0
+omni_range = 12.0
+
+[node name="Sanctuary" type="Area3D" parent="World/1_Tree" groups=["sanity_zero_wake"] unique_id=1748698399 node_paths=PackedStringArray("disc")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 collision_layer = 0
 collision_mask = 2
 script = ExtResource("21_shrinking")
 disc = NodePath("../Disc")
-profile = ExtResource("7_no_bonus")
+profile = ExtResource("802_circle")
 task_quest_id = "feed_tree"
-regrow_fact = "tutorial.tree_offering"
 persistent_id = "tutorial_sanctuary"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/1_Tree/Sanctuary" unique_id=1922077536]
 shape = SubResource("Shape_sanctuary")
 
-[node name="Loaf" parent="World/1_Tree" unique_id=1499147795 instance_placeholder="res://mods/core/base/entities/loaf.tscn"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 1, -10)
+[node name="WakeSpot" type="Marker3D" parent="World/1_Tree/Sanctuary"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.45, 2.2)
+
+[node name="Table" type="CSGBox3D" parent="World/1_Tree"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 1, -25)
+use_collision = true
+size = Vector3(1.5, 1, 1)
+material = SubResource("Mat_bark")
+
+[node name="Label" parent="World/1_Tree/Table" instance=ExtResource("700_label")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.6)
+text = "table"
+
+[node name="Loaf" parent="World/1_Tree" unique_id=1499147795 instance_placeholder="res://mods/core/base/entities/overgrown_bread.tscn"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 1.5, -25)
+persistent_id = "tutorial_loaf"
 
 [node name="HintBook" type="Area3D" parent="World/1_Tree"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
@@ -424,10 +512,6 @@ waits_for_fact = "choice.tree_helped"
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/1_Tree/HintBook"]
 shape = SubResource("Shape_1")
 
-[node name="OfferingBowl" parent="World/1_Tree" unique_id=1372476977 instance_placeholder="res://mods/core/base/entities/offering_bowl.tscn"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0.5, 4)
-finished_fact = "tutorial.tree_offering"
-
 [node name="Teto" parent="World/1_Tree" unique_id=915204331 instance_placeholder="res://mods/core/base/entities/teto.tscn"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.11718, 1.88, 39.673742)
 
@@ -440,7 +524,7 @@ use_collision = true
 size = Vector3(11, 4, 1)
 material = SubResource("Mat_treeline")
 
-[node name="Label" parent="World/2_RootLeft/WallNorth" instance=ExtResource("700_label")]
+[node name="Label" parent="World/2_RootLeft/WallNorth" unique_id=840753000 instance=ExtResource("700_label")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0.75)
 text = "trees"
 
@@ -450,7 +534,7 @@ use_collision = true
 size = Vector3(11, 4, 1)
 material = SubResource("Mat_treeline")
 
-[node name="Label" parent="World/2_RootLeft/WallSouth" instance=ExtResource("700_label")]
+[node name="Label" parent="World/2_RootLeft/WallSouth" unique_id=293862565 instance=ExtResource("700_label")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0.75)
 text = "trees"
 
@@ -460,7 +544,7 @@ use_collision = true
 size = Vector3(1, 4, 4)
 material = SubResource("Mat_treeline")
 
-[node name="Label" parent="World/2_RootLeft/WallEastA" instance=ExtResource("700_label")]
+[node name="Label" parent="World/2_RootLeft/WallEastA" unique_id=1507209269 instance=ExtResource("700_label")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 2.25)
 text = "trees"
 
@@ -470,7 +554,7 @@ use_collision = true
 size = Vector3(1, 4, 4)
 material = SubResource("Mat_treeline")
 
-[node name="Label" parent="World/2_RootLeft/WallEastB" instance=ExtResource("700_label")]
+[node name="Label" parent="World/2_RootLeft/WallEastB" unique_id=512317367 instance=ExtResource("700_label")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 2.25)
 text = "trees"
 
@@ -480,7 +564,7 @@ use_collision = true
 size = Vector3(3, 3.2, 3)
 material = SubResource("Mat_bark")
 
-[node name="Label" parent="World/2_RootLeft/FallenTrunk" instance=ExtResource("700_label")]
+[node name="Label" parent="World/2_RootLeft/FallenTrunk" unique_id=1214804761 instance=ExtResource("700_label")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 1.75)
 text = "fallen trunk, crouch"
 
@@ -530,9 +614,27 @@ journal_entry = "forest_trunk"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 0.5, 2)
 persistent_id = "tutorial_root_left"
 
-[node name="HatePile" parent="World/2_RootLeft" unique_id=1796065640 instance_placeholder="res://mods/core/base/entities/orb_pile_small.tscn"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 1, -3)
-persistent_id = "tutorial_hate_pile"
+[node name="LoudGround" type="Area3D" parent="World/2_RootLeft" node_paths=PackedStringArray("ground")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 2.5, 0)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("804_flagged")
+on_flag = "showcase.roots_wanted"
+off_flag = "thing.tutorial_root_left"
+ground = NodePath("Ground")
+profile = ExtResource("703_loud")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/2_RootLeft/LoudGround"]
+shape = SubResource("Shape_loud_left")
+
+[node name="Ground" type="CSGBox3D" parent="World/2_RootLeft/LoudGround"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.989, 0)
+size = Vector3(4, 0.02, 11)
+material = SubResource("Mat_loud")
+
+[node name="Label" parent="World/2_RootLeft/LoudGround/Ground" instance=ExtResource("700_label")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+text = "loud ground"
 
 [node name="3_RootRight" type="Node3D" parent="World" unique_id=1144690139]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -20)
@@ -543,7 +645,7 @@ use_collision = true
 size = Vector3(3, 1, 4)
 material = SubResource("Mat_bark")
 
-[node name="Label" parent="World/3_RootRight/Step" instance=ExtResource("700_label")]
+[node name="Label" parent="World/3_RootRight/Step" unique_id=1264494619 instance=ExtResource("700_label")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 text = "step"
 
@@ -553,37 +655,50 @@ use_collision = true
 size = Vector3(9, 2.1, 8)
 material = SubResource("Mat_bark")
 
-[node name="Label" parent="World/3_RootRight/Ledge" instance=ExtResource("700_label")]
+[node name="Label" parent="World/3_RootRight/Ledge" unique_id=551116183 instance=ExtResource("700_label")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
 text = "ledge"
 
-[node name="LedgeTop" type="CSGBox3D" parent="World/3_RootRight"]
+[node name="LedgeTop" type="CSGBox3D" parent="World/3_RootRight" unique_id=480161297]
 transform = Transform3D(0.9744, 0, -0.225, 0, 1, 0, 0.225, 0, 0.9744, 21.6, 2.3, -5.2)
 use_collision = true
 size = Vector3(6, 3.8, 6)
 material = SubResource("Mat_bark")
 
-[node name="Label" parent="World/3_RootRight/LedgeTop" instance=ExtResource("700_label")]
+[node name="Label" parent="World/3_RootRight/LedgeTop" unique_id=1767116900 instance=ExtResource("700_label")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 0)
 text = "high ledge"
 
 [node name="RootRight" parent="World/3_RootRight" unique_id=86563762 instance_placeholder="res://mods/core/base/entities/dry_root.tscn"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.8, 4.2, -5)
 persistent_id = "tutorial_root_right"
+requires_flag = "showcase.other_roots_wanted"
+blocked_cue = "dry_root_shut"
+
+[node name="LoudGround" type="Area3D" parent="World/3_RootRight" node_paths=PackedStringArray("ground")]
+transform = Transform3D(0.9945, 0, 0.1045, 0, 1, 0, -0.1045, 0, 0.9945, 19.6, 4.1, 1)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("804_flagged")
+on_flag = "showcase.other_roots_wanted"
+off_flag = "thing.tutorial_root_right"
+ground = NodePath("Ground")
+profile = ExtResource("703_loud")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/3_RootRight/LoudGround"]
+shape = SubResource("Shape_loud_right")
+
+[node name="Ground" type="CSGBox3D" parent="World/3_RootRight/LoudGround"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.489, 0)
+size = Vector3(9, 0.02, 4)
+material = SubResource("Mat_loud")
+
+[node name="Label" parent="World/3_RootRight/LoudGround/Ground" instance=ExtResource("700_label")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+text = "loud ground"
 
 [node name="4_RootBack" type="Node3D" parent="World" unique_id=418469125]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -36)
-
-[node name="HintRun" type="Area3D" parent="World/4_RootBack" unique_id=1898851399]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 2.5, 6)
-collision_layer = 0
-collision_mask = 2
-script = ExtResource("5_hint")
-actions = "run"
-label = "run"
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="World/4_RootBack/HintRun" unique_id=529568668]
-shape = SubResource("Shape_5")
 
 [node name="PageCandle" parent="World/4_RootBack" unique_id=1297670034 instance_placeholder="res://mods/core/base/entities/journal_page.tscn"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.52, 3)
@@ -608,6 +723,30 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.96, 4)
 [node name="RootBack" parent="World/4_RootBack" unique_id=710709641 instance_placeholder="res://mods/core/base/entities/dry_root.tscn"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0.5, -2)
 persistent_id = "tutorial_root_back"
+requires_flag = "showcase.other_roots_wanted"
+blocked_cue = "dry_root_shut"
+
+[node name="LoudGround" type="Area3D" parent="World/4_RootBack" node_paths=PackedStringArray("ground")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 2.5, -3)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("804_flagged")
+on_flag = "showcase.other_roots_wanted"
+off_flag = "thing.tutorial_root_back"
+ground = NodePath("Ground")
+profile = ExtResource("703_loud")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/4_RootBack/LoudGround"]
+shape = SubResource("Shape_loud_back")
+
+[node name="Ground" type="CSGBox3D" parent="World/4_RootBack/LoudGround"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.989, 0)
+size = Vector3(3.5, 0.02, 14)
+material = SubResource("Mat_loud")
+
+[node name="Label" parent="World/4_RootBack/LoudGround/Ground" instance=ExtResource("700_label")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+text = "loud ground"
 
 [node name="5_Gate" type="Node3D" parent="World" unique_id=956033372]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -48)
@@ -618,7 +757,7 @@ use_collision = true
 size = Vector3(1, 4, 8)
 material = SubResource("Mat_treeline")
 
-[node name="Label" parent="World/5_Gate/WallA" instance=ExtResource("700_label")]
+[node name="Label" parent="World/5_Gate/WallA" unique_id=1342741897 instance=ExtResource("700_label")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 0)
 text = "trees"
 
@@ -628,7 +767,7 @@ use_collision = true
 size = Vector3(1, 4, 8)
 material = SubResource("Mat_treeline")
 
-[node name="Label" parent="World/5_Gate/WallB" instance=ExtResource("700_label")]
+[node name="Label" parent="World/5_Gate/WallB" unique_id=2124447823 instance=ExtResource("700_label")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 0)
 text = "trees"
 
@@ -638,7 +777,7 @@ use_collision = true
 size = Vector3(8, 4, 1)
 material = SubResource("Mat_treeline")
 
-[node name="Label" parent="World/5_Gate/WallBack" instance=ExtResource("700_label")]
+[node name="Label" parent="World/5_Gate/WallBack" unique_id=2084661567 instance=ExtResource("700_label")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0.75)
 text = "trees"
 
@@ -658,14 +797,41 @@ roofs = [NodePath("../Roof")]
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/5_Gate/RoofZone" unique_id=1176818309]
 shape = SubResource("Shape_roof_zone_5_Gate")
 
-[node name="Gate" parent="World/5_Gate" unique_id=511750179 instance_placeholder="res://mods/core/base/entities/root_gate.tscn"]
+[node name="Gate" parent="World/5_Gate" unique_id=511750179 node_paths=PackedStringArray("shown_while_open", "hidden_while_open") instance_placeholder="res://mods/core/base/entities/root_gate.tscn"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 3.75)
 persistent_id = "tutorial_gate"
+shown_while_open = NodePath("../OpenLights")
+hidden_while_open = NodePath("../ShutLights")
 dialogue = ExtResource("20_dialogue")
 dialogue_cue = "forest_gate_open"
 blocked_cue = "forest_gate_locked"
+finished_fact = "tutorial.left_forest"
+
+[node name="ShutLights" type="Node3D" parent="World/5_Gate"]
+
+[node name="Left" parent="World/5_Gate/ShutLights" instance=ExtResource("803_beam")]
+transform = Transform3D(1.6, 0, 0, 0, 1, 0, 0, 0, 1.6, -3.5, 8, 4)
+instance_shader_parameters/beam_color = Color(0.85, 0.85, 0.95, 0.5)
+
+[node name="Right" parent="World/5_Gate/ShutLights" instance=ExtResource("803_beam")]
+transform = Transform3D(1.6, 0, 0, 0, 1, 0, 0, 0, 1.6, 3.5, 8, 4)
+instance_shader_parameters/beam_color = Color(0.85, 0.85, 0.95, 0.5)
+
+[node name="OpenLights" type="Node3D" parent="World/5_Gate"]
+editor_description = "same green as open roots"
+
+[node name="Left" parent="World/5_Gate/OpenLights" instance=ExtResource("803_beam")]
+transform = Transform3D(1.6, 0, 0, 0, 1, 0, 0, 0, 1.6, -3.5, 8, 4)
+instance_shader_parameters/beam_color = Color(0.5, 0.85, 0.68, 1)
+
+[node name="Right" parent="World/5_Gate/OpenLights" instance=ExtResource("803_beam")]
+transform = Transform3D(1.6, 0, 0, 0, 1, 0, 0, 0, 1.6, 3.5, 8, 4)
+instance_shader_parameters/beam_color = Color(0.5, 0.85, 0.68, 1)
 
 [node name="Music" type="AudioStreamPlayer" parent="." unique_id=1385015974]
 stream = ExtResource("8_music")
 autoplay = true
 bus = &"Music"
+
+[editable path="LevelRig"]
+[editable path="LevelRig/HUD"]

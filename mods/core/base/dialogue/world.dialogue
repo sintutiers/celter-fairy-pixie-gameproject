@@ -34,6 +34,21 @@ BREAD. Stale. Stacks to 5. [ID:xyndj6m2nwcq_3c7df1]
 => END
 
 
+~ loaf_table
+## loaf tree asks for in tutorial.
+A table, set for one. The bread is stale. You take it.
+=> END
+
+
+~ loaf_overgrown
+## also when pockets are full.
+if get_level_flag("tutorial.bread_open")
+	=> full
+There is bread on the table. Dry roots closed over it.
+You pull. They pull back.
+=> END
+
+
 ~ pile
 3 ASPECT OF HATE. They do not stack. The pile does not get any smaller. [ID:xyndj6m2nwcq_e03a19]
 => END
@@ -94,15 +109,12 @@ if get_quest_stage("feed_tree") >= 1 and get_quest_stage("feed_tree") <= 3
 		You are holding water already.
 	else
 		if add_item("water")
-			You scoop up some water. It leaks between your fingers.
-			## shows what mirror is for, once /save.
-			if try_use("spring.looked")
-				$> add_journal_entry("forest_mirror")
-				if get_fact("lost.hand")
-					The water shows you wrong. You take out the mirror to be sure.
-				else
-					The water shows you a bit late. You take out the mirror to compare.
-				$> look_in_mirror()
+			if get_fact("bark.carries")
+				You scoop up some water. It stays in your palm. Something is holding the other side.
+			elif get_fact("lost.hand")
+				You scoop up some water. You have one hand for it. If you run, it spills.
+			else
+				You scoop up some water. It leaks between your fingers.
 		else
 			You carry too much to hold water.
 => END
@@ -243,24 +255,82 @@ $> add_journal_entry("forest_roots")
 if get_quest_stage("feed_tree") == 4
 	$> set_level_flag("showcase.gate_open")
 	The root takes all of it. Behind you something big goes quiet.
+	if get_debt_to("tree") > 0 or get_fact("choice.tree_keeps_hand")
+		It never let go of your hand.
 	Far off, roots pull back from a gate.
 	if get_favor_from("tree") > 0
 		$> add_favor_from("tree", -1)
 		It still owed you one.
+elif get_quest_stage("feed_tree") == 3
+	## last root waits for tree_goodbye in tree.dialogue.
+	$> set_level_flag("showcase.roots_wanted", false)
+	$> set_level_flag("showcase.other_roots_wanted", false)
+	This one holds on to your fingers until the water is gone. Then it sleeps too.
+	if try_use("bark.offered")
+		=>< bark_offer
+	Far behind you the tree asks where you are.
 else
-	% A dry root. You pour until the water is gone.
-	% The root drinks. Behind you the grass goes grey.
-	if get_quest_stage("feed_tree") == 2
-		$> add_favor_from("tree", 1)
-		The tree owes you one now.
+	## tutorial: 1st root opens other 2.
+	$> set_level_flag("showcase.other_roots_wanted")
+	$> add_favor_from("tree", 1)
+	You pour until the water is gone. The root goes limp, like something that fell asleep.
+	Behind you the grass goes grey.
+	The tree owes you one now.
+	if get_level_flag("tutorial.bread_overgrown")
+		$> set_level_flag("tutorial.bread_open")
+		Past the spring, roots let go of a table.
+=> END
+
+
+~ bark_offer
+## same one as tree_knocking in tree.dialogue. taking it = hand is gone for good + water never spills again.
+if get_debt_to("tree") > 0
+	Fingers come up out of the wet soil. They are yours.
+	Under the bark: Found this in the tree. You should not leave it lying around.
+	Under the bark: Let me keep it and I carry your water with it. You can run all you want.
+	- Keep it
+		$> set_fact("debt.tree", 0)
+		$> set_fact("bark.carries")
+		Your hand waves at you. Then it goes back down.
+	- Give it back
+		Under the bark: I only borrowed it. The tree does not know.
+		The fingers go back down.
+elif not get_fact("lost.hand")
+	An arm comes up out of the wet soil. There is no hand on it.
+	Under the bark: You have two. Give me one and your head goes quiet.
+	Under the bark: I will carry your water with it. You can run all you want.
+	- Take one
+		$> set_fact("lost.hand")
+		$> set_fact("bark.carries")
+		$> add_sanity(40)
+		It counts your fingers first.
+		Your head goes quiet. Your sleeve is empty.
+	- I need both
+		Under the bark: The last one said that.
+		The arm goes back down.
 => END
 
 
 ~ dry_root_wait
-A dry root, cracked open. It runs back to the big tree.
-if get_quest_stage("feed_tree") >= 1
+if get_quest_stage("feed_tree") == 3 and not get_level_flag("showcase.roots_wanted")
+	The last root is shut tight, like a fist.
+	The tree wants to talk to you first.
+	=> END
+A dry root, cracked all over. It runs back to the big tree.
+if get_quest_stage("feed_tree") == 0
+	The tree wants to eat first.
+elif get_quest_stage("feed_tree") >= 1
 	You have nothing to pour.
 => END
+
+
+~ dry_root_shut
+## roots that only open after 1st one drank, see dry_root.
+if get_quest_stage("feed_tree") == 1
+	This root is shut tight, like a fist.
+	Another one is open. The light over it goes up past the trees.
+	=> END
+=> dry_root_wait
 
 
 ~ tree_offering
@@ -456,12 +526,14 @@ A stone with nothing carved in it. Worn smooth on top.
 
 ~ sanity_zero_woke
 if get_fact("sanity_zero.times", 0) == 1
-	You wake up on the stone. Your pockets are lighter.
+	You wake up on the stone.
 elif get_fact("sanity_zero.times", 0) < 4
 	You wake up on the stone again. Your neck hurts.
 else
 	You wake up on the stone.
 	[#sanity_glitch] Someone scratched {{get_fact("sanity_zero.times", 0)}} lines into it.
+if lost_item != ""
+	The {{lost_item}} is gone.
 => END
 
 
@@ -555,6 +627,13 @@ Grey one: All three wells are poisoned. Go back.
 if try_use("world.well_clean")
 	$> add_sanity(20)
 Cold, clean water.
+## unlocks mirror tab of book + shows what it is for, once /save.
+if try_use("well.looked")
+	$> set_fact("mirror.found")
+	$> add_journal_entry("forest_mirror")
+	There is a mirror in the bucket. You put it in the back of your book.
+	The water shows you a bit late. You take out the mirror to compare.
+	$> look_in_mirror()
 => END
 
 

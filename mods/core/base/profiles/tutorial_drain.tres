@@ -6,5 +6,5 @@
 script = ExtResource("1_profile")
 based_on = "base:sanity_area"
 pauses_drain = false
-extra_drain_per_second = -0.5
+extra_drain_per_second = -1.0
 first_entry_sanity = 0.0

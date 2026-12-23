@@ -57,6 +57,38 @@ func test_full_inventory_blocks_pickup() -> void:
 	await thing.execute_interaction_for_actor(_api)
 	assert_signal_emitted_with_parameters(thing.blocked, [_api, InteractableThing.FULL])
 	assert_false(_api.has_item(ITEM_ID))
+
+
+func test_open_light_and_shut_roots_follow_flag() -> void:
+	var light: Node3D = Node3D.new()
+	var roots: Node3D = Node3D.new()
+	var thing: InteractableThing = InteractableThing.new()
+	thing.requires_flag = FLAG
+	thing.shown_while_open = light
+	thing.hidden_while_open = roots
+	thing.add_child(light)
+	thing.add_child(roots)
+	add_child_autofree(thing)
+	assert_false(light.visible, "flag not set")
+	assert_true(roots.visible, "flag not set")
+	_api.set_level_flag(FLAG)
+	assert_true(light.visible, "opened")
+	assert_false(roots.visible, "opened")
+	_api.set_level_flag(FLAG, false)
+	assert_false(light.visible, "shut again")
+
+
+# else highlight outlines whole light
+func test_open_light_is_not_part_of_visuals() -> void:
+	var mesh: MeshInstance3D = MeshInstance3D.new()
+	var light: Node3D = Node3D.new()
+	light.add_child(MeshInstance3D.new())
+	var thing: InteractableThing = InteractableThing.new()
+	thing.shown_while_open = light
+	thing.add_child(mesh)
+	thing.add_child(light)
+	add_child_autofree(thing)
+	assert_eq(thing.get_visuals(), [mesh] as Array[GeometryInstance3D])
 #endregion
 
 

@@ -43,6 +43,10 @@ const FULL: StringName = &"full"
 @export var requires_item: ItemData
 ## See [method PlayerApi.set_level_flag]. Checked before requires_item.
 @export var requires_flag: String = ""
+## Only visible while requires_flag is set, e.g. light that says come here. ∅ = none.
+@export var shown_while_open: Node3D
+## Other way around, e.g. roots that hold it shut. ∅ = none.
+@export var hidden_while_open: Node3D
 ## Runs when player walks into zone, not on interact press. W/ dialogue = cutscene, see [Stage]:
 ## locks_player counts, once /save = free_after + persistent_id. W/o dialogue it never locks.
 ## Entering while disabled/during other interaction does not count, walk out + back in.
@@ -78,6 +82,8 @@ func _ready() -> void:
 	if persistent_id != "" and not free_after:
 		Log.warn("%s: persistent_id does nothing without free_after" % name)
 	_check_dialogue_cues()
+	_update_open_look()
+	GameState.events.level_flag_changed.connect(_on_level_flag_changed)
 	# taken in earlier visit
 	if free_after and persistent_id != "" and GameState.get_placed_level_flag(self, get_finished_flag_key()):
 		queue_free()
@@ -129,6 +135,15 @@ func execute_interaction_for_actor(actor: PlayerApi) -> void:
 		queue_free()
 
 
+## What thing itself looks like, shown_while_open is not part of it.
+func get_visuals() -> Array[GeometryInstance3D]:
+	var visuals: Array[GeometryInstance3D] = []
+	for geometry: GeometryInstance3D in find_children("*", "GeometryInstance3D", true, false):
+		if not shown_while_open or (geometry != shown_while_open and not shown_while_open.is_ancestor_of(geometry)):
+			visuals.append(geometry)
+	return visuals
+
+
 # wrong cue only fails on interact ∴ checked on load
 func _check_dialogue_cues() -> void:
 	if not dialogue:
@@ -163,6 +178,19 @@ func _build_default_interaction_zone() -> Area3D:
 	zone.add_child(collision)
 	add_child(zone)
 	return zone
+
+
+func _on_level_flag_changed(_level_path: String, flag: String, _value: bool) -> void:
+	if flag == requires_flag:
+		_update_open_look()
+
+
+func _update_open_look() -> void:
+	var is_open: bool = requires_flag == "" or GameState.get_placed_level_flag(self, requires_flag)
+	if shown_while_open:
+		shown_while_open.visible = is_open
+	if hidden_while_open:
+		hidden_while_open.visible = not is_open
 
 
 func _block_interaction_for_actor(actor: PlayerApi, reason: StringName) -> void:

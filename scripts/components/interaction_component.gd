@@ -85,14 +85,25 @@ func execute_interaction_with_thing(target: InteractableThing) -> void:
 	_is_busy = true
 	is_locked = target.locks_player
 	await target.execute_interaction_for_actor(api)
-	# press that closed dialogue can still be latched ∴ would restart interaction
-	# out of tree = interaction changed level (door)
+	await _unlock_after_last_press()
+	_is_busy = false
+
+
+## For dialogue ∅ thing started, e.g. [SanityZeroRule] waking player.
+func lock_until_dialogue_ended() -> void:
+	is_locked = true
+	await DialogueManager.dialogue_ended
+	await _unlock_after_last_press()
+
+
+# press that closed dialogue can still be latched ∴ would start interaction
+func _unlock_after_last_press() -> void:
 	for _frame: int in 2:
+		# out of tree = interaction changed level (door)
 		if not is_inside_tree():
 			break
 		await get_tree().physics_frame
 	is_locked = false
-	_is_busy = false
 
 
 func _find_nearest_interactable() -> InteractableThing:

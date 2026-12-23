@@ -9,6 +9,8 @@ signal level_changed(level_path : String)
 
 ## Optional path to the next level if using an open world level system.
 @export_file("*.tscn") var next_level_path : String
+## Winning goes straight to next_level_path, ∅ won screen.
+@export var skips_won_screen : bool = false
 ## Off = something else in level decides what sanity 0 does, see [SanityZeroRule].
 @export var loses_on_sanity_zero : bool = true
 ## Set = level won, e.g. [member InteractableThing.finished_fact] of last chest. ∅ = none.
@@ -25,6 +27,9 @@ var level_state : LevelState
 ## [signal InteractableThing.finished]. Goes to [member next_level_path], or when empty
 ## to the next level in the level manager's list.
 func win(_by: PlayerApi = null) -> void:
+	if skips_won_screen:
+		change_level_to(next_level_path)
+		return
 	level_won.emit(next_level_path)
 
 ## Goes straight to [param level_path], ∅ won screen. For doors between levels:

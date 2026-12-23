@@ -6,7 +6,7 @@
 class_name InteractPrompt
 extends Control
 
-## Lies at/below this [member SanityComponent.zone].
+## Lies at/below this [member SanityComponent.zone], -1 = never.
 @export var lying_zone: int = 0
 ## Chance to start/stop lying /check.
 @export_range(0.0, 1.0, 0.05) var lie_chance: float = 0.3

@@ -14,6 +14,15 @@ if get_quest_stage("feed_tree") >= 4 or is_quest_done("feed_tree")
 ## low sanity only, 1 chance: how to reach keeper in hollow.
 if get_sanity_stage() >= 2 and can_use("tree.knocking")
 	=>< tree_knocking
+## 2 roots drank, last one stays shut until tree lets go, see dry_root in world.dialogue.
+if get_quest_stage("feed_tree") == 3 and not get_level_flag("showcase.roots_wanted")
+	=> tree_goodbye
+if get_quest_stage("feed_tree") == 2 and try_use("tree.first_slept")
+	Tree: You came back. The last one did not.
+	Tree: The first root is asleep. I keep calling it.
+## before favor ∴ you can always pay.
+if get_debt_to("tree") > 0 and has_item("bread")
+	=> tree_debt
 if get_favor_from("tree") > 0
 	=> tree_owes
 if get_debt_to("tree") > 0
@@ -59,13 +68,17 @@ else
 
 ~ tree_hungry
 ## 3 ways to start the roots: bread, jar, debt. last root opens gate.
-Tree: I have to eat first. There is a loaf on a table, out past the green. [ID:cjkrh3hqpi5wh_85b112]
+if get_level_flag("tutorial.bread_overgrown")
+	Tree: I have to eat first. There is a loaf on a table, past the spring. My dry roots closed over it.
+	Tree: They let go when the first one drinks.
+else
+	Tree: I have to eat first. There is a loaf on a table, past the spring. Somebody left a light on. [ID:cjkrh3hqpi5wh_85b112]
 - Give the bread [if has_item("bread") /] [ID:cjkrh3hqpi5wh_f1a98b]
 	$> remove_item("bread")
 	$> set_level_flag("showcase.roots_wanted")
 	$> advance_quest("feed_tree")
 	$> add_sanity(20)
-	Tree: That is better. A bit. Three of my roots went dry out there, could you water them? The gate opens when they drink. [ID:cjkrh3hqpi5wh_698687]
+	Tree: That is better. A bit. Three of my roots went dry out there, could you water them? [ID:cjkrh3hqpi5wh_698687]
 - Give the jar [if has_item("jar") /] [ID:cjkrh3hqpi5wh_18d9b1]
 	$> remove_item("jar")
 	$> advance_quest("jar")
@@ -74,31 +87,32 @@ Tree: I have to eat first. There is a loaf on a table, out past the green. [ID:c
 	$> advance_quest("feed_tree")
 	Tree: That was not bread. It will do. Three of my roots are dry, could you water them? [ID:cjkrh3hqpi5wh_434900]
 - I will owe you the bread. [if not get_fact("lost.hand") /] [ID:cjkrh3hqpi5wh_d196fc]
-	Tree: Then leave your hand with me. You get it back for the bread.
+	Tree: Then let me hold your hand while you are gone. So I know you come back.
+	Tree: You get it back for the bread.
 	- Take it
 		$> set_fact("lost.hand")
 		$> add_debt_to("tree", 1)
 		$> set_level_flag("showcase.roots_wanted")
 		$> advance_quest("feed_tree")
 		Bark closes around your wrist. It does not hurt. That is the bad part.
+		You step back. Your hand stays.
 		## pay the debt here with bread, hand comes back.
 		Tree: Now you owe me. Go water my roots, three of them are dry. [ID:cjkrh3hqpi5wh_c86bef]
+		Tree: Do not run with the water. You have one hand for it.
 	- I need my hand
 		Tree: Then I need the bread.
 		=> END
-- I will go get it. [if not has_item("bread") /]
+- I will go get it. [if not has_item("bread") and not get_level_flag("tutorial.bread_overgrown") /]
 	Tree: Please hurry.
 	=> END
 - Nothing for you [ID:cjkrh3hqpi5wh_eabfe1]
 	$> add_opinion("tree", -1)
 	Tree: Still hungry. [ID:cjkrh3hqpi5wh_4eb734]
 	=> END
-## every deal ends here. unlocks mirror tab of book.
-$> set_fact("mirror.found")
-Tree: Take this mirror too. The one before you left it here.
-Tree: Check yourself now and then. Most of you do not notice when something is gone.
-You put the mirror in the back of your book.
+## every deal ends here.
 Tree: The spring still runs. Carry the water to my roots.
+Tree: A light goes up where one is open. The gate opens when all three drank.
+Tree: Where the ground is red it is loud. Do not stand in it.
 => END
 
 
@@ -106,10 +120,7 @@ Tree: The spring still runs. Carry the water to my roots.
 ## from first root. spend it before last one, see dry_root in world.dialogue.
 Tree: You did water it. I owe you one. Ask.
 - Who has my name?
-	$> add_favor_from("tree", -1)
-	$> add_journal_entry("forest_name")
-	Tree: One with jars. Past the hedges and then down. It takes favors for them. Or pieces of you, when you have none.
-	Tree: That was the one I owed you.
+	=>< tree_tells_name
 - Forget about the bread [if get_debt_to("tree") > 0 /]
 	$> add_favor_from("tree", -1)
 	$> add_debt_to("tree", -1)
@@ -122,8 +133,82 @@ Tree: You did water it. I owe you one. Ask.
 => END
 
 
+~ tree_tells_name
+$> add_favor_from("tree", -1)
+$> add_journal_entry("forest_name")
+Tree: One with jars. Past the hedges and then down. It takes favors for them. Or pieces of you, when you have none.
+Tree: That was the one I owed you.
+=> END
+
+
+~ tree_goodbye
+if get_fact("bark.carries") and try_use("tree.saw_hand")
+	Tree: Something went past me down there. It had your hand.
+	Tree: I would have given it back.
+if try_use("tree.goodbye")
+	Tree: Two of them are asleep. When the last one drinks I am too.
+	Tree: I said the gate opens. I never said I want it open.
+else
+	Tree: You are still here.
+- Stay a while [if can_use("tree.stayed") /]
+	$> add_use("tree.stayed")
+	$> add_sanity(30)
+	$> add_opinion("tree", 1)
+	You sit down against the bark. It is warm.
+	You do not know how long that was. There is moss on your shoes.
+	Tree: You could do that every day.
+	=> tree_goodbye
+- Pay with bread [if get_debt_to("tree") > 0 and has_item("bread") /]
+	$> remove_item("bread")
+	$> add_debt_to("tree", -1)
+	$> add_opinion("tree", 1)
+	$> set_fact("lost.hand", false)
+	Tree: I thought you would forget.
+	It opens one finger at a time. You have your hand back.
+	=> tree_goodbye
+- You owe me one. I want my hand. [if get_debt_to("tree") > 0 and get_favor_from("tree") > 0 /]
+	$> add_favor_from("tree", -1)
+	$> add_debt_to("tree", -1)
+	$> set_fact("lost.hand", false)
+	Tree: One for one. Here it is. I kept it warm.
+	=> tree_goodbye
+- You owe me one. Who has my name? [if get_favor_from("tree") > 0 /]
+	=>< tree_tells_name
+	=> tree_goodbye
+- Keep my hand. [if get_debt_to("tree") > 0 /]
+	## for good, lost.hand stays.
+	$> add_debt_to("tree", -1)
+	$> add_opinion("tree", 2)
+	$> set_fact("choice.tree_keeps_hand")
+	Tree: You will not get it back.
+	Tree: Good. Then somebody is holding on when it gets dark.
+	=> tree_lets_go
+- I have to go.
+	if get_debt_to("tree") > 0
+		$> add_opinion("tree", -1)
+		Tree: Then your hand goes with me. Bring bread before the last root, if you want it.
+	else
+		Tree: One more minute.
+		You give it one more minute. It asks for another.
+	=> tree_lets_go
+- I will come back.
+	Tree: That is what they say.
+=> END
+
+
+~ tree_lets_go
+## opens last root.
+$> set_level_flag("showcase.roots_wanted")
+$> set_level_flag("showcase.other_roots_wanted")
+Out there the last root opens.
+Tree: Walk slow.
+=> END
+
+
 ~ tree_debt
 Tree: You still owe me bread. [ID:cjkrh3hqpi5wh_674083]
+if get_level_flag("tutorial.bread_open") and not get_level_flag("thing.tutorial_loaf")
+	Tree: My roots let go of the loaf. It is past the spring, under the warm light.
 Tree: I would wait if I could. The roots will not. [ID:cjkrh3hqpi5wh_64fe77]
 - Pay with bread [if has_item("bread") /] [ID:cjkrh3hqpi5wh_f98899]
 	$> remove_item("bread")
