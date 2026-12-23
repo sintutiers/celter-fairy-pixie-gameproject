@@ -14,7 +14,10 @@ if get_fact("choice.nail_kept")
 		Fairy: Then you can shout from over there. [ID:c3r7el8kj7cjw_f2451a]
 	=> END
 if has_item("jar")
-	Fairy: Is that my jar? Where did you find it? [ID:c3r7el8kj7cjw_a74234]
+	if get_fact("choice.jar_kept")
+		Fairy: You are still carrying my jar around. Has it said anything to you?
+	else
+		Fairy: Is that my jar? Where did you find it? [ID:c3r7el8kj7cjw_a74234]
 	- Give her the jar [ID:c3r7el8kj7cjw_702c0d]
 		$> remove_item("jar")
 		$> advance_quest("jar")
@@ -86,6 +89,9 @@ Fairy: Could you do something for me? There is an iron nail stuck in a stump and
 ~ fairy_ledger
 if get_opinion("fairy") < 0
 	Fairy: Oh, it is you. Do not expect my best. [ID:c3r7el8kj7cjw_b1b573]
+if get_fact("choice.cassie_told") and can_use("fairy.cassie_told")
+	$> add_use("fairy.cassie_told")
+	Fairy: Cassie has been telling you about the gate. She is right, you know. I would only have told you if you asked.
 Fairy: Let me see. I owe you {{get_favor_from("fairy")}} and you owe me {{get_debt_to("fairy")}}. [ID:c3r7el8kj7cjw_7c2895]
 - Tell me something useful. (1 favor) [if get_favor_from("fairy") >= 1 /] [ID:c3r7el8kj7cjw_7acd9b]
 	$> add_favor_from("fairy", -1)

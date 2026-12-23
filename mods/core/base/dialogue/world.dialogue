@@ -292,11 +292,7 @@ elif get_opinion("wren") <= -1
 	Wren: Not you. Stand over there. No. Further.
 else
 	Wren: Oh. A tall one. Mind your feet.
-## remembers other rooms through facts.
-if get_fact("choice.stag", "") == "hit"
-	Wren: You hit the antlered one. It is still standing there. Go say sorry.
-elif get_fact("choice.stag", "") == "fed"
-	Wren: You fed the antlered one. Now it wants bread from me too.
+=>< wren_remembers
 if get_fact("sanity_zero.times", 0) > 0
 	Wren: You slept on the stone bed. I sat on your chest. You did not wake up.
 if get_sanity_stage() > 1
@@ -320,6 +316,51 @@ if get_fun_value() >= 61 and get_fun_value() <= 66
 	Wren: Fine. I know where you sleep.
 - Leave
 	Wren: Bye then.
+=> END
+
+
+~ wren_remembers
+## what you did in other rooms + levels, through facts. 1 /visit, each once. jar + shape are only in showcase for now.
+if get_fact("choice.wren_other", "") == "agreed" and can_use("wren.other")
+	$> add_use("wren.other")
+	$> add_opinion("wren", -1)
+	Wren: Somebody said I am not real and you nodded. I saw your head go.
+elif get_fact("choice.stag", "") == "hit" and can_use("wren.stag")
+	$> add_use("wren.stag")
+	Wren: You hit the antlered one. It is still standing there. Go say sorry.
+elif get_fact("choice.stag", "") == "fed" and can_use("wren.stag")
+	$> add_use("wren.stag")
+	Wren: You fed the antlered one. Now it wants bread from me too.
+elif get_fact("choice.stag", "") == "ran" and can_use("wren.stag")
+	$> add_use("wren.stag")
+	Wren: The antlered one was behind you the whole way here. It only stopped at the door.
+elif get_fact("choice.grey_debt") and can_use("wren.grey")
+	$> add_use("wren.grey")
+	Wren: The grey one came through before you. They asked me where you pay for things.
+elif get_opinion("cassie") < 0 and can_use("wren.cassie")
+	$> add_use("wren.cassie")
+	Wren: There is a girl back there playing hide and seek. She thinks you are hiding.
+elif is_quest_done("help_cassie") and can_use("wren.cassie")
+	$> add_use("wren.cassie")
+	Wren: The girl with the door asked which way you went. I pointed at the wrong one. You looked busy.
+elif get_fact("choice.jar", "") == "shape" and can_use("wren.jar")
+	$> add_use("wren.jar")
+	Wren: Who was that screaming? It was a small one.
+elif get_fact("choice.jar", "") == "tree" and can_use("wren.jar")
+	$> add_use("wren.jar")
+	Wren: You gave the tree the jar. Did you check if it was empty?
+elif get_fact("choice.jar", "") == "freed" and can_use("wren.jar")
+	$> add_use("wren.jar")
+	Wren: The one from the jar sleeps in my sleeve now. Do not tell the fairy.
+elif get_fact("choice.jar", "") == "fairy" and can_use("wren.jar")
+	$> add_use("wren.jar")
+	Wren: You gave the jar back. It was almost out, you know.
+elif get_fact("choice.shape", "") == "fed" and can_use("wren.shape")
+	$> add_use("wren.shape")
+	Wren: You were here already. You ate with your mouth open and left.
+elif get_fact("choice.shape", "") == "ran" and can_use("wren.shape")
+	$> add_use("wren.shape")
+	Wren: Someone with your face sat here. It asked why you ran.
 => END
 
 
@@ -451,9 +492,23 @@ Dim fairy: The middle well is the deepest one here.
 ~ fae_grey
 ## not fae, a changeling. lies, but to keep you safe.
 $> add_journal_entry("hedgerow_courts")
-if get_sanity_stage() >= 2
+if get_fact("choice.grey_debt")
+	They keep one hand closed, like there is something in it.
+elif get_sanity_stage() >= 2
 	Grey one: I came from where you came from. I ate at that table.
+	Grey one: You owe someone. Give it to me. Nobody checks on me anymore.
 Grey one: All three wells are poisoned. Go back.
+## low sanity only, 1 debt gone for free. wren + keeper bring it up in hollow.
+- Give them a debt [if get_sanity_stage() >= 2 and not get_fact("choice.grey_debt") and get_debt_to("magpie") + get_debt_to("hedge") + get_debt_to("fairy") > 0 /]
+	$> set_fact("choice.grey_debt")
+	if get_debt_to("magpie") > 0
+		$> add_debt_to("magpie", -1)
+	elif get_debt_to("hedge") > 0
+		$> add_debt_to("hedge", -1)
+	else
+		$> add_debt_to("fairy", -1)
+	Grey one: There. It was mine the whole time, if anyone asks.
+	They look relieved.
 - Are you fae?
 	Grey one: Yes. Same as them.
 	Grey one: Please just go back.
@@ -495,6 +550,11 @@ A table set for one. Bread, honey, something like plums.
 
 
 ~ hedge
+## lie from hedgerow comes back in hollow.
+if get_fact("hedgerow.left") and get_fact("choice.hedge_lie", "") == "worked"
+	$> set_fact("choice.hedge_lie", "found")
+	$> add_debt_to("hedge", 1)
+	Hedge: I counted again. Every hand. You never paid.
 if get_debt_to("hedge") > 0 and get_sanity_stage() >= 2
 	=> hedge_collect
 if get_debt_to("hedge") + get_debt_to("magpie") + get_debt_to("fairy") >= 3
@@ -504,8 +564,8 @@ if get_debt_to("hedge") + get_debt_to("magpie") + get_debt_to("fairy") >= 3
 if get_debt_to("hedge") > 0
 	Hedge: You owe me. I will come for it.
 	- Say you paid it already
-		## player twists it too. works while sane, at low sanity you mix up your own story.
-		if get_sanity_stage() <= 1
+		## player twists it too. works once while sane, after that/at low sanity you get caught.
+		if get_sanity_stage() <= 1 and try_use("hedge.lie")
 			$> add_debt_to("hedge", -1)
 			$> set_fact("choice.hedge_lie", "worked")
 			Hedge: Did you? I lose count with so many hands.
@@ -517,9 +577,16 @@ if get_debt_to("hedge") > 0
 		Hedge: Soon.
 	=> END
 Hands stick out of the hedge. Palms up.
-Hedge: You look worn out. Take some of mine. Pay it back later.
+if get_opinion("hedge") < 0
+	Hedge: You said no to me once. You can still have some. Less.
+else
+	Hedge: You look worn out. Take some of mine. Pay it back later.
 - Take what it offers [if can_trade_with("hedge") /]
-	$> add_sanity(30)
+	## refused to pay before = 20, same debt.
+	if get_opinion("hedge") < 0
+		$> add_sanity(20)
+	else
+		$> add_sanity(30)
 	$> add_debt_to("hedge", 1)
 	$> add_trade_with("hedge")
 	## called in when sanity drops low, see debt_collector.gd.
@@ -531,12 +598,16 @@ Hedge: You look worn out. Take some of mine. Pay it back later.
 
 ~ hedge_collect
 Hedge: [#sanity_glitch] Now. I want it back now.
-- Pay it back
-	$> add_sanity(-20)
-	$> add_debt_to("hedge", 0 - get_debt_to("hedge"))
-	Hedge: Good.
-- Pay with bread [if has_item("bread") and can_trade_with("hedge") /]
-	$> remove_item("bread")
+## it gave 30. 1 debt at a time.
+- Pay it back [if get_sanity() > 35 /]
+	$> add_sanity(-35)
+	$> add_debt_to("hedge", -1)
+	if get_debt_to("hedge") > 0
+		Hedge: That is one. I will be back for the rest.
+	else
+		Hedge: Good.
+- Pay with three bread [if has_item("bread", 3) and can_trade_with("hedge") /]
+	$> remove_item("bread", 3)
 	$> add_debt_to("hedge", -1)
 	$> add_trade_with("hedge")
 	Hedge: Bread. Fine. Barely.
@@ -549,10 +620,13 @@ Hedge: [#sanity_glitch] Now. I want it back now.
 
 ~ magpie
 $> add_journal_entry("hedgerow_magpie")
+if get_debt_to("magpie") > 0 and get_sanity_stage() >= 2
+	=> magpie_collect
 if get_debt_to("hedge") + get_debt_to("magpie") + get_debt_to("fairy") >= 3
 	Magpie: You owe the whole forest. I do not trade with holes.
 	Magpie: I can still tell you who, though.
 	=> magpie_ledger
+=>< magpie_remembers
 if get_favor_from("magpie") > 0
 	Magpie: I owe you. Ask, quick.
 	- Show me the way out
@@ -579,7 +653,10 @@ if get_favor_from("magpie") > 0
 	=> END
 if not is_quest_started("magpie")
 	$> advance_quest("magpie")
-Magpie: Shiny. You have shiny.
+if get_opinion("magpie") < 0
+	Magpie: You are the one who does not pay. Show me the shiny first. Then we talk.
+else
+	Magpie: Shiny. You have shiny.
 - Give her the aspect of hate [if has_item("aspect_of_hate") and not is_quest_done("magpie") /]
 	$> remove_item("aspect_of_hate")
 	$> add_favor_from("magpie", 1)
@@ -593,6 +670,37 @@ Magpie: Shiny. You have shiny.
 	=> magpie_ledger
 - Keep it
 	Magpie: Stingy.
+=> END
+
+
+~ magpie_remembers
+## 1 /visit, each once.
+if get_fact("choice.hedge_lie", "") == "worked" and can_use("magpie.hedge_lie")
+	$> add_use("magpie.hedge_lie")
+	Magpie: You told the hedge you paid. I was sitting right there. It will count again, it always does.
+elif get_fact("choice.fairy_secret") and can_use("magpie.fairy_secret")
+	$> add_use("magpie.fairy_secret")
+	Magpie: The fairy wanted to know where you came from. I told her. I got a button for it.
+=> END
+
+
+~ magpie_collect
+## called in like hedge, see debt_collector.gd. costs more than hedge would have.
+Magpie: [#sanity_glitch] Found you. I counted. You are short.
+- Pay her [if get_sanity() > 40 /]
+	$> add_sanity(-40)
+	$> add_debt_to("magpie", -1)
+	She pecks at your forehead until something comes loose, and swallows it.
+	Magpie: I told you I was worse.
+- You owe me one too [if get_favor_from("magpie") >= 1 /]
+	$> add_favor_from("magpie", -1)
+	$> add_debt_to("magpie", -1)
+	$> advance_quest("magpie")
+	Magpie: Ugh. Fine. One for one.
+- Refuse
+	$> add_debt_to("magpie", 1)
+	$> add_opinion("magpie", -1)
+	Magpie: One more for me then. I like it when you people do that.
 => END
 
 
@@ -638,7 +746,13 @@ if get_fact("choice.ate_fairy_food")
 elif get_fact("ending.name_back")
 	You say your name at the door and it opens.
 	You walk out.
-elif get_favor_from("fairy") + get_favor_from("magpie") > get_debt_to("fairy") + get_debt_to("hedge")
+	if get_fact("lost.face")
+		Your neighbour is on the street. She asks who you are looking for.
+	elif get_fact("lost.hand")
+		You try to close the door behind you. It takes you a while to see why you cannot.
+	elif get_fact("lost.voice")
+		A woman is calling your name from a window. You wonder who she is.
+elif get_favor_from("fairy") + get_favor_from("magpie") > get_debt_to("fairy") + get_debt_to("hedge") + get_debt_to("magpie")
 	The door opens onto your street. It looks right.
 	Someone waves at you. You cannot remember their name, or yours.
 else
@@ -656,6 +770,10 @@ if get_fact("ending.name_back")
 	=> END
 Keeper: Your name is in one of these jars. I can find it. Not for free.
 Keeper: The others did not want theirs back.
+if get_fact("choice.tree_knocked")
+	Keeper: The one in the tree told you about the wall. They tell everyone. I should have used a thicker tree.
+if get_fact("choice.grey_debt")
+	Keeper: That grey jar is new. They said they were paying for somebody.
 - Trade a favor for it [if get_favor_from("fairy") + get_favor_from("magpie") > 0 /]
 	if get_favor_from("magpie") > 0
 		$> add_favor_from("magpie", -1)
@@ -665,11 +783,29 @@ Keeper: The others did not want theirs back.
 	Keeper: Fine.
 	The keeper opens a jar. You know your name again.
 - Trade some of you for it
-	$> add_sanity(-20)
-	$> set_fact("ending.name_back")
-	The keeper opens a jar and you feel sick. You know your name again.
+	Keeper: Which part? I have room for one.
+	- My face
+		$> set_fact("lost.face")
+		=> keeper_took_part
+	- My right hand
+		$> set_fact("lost.hand")
+		=> keeper_took_part
+	- How my mother sounds
+		$> set_fact("lost.voice")
+		Keeper: That one sits in the chest. Breathe out.
+		=> keeper_took_part
+	- None of it
+		Keeper: Then stop looking at the shelf.
 - Leave it
 	Keeper: It stays in the jar then.
+=> END
+
+
+~ keeper_took_part
+## for good. lost.* = hole in mirror tab of pause menu, see MirrorPage.
+$> set_fact("ending.name_back")
+The keeper opens one jar and closes another. You know your name again.
+Keeper: There is a mirror in the back of your book. I would not look today.
 => END
 
 

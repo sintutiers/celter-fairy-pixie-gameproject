@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Journal + settings tabs of pause menu, keeps last tab.
+## Journal, mirror + settings tabs of pause menu, keeps last tab.
 ## Real journal tab is hidden until [constant SaveKeys.REAL_JOURNAL_FACT] is set.
 class_name GameMenuTabs
 extends TabContainer

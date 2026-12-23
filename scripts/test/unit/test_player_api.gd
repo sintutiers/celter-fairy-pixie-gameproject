@@ -81,6 +81,15 @@ func test_sanity_stage_counts_like_fdd() -> void:
 	assert_eq(_api.get_sanity_stage(), 2)
 	_api.sanity.value = 10.0
 	assert_eq(_api.get_sanity_stage(), 3)
+
+
+# dialogue only calls add_sanity ∴ its losses must be felt too
+func test_negative_sanity_plays_hit_effects() -> void:
+	_api.sanity.value = 80.0
+	watch_signals(_api.sanity)
+	_api.add_sanity(-20.0)
+	assert_eq(_api.sanity.value, 60.0)
+	assert_signal_emitted_with_parameters(_api.sanity, "damaged", [20.0])
 #endregion
 
 

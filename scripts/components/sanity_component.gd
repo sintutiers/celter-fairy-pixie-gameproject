@@ -77,7 +77,7 @@ func get_current_sanity_ratio() -> float:
 	return value / max_sanity
 
 
-## 1 hit (enemy touch etc.). Drain + dialogue costs use add_sanity ∴ play ∅ hit effects.
+## 1 hit (enemy touch etc.). Drain uses add_sanity ∴ plays ∅ hit effects.
 func take_sanity_damage(amount: float) -> void:
 	if amount <= 0.0:
 		Log.error("take_sanity_damage(%s): amount must be above 0, use add_sanity to restore" % amount)

@@ -19,6 +19,12 @@ else
 		Cassie: A while. My hair was short when I got here. [ID:brdijciqw4uj4_ac8ec3]
 	- Say nothing [ID:brdijciqw4uj4_0a4fe5]
 		Cassie: Thats fine, we dont have to talk. Just breathe a bit louder so I can hear you. [ID:brdijciqw4uj4_404675]
+if is_quest_done("feed_tree") and can_use("cassie.tree")
+	$> add_use("cassie.tree")
+	if get_opinion("tree") < 0
+		Cassie: Were you mean to the tree? It hums when people are nice to it. It wasnt humming. And now its just quiet.
+	else
+		Cassie: The tree stopped humming. You gave it water, right? I gave it water too, the first time.
 Cassie: Theres a door behind me and I cant get it open. My hands dont work right anymore. Could you do it? [ID:brdijciqw4uj4_1e3b6f]
 - Help her [ID:brdijciqw4uj4_6d62a0]
 	$> add_sanity(10)

@@ -6,6 +6,9 @@ if get_quest_stage("feed_tree") >= 4 or is_quest_done("feed_tree")
 	% Nothing answers.
 	% A leaf comes down.
 	=> END
+## low sanity only, 1 chance: how to reach keeper in hollow.
+if get_sanity_stage() >= 2 and can_use("tree.knocking")
+	=>< tree_knocking
 if get_debt_to("tree") > 0
 	Tree: You still owe me bread. [ID:cjkrh3hqpi5wh_674083]
 	Tree: I would wait if I could. The roots will not. [ID:cjkrh3hqpi5wh_64fe77]
@@ -71,3 +74,17 @@ else
 	Tree: My roots are still dry. Do not worry about the grass, I need less room every time one drinks.
 => END
 
+
+~ tree_knocking
+$> add_use("tree.knocking")
+Something knocks from inside the trunk. Twice.
+- Knock back
+	$> set_fact("choice.tree_knocked")
+	$> add_journal_entry("forest_knocking")
+	Under the bark: [#sanity_glitch] You can hear me? Then you are bad enough already.
+	Under the bark: Further down there is one with jars. The wall in front of it is only there while you are well.
+	Tree: Who are you talking to?
+- Do not
+	It knocks once more, slower.
+	Tree: That is only the wood.
+=> END

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dq5r7n4mxqqoa" path="res://scripts/entities/interactable_thing.gd" id="5_thing"]
 [ext_resource type="Resource" uid="uid://xyndj6m2nwcq" path="res://mods/core/base/dialogue/world.dialogue" id="8_dialogue"]
+[ext_resource type="Script" uid="uid://jewrrjejwhhr" path="res://scripts/entities/debt_collector.gd" id="9_collector"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_endings_magpie"]
 albedo_color = Color(0.05, 0.05, 0.06, 1)
@@ -36,3 +37,7 @@ mesh = SubResource("Mesh_endings_magpie")
 [node name="Belly" type="MeshInstance3D" parent="." unique_id=873913521]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0.12)
 mesh = SubResource("Mesh_endings_belly")
+
+[node name="DebtCollector" type="Node" parent="."]
+script = ExtResource("9_collector")
+creditor = "magpie"

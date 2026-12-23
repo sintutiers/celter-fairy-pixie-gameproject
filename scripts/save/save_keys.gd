@@ -22,6 +22,8 @@ const OPINION_FACT_PREFIX: String = "opinion."
 const FAVOR_FACT_PREFIX: String = "favor."
 ## + npc, what player owes npc.
 const DEBT_FACT_PREFIX: String = "debt."
+## + part of player that was traded away, see [MirrorPage].
+const LOST_FACT_PREFIX: String = "lost."
 ## Unlocks real journal tab in pause menu, see [GameMenuTabs].
 const REAL_JOURNAL_FACT: String = "real_journal.found"
 ## + key, times one-off reward/limited trade was used, see [method PlayerApi.can_use].

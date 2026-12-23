@@ -59,7 +59,7 @@ func use_item(id: String) -> bool:
 	return _require_inventory() and inventory.use_inventory_item(ItemData.load_item_by_id(id))
 
 
-## Plays hit effects, add_sanity doesnt.
+## Plays hit effects.
 func take_sanity_damage(amount: float) -> void:
 	if not sanity:
 		Log.error("player has no SanityComponent, take_sanity_damage(%s) ignored" % amount)
@@ -68,8 +68,11 @@ func take_sanity_damage(amount: float) -> void:
 	sanity.take_sanity_damage(amount)
 
 
-## Negative drains.
+## Negative = [method take_sanity_damage].
 func add_sanity(amount: float) -> void:
+	if amount < 0.0:
+		take_sanity_damage(-amount)
+		return
 	if not sanity:
 		Log.error("player has no SanityComponent, add_sanity(%s) ignored" % amount)
 		return

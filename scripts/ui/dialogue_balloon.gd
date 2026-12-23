@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: EUPL-1.2
 ## Dialogue Manager balloon + tags. [code][#sanity_glitch][/code] = text of line trembles + flickers,
 ## [code][#jumpscare][/code] = slams jumpscare_texture over screen. Use rarely, if every line glitches it stops meaning anything.
+## Favor, debt or part of player changed hands = screen dims + short silence before next line.
 ## [codeblock]
 ## Fairy: [#sanity_glitch] There you are.
 ## [/codeblock]
@@ -14,6 +15,12 @@ const GLITCH_TAG: String = "sanity_glitch"
 const JUMPSCARE_TAG: String = "jumpscare"
 ## Other tag in .dialogue = typo, see [method ContentChecks.check_dialogue_files].
 const TAGS: Array[String] = [GLITCH_TAG, JUMPSCARE_TAG]
+## Change of these = deal.
+const DEAL_FACT_PREFIXES: Array[String] = [
+	SaveKeys.FAVOR_FACT_PREFIX,
+	SaveKeys.DEBT_FACT_PREFIX,
+	SaveKeys.LOST_FACT_PREFIX,
+]
 
 ## Max tilt, in degrees.
 @export var glitch_angle: float = 0.8
@@ -21,6 +28,15 @@ const TAGS: Array[String] = [GLITCH_TAG, JUMPSCARE_TAG]
 @export_range(0.0, 1.0) var glitch_flicker: float = 0.35
 ## Seconds between jitters.
 @export var glitch_interval: float = 0.08
+@export_group("Deal")
+## ∅ = silent.
+@export var deal_sound: AudioStream
+## Seconds of silence before next line, 0 = no deal effect.
+@export var deal_pause_time: float = 0.7
+@export_range(0.0, 1.0) var deal_dim: float = 0.6
+## Seconds, in + out.
+@export var deal_dim_time: float = 0.25
+
 @export_group("Jumpscare")
 @export var jumpscare_texture: Texture2D
 ## ∅ = silent.
@@ -42,16 +58,21 @@ const TAGS: Array[String] = [GLITCH_TAG, JUMPSCARE_TAG]
 
 var _is_glitching: bool = false
 var _glitch_timer: float = 0.0
+var _is_deal_pending: bool = false
 
 
 func _ready() -> void:
 	super()
+	GameState.events.fact_changed.connect(_on_fact_changed)
 	responses_menu.child_entered_tree.connect(_on_responses_menu_child_entered_tree)
 	# base balloon only shows/hides menu itself
 	responses_menu.visibility_changed.connect(func() -> void: %ResponsesPanel.visible = responses_menu.visible)
 
 
 func apply_dialogue_line() -> void:
+	if _is_deal_pending:
+		_is_deal_pending = false
+		await _play_deal()
 	_is_glitching = dialogue_line.has_tag(GLITCH_TAG)
 	if not _is_glitching:
 		dialogue_label.rotation = 0.0
@@ -59,6 +80,39 @@ func apply_dialogue_line() -> void:
 	if dialogue_line.has_tag(JUMPSCARE_TAG):
 		_play_jumpscare()
 	await super()
+
+
+# mutations run before their next line is applied ∴ only remembered here
+func _on_fact_changed(key: String, _value: Variant) -> void:
+	if deal_pause_time <= 0.0:
+		return
+	for prefix: String in DEAL_FACT_PREFIXES:
+		if key.begins_with(prefix):
+			_is_deal_pending = true
+
+
+# first child ∴ drawn under balloon
+func _play_deal() -> void:
+	# old options could be picked again during pause
+	responses_menu.hide()
+	balloon.hide()
+	var overlay: ColorRect = ColorRect.new()
+	overlay.color = Color.BLACK
+	overlay.modulate.a = 0.0
+	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(overlay)
+	move_child(overlay, 0)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if deal_sound:
+		SoundManager.stop_sound(deal_sound)
+		SoundManager.play_sound(deal_sound)
+		GameLog.write(&"audio", "play", deal_sound.resource_path.get_file())
+	var tween: Tween = overlay.create_tween()
+	tween.tween_property(overlay, ^"modulate:a", deal_dim, deal_dim_time)
+	tween.tween_interval(deal_pause_time)
+	tween.tween_property(overlay, ^"modulate:a", 0.0, deal_dim_time)
+	tween.tween_callback(overlay.queue_free)
+	await get_tree().create_timer(deal_dim_time + deal_pause_time).timeout
 
 
 func _on_responses_menu_response_selected(response: DialogueResponse) -> void:
