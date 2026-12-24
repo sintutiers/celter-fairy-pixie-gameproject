@@ -1,13 +1,13 @@
 ~ fairy
 $> add_journal_entry("hedgerow_fairy")
 if get_fact("choice.nail_kept")
-	Fairy: You still have that iron on you. Stay over there, please, unless you came to hand it over. [ID:c3r7el8kj7cjw_2441ce]
+	Fairy: You still have that iron on you, so stay over there, please, unless you came all this way to hand it over. [ID:c3r7el8kj7cjw_2441ce]
 	- Hand it over [ID:c3r7el8kj7cjw_2c5326]
 		$> remove_item("iron_nail")
 		$> set_fact("choice.nail_kept", false)
 		$> add_opinion("fairy", 1)
 		$> add_favor_from("fairy", 1)
-		Fairy: Finally. It was worth 2 to me before you made me wait. I owe you 1. [ID:c3r7el8kj7cjw_b406d1]
+		Fairy: Finally. It was worth 2 to me before you made me wait, so I owe you 1, and I think that is generous. [ID:c3r7el8kj7cjw_b406d1]
 	- Keep it [ID:c3r7el8kj7cjw_5ad3d5]
 		$> add_opinion("fairy", -1)
 		## ask again any time.
@@ -15,16 +15,16 @@ if get_fact("choice.nail_kept")
 	=> END
 if has_item("jar")
 	if get_fact("choice.jar_kept")
-		Fairy: You are still carrying my jar around. Has it said anything to you?
+		Fairy: You are still carrying my jar around, I see. Has it said anything to you?
 	else
-		Fairy: Is that my jar? Where did you find it? [ID:c3r7el8kj7cjw_a74234]
+		Fairy: Is that my jar? I have been looking everywhere for that. Where did you find it? [ID:c3r7el8kj7cjw_a74234]
 	- Give her the jar [ID:c3r7el8kj7cjw_702c0d]
 		$> remove_item("jar")
 		$> advance_quest("jar")
 		$> set_fact("choice.jar", "fairy")
 		$> add_favor_from("fairy", 1)
 		$> add_opinion("fairy", 1)
-		Fairy: Oh good, the lid is still on. I owe you 1 for that. [ID:c3r7el8kj7cjw_f359d2]
+		Fairy: Oh good, the lid is still on. I owe you 1 for that, and please wash your hands before you touch anything else. [ID:c3r7el8kj7cjw_f359d2]
 	- Open it here [ID:c3r7el8kj7cjw_18bad6]
 		$> remove_item("jar")
 		$> advance_quest("jar")
@@ -40,112 +40,116 @@ if is_quest_done("iron_nail")
 	=> fairy_ledger
 if get_quest_stage("iron_nail") == 1
 	if has_item("iron_nail")
-		Fairy: That is the one. Do not wave it about. Will you hand it over? [ID:c3r7el8kj7cjw_373dfc]
+		Fairy: That is the one, and please do not wave it about like that. Will you hand it over? [ID:c3r7el8kj7cjw_373dfc]
 		- Give the nail [ID:c3r7el8kj7cjw_df227d]
 			$> remove_item("iron_nail")
 			$> advance_quest("iron_nail")
 			$> add_opinion("fairy", 1)
 			$> add_favor_from("fairy", 2)
-			Fairy: Drop it over there, I am not touching that. I owe you 2. Come and ask when you want something. [ID:c3r7el8kj7cjw_34b9fb]
+			Fairy: Just drop it over there somewhere, I am not touching that. I owe you 2 now, so come and ask when there is something you want. [ID:c3r7el8kj7cjw_34b9fb]
 		- Keep it [ID:c3r7el8kj7cjw_18c967]
 			$> set_fact("choice.nail_kept")
 			$> advance_quest("iron_nail")
 			$> add_opinion("fairy", -2)
 			## she still takes the nail later, for 1 favor.
-			Fairy: Suit yourself. Do not come near me with it. [ID:c3r7el8kj7cjw_a39081]
+			Fairy: Suit yourself, but do not come near me with it. [ID:c3r7el8kj7cjw_a39081]
 	else
-		Fairy: And the nail? You did not bring it. [ID:c3r7el8kj7cjw_4616ec]
+		Fairy: And the nail? You seem to have come all the way back without it. [ID:c3r7el8kj7cjw_4616ec]
 	=> END
 if get_quest_stage("iron_nail") == 0
-	Fairy: It is in the stump left of the tree, a long way ahead. Bring some hate, it does not come out without. [ID:c3r7el8kj7cjw_8d9458]
+	Fairy: It is in the stump left of the tree, which is quite a long way ahead, and do bring some hate because it does not come out without. [ID:c3r7el8kj7cjw_8d9458]
 	=> END
 if not get_level_flag("showcase.fairy_met")
 	$> set_level_flag("showcase.fairy_met")
-	% Fairy: Oh, a human. We do not get many anymore. [ID:c3r7el8kj7cjw_3185b0]
-	% Fairy: You look awful. Did you sleep outside? [ID:c3r7el8kj7cjw_e7f546]
+	% Fairy: Oh, a human. Do mind the hedge, because it grabs. [ID:c3r7el8kj7cjw_3185b0]
+	% Fairy: You look awful, if you do not mind me saying. Did you sleep outside? [ID:c3r7el8kj7cjw_e7f546]
 	Fairy: Where did you come from? [ID:c3r7el8kj7cjw_7f8e6a]
 	- I do not remember. [if get_sanity_stage() <= 1 /] [ID:c3r7el8kj7cjw_9ba814]
 		$> add_opinion("fairy", 1)
-		Fairy: No, you lot never do. [ID:c3r7el8kj7cjw_4af508]
+		Fairy: That is all right, and it makes you a lot easier to talk to. [ID:c3r7el8kj7cjw_4af508]
 	- You know where. You sent me here. [if get_sanity_stage() > 1 /] [ID:c3r7el8kj7cjw_9e0744]
 		$> add_opinion("fairy", -1)
 		$> add_sanity(-5)
 		Fairy: That does sound like me. [ID:c3r7el8kj7cjw_954e25]
 	- Not telling. [ID:c3r7el8kj7cjw_712625]
 		$> set_fact("choice.fairy_secret")
-		Fairy: Fine. I will ask someone else. [ID:c3r7el8kj7cjw_c27147]
-Fairy: Could you do something for me? There is an iron nail stuck in a stump and I cannot touch it. Pull it out and bring it here. [ID:c3r7el8kj7cjw_267119]
+		Fairy: Fine, then I will ask somebody else. There is always somebody who saw. [ID:c3r7el8kj7cjw_c27147]
+Fairy: Could you do something for me? There is an iron nail stuck in a stump and I cannot touch it, so if you pulled it out and brought it here I would owe you for it. [ID:c3r7el8kj7cjw_267119]
 - Deal [ID:c3r7el8kj7cjw_6420a6]
 	$> advance_quest("iron_nail")
 	$> set_level_flag("showcase.nail_wanted")
 	$> add_opinion("fairy", 1)
-	Fairy: Lovely. The stump is left of the tree. Bring some hate, it does not come out without. [ID:c3r7el8kj7cjw_df1934]
+	Fairy: Lovely. The stump is left of the tree, and do bring some hate, because it does not come out without. [ID:c3r7el8kj7cjw_df1934]
 - No [ID:c3r7el8kj7cjw_98da7f]
 	$> add_opinion("fairy", -1)
-	Fairy: No? Well, I will still be here. [ID:c3r7el8kj7cjw_d4b17d]
+	Fairy: No? Well, I will still be here when you change your mind. [ID:c3r7el8kj7cjw_d4b17d]
 => END
 
 
 ~ fairy_ledger
 if get_opinion("fairy") < 0
-	Fairy: Oh, it is you. Do not expect my best. [ID:c3r7el8kj7cjw_b1b573]
+	Fairy: Oh, it is you. I will help you because I have to, but do not expect my best. [ID:c3r7el8kj7cjw_b1b573]
 if get_fact("choice.cassie_told") and can_use("fairy.cassie_told")
 	$> add_use("fairy.cassie_told")
-	Fairy: Cassie has been telling you about the gate. She is right, you know. I would only have told you if you asked.
+	Fairy: Cassie has been telling you about the gate, and she is right. I would have told you myself if you had asked.
 Fairy: Let me see. I owe you {{get_favor_from("fairy")}} and you owe me {{get_debt_to("fairy")}}. [ID:c3r7el8kj7cjw_7c2895]
 - Tell me something useful. (1 favor) [if get_favor_from("fairy") >= 1 /] [ID:c3r7el8kj7cjw_7acd9b]
 	$> add_favor_from("fairy", -1)
-	## under sanity 50 touching the shape is safe.
-	Fairy: That thing past the red line, the one with your face? If your head is bad enough you can put your hand right through it. [ID:c3r7el8kj7cjw_d02196]
+	if get_fact("tutorial.left_forest")
+		## shape is only in showcase. keeper = hollow.
+		Fairy: The one who keeps your name sits behind a wall, further down, and if your head is bad enough there is no wall at all.
+	else
+		## under sanity 50 touching the shape is safe.
+		Fairy: You know that thing past the red line, the one with your face? If your head is bad enough you can put your hand right through it. [ID:c3r7el8kj7cjw_d02196]
 ## pays 15 sanity, 10 when her opinion is under 0.
 - Make my head quiet. (1 favor) [if get_favor_from("fairy") >= 1 /] [ID:c3r7el8kj7cjw_8bda19]
 	$> add_favor_from("fairy", -1)
 	if get_opinion("fairy") < 0
 		$> add_sanity(10)
-		Fairy: There. You did not say how much of it you wanted. [ID:c3r7el8kj7cjw_814caa]
+		Fairy: There. You never did say how much of it you wanted. [ID:c3r7el8kj7cjw_814caa]
 	else
 		$> add_sanity(15)
-		Fairy: There you go. It wears off. [ID:c3r7el8kj7cjw_74fb37]
+		Fairy: There you go. I should have said first that it wears off. [ID:c3r7el8kj7cjw_74fb37]
 ## up to 3 debts. she takes 25 sanity each at the gate.
 - Make my head quiet, I will pay later. [if get_debt_to("fairy") < 3 and can_trade_with("fairy") /] [ID:c3r7el8kj7cjw_0c4aa7]
 	$> add_debt_to("fairy", 1)
 	$> add_trade_with("fairy")
 	$> add_sanity(20)
-	Fairy: Of course. You can pay me at the gate. [ID:c3r7el8kj7cjw_9507a5]
+	Fairy: Of course you can. You can pay me at the gate, whenever you get there. [ID:c3r7el8kj7cjw_9507a5]
 - Call it even. (1 favor for 1 debt) [if get_favor_from("fairy") >= 1 and get_debt_to("fairy") >= 1 /] [ID:c3r7el8kj7cjw_3aee13]
 	$> add_favor_from("fairy", -1)
 	$> add_debt_to("fairy", -1)
 	$> add_opinion("fairy", -1)
-	Fairy: Fine. I was looking forward to that one. [ID:c3r7el8kj7cjw_c95246]
+	Fairy: Fine. I was rather looking forward to that one. [ID:c3r7el8kj7cjw_c95246]
 ## pays a debt first, else she owes 1. red pile never runs out.
 - Do you want this hate? [if has_item("aspect_of_hate") and can_trade_with("fairy") /] [ID:c3r7el8kj7cjw_f5210e]
 	$> remove_item("aspect_of_hate")
 	$> add_trade_with("fairy")
 	if get_debt_to("fairy") > 0
 		$> add_debt_to("fairy", -1)
-		Fairy: Yes please. That is one debt off. [ID:c3r7el8kj7cjw_092cee]
+		Fairy: Yes please, I will take that off your hands. That is one debt gone. [ID:c3r7el8kj7cjw_092cee]
 	else
 		$> add_favor_from("fairy", 1)
-		Fairy: Oh, this is a good one. I owe you 1 more. [ID:c3r7el8kj7cjw_40a030]
+		Fairy: Oh, this is a good one. Where do you find these? I owe you 1 more. [ID:c3r7el8kj7cjw_40a030]
 ## right answer pays once. wrong ones cost sanity and can be retried.
 - Ask me something. [if get_sanity_stage() > 1 and get_fact("choice.fairy_risk", "") != "right" /] [ID:c3r7el8kj7cjw_c35f1e]
-	Fairy: All right. What is holding the gate shut? [ID:c3r7el8kj7cjw_f81609]
+	Fairy: All right. What kept the gate by the big tree shut? [ID:c3r7el8kj7cjw_f81609]
 	- Roots [ID:c3r7el8kj7cjw_14d622]
 		$> set_fact("choice.fairy_risk", "right")
 		$> add_favor_from("fairy", 1)
-		Fairy: Yes. I thought that was a hard one. I owe you 1 more. [ID:c3r7el8kj7cjw_e1264a]
+		Fairy: Yes, it was the roots, and I thought that was a hard one. I owe you 1 more. [ID:c3r7el8kj7cjw_e1264a]
 	- Iron [ID:c3r7el8kj7cjw_98716f]
 		$> set_fact("choice.fairy_risk", "wrong")
 		$> add_sanity(-15)
-		Fairy: Iron? No. I would have moved house. Try again. [ID:c3r7el8kj7cjw_532189]
+		Fairy: Iron? No, I would have moved house. Try again. [ID:c3r7el8kj7cjw_532189]
 	- A key [ID:c3r7el8kj7cjw_4c079d]
 		$> set_fact("choice.fairy_risk", "wrong")
 		$> add_sanity(-15)
-		Fairy: It does not even have a keyhole. Try again. [ID:c3r7el8kj7cjw_5c3ada]
+		Fairy: A key? It does not even have a keyhole. Try again. [ID:c3r7el8kj7cjw_5c3ada]
 ## flavor, no effect.
-- What happened to the last human? [ID:c3r7el8kj7cjw_171d60]
-	Fairy: They ran out of things to give me. Lovely handwriting though. [ID:c3r7el8kj7cjw_86e561]
+- What is your name? [ID:c3r7el8kj7cjw_171d60]
+	Fairy: That is a very rude thing to ask somebody who has been this nice to you. [ID:c3r7el8kj7cjw_86e561]
 - Leave [ID:c3r7el8kj7cjw_a02886]
-	Fairy: Goodbye. Watch the step. [ID:c3r7el8kj7cjw_b4a6e9]
+	Fairy: Goodbye, and watch the step on your way out. [ID:c3r7el8kj7cjw_b4a6e9]
 => END
 

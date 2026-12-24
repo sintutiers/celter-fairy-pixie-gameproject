@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_item")
-display_name = "Showcase Key"
-description = "From Cassie, for the door behind her."
+display_name = "Cassies Key"
+description = "For the door behind her. A bit sticky."
 consumed_on_use = false
 is_quest_item = true

@@ -26,7 +26,7 @@ if get_debt_to("fairy") > 0
 	$> set_fact("debt.fairy", 0)
 	$> add_opinion("fairy", -1)
 	Fairy: [#sanity_glitch] There you are.
-	Fairy: [#sanity_glitch] You still owed me. That is us even now.
+	Fairy: [#sanity_glitch] You still owed me, and now we are even.
 ## fact ends level ∴ fade goes first.
 $> stage.fade_out(1.5)
 $> set_fact("hedgerow.left")

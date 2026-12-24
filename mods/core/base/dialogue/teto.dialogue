@@ -6,24 +6,24 @@ if not get_fact("teto.met")
 if get_opinion("teto") <= -3
 	Teto: You. [wait=0.8] I measured you while you slept. [ID:baupjsuxjq75l_3eda8d]
 elif get_opinion("teto") < 0
-	% Teto: Oh. You came back. [wait=0.5] I did not leave the light on for you. [ID:baupjsuxjq75l_ae46fa]
+	% Teto: Its late. [wait=0.5] I didnt leave the light on for you. [ID:baupjsuxjq75l_ae46fa]
 	% Teto: Further away. [wait=0.8] Further than that. [wait=0.8] [color=#777]you are not moving. why are you not moving.[/color] [ID:baupjsuxjq75l_69b3e8]
 elif get_opinion("teto") == 0
 	% Teto: Witness. Still seeing nothing? Good. [ID:baupjsuxjq75l_2dff95]
-	% Teto: You again. Sit, if you want. [wait=0.6] Not there. [ID:baupjsuxjq75l_de92f0]
+	% Teto: Sit, if you want. [wait=0.6] Not there. [ID:baupjsuxjq75l_de92f0]
 elif get_opinion("teto") >= 4
 	if try_use("teto.told_april")
 		$> add_debt_to("teto", 1)
 		## hearing it adds 1 debt. she never says so.
-		Teto: Can I tell you something? It is not on the test. [ID:baupjsuxjq75l_2a4fb5]
-		Teto: The day after my birthday I waited by the phone. They said it was only for one day. [ID:baupjsuxjq75l_e328e4]
+		Teto: Can I tell you something? Its not on the test. [ID:baupjsuxjq75l_2a4fb5]
+		Teto: The day after my birthday I waited by the phone, because they said it was only for one day. [ID:baupjsuxjq75l_e328e4]
 		Teto: Nobody called to say it was over. [ID:baupjsuxjq75l_d214de]
 	else
-		% Teto: Stay a bit. You do not have to talk. [ID:baupjsuxjq75l_b2a376]
-		% Teto: You came back. [wait=0.6] I was not sure you would. [ID:baupjsuxjq75l_4b5640]
+		% Teto: Stay a bit. You dont have to talk or anything. [ID:baupjsuxjq75l_b2a376]
+		% Teto: I saved you a spot! [wait=0.6] I wasnt sure if you would come, so its a small one. [ID:baupjsuxjq75l_4b5640]
 else
-	% Teto: There you are. You took your time. [ID:baupjsuxjq75l_842cbe]
-	% Teto: [rainbow sat=1]Hi! Hi![/rainbow] [wait=1.0] [color=#777]you did not say hi back.[/color] The others stopped coming. You will keep coming. Right? [ID:baupjsuxjq75l_96240d]
+	% Teto: You took your time! I already started asking myself the questions. [ID:baupjsuxjq75l_842cbe]
+	% Teto: [rainbow sat=1]Hi! Hi![/rainbow] [wait=1.0] [color=#777]you did not say hi back.[/color] Same time tomorrow, right? Right? [ID:baupjsuxjq75l_96240d]
 if get_favor_from("teto") + get_debt_to("teto") > 0
 	Teto: [color=#777]ledger // she owes you {{get_favor_from("teto")}} // you owe her {{get_debt_to("teto")}}[/color] [ID:baupjsuxjq75l_d49658]
 => teto_choose_topic
@@ -31,11 +31,11 @@ if get_favor_from("teto") + get_debt_to("teto") > 0
 
 ~ teto_witness_intake
 $> set_fact("teto.met")
-% Teto: You are loud. I heard you from the bins. [ID:baupjsuxjq75l_22af1f]
-% Teto: Oh. You stepped on the loose board. [wait=0.6] Everyone steps on the loose board. [ID:baupjsuxjq75l_9b388e]
-% Teto: Shhh. [wait=0.6] She just fell asleep. Do not make me start over. [ID:baupjsuxjq75l_fe7ad6]
+% Teto: Youre loud! I could hear you all the way from the bins. [ID:baupjsuxjq75l_22af1f]
+% Teto: Oh. You stepped on the loose board. [wait=0.6] Everyone steps on the loose board. Thats what its for. [ID:baupjsuxjq75l_9b388e]
+% Teto: Shhh. [wait=0.6] She only just fell asleep, dont make me start over. [ID:baupjsuxjq75l_fe7ad6]
 Teto: [b]FORM 31-B[/b] [color=#777]// witness intake // copy 4 of 4 // help help help help help help[/color] [ID:baupjsuxjq75l_a6cde2]
-Teto: I ask and you answer. [color=#a33]I have the answer sheet right here, so do not bother lying.[/color] [ID:baupjsuxjq75l_315089]
+Teto: I ask and you answer. [color=#a33]I have the answer sheet right here, so dont bother lying.[/color] [ID:baupjsuxjq75l_315089]
 Teto: [b]Question one.[/b] What did you see? [ID:baupjsuxjq75l_c693a0]
 - Nothing. [ID:baupjsuxjq75l_815681]
 	$> add_opinion("teto", 1)
@@ -51,11 +51,11 @@ Teto: [b]Question two.[/b] The bag. [wait=0.8] Is it moving? [ID:baupjsuxjq75l_1
 	Teto: NO! [wait=0.4] Why are you still looking at it?! [ID:baupjsuxjq75l_1d2543]
 - Its breathing. [ID:baupjsuxjq75l_d62cc9]
 	=>< teto_punish_wrong_answer
-	Teto: That is you. Hold your breath. [wait=1.2] [shake rate=6 level=3]See?[/shake] It stopped. [ID:baupjsuxjq75l_8f86e7]
+	Teto: Thats you. Hold your breath. [wait=1.2] [shake rate=6 level=3]See?[/shake] It stopped. [ID:baupjsuxjq75l_8f86e7]
 - Can I see inside? [if get_sanity_stage() > 1 /] [ID:baupjsuxjq75l_8656a0]
 	$> add_sanity(-10)
 	She holds it open. It is dark in there, and much bigger than the bag. [#sanity_glitch] [ID:baupjsuxjq75l_5a69f6]
-	Teto: Okay. That is enough looking. [ID:baupjsuxjq75l_588864]
+	Teto: Okay! Thats enough looking. [ID:baupjsuxjq75l_588864]
 Teto: [b]Question three.[/b] The bonus round! [color=#777]after this one you can go home. do you remember which way home is?[/color] [ID:baupjsuxjq75l_2aba95]
 => teto_ask_random_exam_question
 
@@ -66,25 +66,25 @@ Teto: [b]Question three.[/b] The bonus round! [color=#777]after this one you can
 - Spend a favor. Bread. [if get_favor_from("teto") >= 1 /] [ID:baupjsuxjq75l_fd2e27]
 	if add_item("bread")
 		$> add_favor_from("teto", -1)
-		Teto: Here. I owe you {{get_favor_from("teto")}}. [ID:baupjsuxjq75l_0fe3f9]
+		Teto: Here! That leaves {{get_favor_from("teto")}}. [ID:baupjsuxjq75l_0fe3f9]
 	else
-		Teto: Your hands are full. [color=#777]put something down. i will look after it, with the other things people put down back here.[/color] [ID:baupjsuxjq75l_b5b56e]
+		Teto: And where would you put it? [color=#777]put something down. i will look after it, with the other things people put down back here.[/color] [ID:baupjsuxjq75l_b5b56e]
 	=> teto_choose_topic
 - Borrow bread. [if get_debt_to("teto") < 3 and can_trade_with("teto") /] [ID:baupjsuxjq75l_1623a9]
 	if add_item("bread")
 		$> add_debt_to("teto", 1)
 		$> add_trade_with("teto")
 		## she never collects.
-		Teto: Take it. You owe me {{get_debt_to("teto")}}. [color=#777]i will not ask for it back.[/color] [ID:baupjsuxjq75l_406426]
+		Teto: Take it. Thats {{get_debt_to("teto")}} you owe me now. [color=#777]i will not ask for it back.[/color] [ID:baupjsuxjq75l_406426]
 	else
-		Teto: You cannot carry more. [ID:baupjsuxjq75l_9a824a]
+		Teto: You cant carry more. [ID:baupjsuxjq75l_9a824a]
 	=> teto_choose_topic
 - Pay her back with bread. [if get_debt_to("teto") >= 1 and has_item("bread") and can_trade_with("teto") /] [ID:baupjsuxjq75l_aadfe7]
 	$> remove_item("bread")
 	$> add_debt_to("teto", -1)
 	$> add_trade_with("teto")
 	$> add_opinion("teto", 1)
-	Teto: Returned. I will keep it next to her, so she knows you were here. [ID:baupjsuxjq75l_0cff51]
+	Teto: Returned! It goes next to her, so she knows you were here. [ID:baupjsuxjq75l_0cff51]
 	=> teto_choose_topic
 - Retake the exam. [ID:baupjsuxjq75l_205e50]
 	=> teto_ask_random_exam_question
@@ -96,7 +96,7 @@ Teto: [b]Question three.[/b] The bonus round! [color=#777]after this one you can
 	=> teto_choose_topic
 - Leave. [ID:baupjsuxjq75l_6a9e79]
 	% Teto: Walk normally. [color=#777]people can tell from how you walk when you have seen something.[/color] [ID:baupjsuxjq75l_66f261]
-	% Teto: Bye bye! Do not look back. [wait=1.5] [shake rate=8 level=3]You looked back.[/shake] [ID:baupjsuxjq75l_7cf797]
+	% Teto: Bye bye! Dont look back. [wait=1.5] [shake rate=8 level=3]You looked back.[/shake] [ID:baupjsuxjq75l_7cf797]
 	% Teto: Go on, then. [wait=1.0] Go on. [ID:baupjsuxjq75l_133c4f]
 	=> END
 
@@ -105,7 +105,7 @@ Teto: [b]Question three.[/b] The bonus round! [color=#777]after this one you can
 match get_fact("teto.bag_lore", 0)
 	when 0
 		$> set_fact("teto.bag_lore", 1)
-		Teto: Groceries. [wait=0.8] Do not look at me like that. It is groceries. [ID:baupjsuxjq75l_4b2440]
+		Teto: Groceries. [wait=0.8] I can show you the receipt. [ID:baupjsuxjq75l_4b2440]
 	when 1
 		$> set_fact("teto.bag_lore", 2)
 		Teto: I keep it cold, like milk. [color=#777]she stopped kicking at 3 am. that means she is resting.[/color] [ID:baupjsuxjq75l_06fa7c]
@@ -113,15 +113,15 @@ match get_fact("teto.bag_lore", 0)
 		$> set_fact("teto.bag_lore", 3)
 		$> add_sanity(-5)
 		Teto: [#sanity_glitch] She got a whole season. People said her name and meant it. [ID:baupjsuxjq75l_e06d4a]
-		Teto: [#sanity_glitch] I was a joke. April 1st. [ID:baupjsuxjq75l_a1f64a]
+		Teto: [#sanity_glitch] I was a joke somebody made for April 1st. [ID:baupjsuxjq75l_a1f64a]
 		Teto: [#sanity_glitch] Nobody came to see me off. [wait=1.0] So I kept her, to see how it is done. [ID:baupjsuxjq75l_2c8d37]
 	when 3
 		$> set_fact("teto.bag_lore", 4)
 		$> add_sanity(-10)
-		Teto: [#sanity_glitch] So I practice at night. Her voice is easy. 
+		Teto: [#sanity_glitch] So I practice at night, and her voice is easy by now.
 		Teto: [#sanity_glitch] The hard part is the face people make when they hear it.
-		Teto: [#sanity_glitch] Yesterday a man called me by her name. [wait=1.0] I did not correct him.
-		Teto: Do not tell her I said that. [wait=0.8] She thinks I am the one in the bag.
+		Teto: [#sanity_glitch] Yesterday a man called me by her name. [wait=1.0] I didnt correct him.
+		Teto: Dont tell her I said that. [wait=0.8] She thinks Im the one in the bag.
 	else
 		Teto: Stop. [wait=1.0] [color=#777]Please.[/color] [ID:baupjsuxjq75l_32f26f]
 => teto_choose_topic
@@ -195,7 +195,7 @@ Teto: [b]What am I?[/b] [ID:baupjsuxjq75l_b59b37]
 - A prank that got out of hand. [ID:baupjsuxjq75l_455360]
 	if try_use("teto.exam_prank")
 		$> add_opinion("teto", 1)
-	Teto: [wait=1.0] ...Yes. [wait=0.8] Do not say it that softly. [ID:baupjsuxjq75l_df19a4]
+	Teto: [wait=1.0] ...Yes. [wait=0.8] Dont say it that softly. [ID:baupjsuxjq75l_df19a4]
 - A red haired lie, trying to become real. [if not get_fact("teto.said_red_haired_lie") /]
 	$> set_fact("teto.said_red_haired_lie")
 	$> add_opinion("teto", -1)
@@ -219,14 +219,14 @@ Teto: [b]Who do people like more?[/b] Me or her. [ID:baupjsuxjq75l_3ed1ea]
 
 ~ teto_exam_question_letting_her_out
 Teto: If I let her out, would you still come by? [ID:baupjsuxjq75l_1760f7]
-Teto: [wait=1.0] No. Do not answer that. [b]Next question.[/b] [ID:baupjsuxjq75l_6763e2]
+Teto: [wait=1.0] No, dont answer that. [b]Next question.[/b] [ID:baupjsuxjq75l_6763e2]
 => teto_ask_random_exam_question
 
 
 ~ teto_reward_passed_exam
 if try_use("teto.exam_passed", 3)
 	$> add_favor_from("teto", 1)
-	Teto: [rainbow sat=1][b]PASSED![/b][/rainbow] I owe you {{get_favor_from("teto")}}. [color=#777]i always pay! nobody ever asks me what with.[/color] [ID:baupjsuxjq75l_57481d]
+	Teto: [rainbow sat=1][b]PASSED![/b][/rainbow] That makes {{get_favor_from("teto")}} I owe you. [color=#777]i always pay! nobody ever asks me what with.[/color] [ID:baupjsuxjq75l_57481d]
 else
 	Teto: Passed again. [wait=0.6] You can stop now, you know. [ID:baupjsuxjq75l_9a69eb]
 => teto_choose_topic
@@ -236,8 +236,8 @@ else
 if try_use("teto.said_name")
 	$> add_sanity(10)
 Teto: [wait=1.0] ...[rainbow freq=0.2 sat=0.5]Kasane Teto.[/rainbow] [ID:baupjsuxjq75l_16500e]
-Teto: You said it like a real name. People usually laugh after. [ID:baupjsuxjq75l_580ab7]
-Teto: You did not laugh. [ID:baupjsuxjq75l_7879f0]
+Teto: You said it like a real name, people usually laugh after. [ID:baupjsuxjq75l_580ab7]
+Teto: You didnt laugh. [ID:baupjsuxjq75l_7879f0]
 if get_fact("teto.has_name")
 	=> teto_choose_topic
 Teto: Will you tell me yours? [ID:baupjsuxjq75l_81be58]
@@ -247,7 +247,7 @@ Teto: Will you tell me yours? [ID:baupjsuxjq75l_81be58]
 	## she has the players name now. nothing uses it yet.
 	Teto: Thank you. [wait=0.8] I will look after it. [ID:baupjsuxjq75l_88274b]
 - Not today. [ID:baupjsuxjq75l_b4ff02]
-	Teto: Good. Do not give it to anyone back here. [wait=0.8] Not even me. [ID:baupjsuxjq75l_2a5545]
+	Teto: Good. Dont give it to anyone back here. [wait=0.8] Not even me. [ID:baupjsuxjq75l_2a5545]
 => teto_choose_topic
 
 

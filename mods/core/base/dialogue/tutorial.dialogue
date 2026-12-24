@@ -23,7 +23,7 @@ $> add_journal_entry("forest_gate")
 The roots let go of the gate one at a time.
 if get_debt_to("tree") > 0
 	$> set_fact("debt.tree", 0)
-	One of them has your hand in it. It does not let go of that.
+	One of them has your hand in it, and that one holds on.
 	You never brought the bread.
 $> stage.fade_out(1.5)
 => END
@@ -32,7 +32,7 @@ $> stage.fade_out(1.5)
 ~ sanity_zero_woke
 ## see SanityZeroRule, wakes at tree/on safe point by candle.
 if get_fact("sanity_zero.times", 0) == 1
-	You wake up in green grass. You did not walk here.
+	You wake up in green grass, somewhere you did not lie down.
 	Your head is quiet again.
 else
 	You wake up somewhere else again. There is dirt under your nails.
@@ -49,7 +49,7 @@ You sit down between the roots. They make room for you.
 
 ~ forest_gate_locked
 $> add_journal_entry("forest_gate")
-Roots hold the gate shut. They tighten when you touch them.
+Roots hold the gate shut, and they tighten when you touch them.
 if not is_quest_started("feed_tree")
 	Back in the clearing a tree is leaning toward where you woke up.
 => END

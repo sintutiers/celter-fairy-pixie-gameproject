@@ -31,8 +31,8 @@ shape = SubResource("BoxShape3D_d7as6")
 
 [node name="Label" type="Label3D" parent="." unique_id=572916327]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9355738, 0.45380402)
-pixel_size = 0.03
-text = "A GATE"
+pixel_size = 0.01
+text = "cassies door"
 font_size = 48
 
 [node name="Leaf" type="CSGBox3D" parent="." unique_id=572916400]

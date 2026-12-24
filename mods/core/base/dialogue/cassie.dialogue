@@ -7,7 +7,7 @@ if has_item("showcase_key")
 if get_opinion("cassie") < 0
 	Cassie: Oh. You. Last time you just walked off, I was still talking. [ID:brdijciqw4uj4_cdc942]
 elif get_level_flag("showcase.met")
-	Cassie: You came back! Or were you here before? Give me your hand a second. [ID:brdijciqw4uj4_74cd88]
+	Cassie: Hi again! Or was that somebody else? Give me your hand a second. [ID:brdijciqw4uj4_74cd88]
 else
 	Cassie: Oh, hi. Stay there a second, please. People wander off when I blink. [ID:brdijciqw4uj4_76e465]
 	% Cassie: Sorry, Im staring. Im really bad with faces. [ID:brdijciqw4uj4_dfac0a]
