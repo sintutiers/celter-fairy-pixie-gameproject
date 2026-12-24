@@ -15,6 +15,7 @@
 [ext_resource type="PackedScene" path="res://mods/core/base/entities/block_label.tscn" id="700_label"]
 [ext_resource type="Script" uid="uid://jxo52cntqh65" path="res://scripts/entities/sanity_zero_rule.gd" id="701_zero_rule"]
 [ext_resource type="Resource" uid="uid://chxmxwk2fsirw" path="res://mods/core/base/dialogue/tutorial.dialogue" id="702_wake_dialogue"]
+[ext_resource type="Script" uid="uid://dq5r7n4mxqqoa" path="res://scripts/entities/interactable_thing.gd" id="703_thing"]
 [ext_resource type="Script" path="res://scripts/entities/level_border.gd" id="800_border"]
 
 [sub_resource type="BoxShape3D" id="Shape_roof_zone_2_CassieRoom"]
@@ -116,12 +117,16 @@ albedo_color = Color(0.3, 0.33, 0.36, 1)
 [sub_resource type="StandardMaterial3D" id="Mat_bark"]
 albedo_color = Color(0.25, 0.2, 0.16, 1)
 
-[node name="Hedgerow" type="Node3D" unique_id=1958548100]
+[sub_resource type="BoxShape3D" id="Shape_intro"]
+size = Vector3(2, 3, 2)
+
+[node name="Hedgerow" type="Node3D" unique_id=1958548100 node_paths=PackedStringArray("intro")]
 script = ExtResource("1_level")
 next_level_path = "res://mods/core/base/levels/hollow.tscn"
 skips_won_screen = true
 loses_on_sanity_zero = false
 win_fact = "hedgerow.left"
+intro = NodePath("World/Intro")
 
 [node name="LevelRig" parent="." unique_id=311439263 instance=ExtResource("2_rig")]
 
@@ -197,6 +202,20 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 4)
 script = ExtResource("3_spawner")
 
 [node name="Player" parent="World/PlayerSpawner" unique_id=752266634 instance_placeholder="res://mods/core/base/entities/player.tscn"]
+
+[node name="Intro" type="Node3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 4)
+script = ExtResource("703_thing")
+free_after = true
+persistent_id = "hedgerow_intro"
+auto = true
+dialogue = ExtResource("20_dialogue")
+dialogue_cue = "hedgerow_intro"
+
+[node name="Zone" type="Area3D" parent="World/Intro"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/Intro/Zone"]
+shape = SubResource("Shape_intro")
 
 [node name="CalmStart" type="Area3D" parent="World" unique_id=1712045651]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, 3)

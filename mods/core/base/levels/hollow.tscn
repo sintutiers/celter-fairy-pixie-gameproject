@@ -13,6 +13,8 @@
 [ext_resource type="PackedScene" path="res://mods/core/base/entities/block_label.tscn" id="700_label"]
 [ext_resource type="Script" uid="uid://jxo52cntqh65" path="res://scripts/entities/sanity_zero_rule.gd" id="701_zero_rule"]
 [ext_resource type="Resource" uid="uid://chxmxwk2fsirw" path="res://mods/core/base/dialogue/tutorial.dialogue" id="702_wake_dialogue"]
+[ext_resource type="Script" uid="uid://dq5r7n4mxqqoa" path="res://scripts/entities/interactable_thing.gd" id="703_thing"]
+[ext_resource type="Resource" path="res://mods/core/base/dialogue/world.dialogue" id="704_world"]
 [ext_resource type="Script" path="res://scripts/entities/level_border.gd" id="800_border"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_28nqq"]
@@ -111,13 +113,17 @@ albedo_color = Color(0.23, 0.18, 0.18, 1)
 [sub_resource type="BoxShape3D" id="Shape_1"]
 size = Vector3(60, 20, 12)
 
-[node name="Hollow" type="Node3D" unique_id=1234770972]
+[sub_resource type="BoxShape3D" id="Shape_intro"]
+size = Vector3(2, 3, 2)
+
+[node name="Hollow" type="Node3D" unique_id=1234770972 node_paths=PackedStringArray("intro")]
 script = ExtResource("1_level")
 loses_on_sanity_zero = false
 end_facts = Dictionary[String, String]({
 "ending.other_way": "",
 "ending.way_out": "choice.ate_fairy_food"
 })
+intro = NodePath("World/Intro")
 
 [node name="LevelRig" parent="." unique_id=369174702 instance=ExtResource("2_rig")]
 
@@ -193,6 +199,20 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 4)
 script = ExtResource("3_spawner")
 
 [node name="Player" parent="World/PlayerSpawner" unique_id=1961694394 instance_placeholder="res://mods/core/base/entities/player.tscn"]
+
+[node name="Intro" type="Node3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 4)
+script = ExtResource("703_thing")
+free_after = true
+persistent_id = "hollow_intro"
+auto = true
+dialogue = ExtResource("704_world")
+dialogue_cue = "hollow_intro"
+
+[node name="Zone" type="Area3D" parent="World/Intro"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/Intro/Zone"]
+shape = SubResource("Shape_intro")
 
 [node name="CalmStart" type="Area3D" parent="World" unique_id=1142498343]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, 3)

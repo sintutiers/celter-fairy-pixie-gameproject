@@ -1,3 +1,12 @@
+~ hedgerow_intro
+## once /save, tutorial ended on black.
+$> stage.hide_hud()
+$> stage.fade_out(0.0)
+$> stage.fade_in(2.0)
+$> stage.show_title("The hedgerow", 1.5)
+=> END
+
+
 ~ thorn_gate
 ## opens when fairy got her nail, or player cuts through w/ it (fairy opinion -1). unpaid fairy debt collected here, 25 sanity each.
 $> add_journal_entry("hedgerow_thorns")

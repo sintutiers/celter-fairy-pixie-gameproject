@@ -882,6 +882,15 @@ else
 => END
 
 
+~ hollow_intro
+## once /save, thorns ended on black.
+$> stage.hide_hud()
+$> stage.fade_out(0.0)
+$> stage.fade_in(2.0)
+$> stage.show_title("The hollow", 1.5)
+=> END
+
+
 ~ keeper
 ## behind wall that is gone at low sanity.
 $> add_journal_entry("hollow_keeper")
