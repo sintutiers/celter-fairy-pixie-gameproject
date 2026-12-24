@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Book player carries: memories, journal + mirror tabs. Opens on last tab/newest memory. Pauses game while open.
+## Book player carries: memories, pockets, journal + mirror tabs. Opens on last tab/newest memory. Pauses game while open.
 ## Mirror + real journal tab are hidden until [constant SaveKeys.MIRROR_FACT]/[constant SaveKeys.REAL_JOURNAL_FACT] is set.
 class_name PlayerBook
 extends PopupWindowPanel
@@ -11,6 +11,7 @@ const CLOSE_ACTIONS: Array[StringName] = [&"book", &"journal"]
 @onready var _tabs: TabContainer = %Tabs
 # tab title = node name
 @onready var _journal: JournalBook = %Memories
+@onready var _pockets: PocketsPage = %Pockets
 @onready var _real_journal: JournalBook = %Journal
 @onready var _mirror: MirrorPage = %Mirror
 
@@ -21,6 +22,7 @@ func _ready() -> void:
 	# book stays in tree while game runs ∴ checked on every open
 	visibility_changed.connect(_update_found_tabs)
 	GameState.events.fact_changed.connect(_on_fact_changed)
+	_pockets.item_picked.connect(_on_item_picked)
 
 
 # _input ∵ GUI would use tab key to move focus
@@ -49,6 +51,17 @@ func show_mirror() -> void:
 func _on_fact_changed(key: String, _value: Variant) -> void:
 	if key.begins_with(SaveKeys.JOURNAL_FACT_PREFIX) and not Journal.is_page(key):
 		show_journal(key)
+
+
+# closed first ∵ dialogue of item needs running game
+func _on_item_picked(item: ItemData) -> void:
+	await close()
+	# press on button would click through balloon too
+	await get_tree().process_frame
+	var interaction: InteractionComponent = Component.find_local_player_component(get_tree(), InteractionComponent) as InteractionComponent
+	if item.use_dialogue and interaction:
+		interaction.lock_until_dialogue_ended()
+	PlayerApi.find_local_player_api(get_tree()).use_item(item.get_item_id())
 
 
 func _update_found_tabs() -> void:

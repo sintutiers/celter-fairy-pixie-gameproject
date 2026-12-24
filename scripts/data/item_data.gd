@@ -7,7 +7,7 @@ extends Profile
 const CONTENT_KIND: StringName = &"item"
 
 @export var display_name: String = ""
-## For future inventory UI, not shown yet.
+## Shown in [PocketsPage].
 @export_multiline var description: String = ""
 ## 1 = no stacking.
 @export_range(1, 99, 1) var max_stack: int = 1
@@ -31,6 +31,11 @@ static func load_item_by_id(id: String) -> ItemData:
 		Log.error("no item '%s' in any loaded mod" % id)
 		return null
 	return load(path) as ItemData
+
+
+## Using it does something, rest is only for dialogue/carrying.
+func is_usable() -> bool:
+	return use_dialogue != null or sanity_restore != 0.0
 
 
 ## Id when display_name is ∅.

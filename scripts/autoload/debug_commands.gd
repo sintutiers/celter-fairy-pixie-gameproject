@@ -53,7 +53,7 @@ func give_item(id: String, count: int = 1) -> void:
 		LimboConsole.error("could not give %d %s, see the errors above" % [count, id])
 
 
-## Only way to use item until there is inventory UI.
+## Also ones [PocketsPage] shows ∅ button for.
 func use_item(id: String) -> void:
 	var api: PlayerApi = _get_player_api()
 	if not api:

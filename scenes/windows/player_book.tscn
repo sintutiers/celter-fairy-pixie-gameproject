@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/ui/player_book.gd" id="2_book"]
 [ext_resource type="PackedScene" path="res://scenes/windows/journal_book.tscn" id="3_journal"]
 [ext_resource type="PackedScene" path="res://scenes/windows/mirror_page.tscn" id="4_mirror"]
+[ext_resource type="PackedScene" path="res://scenes/windows/pockets_page.tscn" id="5_pockets"]
 
 [node name="PlayerBook" instance=ExtResource("1_window")]
 process_mode = 3
@@ -35,6 +36,10 @@ unique_name_in_owner = true
 layout_mode = 2
 
 [node name="Memories" parent="ContentContainer/BoxContainer/BodyMargin/Tabs" instance=ExtResource("3_journal")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Pockets" parent="ContentContainer/BoxContainer/BodyMargin/Tabs" instance=ExtResource("5_pockets")]
 unique_name_in_owner = true
 layout_mode = 2
 
