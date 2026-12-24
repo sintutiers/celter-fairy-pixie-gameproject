@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ccab0frfokb7q"
-path="res://.godot/imported/player crouch-walk 48x48.png-178d60e7993a3bca9158c79e66787d7e.ctex"
+path="res://.godot/imported/player crouch-walk 48x48.png-3f806110f3fa671b0119d06f4082c381.ctex"
 metadata={
 "vram_texture": false
 }
@@ -11,7 +11,7 @@ metadata={
 [deps]
 
 source_file="res://The Amazing Art and Sound Folder/player crouch-walk 48x48.png"
-dest_files=["res://.godot/imported/player crouch-walk 48x48.png-178d60e7993a3bca9158c79e66787d7e.ctex"]
+dest_files=["res://.godot/imported/player crouch-walk 48x48.png-3f806110f3fa671b0119d06f4082c381.ctex"]
 
 [params]
 

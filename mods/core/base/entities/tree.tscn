@@ -104,6 +104,10 @@ light_color = Color(0.66, 0.9, 0.74, 1)
 light_energy = 0.8
 omni_range = 10.0
 
+[node name="TreeTop" type="Marker3D" parent="." unique_id=1995213853]
+editor_description = "camera turns here when last root kills tree, see dry_root in world.dialogue"
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 0)
+
 [node name="Leaves" type="CPUParticles3D" parent="." unique_id=447247080]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 7.5, 0)
 cast_shadow = 0

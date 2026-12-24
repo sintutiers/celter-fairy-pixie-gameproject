@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://1erjp2vl6wxu"
-path="res://.godot/imported/Player Running Aiming 48x48.png-7e303f81afa2e9c914b58ff7ffa24538.ctex"
+path="res://.godot/imported/Player Running Aiming 48x48.png-d775be30f985948198c725325bc274f1.ctex"
 metadata={
 "vram_texture": false
 }
@@ -11,7 +11,7 @@ metadata={
 [deps]
 
 source_file="res://The Amazing Art and Sound Folder/Player Running Aiming 48x48.png"
-dest_files=["res://.godot/imported/Player Running Aiming 48x48.png-7e303f81afa2e9c914b58ff7ffa24538.ctex"]
+dest_files=["res://.godot/imported/Player Running Aiming 48x48.png-d775be30f985948198c725325bc274f1.ctex"]
 
 [params]
 

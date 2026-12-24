@@ -250,11 +250,17 @@ Something with antlers blocks the path. Its eyes are too low on its face.
 ~ dry_root
 ## tree quest stage 1 to 3. each root shrinks green circle around tree, last one kills it.
 $> remove_item("water")
+if get_quest_stage("feed_tree") == 3
+	## before quest moves on ∴ you see tree die.
+	The root takes all of it.
+	$> stage.look_at("TreeTop", 2.0)
 $> advance_quest("feed_tree")
 $> add_journal_entry("forest_roots")
 if get_quest_stage("feed_tree") == 4
 	$> set_level_flag("showcase.gate_open")
-	The root takes all of it. Behind you something big goes quiet.
+	## as long as rot climbs, see climb_time in tree_rot.gd.
+	$> wait(3.5)
+	Something big goes quiet.
 	if get_debt_to("tree") > 0 or get_fact("choice.tree_keeps_hand")
 		It never let go of your hand.
 	Far off, roots pull back from a gate.

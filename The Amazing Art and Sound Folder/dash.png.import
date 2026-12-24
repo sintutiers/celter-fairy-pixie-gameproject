@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://p2qssyna7xuc"
-path="res://.godot/imported/dash.png-da3dab17da0abcefb965251f0811591e.ctex"
+path="res://.godot/imported/dash.png-76a943b0482bd4d4828086e410c050c6.ctex"
 metadata={
 "vram_texture": false
 }
@@ -11,7 +11,7 @@ metadata={
 [deps]
 
 source_file="res://The Amazing Art and Sound Folder/dash.png"
-dest_files=["res://.godot/imported/dash.png-da3dab17da0abcefb965251f0811591e.ctex"]
+dest_files=["res://.godot/imported/dash.png-76a943b0482bd4d4828086e410c050c6.ctex"]
 
 [params]
 

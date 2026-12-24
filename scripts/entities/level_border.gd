@@ -64,6 +64,9 @@ const SEEN_THROUGH_MIST_GROUP: StringName = &"seen_through_mist"
 @export var edge_block_size: Vector3 = Vector3(8.0, 14.0, 3.0)
 @export_range(0.0, 30.0) var edge_block_max_turn_degrees: float = 12.0
 
+## Mist fades from this, changes while level runs, see [ForestRot]. Starts as set in level.
+var open_fog_depth_end: float
+
 var _api: PlayerApi
 var _player: Node3D
 # x/z of ground before it grew
@@ -245,6 +248,7 @@ func _setup_mist() -> bool:
 		Log.error("%s: mist_closed_at must be under mist_view_distance, turn_around_at under %s" % [name, get_loop_distance()])
 	# own copy: scene resource is kept for next load of level
 	world_environment.environment = _open_environment.duplicate() as Environment
+	open_fog_depth_end = _open_environment.fog_depth_end
 	_last_spot_inside = _player.global_position
 	return true
 
@@ -255,7 +259,7 @@ func _set_mist_amount(amount: float) -> void:
 	environment.fog_density = lerpf(_open_environment.fog_density, 1.0, amount)
 	environment.fog_sky_affect = lerpf(_open_environment.fog_sky_affect, 1.0, amount)
 	environment.fog_depth_begin = lerpf(_open_environment.fog_depth_begin, 0.0, amount)
-	environment.fog_depth_end = lerpf(_open_environment.fog_depth_end, mist_view_distance, amount)
+	environment.fog_depth_end = lerpf(open_fog_depth_end, mist_view_distance, amount)
 	get_tree().call_group(SEEN_THROUGH_MIST_GROUP, &"set_instance_shader_parameter", &"mist_amount", amount)
 
 

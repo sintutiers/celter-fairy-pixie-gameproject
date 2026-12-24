@@ -20,11 +20,15 @@
 [ext_resource type="Script" uid="uid://jxo52cntqh65" path="res://scripts/entities/sanity_zero_rule.gd" id="702_zero_rule"]
 [ext_resource type="Resource" path="res://mods/core/base/profiles/tutorial_loud.tres" id="703_loud"]
 [ext_resource type="Resource" path="res://mods/core/base/profiles/tutorial_loud_first.tres" id="704_loud_first"]
-[ext_resource type="Script" path="res://scripts/entities/level_border.gd" id="800_border"]
-[ext_resource type="Script" path="res://scripts/entities/sanctuary_call.gd" id="801_call"]
+[ext_resource type="Script" uid="uid://dop5wxe1qcbaf" path="res://scripts/entities/level_border.gd" id="800_border"]
+[ext_resource type="Script" uid="uid://c8k2cg6coifnq" path="res://scripts/entities/sanctuary_call.gd" id="801_call"]
 [ext_resource type="Resource" path="res://mods/core/base/profiles/tutorial_circle.tres" id="802_circle"]
 [ext_resource type="PackedScene" path="res://mods/core/base/entities/light_beam.tscn" id="803_beam"]
-[ext_resource type="Script" path="res://scripts/entities/flagged_sanity_area.gd" id="804_flagged"]
+[ext_resource type="Script" uid="uid://bi30gb8uxxjby" path="res://scripts/entities/flagged_sanity_area.gd" id="804_flagged"]
+[ext_resource type="Script" uid="uid://c2erruw1lcxpo" path="res://scripts/entities/forest_rot.gd" id="805_forest_rot"]
+[ext_resource type="AudioStream" uid="uid://bmeh48ou5wqyd" path="res://mods/core/base/audio/forest_leaves.wav" id="806_leaves"]
+[ext_resource type="AudioStream" uid="uid://o8l0ep4llxie" path="res://mods/core/base/audio/forest_creak.wav" id="807_creak"]
+[ext_resource type="AudioStream" uid="uid://bsrhcwx6gpva5" path="res://mods/core/base/audio/forest_wind.wav" id="808_wind"]
 
 [sub_resource type="Gradient" id="Gradient_grade"]
 offsets = PackedFloat32Array(0, 0.5, 1)
@@ -65,7 +69,7 @@ shader_parameter/sky_curve = 0.15
 shader_parameter/ground_curve = 0.02
 shader_parameter/sky_energy = 1.0
 shader_parameter/overhead_image_sheet = ExtResource("25_sun")
-shader_parameter/overhead_image_region = Vector4(0, 0, 85, 65)
+shader_parameter/overhead_image_region = Vector4(85, 0, 85, 65)
 shader_parameter/overhead_image_direction = Vector3(0, 0.5, -0.8660254)
 shader_parameter/overhead_image_size = 0.12
 shader_parameter/overhead_image_opacity = 0.35
@@ -117,14 +121,29 @@ size = Vector3(36, 20, 16)
 [sub_resource type="BoxShape3D" id="Shape_whole_level"]
 size = Vector3(36, 20, 77)
 
+[sub_resource type="StandardMaterial3D" id="Mat_loud"]
+albedo_color = Color(0.3, 0.05, 0.05, 1)
+
 [sub_resource type="StandardMaterial3D" id="Mat_bark"]
 albedo_color = Color(0.3, 0.2, 0.12, 1)
+
+[sub_resource type="BoxShape3D" id="Shape_loud_loaf"]
+size = Vector3(3.5, 4, 11)
+
+[sub_resource type="BoxShape3D" id="Shape_interact"]
+size = Vector3(5, 4, 5)
 
 [sub_resource type="BoxShape3D" id="Shape_2"]
 size = Vector3(12, 4, 8)
 
+[sub_resource type="BoxShape3D" id="Shape_hint_interact"]
+size = Vector3(12, 4, 3)
+
 [sub_resource type="BoxShape3D" id="Shape_3"]
 size = Vector3(36, 4, 3)
+
+[sub_resource type="BoxShape3D" id="Shape_5"]
+size = Vector3(36, 4, 4)
 
 [sub_resource type="StandardMaterial3D" id="Mat_safe"]
 albedo_color = Color(0.16, 0.4, 0.12, 1)
@@ -133,29 +152,11 @@ albedo_color = Color(0.16, 0.4, 0.12, 1)
 height = 6.0
 radius = 7.0
 
-[sub_resource type="BoxShape3D" id="Shape_hint_interact"]
-size = Vector3(12, 4, 3)
-
-[sub_resource type="BoxShape3D" id="Shape_interact"]
-size = Vector3(5, 4, 5)
-
 [sub_resource type="BoxShape3D" id="Shape_roof_zone_2_RootLeft"]
 size = Vector3(12, 4, 13)
 
 [sub_resource type="BoxShape3D" id="Shape_4"]
 size = Vector3(5, 4, 6)
-
-[sub_resource type="BoxShape3D" id="Shape_5"]
-size = Vector3(36, 4, 4)
-
-[sub_resource type="BoxShape3D" id="Shape_roof_zone_5_Gate"]
-size = Vector3(8, 4, 9)
-
-[sub_resource type="StandardMaterial3D" id="Mat_loud"]
-albedo_color = Color(0.3, 0.05, 0.05, 1)
-
-[sub_resource type="BoxShape3D" id="Shape_loud_loaf"]
-size = Vector3(3.5, 4, 11)
 
 [sub_resource type="BoxShape3D" id="Shape_loud_left"]
 size = Vector3(4, 4, 11)
@@ -165,6 +166,9 @@ size = Vector3(9, 3, 4)
 
 [sub_resource type="BoxShape3D" id="Shape_loud_back"]
 size = Vector3(3.5, 4, 14)
+
+[sub_resource type="BoxShape3D" id="Shape_roof_zone_5_Gate"]
+size = Vector3(8, 4, 9)
 
 [node name="Tutorial" type="Node3D" unique_id=981477686 node_paths=PackedStringArray("intro")]
 script = ExtResource("1_level")
@@ -176,9 +180,12 @@ intro = NodePath("World/0_Wake/Intro")
 
 [node name="LevelRig" parent="." unique_id=1869167398 instance=ExtResource("2_rig")]
 
-[node name="InteractPrompt" parent="LevelRig/HUD" index="1"]
+[node name="InteractPrompt" parent="LevelRig/HUD" parent_id_path=PackedInt32Array(1869167398, 1752342019) index="1"]
 editor_description = "never lies here, player just learned to trust it"
 lying_zone = -1
+
+[node name="ExplanationPanel" parent="LevelRig/HUD" parent_id_path=PackedInt32Array(1869167398, 1752342019) index="3"]
+layout_mode = 3
 
 [node name="TutorialManager" type="Node" parent="." unique_id=1212102035]
 unique_name_in_owner = true
@@ -231,13 +238,39 @@ use_collision = true
 size = Vector3(38, 12, 1)
 material = SubResource("Mat_treeline")
 
-[node name="Border" type="Node3D" parent="World" node_paths=PackedStringArray("ground", "walls", "runs_on", "world_environment")]
+[node name="Border" type="Node3D" parent="World" unique_id=1098758029 node_paths=PackedStringArray("ground", "walls", "runs_on", "world_environment")]
 script = ExtResource("800_border")
 ground = NodePath("../Floor")
 walls = [NodePath("../BoundaryWest"), NodePath("../BoundaryEast"), NodePath("../BoundarySouth"), NodePath("../BoundaryNorth")]
 runs_on = [NodePath("../Forest/RidgeWest"), NodePath("../Forest/RidgeEast"), NodePath("../0_Wake/Log")]
 world_environment = NodePath("../WorldEnvironment")
 block_material = SubResource("Mat_treeline")
+
+[node name="ForestRot" type="Node" parent="World" unique_id=883736395 node_paths=PackedStringArray("world_environment", "sun", "border", "music", "ambience")]
+script = ExtResource("805_forest_rot")
+world_environment = NodePath("../WorldEnvironment")
+sun = NodePath("../Sun")
+border = NodePath("../Border")
+music = NodePath("../../Music")
+ambience = [NodePath("LeavesSound"), NodePath("CreakSound"), NodePath("WindSound")]
+
+[node name="LeavesSound" type="AudioStreamPlayer" parent="World/ForestRot" unique_id=585497372]
+stream = ExtResource("806_leaves")
+volume_db = -6.0
+autoplay = true
+bus = &"SFX"
+
+[node name="CreakSound" type="AudioStreamPlayer" parent="World/ForestRot" unique_id=1848638615]
+stream = ExtResource("807_creak")
+volume_db = -8.0
+autoplay = true
+bus = &"SFX"
+
+[node name="WindSound" type="AudioStreamPlayer" parent="World/ForestRot" unique_id=1078445127]
+stream = ExtResource("808_wind")
+volume_db = -9.0
+autoplay = true
+bus = &"SFX"
 
 [node name="Mist" parent="World" unique_id=420663152 instance_placeholder="res://mods/core/base/entities/mist.tscn"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 1, -38)
@@ -271,7 +304,7 @@ profile = ExtResource("22_tutorial_drain")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/NoDrain" unique_id=1584203918]
 shape = SubResource("Shape_whole_level")
 
-[node name="LoudWalk" type="Area3D" parent="World" node_paths=PackedStringArray("sanctuary", "disc", "light", "ground")]
+[node name="LoudWalk" type="Area3D" parent="World" unique_id=1415699205 node_paths=PackedStringArray("sanctuary", "disc", "light", "ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, -5)
 collision_layer = 0
 collision_mask = 2
@@ -282,15 +315,15 @@ light = NodePath("../1_Tree/CircleLight")
 ground = NodePath("Ground")
 profile = ExtResource("704_loud_first")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="World/LoudWalk"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/LoudWalk" unique_id=1810631143]
 shape = SubResource("Shape_1")
 
-[node name="Ground" type="CSGBox3D" parent="World/LoudWalk"]
+[node name="Ground" type="CSGBox3D" parent="World/LoudWalk" unique_id=1466383729]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -9.489, 0)
 size = Vector3(36, 0.02, 16)
 material = SubResource("Mat_loud")
 
-[node name="Label" parent="World/LoudWalk/Ground" instance=ExtResource("700_label")]
+[node name="Label" parent="World/LoudWalk/Ground" unique_id=146087260 instance=ExtResource("700_label")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 4)
 text = "loud ground"
 
@@ -336,7 +369,7 @@ material = SubResource("Mat_bark")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8371, 0.55, 0.7692)
 text = "root"
 
-[node name="LoudLoaf" type="Area3D" parent="World/Forest" node_paths=PackedStringArray("ground")]
+[node name="LoudLoaf" type="Area3D" parent="World/Forest" unique_id=686529769 node_paths=PackedStringArray("ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.75, 2.5, -42)
 collision_layer = 0
 collision_mask = 2
@@ -346,22 +379,22 @@ off_flag = "thing.tutorial_loaf"
 ground = NodePath("Ground")
 profile = ExtResource("703_loud")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="World/Forest/LoudLoaf"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/Forest/LoudLoaf" unique_id=1819643301]
 shape = SubResource("Shape_loud_loaf")
 
-[node name="Ground" type="CSGBox3D" parent="World/Forest/LoudLoaf"]
+[node name="Ground" type="CSGBox3D" parent="World/Forest/LoudLoaf" unique_id=992479428]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.989, 0)
 size = Vector3(3.5, 0.02, 11)
 material = SubResource("Mat_loud")
 
-[node name="Label" parent="World/Forest/LoudLoaf/Ground" instance=ExtResource("700_label")]
+[node name="Label" parent="World/Forest/LoudLoaf/Ground" unique_id=242580475 instance=ExtResource("700_label")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 text = "loud ground"
 
 [node name="0_Wake" type="Node3D" parent="World" unique_id=1031693763]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 12)
 
-[node name="Intro" type="Node3D" parent="World/0_Wake"]
+[node name="Intro" type="Node3D" parent="World/0_Wake" unique_id=962199544]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 4)
 script = ExtResource("701_thing")
 free_after = true
@@ -370,15 +403,15 @@ auto = true
 dialogue = ExtResource("20_dialogue")
 dialogue_cue = "forest_intro"
 
-[node name="Zone" type="Area3D" parent="World/0_Wake/Intro"]
+[node name="Zone" type="Area3D" parent="World/0_Wake/Intro" unique_id=1529022061]
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="World/0_Wake/Intro/Zone"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/0_Wake/Intro/Zone" unique_id=300324037]
 shape = SubResource("Shape_interact")
 
-[node name="SunShot" type="Marker3D" parent="World/0_Wake"]
+[node name="SunShot" type="Marker3D" parent="World/0_Wake" unique_id=720917199]
 transform = Transform3D(1, 0, 0, 0, 0.8192, -0.5736, 0, 0.5736, 0.8192, 0, 4, 6)
 
-[node name="PlayerShot" type="Marker3D" parent="World/0_Wake"]
+[node name="PlayerShot" type="Marker3D" parent="World/0_Wake" unique_id=1691585020]
 transform = Transform3D(1, 0, 0, 0, 0.9781, -0.2079, 0, 0.2079, 0.9781, 0, 0.9, 7.5)
 
 [node name="HintMove" type="Area3D" parent="World/0_Wake" unique_id=1362662844]
@@ -464,35 +497,35 @@ height = 0.02
 sides = 64
 material = SubResource("Mat_safe")
 
-[node name="CircleLight" type="OmniLight3D" parent="World/1_Tree"]
+[node name="CircleLight" type="OmniLight3D" parent="World/1_Tree" unique_id=1177172697]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 5)
 light_color = Color(0.45, 1, 0.4, 1)
 light_energy = 3.0
 omni_range = 12.0
 
-[node name="Sanctuary" type="Area3D" parent="World/1_Tree" groups=["sanity_zero_wake"] unique_id=1748698399 node_paths=PackedStringArray("disc")]
+[node name="Sanctuary" type="Area3D" parent="World/1_Tree" unique_id=1748698399 node_paths=PackedStringArray("disc") groups=["sanity_zero_wake"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 collision_layer = 0
 collision_mask = 2
 script = ExtResource("21_shrinking")
 disc = NodePath("../Disc")
-profile = ExtResource("802_circle")
 task_quest_id = "feed_tree"
+profile = ExtResource("802_circle")
 persistent_id = "tutorial_sanctuary"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/1_Tree/Sanctuary" unique_id=1922077536]
 shape = SubResource("Shape_sanctuary")
 
-[node name="WakeSpot" type="Marker3D" parent="World/1_Tree/Sanctuary"]
+[node name="WakeSpot" type="Marker3D" parent="World/1_Tree/Sanctuary" unique_id=1416882187]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.45, 2.2)
 
-[node name="Table" type="CSGBox3D" parent="World/1_Tree"]
+[node name="Table" type="CSGBox3D" parent="World/1_Tree" unique_id=1338541982]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 1, -25)
 use_collision = true
 size = Vector3(1.5, 1, 1)
 material = SubResource("Mat_bark")
 
-[node name="Label" parent="World/1_Tree/Table" instance=ExtResource("700_label")]
+[node name="Label" parent="World/1_Tree/Table" unique_id=1575794922 instance=ExtResource("700_label")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.6)
 text = "table"
 
@@ -500,7 +533,7 @@ text = "table"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 1.5, -25)
 persistent_id = "tutorial_loaf"
 
-[node name="HintBook" type="Area3D" parent="World/1_Tree"]
+[node name="HintBook" type="Area3D" parent="World/1_Tree" unique_id=2018859257]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
 collision_layer = 0
 collision_mask = 2
@@ -509,11 +542,11 @@ actions = "book"
 label = "book"
 waits_for_fact = "choice.tree_helped"
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="World/1_Tree/HintBook"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/1_Tree/HintBook" unique_id=1772061960]
 shape = SubResource("Shape_1")
 
 [node name="Teto" parent="World/1_Tree" unique_id=915204331 instance_placeholder="res://mods/core/base/entities/teto.tscn"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.11718, 1.88, 39.673742)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.11718, 1.88, 39.67374)
 
 [node name="2_RootLeft" type="Node3D" parent="World" unique_id=99937331]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -20)
@@ -568,13 +601,13 @@ material = SubResource("Mat_bark")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 1.75)
 text = "fallen trunk, crouch"
 
-[node name="WallBack" type="CSGBox3D" parent="World/2_RootLeft"]
+[node name="WallBack" type="CSGBox3D" parent="World/2_RootLeft" unique_id=1600027221]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.5, 2.5, 0)
 use_collision = true
 size = Vector3(0.98, 4, 13)
 material = SubResource("Mat_treeline")
 
-[node name="Label" parent="World/2_RootLeft/WallBack" instance=ExtResource("700_label")]
+[node name="Label" parent="World/2_RootLeft/WallBack" unique_id=204280572 instance=ExtResource("700_label")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, -0.2, 0)
 text = "trees"
 
@@ -614,7 +647,7 @@ journal_entry = "forest_trunk"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 0.5, 2)
 persistent_id = "tutorial_root_left"
 
-[node name="LoudGround" type="Area3D" parent="World/2_RootLeft" node_paths=PackedStringArray("ground")]
+[node name="LoudGround" type="Area3D" parent="World/2_RootLeft" unique_id=912782539 node_paths=PackedStringArray("ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 2.5, 0)
 collision_layer = 0
 collision_mask = 2
@@ -624,15 +657,15 @@ off_flag = "thing.tutorial_root_left"
 ground = NodePath("Ground")
 profile = ExtResource("703_loud")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="World/2_RootLeft/LoudGround"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/2_RootLeft/LoudGround" unique_id=537206016]
 shape = SubResource("Shape_loud_left")
 
-[node name="Ground" type="CSGBox3D" parent="World/2_RootLeft/LoudGround"]
+[node name="Ground" type="CSGBox3D" parent="World/2_RootLeft/LoudGround" unique_id=2118960237]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.989, 0)
 size = Vector3(4, 0.02, 11)
 material = SubResource("Mat_loud")
 
-[node name="Label" parent="World/2_RootLeft/LoudGround/Ground" instance=ExtResource("700_label")]
+[node name="Label" parent="World/2_RootLeft/LoudGround/Ground" unique_id=1254185613 instance=ExtResource("700_label")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 text = "loud ground"
 
@@ -675,7 +708,7 @@ persistent_id = "tutorial_root_right"
 requires_flag = "showcase.other_roots_wanted"
 blocked_cue = "dry_root_shut"
 
-[node name="LoudGround" type="Area3D" parent="World/3_RootRight" node_paths=PackedStringArray("ground")]
+[node name="LoudGround" type="Area3D" parent="World/3_RootRight" unique_id=1676774349 node_paths=PackedStringArray("ground")]
 transform = Transform3D(0.9945, 0, 0.1045, 0, 1, 0, -0.1045, 0, 0.9945, 19.6, 4.1, 1)
 collision_layer = 0
 collision_mask = 2
@@ -685,15 +718,15 @@ off_flag = "thing.tutorial_root_right"
 ground = NodePath("Ground")
 profile = ExtResource("703_loud")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="World/3_RootRight/LoudGround"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/3_RootRight/LoudGround" unique_id=1284957898]
 shape = SubResource("Shape_loud_right")
 
-[node name="Ground" type="CSGBox3D" parent="World/3_RootRight/LoudGround"]
+[node name="Ground" type="CSGBox3D" parent="World/3_RootRight/LoudGround" unique_id=807715794]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.489, 0)
 size = Vector3(9, 0.02, 4)
 material = SubResource("Mat_loud")
 
-[node name="Label" parent="World/3_RootRight/LoudGround/Ground" instance=ExtResource("700_label")]
+[node name="Label" parent="World/3_RootRight/LoudGround/Ground" unique_id=653409492 instance=ExtResource("700_label")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 text = "loud ground"
 
@@ -708,7 +741,7 @@ journal_entry = "forest_candle"
 [node name="SafePoint" parent="World/4_RootBack" unique_id=74601866 groups=["sanity_zero_wake"] instance_placeholder="res://mods/core/base/entities/safe_point.tscn"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0.5, 2)
 
-[node name="SanityZeroRule" type="Node" parent="World/4_RootBack"]
+[node name="SanityZeroRule" type="Node" parent="World/4_RootBack" unique_id=430255053]
 script = ExtResource("702_zero_rule")
 rule = "fail_forward"
 dialogue = ExtResource("20_dialogue")
@@ -726,7 +759,7 @@ persistent_id = "tutorial_root_back"
 requires_flag = "showcase.other_roots_wanted"
 blocked_cue = "dry_root_shut"
 
-[node name="LoudGround" type="Area3D" parent="World/4_RootBack" node_paths=PackedStringArray("ground")]
+[node name="LoudGround" type="Area3D" parent="World/4_RootBack" unique_id=381681369 node_paths=PackedStringArray("ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 2.5, -3)
 collision_layer = 0
 collision_mask = 2
@@ -736,15 +769,15 @@ off_flag = "thing.tutorial_root_back"
 ground = NodePath("Ground")
 profile = ExtResource("703_loud")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="World/4_RootBack/LoudGround"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/4_RootBack/LoudGround" unique_id=1687236306]
 shape = SubResource("Shape_loud_back")
 
-[node name="Ground" type="CSGBox3D" parent="World/4_RootBack/LoudGround"]
+[node name="Ground" type="CSGBox3D" parent="World/4_RootBack/LoudGround" unique_id=186274698]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.989, 0)
 size = Vector3(3.5, 0.02, 14)
 material = SubResource("Mat_loud")
 
-[node name="Label" parent="World/4_RootBack/LoudGround/Ground" instance=ExtResource("700_label")]
+[node name="Label" parent="World/4_RootBack/LoudGround/Ground" unique_id=526698055 instance=ExtResource("700_label")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 text = "loud ground"
 
@@ -807,25 +840,21 @@ dialogue_cue = "forest_gate_open"
 blocked_cue = "forest_gate_locked"
 finished_fact = "tutorial.left_forest"
 
-[node name="ShutLights" type="Node3D" parent="World/5_Gate"]
+[node name="ShutLights" type="Node3D" parent="World/5_Gate" unique_id=513736237]
 
-[node name="Left" parent="World/5_Gate/ShutLights" instance=ExtResource("803_beam")]
+[node name="Left" parent="World/5_Gate/ShutLights" unique_id=1620035977 instance=ExtResource("803_beam")]
 transform = Transform3D(1.6, 0, 0, 0, 1, 0, 0, 0, 1.6, -3.5, 8, 4)
 instance_shader_parameters/beam_color = Color(0.85, 0.85, 0.95, 0.5)
 
-[node name="Right" parent="World/5_Gate/ShutLights" instance=ExtResource("803_beam")]
+[node name="Right" parent="World/5_Gate/ShutLights" unique_id=38133454 instance=ExtResource("803_beam")]
 transform = Transform3D(1.6, 0, 0, 0, 1, 0, 0, 0, 1.6, 3.5, 8, 4)
 instance_shader_parameters/beam_color = Color(0.85, 0.85, 0.95, 0.5)
 
-[node name="OpenLights" type="Node3D" parent="World/5_Gate"]
+[node name="OpenLights" type="Node3D" parent="World/5_Gate" unique_id=218532347]
 editor_description = "same green as open roots"
 
-[node name="Left" parent="World/5_Gate/OpenLights" instance=ExtResource("803_beam")]
-transform = Transform3D(1.6, 0, 0, 0, 1, 0, 0, 0, 1.6, -3.5, 8, 4)
-instance_shader_parameters/beam_color = Color(0.5, 0.85, 0.68, 1)
-
-[node name="Right" parent="World/5_Gate/OpenLights" instance=ExtResource("803_beam")]
-transform = Transform3D(1.6, 0, 0, 0, 1, 0, 0, 0, 1.6, 3.5, 8, 4)
+[node name="MAIN" parent="World/5_Gate/OpenLights" unique_id=1184710067 instance=ExtResource("803_beam")]
+transform = Transform3D(1.6, 0, 0, 0, 1, 0, 0, 0, 1.6, -0.14910817, 8, 4)
 instance_shader_parameters/beam_color = Color(0.5, 0.85, 0.68, 1)
 
 [node name="Music" type="AudioStreamPlayer" parent="." unique_id=1385015974]

@@ -102,6 +102,13 @@ func test_mist_leaves_level_environment_alone() -> void:
 	assert_eq(level_environment.fog_depth_end, 65.0)
 
 
+func test_open_fog_can_change_while_level_runs() -> void:
+	_add_border(LevelBorder.Style.LOOP)
+	_border.open_fog_depth_end = 40.0
+	await wait_physics_frames(2)
+	assert_almost_eq(_border.world_environment.environment.fog_depth_end, 40.0, 0.01)
+
+
 func test_only_end_at_border_runs_on() -> void:
 	var box: CSGBox3D = _add_box(Vector3(8, 2, 1), Vector3(-6, 1, 0))
 	_add_border(LevelBorder.Style.LOOP, [box])

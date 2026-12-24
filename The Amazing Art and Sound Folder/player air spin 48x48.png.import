@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://muax2a0rttlp"
-path="res://.godot/imported/player air spin 48x48.png-a554e4b957696a4720d17027d2bd46b0.ctex"
+path="res://.godot/imported/player air spin 48x48.png-e10f8c0bfc3ded4ebfb9945539e5ae18.ctex"
 metadata={
 "vram_texture": false
 }
@@ -11,7 +11,7 @@ metadata={
 [deps]
 
 source_file="res://The Amazing Art and Sound Folder/player air spin 48x48.png"
-dest_files=["res://.godot/imported/player air spin 48x48.png-a554e4b957696a4720d17027d2bd46b0.ctex"]
+dest_files=["res://.godot/imported/player air spin 48x48.png-e10f8c0bfc3ded4ebfb9945539e5ae18.ctex"]
 
 [params]
 
