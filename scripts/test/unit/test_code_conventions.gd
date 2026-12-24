@@ -17,6 +17,22 @@ const MUSIC_BUS: String = "Music"
 ## Same writing voice as code comments. Design docs (GDD/FDD/TDD) are not checked.
 const DOC_FILES: Array[String] = ["res://README.md"]
 const MODS_DIR: String = "res://mods/"
+## Besides .dialogue: journal pages, item + quest text, labels in levels.
+const PLAYER_TEXT_EXTENSIONS: Array[String] = ["md", "tres", "tscn"]
+## Case ignored. Only wording that is never right here, 1 hit proves nothing about who wrote it.
+## Words: Kobak 2025, Russell 2025, wikipedia Signs of AI writing. Names + lighthouse: Hamilton 2026.
+const AI_PHRASE_PATTERNS: Array[String] = [
+	"\\b(delv(e|es|ing)|tapestry|testament to|pivotal|crucial|vibrant|intricate|meticulous(ly)?|multifaceted|seamless(ly)?)\\b",
+	"\\b(foster(s|ing)|garner(s|ed)?|bolster(s|ed)?|resonat(e|es|ing)|palpable|camaraderie|cacophony|nestled|embark(s|ed)?)\\b",
+	"\\b(serves|stands) as an?\\b",
+	"\\b(elara|elias|mara|lighthouse)\\b",
+	# not just x, but y
+	"\\b(not|isnt|arent|wasnt) (just|only|merely|simply) [^.!?]+[,.] (but|its|it is)\\b",
+	# it is not x, it is y
+	"\\b(its|it is|that is|thats|this is) not [^.!?]+[,.] (its|it is|that is|thats|this is)\\b",
+	# no x, no y, just z
+	"\\bno [^.,!?]+, no [^.,!?]+[,.] (just|only)\\b",
+]
 
 # path > source
 var _sources: Dictionary[String, String] = {}
@@ -155,23 +171,38 @@ func test_components_extend_component() -> void:
 
 # also in strings
 func test_no_em_dashes_or_apostrophes() -> void:
-	# contraction/possessive, quoting like '%s' passes
-	var pattern: RegEx = RegEx.create_from_string("\u2014|\u2019|[A-Za-z]'[A-Za-z]")
+	# em + en dash, curly quotes, 1 char ellipsis. then contraction/possessive, quoting like '%s' passes
+	var pattern: RegEx = RegEx.create_from_string("[\u2013\u2014\u2018\u2019\u201c\u201d\u2026]|[A-Za-z]'[A-Za-z]")
 	# link target is file name, cant be renamed from here
 	var link_target_pattern: RegEx = RegEx.create_from_string("\\(<[^>]*>\\)")
 	var texts: Dictionary[String, String] = _sources.duplicate()
 	for path: String in DOC_FILES:
 		assert_true(FileAccess.file_exists(path), "%s missing, update DOC_FILES" % path)
 		texts[path] = FileAccess.get_file_as_string(path)
-	for path: String in ContentChecks.find_files("res://", "dialogue"):
-		texts[path] = FileAccess.get_file_as_string(path)
+	texts.merge(_read_player_texts())
 	var violations: PackedStringArray = PackedStringArray()
 	for path: String in texts:
 		var lines: PackedStringArray = texts[path].split("\n")
 		for index: int in lines.size():
 			if pattern.search(link_target_pattern.sub(lines[index], "", true)):
 				violations.append("%s:%d: %s" % [path, index + 1, lines[index].strip_edges()])
-	_assert_no_violations(violations, "em dash or apostrophe, write dont/isnt (writing voice)")
+	_assert_no_violations(violations, "em dash, curly quote or apostrophe, write dont/isnt (writing voice)")
+
+
+# ∅ for story tells (every entity talks same way, theme explained), those stay review work
+func test_player_text_has_no_ai_phrases() -> void:
+	var pattern: RegEx = RegEx.create_from_string("(?i)" + "|".join(AI_PHRASE_PATTERNS))
+	# [wait=1.0] between 2 halves would hide phrase
+	var tag_pattern: RegEx = RegEx.create_from_string("\\[[^\\]]*\\] ?")
+	var violations: PackedStringArray = PackedStringArray()
+	var texts: Dictionary[String, String] = _read_player_texts()
+	for path: String in texts:
+		var lines: PackedStringArray = texts[path].split("\n")
+		for index: int in lines.size():
+			var found: RegExMatch = pattern.search(tag_pattern.sub(lines[index], "", true))
+			if found:
+				violations.append("%s:%d: %s" % [path, index + 1, found.get_string()])
+	_assert_no_violations(violations, "reads like AI, reword it (writing voice)")
 
 
 func test_no_warning_ignore() -> void:
@@ -411,6 +442,17 @@ func _find_profile_script_paths() -> PackedStringArray:
 		if current == "Profile":
 			paths.append(path_by_class[global_class])
 	return paths
+
+
+# path > text
+func _read_player_texts() -> Dictionary[String, String]:
+	var paths: PackedStringArray = ContentChecks.find_files("res://", "dialogue")
+	for extension: String in PLAYER_TEXT_EXTENSIONS:
+		paths.append_array(ContentChecks.find_files(MODS_DIR, extension))
+	var texts: Dictionary[String, String] = {}
+	for path: String in paths:
+		texts[path] = FileAccess.get_file_as_string(path)
+	return texts
 
 
 func _assert_no_violations(violations: PackedStringArray, rule: String) -> void:

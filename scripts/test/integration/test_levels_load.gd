@@ -4,7 +4,6 @@
 ## 2D levels (2D player = prototype) are skipped.
 extends GameIsolatedTest
 
-const GAME_SCENE_PATH: String = "res://scenes/game/game.tscn"
 const PLAYER_2D_SCENE_PATH: String = "res://scenes/game/player_2d.tscn"
 # deferred _on_setup runs + spawned player drops onto floor in these
 const RUN_FRAMES: int = 30
@@ -120,19 +119,14 @@ func _find_stage_names_in_cue(dialogue_path: String, cue: String) -> PackedStrin
 	return names
 
 
-# list LevelManager + console level use, read w/o running game.tscn
+# list LevelManager + console level use, see LevelAndStateManager
 func _read_level_paths() -> Array[String]:
 	var level_paths: Array[String] = []
-	var game_scene_state: SceneState = (load(GAME_SCENE_PATH) as PackedScene).get_state()
-	for node_index: int in game_scene_state.get_node_count():
-		if game_scene_state.get_node_name(node_index) != &"SceneLister":
-			continue
-		for property_index: int in game_scene_state.get_node_property_count(node_index):
-			if game_scene_state.get_node_property_name(node_index, property_index) == &"files":
-				var files: Array = game_scene_state.get_node_property_value(node_index, property_index)
-				level_paths.assign(files.filter(func(path: String) -> bool: return not _is_2d_level(path)))
-	if level_paths.is_empty():
-		Log.error("no SceneLister files in %s, no level is tested" % GAME_SCENE_PATH)
+	var campaign: CampaignProfile = Profile.load_by_id(LevelAndStateManager.CAMPAIGN_ID) as CampaignProfile
+	for level_id: String in campaign.levels:
+		var level_path: String = ModLoader.get_content_path(ModLoader.LEVEL_KIND, level_id)
+		if not _is_2d_level(level_path):
+			level_paths.append(level_path)
 	return level_paths
 
 
