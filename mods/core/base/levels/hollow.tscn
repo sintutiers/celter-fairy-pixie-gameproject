@@ -11,6 +11,8 @@
 [ext_resource type="Shader" uid="uid://dpa5k4oc13no1" path="res://scripts/entities/overhead_image_sky.gdshader" id="23_sky"]
 [ext_resource type="Script" uid="uid://2rwyouf1o3k4" path="res://scripts/entities/overhead_image_sky_material.gd" id="24_sky_material"]
 [ext_resource type="PackedScene" path="res://mods/core/base/entities/block_label.tscn" id="700_label"]
+[ext_resource type="Script" uid="uid://jxo52cntqh65" path="res://scripts/entities/sanity_zero_rule.gd" id="701_zero_rule"]
+[ext_resource type="Resource" uid="uid://chxmxwk2fsirw" path="res://mods/core/base/dialogue/tutorial.dialogue" id="702_wake_dialogue"]
 [ext_resource type="Script" path="res://scripts/entities/level_border.gd" id="800_border"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_28nqq"]
@@ -111,6 +113,7 @@ size = Vector3(60, 20, 12)
 
 [node name="Hollow" type="Node3D" unique_id=1234770972]
 script = ExtResource("1_level")
+loses_on_sanity_zero = false
 end_facts = Dictionary[String, String]({
 "ending.other_way": "",
 "ending.way_out": "choice.ate_fairy_food"
@@ -316,6 +319,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -30)
 
 [node name="SafePoint" parent="World/3_Rest" unique_id=1455080785 groups=["sanity_zero_wake"] instance_placeholder="res://mods/core/base/entities/safe_point.tscn"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+persistent_id = "hollow_safe_point"
+
+[node name="SanityZeroRule" type="Node" parent="World/3_Rest"]
+script = ExtResource("701_zero_rule")
+rule = "fail_forward"
+dialogue = ExtResource("702_wake_dialogue")
 
 [node name="Candle" parent="World/3_Rest" unique_id=1374983188 instance_placeholder="res://mods/core/base/entities/candle.tscn"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.5, 0)

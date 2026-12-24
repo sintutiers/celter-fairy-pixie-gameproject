@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: EUPL-1.2
 ## Unpaid debt gets called in at bad time (GDD Debt Ledger): player owes creditor + sanity drops to/below call_zone
 ## > parent [InteractableThing] appears next to player + talks. Its dialogue decides what calling in costs.
-## Player busy/in dialogue = skipped, next drop tries again.
+## Player busy/in dialogue/at sanity 0 = skipped, next drop tries again.
 ## @experimental: Prototype for FDD questions, see showcase 22_Endings.
 class_name DebtCollector
 extends ThingBehavior
@@ -31,7 +31,10 @@ func _on_behavior_ready() -> void:
 
 
 func _on_sanity_zone_changed(zone: int) -> void:
-	if zone > profile.call_zone or _api.get_debt_to(creditor) <= 0:
+	# 1 big hit to 0: zone changes before depleted ∴ else it talks over SanityZeroRule
+	if _api.get_sanity() <= 0.0:
+		return
+	if zone > profile.call_zone or _api.get_debt_to(creditor) <= 0 or _interaction.is_locked:
 		return
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	var toward_camera: Vector3 = camera.global_position - _player.global_position if camera else Vector3.BACK

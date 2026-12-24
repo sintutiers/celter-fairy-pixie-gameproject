@@ -14,6 +14,8 @@ const CONTENT_KIND: StringName = &"item"
 @export var consumed_on_use: bool = true
 ## Negative drains.
 @export var sanity_restore: float = 0.0
+## Needed to go on ∴ [SanityZeroRule] never takes it.
+@export var is_quest_item: bool = false
 ## Running w/o hand spills it, see [LostPartsComponent].
 @export var spills_one_handed: bool = false
 @export_group("Use")

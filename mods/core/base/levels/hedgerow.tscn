@@ -13,6 +13,8 @@
 [ext_resource type="Texture2D" uid="uid://de0lbndqydfuc" path="res://The Amazing Art and Sound Folder/sun.png" id="25_sun"]
 [ext_resource type="Script" path="res://scripts/entities/roof_zone.gd" id="30_roof_zone"]
 [ext_resource type="PackedScene" path="res://mods/core/base/entities/block_label.tscn" id="700_label"]
+[ext_resource type="Script" uid="uid://jxo52cntqh65" path="res://scripts/entities/sanity_zero_rule.gd" id="701_zero_rule"]
+[ext_resource type="Resource" uid="uid://chxmxwk2fsirw" path="res://mods/core/base/dialogue/tutorial.dialogue" id="702_wake_dialogue"]
 [ext_resource type="Script" path="res://scripts/entities/level_border.gd" id="800_border"]
 
 [sub_resource type="BoxShape3D" id="Shape_roof_zone_2_CassieRoom"]
@@ -118,6 +120,7 @@ albedo_color = Color(0.25, 0.2, 0.16, 1)
 script = ExtResource("1_level")
 next_level_path = "res://mods/core/base/levels/hollow.tscn"
 skips_won_screen = true
+loses_on_sanity_zero = false
 win_fact = "hedgerow.left"
 
 [node name="LevelRig" parent="." unique_id=311439263 instance=ExtResource("2_rig")]
@@ -387,6 +390,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.1, 0.5, -3.1)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 0.52, -2.4)
 persistent_id = "pages_hedgerow_wells"
 journal_entry = "hedgerow_wells"
+
+[node name="SafePoint" parent="World/1_Courts" groups=["sanity_zero_wake"] instance_placeholder="res://mods/core/base/entities/safe_point.tscn"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.3, 0.5, -5.8)
+persistent_id = "hedgerow_safe_point"
+
+[node name="SanityZeroRule" type="Node" parent="World/1_Courts"]
+script = ExtResource("701_zero_rule")
+rule = "fail_forward"
+dialogue = ExtResource("702_wake_dialogue")
 
 [node name="2_CassieRoom" type="Node3D" parent="World" unique_id=114024831]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29, 0, -26)

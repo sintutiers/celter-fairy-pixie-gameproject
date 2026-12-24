@@ -740,6 +740,7 @@ journal_entry = "forest_candle"
 
 [node name="SafePoint" parent="World/4_RootBack" unique_id=74601866 groups=["sanity_zero_wake"] instance_placeholder="res://mods/core/base/entities/safe_point.tscn"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0.5, 2)
+persistent_id = "tutorial_safe_point"
 
 [node name="SanityZeroRule" type="Node" parent="World/4_RootBack" unique_id=430255053]
 script = ExtResource("702_zero_rule")

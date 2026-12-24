@@ -7,3 +7,4 @@ script = ExtResource("1_item")
 display_name = "Iron Nail"
 description = "From the stump. Fairies cant stand it."
 consumed_on_use = false
+is_quest_item = true

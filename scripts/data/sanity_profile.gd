@@ -6,6 +6,8 @@ extends Profile
 
 ## Also start value when ∅ is saved.
 @export var max_sanity: float = 100.0
+## Start value when 0 was saved, e.g. dialogue that took last bit also ended level.
+@export var sanity_after_zero: float = 30.0
 @export var drain_per_second: float = 0.0
 ## Ratios (0 to 1, ascending) that split meter into zones.
 @export var thresholds: PackedFloat32Array = PackedFloat32Array([0.25, 0.5, 0.75])

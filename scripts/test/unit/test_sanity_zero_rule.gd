@@ -4,7 +4,8 @@
 extends GameIsolatedTest
 
 const ITEM_ID: String = "bread"
-const NEWEST_ITEM_ID: String = "iron_nail"
+const NEWEST_ITEM_ID: String = "water"
+const QUEST_ITEM_ID: String = "iron_nail"
 const LevelStub: Script = preload("res://scripts/test/fixtures/level_stub.gd")
 const DIALOGUE: DialogueResource = preload("res://mods/core/base/dialogue/world.dialogue")
 
@@ -23,6 +24,8 @@ func before_each() -> void:
 
 # balloon of woke dialogue + black behind it
 func after_each() -> void:
+	# freed while label starts typing = engine error in next test
+	await wait_process_frames(3)
 	for balloon: Node in get_tree().root.find_children("*", "CanvasLayer", true, false):
 		if balloon is DialogueBalloon or balloon.name == &"StageFade":
 			balloon.free()
@@ -51,10 +54,31 @@ func test_fail_forward_wakes_on_marker_of_sanctuary() -> void:
 func test_fail_forward_takes_only_newest_item() -> void:
 	_player.api.add_item(ITEM_ID)
 	_player.api.add_item(NEWEST_ITEM_ID)
+	_player.api.add_item(QUEST_ITEM_ID)
 	_add_rule(SanityZeroRule.FAIL_FORWARD)
 	_player.api.sanity.value = 0.0
 	assert_true(_player.api.has_item(ITEM_ID), "older one stays")
 	assert_false(_player.api.has_item(NEWEST_ITEM_ID), "newest one gone")
+	assert_true(_player.api.has_item(QUEST_ITEM_ID), "you cant go on w/o it")
+
+
+func test_waits_for_open_dialogue() -> void:
+	var rule: SanityZeroRule = _add_rule(SanityZeroRule.FAIL_FORWARD)
+	DialogueManager.dialogue_started.emit(DIALOGUE)
+	_player.api.sanity.value = 0.0
+	assert_eq(_player.api.sanity.value, 0.0, "still talking")
+	DialogueManager.dialogue_ended.emit(DIALOGUE)
+	assert_eq(_player.api.sanity.value, rule.wake_sanity)
+
+
+func test_nothing_happens_when_dialogue_gave_sanity_back() -> void:
+	_add_rule(SanityZeroRule.FAIL_FORWARD)
+	DialogueManager.dialogue_started.emit(DIALOGUE)
+	_player.api.sanity.value = 0.0
+	_player.api.sanity.value = 5.0
+	DialogueManager.dialogue_ended.emit(DIALOGUE)
+	assert_eq(_player.api.sanity.value, 5.0)
+	assert_eq(GameState.get_fact(SaveKeys.SANITY_ZERO_TIMES_FACT, 0), 0)
 
 
 func test_reload_restarts_level_with_some_sanity() -> void:

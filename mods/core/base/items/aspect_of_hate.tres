@@ -5,3 +5,4 @@
 [resource]
 script = ExtResource("1_b6m0x")
 display_name = "ASPECT OF HATE"
+is_quest_item = true

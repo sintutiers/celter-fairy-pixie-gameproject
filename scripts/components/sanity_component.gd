@@ -113,9 +113,8 @@ func _on_ready() -> void:
 	# before _on_setup ∵ value setter divides by max_sanity
 	profile.check_values()
 	var saved: float = GameState.get_saved_sanity(max_sanity)
-	# placeholder until FDD decides what sanity 0 does: restart refills,
 	# loading 0 would start w/ meter that can never deplete again
-	value = saved if saved > 0.0 else max_sanity
+	value = saved if saved > 0.0 else profile.sanity_after_zero
 
 
 # options only change in pause menu
