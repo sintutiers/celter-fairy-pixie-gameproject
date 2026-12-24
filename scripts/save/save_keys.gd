@@ -22,8 +22,12 @@ const OPINION_FACT_PREFIX: String = "opinion."
 const FAVOR_FACT_PREFIX: String = "favor."
 ## + npc, what player owes npc.
 const DEBT_FACT_PREFIX: String = "debt."
-## + part of player that was traded away, see [MirrorPage].
+## + part of player that was traded away, see [LostPartsComponent].
 const LOST_FACT_PREFIX: String = "lost."
+## Running spills water while set, see [LostPartsComponent].
+const LOST_HAND_FACT: String = LOST_FACT_PREFIX + "hand"
+## Something else holds water for player ∴ lost hand spills ∅.
+const BARK_CARRIES_FACT: String = "bark.carries"
 ## Player picked up [PlayerBook], it doesnt open before.
 const BOOK_FACT: String = "book.found"
 ## Unlocks mirror tab, see [PlayerBook].

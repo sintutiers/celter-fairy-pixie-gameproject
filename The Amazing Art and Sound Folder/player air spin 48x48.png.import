@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/player air spin 48x48.png-a554e4b957696a4720d
 
 [params]
 
-compress/mode=1
+compress/mode=0
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.8

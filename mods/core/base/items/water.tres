@@ -6,3 +6,4 @@
 script = ExtResource("1_item")
 display_name = "Water"
 description = "Held in a hand. It leaks."
+spills_one_handed = true

@@ -153,6 +153,15 @@ static func get_sprite_frames(sprite: Node) -> SpriteFrames:
 	return sprite.sprite_frames
 
 
+## Same animation starts over ∵ new frames stop it.
+static func replace_sprite_frames(sprite: Node, sprite_frames: SpriteFrames) -> void:
+	if sprite.sprite_frames == sprite_frames:
+		return
+	var animation: StringName = sprite.animation
+	sprite.sprite_frames = sprite_frames
+	sprite.play(animation)
+
+
 static func get_sprite_scale_x(sprite: Node) -> float:
 	return sprite.scale.x
 #endregion

@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Dean Henny Anton Lemans <deanlemans@mailbox.org>
 # SPDX-License-Identifier: EUPL-1.2
-## Shows pickups, item use + new journal entries briefly > fades.
+## Shows pickups, item use, spills + new journal entries briefly > fades.
 ## @experimental: Placeholder until there is inventory UI.
 class_name PickupToast
 extends Label
@@ -24,6 +24,7 @@ func _ready() -> void:
 	api.inventory.item_added.connect(_on_item_added)
 	api.inventory.add_failed.connect(_on_add_failed)
 	api.inventory.item_used.connect(_on_item_used)
+	api.inventory.item_spilled.connect(_on_item_spilled)
 
 
 # entry facts are only set once, see PlayerApi.add_journal_entry + ExplanationZone
@@ -50,6 +51,10 @@ func _on_item_used(item: ItemData, consumed: bool) -> void:
 	var label: String = item.get_display_label()
 	var destroyed: String = "\n%s has been destroyed" % label if consumed else ""
 	_show_toast_message("you used %s%s" % [label, destroyed])
+
+
+func _on_item_spilled(item: ItemData) -> void:
+	_show_toast_message("you spilled %s, too fast for 1 hand" % item.get_display_label())
 
 
 func _show_toast_message(message: String) -> void:

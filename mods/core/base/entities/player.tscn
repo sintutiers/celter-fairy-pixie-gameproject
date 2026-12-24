@@ -33,6 +33,7 @@
 [ext_resource type="Resource" uid="uid://c70fuu6nt77jl" path="res://mods/core/base/profiles/threat_feedback.tres" id="30_threat_profile"]
 [ext_resource type="Shader" uid="uid://dy4njtl41moc6" path="res://scripts/components/sanity_visuals.gdshader" id="90_sanity_visuals_shader"]
 [ext_resource type="Shader" uid="uid://18rfim706w2h" path="res://scripts/components/threat_feedback.gdshader" id="91_threat_feedback_shader"]
+[ext_resource type="Script" path="res://scripts/components/lost_parts_component.gd" id="41_lost_parts"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_rnkgc"]
 atlas = ExtResource("1_80gxw")
@@ -1003,6 +1004,9 @@ mouse_filter = 2
 [node name="InventoryComponent" type="Node" parent="." unique_id=937944801]
 script = ExtResource("23_7hl3x")
 metadata/_custom_type_script = "uid://c76xrhf8h0lp4"
+
+[node name="LostPartsComponent" type="Node" parent="."]
+script = ExtResource("41_lost_parts")
 
 [node name="NetSyncComponent" type="Node" parent="." unique_id=3750471]
 script = ExtResource("28_ejpuu")

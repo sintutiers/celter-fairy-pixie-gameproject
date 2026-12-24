@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/PlayerWalk 48x48.png-3cf39ba8846607a3cab849a5
 
 [params]
 
-compress/mode=1
+compress/mode=0
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.8

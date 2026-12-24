@@ -12,6 +12,7 @@ signal item_added(item: ItemData, count: int)
 signal add_failed(item: ItemData)
 ## consumed = one was removed by that use.
 signal item_used(item: ItemData, consumed: bool)
+signal item_spilled(item: ItemData)
 
 const DEFAULT_PROFILE_ID: String = "base:inventory"
 ## ∅ = DEFAULT_PROFILE_ID.
@@ -89,6 +90,14 @@ func remove_inventory_item(item: ItemData, count: int = 1) -> bool:
 	changed.emit()
 	GameLog.write(&"inventory", "-%d %s" % [count, item.get_item_id()])
 	return true
+
+
+## Whole stack of every item w/ [member ItemData.spills_one_handed].
+func spill_items() -> void:
+	for item: ItemData in items.keys():
+		if item.spills_one_handed:
+			remove_inventory_item(item, items[item])
+			item_spilled.emit(item)
 
 
 ## Use dialogue only shows when no dialogue is open. False when item is not carried.

@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/player land 48x48.png-4f04013fd3cd8b295a68db2
 
 [params]
 
-compress/mode=1
+compress/mode=0
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.8

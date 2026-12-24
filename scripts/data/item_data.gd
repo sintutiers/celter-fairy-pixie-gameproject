@@ -14,6 +14,8 @@ const CONTENT_KIND: StringName = &"item"
 @export var consumed_on_use: bool = true
 ## Negative drains.
 @export var sanity_restore: float = 0.0
+## Running w/o hand spills it, see [LostPartsComponent].
+@export var spills_one_handed: bool = false
 @export_group("Use")
 ## Only when item is used outside dialogue.
 @export var use_dialogue: DialogueResource

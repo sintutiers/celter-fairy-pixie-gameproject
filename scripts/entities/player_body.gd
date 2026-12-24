@@ -25,6 +25,7 @@ static func wire_player_components(body: Node, profile: MovementProfile) -> Play
 	var sanity_visuals: SanityVisualsComponent = Component.find_node_of_type(descendants, SanityVisualsComponent, body)
 	var threat_feedback: ThreatFeedbackComponent = Component.find_node_of_type(descendants, ThreatFeedbackComponent, body)
 	var inventory: InventoryComponent = Component.find_node_of_type(descendants, InventoryComponent, body)
+	var lost_parts: LostPartsComponent = Component.find_node_of_type(descendants, LostPartsComponent, body)
 	var net_sync: NetSyncComponent = Component.find_node_of_type(descendants, NetSyncComponent, body)
 	# AnimatedSprite3D + 2D share no base class
 	var sprite: Node = Component.find_node_of_type(descendants, AnimatedSprite3D if body is Node3D else AnimatedSprite2D, body)
@@ -68,6 +69,10 @@ static func wire_player_components(body: Node, profile: MovementProfile) -> Play
 	if animation:
 		animation.sprite = sprite
 		animation.movement_component = movement
+	if lost_parts:
+		lost_parts.sprite = sprite
+		lost_parts.movement_component = movement
+		lost_parts.inventory = inventory
 	if net_sync:
 		net_sync.body = body
 		net_sync.sprite = sprite
