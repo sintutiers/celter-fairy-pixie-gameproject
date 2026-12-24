@@ -406,7 +406,7 @@ else
 	Wren: Oh. A tall one. Mind your feet.
 =>< wren_remembers
 if get_fact("sanity_zero.times", 0) > 0
-	Wren: You slept on the stone bed. I sat on your chest. You did not wake up.
+	Wren: You were asleep. I sat on your chest. You did not wake up.
 if get_sanity_stage() > 1
 	Wren: Why do you keep looking behind me?
 ## fun 61-66 = about 1 in 16 saves, see PlayerApi.get_fun_value.
@@ -678,7 +678,7 @@ if get_fact("hedgerow.left") and get_fact("choice.hedge_lie", "") == "worked"
 	Hedge: I counted again. Every hand. You never paid.
 if get_debt_to("hedge") > 0 and get_sanity_stage() >= 2
 	=> hedge_collect
-if get_debt_to("hedge") + get_debt_to("magpie") + get_debt_to("fairy") >= 3
+if get_total_debt() >= 3
 	## bankrupt: nobody deals, other path opens (showcase 22_Endings).
 	Hedge: No. You owe everyone. Nobody here deals with you now.
 	=> END
@@ -743,7 +743,7 @@ Hedge: [#sanity_glitch] Now. I want it back now.
 $> add_journal_entry("hedgerow_magpie")
 if get_debt_to("magpie") > 0 and get_sanity_stage() >= 2
 	=> magpie_collect
-if get_debt_to("hedge") + get_debt_to("magpie") + get_debt_to("fairy") >= 3
+if get_total_debt() >= 3
 	Magpie: You owe the whole forest. I do not trade with holes.
 	Magpie: I can still tell you who, though.
 	=> magpie_ledger
@@ -848,9 +848,10 @@ Magpie: Done. Now you owe me instead. I am worse than the hedge.
 $> add_journal_entry("hollow_ledger")
 Ledger. Who owes who, in your handwriting.
 if get_sanity_stage() <= 1
-	"I owe the hedge {{get_debt_to("hedge")}}."
-	"Magpie owes me {{get_favor_from("magpie")}}. I owe the magpie {{get_debt_to("magpie")}}."
-	"Fairy owes me {{get_favor_from("fairy")}}. I owe the fairy {{get_debt_to("fairy")}}."
+	if get_ledger_text() == ""
+		The page is empty.
+	else
+		{{get_ledger_text()}}
 else
 	## lies at low sanity.
 	"I owe the hedge {{get_debt_to("hedge") + 2}}."
@@ -873,7 +874,7 @@ elif get_fact("ending.name_back")
 		You try to close the door behind you. It takes you a while to see why you cannot.
 	elif get_fact("lost.voice")
 		A woman is calling your name from a window. You wonder who she is.
-elif get_favor_from("fairy") + get_favor_from("magpie") > get_debt_to("fairy") + get_debt_to("hedge") + get_debt_to("magpie")
+elif get_total_favors() > get_total_debt()
 	The door opens onto your street. It looks right.
 	Someone waves at you. You cannot remember their name, or yours.
 else
@@ -906,11 +907,8 @@ if get_fact("choice.tree_knocked")
 	Keeper: The one in the tree told you about the wall. They tell everyone. I should have used a thicker tree.
 if get_fact("choice.grey_debt")
 	Keeper: That grey jar is new. They said they were paying for somebody.
-- Trade a favor for it [if get_favor_from("fairy") + get_favor_from("magpie") > 0 /]
-	if get_favor_from("magpie") > 0
-		$> add_favor_from("magpie", -1)
-	else
-		$> add_favor_from("fairy", -1)
+- Trade a favor for it [if get_total_favors() > 0 /]
+	$> spend_any_favor()
 	$> set_fact("ending.name_back")
 	Keeper: Fine.
 	The keeper opens a jar. You know your name again.
@@ -944,7 +942,7 @@ Keeper: There is a mirror in the back of your book. I would not look today.
 
 ~ other_way
 ## only there when bankrupt or everyone hates you, see presence.gd (needs_bad_standing).
-if get_debt_to("hedge") + get_debt_to("magpie") + get_debt_to("fairy") >= 3
+if get_total_debt() >= 3
 	A narrow door nobody uses. Behind it a path goes down, under the roots.
 	Nobody down there has heard what you owe.
 else

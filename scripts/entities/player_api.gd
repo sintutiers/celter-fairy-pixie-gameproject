@@ -169,6 +169,24 @@ func get_debt_to(npc: String) -> int:
 	return get_fact(SaveKeys.DEBT_FACT_PREFIX + npc, 0)
 
 
+## What everyone together owes player.
+func get_total_favors() -> int:
+	return _get_ledger_total(SaveKeys.FAVOR_FACT_PREFIX)
+
+
+## What player owes everyone together. 3 = bankrupt, nobody deals anymore.
+func get_total_debt() -> int:
+	return _get_ledger_total(SaveKeys.DEBT_FACT_PREFIX)
+
+
+## 1 favor of whoever owes player, false + ∅ spent when nobody does.
+func spend_any_favor() -> bool:
+	for key: String in GameState.get_all_facts():
+		if key.begins_with(SaveKeys.FAVOR_FACT_PREFIX) and get_fact(key) > 0:
+			return _add_to_ledger_fact(key, -1)
+	return false
+
+
 ## Every open favor + debt, 1 line /npc ("Fairy: owes you 1, you owe 2."), "" when ∅ open.
 func get_ledger_text() -> String:
 	var npcs: PackedStringArray = PackedStringArray()
@@ -256,6 +274,14 @@ func advance_quest(id: String) -> void:
 		Log.error("quest '%s' is already done, advance_quest ignored" % id)
 		return
 	set_fact(QuestData.get_stage_fact_key(id), stage + 1)
+
+
+func _get_ledger_total(prefix: String) -> int:
+	var total: int = 0
+	for key: String in GameState.get_all_facts():
+		if key.begins_with(prefix):
+			total += get_fact(key)
+	return total
 
 
 # never below 0: owing other way is its own fact

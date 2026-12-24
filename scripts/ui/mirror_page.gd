@@ -17,18 +17,11 @@ func _ready() -> void:
 	visibility_changed.connect(_on_visibility_changed)
 
 
-func get_total_debt() -> int:
-	var total: int = 0
-	for key: String in GameState.get_all_facts():
-		if key.begins_with(SaveKeys.DEBT_FACT_PREFIX):
-			total += GameState.get_fact(key)
-	return total
-
-
 func _on_visibility_changed() -> void:
 	if not is_visible_in_tree():
 		return
-	var sprite_frames: SpriteFrames = _find_player_sprite_frames()
+	var api: PlayerApi = PlayerApi.find_local_player_api(get_tree())
+	var sprite_frames: SpriteFrames = _find_sprite_frames(api) if api else null
 	if not sprite_frames:
 		Log.error("%s: no player w/ sprite, mirror stays empty" % name)
 		return
@@ -36,13 +29,10 @@ func _on_visibility_changed() -> void:
 	_reflection.play(Animations.IDLE)
 	var shader_material: ShaderMaterial = _reflection.material as ShaderMaterial
 	shader_material.set_shader_parameter(&"debt_colors", debt_colors)
-	shader_material.set_shader_parameter(&"debt", minf(float(get_total_debt()) / full_debt, 1.0))
+	shader_material.set_shader_parameter(&"debt", minf(float(api.get_total_debt()) / full_debt, 1.0))
 
 
 # from player ∴ mirror follows when sprite changes
-func _find_player_sprite_frames() -> SpriteFrames:
-	var api: PlayerApi = PlayerApi.find_local_player_api(get_tree())
-	if not api:
-		return null
+func _find_sprite_frames(api: PlayerApi) -> SpriteFrames:
 	var sprite: Node = Component.find_descendant_of_type(api.body, AnimatedSprite3D if api.body is Node3D else AnimatedSprite2D)
 	return AnimationComponent.get_sprite_frames(sprite) if sprite else null

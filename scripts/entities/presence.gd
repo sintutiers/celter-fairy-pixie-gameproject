@@ -37,9 +37,7 @@ func _update_presence() -> void:
 
 
 func _has_bad_standing() -> bool:
-	var debt: int = 0
 	var opinion: int = 0
 	for npc: String in profile.npcs:
-		debt += _api.get_debt_to(npc)
 		opinion += _api.get_opinion(npc)
-	return debt >= profile.bankrupt_at or opinion <= profile.dick_at
+	return _api.get_total_debt() >= profile.bankrupt_at or opinion <= profile.dick_at

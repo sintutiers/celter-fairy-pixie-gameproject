@@ -10,9 +10,9 @@ extends Profile
 @export var max_zone: int = 1
 ## Also needs bankrupt_at/dick_at to be reached.
 @export var needs_bad_standing: bool = false
-## Whose debt + opinion count, names like in dialogue [code]add_debt_to("<npc>", 1)[/code].
+## Whose opinion counts, names like in dialogue [code]add_opinion("<npc>", 1)[/code].
 @export var npcs: PackedStringArray = PackedStringArray(["fairy", "tree", "wren", "hedge", "magpie"])
-## Total debt.
+## See [method PlayerApi.get_total_debt].
 @export var bankrupt_at: int = 3
 ## Total opinion.
 @export var dick_at: int = -3

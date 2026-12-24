@@ -161,6 +161,18 @@ func test_trade_with_npc_without_limit_errors() -> void:
 	assert_push_error("no trade limit")
 
 
+func test_totals_count_everyone() -> void:
+	assert_eq(_api.get_total_favors(), 0)
+	assert_false(_api.spend_any_favor(), "nobody owes")
+	_api.add_favor_from("cassie", 1)
+	_api.add_debt_to("hedge", 1)
+	_api.add_debt_to("teto", 2)
+	assert_eq(_api.get_total_favors(), 1)
+	assert_eq(_api.get_total_debt(), 3)
+	assert_true(_api.spend_any_favor())
+	assert_eq(_api.get_favor_from("cassie"), 0)
+
+
 func test_use_stops_at_limit() -> void:
 	assert_true(_api.try_use("teto.said_name", 2))
 	assert_true(_api.can_use("teto.said_name", 2), "checking does not count")

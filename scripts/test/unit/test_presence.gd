@@ -46,6 +46,15 @@ func test_bad_standing_is_reread_on_fact() -> void:
 	assert_false(_parent.visible, "good standing")
 	_player.api.add_opinion(NPC, profile.dick_at)
 	assert_true(_parent.visible, "bad standing")
+
+
+func test_debt_to_anyone_counts_for_bad_standing() -> void:
+	var profile: PresenceProfile = PresenceProfile.new()
+	profile.max_zone = _player.api.sanity.get_zone_count()
+	profile.needs_bad_standing = true
+	_add_presence(profile)
+	_player.api.add_debt_to("teto", profile.bankrupt_at)
+	assert_true(_parent.visible, "bankrupt")
 #endregion
 
 
